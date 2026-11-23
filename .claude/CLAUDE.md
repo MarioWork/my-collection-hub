@@ -82,7 +82,7 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   Funko repositories call the entry id `funkoId`, so the `/funkos` API is unchanged. The funko identity
   (category, number, name, chase, exclusive) spans both tables, so only the service's duplicate guard checks it.
 - Every funko has a series (issue #40). `funko_details.series_id` is NOT NULL with `ON DELETE RESTRICT`, like a
-  book's `series_id`: `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 while any entry (a funko, a
+  book's (optional) `series_id`, also RESTRICT: `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 while any entry (a funko, a
   book) uses it, in its section's words ("Books still use this series...", "Sets still use this theme..."), caught
   by SQLSTATE with `isRestrictViolation()`; the mock handlers say the same. No made-up "Unknown" series. Create and
   update never leave a funko without one; the web forms, yup schemas and mock handlers refuse it too.

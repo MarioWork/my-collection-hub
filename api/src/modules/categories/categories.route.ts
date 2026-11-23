@@ -83,7 +83,7 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags: TAGS,
-        summary: 'Delete a category (409 while funkos still use it)',
+        summary: "Delete a category (409 in the section's words while any entry uses it)",
         params: CategoryParamsSchema,
         response: { 204: z.undefined(), 400: ErrorResponseSchema, 404: ErrorResponseSchema, 409: ErrorResponseSchema },
       },

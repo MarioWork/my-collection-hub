@@ -77,7 +77,7 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `platforms`            | The Media section's managed list; a platform a title uses cannot be deleted                     |
 | `book_details`         | What only a book has, keyed by its entry: author, series, ISBN (unique), format, volume         |
 | `authors`              | The Books section's managed list; an author a book uses cannot be deleted                       |
-| `entry_images`         | A photo of an entry: position, byte size, three WebP sizes + blur placeholder, upload time      |
+| `entry_images`         | An image of an entry: position, byte size, three WebP sizes + blur placeholder, upload time     |
 | `collections`          | A list in one section (name unique per section): "Owned" (its one default), "Wishlist"          |
 | `collection_items`     | One entry in one collection: quantity, condition, price, currency, date, notes                  |
 | `collection_item_tags` | Item ↔ tag                                                                                      |
