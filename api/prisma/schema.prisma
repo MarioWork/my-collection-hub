@@ -44,6 +44,29 @@ enum Section {
   @@map("section")
 }
 
+// What a Media title is. Matches MEDIA_TYPES in src/modules/media/media.type.ts.
+enum MediaType {
+  MOVIE
+  TV_SERIES
+  GAME
+  MUSIC
+
+  @@map("media_type")
+}
+
+// What a Media title comes on. Matches MEDIA_FORMATS in src/modules/media/media.type.ts.
+enum MediaFormat {
+  DVD
+  BLU_RAY
+  UHD_4K
+  CD
+  VINYL
+  GAME_DISC
+  CARTRIDGE
+
+  @@map("media_format")
+}
+
 enum ItemCondition {
   MINT_IN_BOX
   BOX_DAMAGED
@@ -114,6 +137,7 @@ model Entry {
   category        Category?        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   funkoDetails    FunkoDetails?
   statueDetails   StatueDetails?
+  mediaDetails    MediaDetails?
   images          EntryImage[]
   collectionItems CollectionItem[]
 
@@ -193,6 +217,40 @@ model StatueDetails {
   @@index([makerId], map: "statue_details_maker_id_idx")
   @@index([scaleId], map: "statue_details_scale_id_idx")
   @@map("statue_details")
+}
+
+// What a game runs on: "PlayStation 5", "Switch". A managed list of the Media section, like makers; meant for games,
+// though any title may name one. A platform a title uses cannot be deleted.
+model Platform {
+  id        Int      @id @default(autoincrement())
+  section   Section
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  mediaDetails MediaDetails[]
+
+  @@unique([section, name], map: "platforms_section_name_uidx")
+  @@index([createdAt], map: "platforms_created_at_idx")
+  @@map("platforms")
+}
+
+// What only a Media title has, one row per Media entry. All optional; the year is checked in the migration.
+model MediaDetails {
+  entryId    Int          @id @map("entry_id")
+  type       MediaType?
+  format     MediaFormat?
+  platformId Int?         @map("platform_id")
+  year       Int?
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entry    Entry     @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  platform Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
+
+  @@index([platformId], map: "media_details_platform_id_idx")
+  @@index([year], map: "media_details_year_idx")
+  @@map("media_details")
 }
 
 // One uploaded photo of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,

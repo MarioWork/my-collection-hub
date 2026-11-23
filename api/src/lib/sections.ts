@@ -11,6 +11,9 @@ export const FUNKO_SECTION = 'FUNKO' satisfies Section;
 // The section whose entries are statues.
 export const STATUES_SECTION = 'STATUES' satisfies Section;
 
+// The section whose entries are films, series, games and music: titles.
+export const MEDIA_SECTION = 'MEDIA' satisfies Section;
+
 // What one entry of each section is called in a message ("Statue 4 not found", "The statue is in ...").
 export const SECTION_ENTRY_NOUNS: Record<Section, string> = {
   FUNKO: 'Funko',

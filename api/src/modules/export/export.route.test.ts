@@ -7,6 +7,8 @@ import {
   createItem,
   createMaker,
   createStatue,
+  createMediaTitle,
+  createPlatform,
   createSeries,
   createTag,
   makeImage,
@@ -91,6 +93,28 @@ describe('GET /export', () => {
     expect(body.statues.makers).toEqual([{ id: maker.id, name: 'Sideshow' }]);
     expect(body.statues.statues).toEqual([expect.objectContaining({ id: groot.id, name: 'Groot', makerId: maker.id })]);
     expect(body.statues.items).toEqual([expect.objectContaining({ entryId: groot.id })]);
+  });
+
+  it('carries the Media section in its own block', async () => {
+    const platform = await createPlatform('Switch');
+    const owned = await createCollection({ name: 'Owned', section: 'MEDIA' });
+    const zelda = await createMediaTitle({ name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 });
+    await createItem(owned.id, zelda.id);
+
+    const response = await api.inject({ method: 'GET', url: '/export' });
+
+    const body = response.json<{
+      media: {
+        platforms: { id: number; name: string }[];
+        titles: { id: number; name: string; type: string | null; platformId: number | null; year: number | null }[];
+        items: { entryId: number }[];
+      };
+    }>();
+    expect(body.media.platforms).toEqual([{ id: platform.id, name: 'Switch' }]);
+    expect(body.media.titles).toEqual([
+      expect.objectContaining({ id: zelda.id, name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 }),
+    ]);
+    expect(body.media.items).toEqual([expect.objectContaining({ entryId: zelda.id })]);
   });
 });
 

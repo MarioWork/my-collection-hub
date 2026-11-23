@@ -6,10 +6,11 @@ import { generateImage, type GeneratedImageOptions } from './lib/imageStorage.ts
 import type { SignInMethod } from './generated/prisma/client.ts';
 import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
-import { DEFAULT_SECTION, FUNKO_SECTION, STATUES_SECTION, type Section } from './lib/sections.ts';
+import { DEFAULT_SECTION, FUNKO_SECTION, MEDIA_SECTION, STATUES_SECTION, type Section } from './lib/sections.ts';
 import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
 import type { FunkoType } from './modules/funkos/funkos.type.ts';
+import type { MediaFormat, MediaType } from './modules/media/media.type.ts';
 
 let sequence = 0;
 
@@ -103,6 +104,43 @@ export async function createStatue(overrides: StatueOverrides = {}): Promise<{ i
       name: overrides.name ?? nextName('Statue'),
       categoryId: overrides.categoryId ?? null,
       statueDetails: { create: { makerId: overrides.makerId ?? null, scaleId: overrides.scaleId ?? null } },
+    },
+    select: { id: true, name: true },
+  });
+}
+
+// A platform of the Media section (a managed list's table).
+export async function createPlatform(
+  name = nextName('Platform'),
+  section: Section = MEDIA_SECTION,
+): Promise<{ id: number; name: string }> {
+  return prisma.platform.create({ data: { section, name }, select: { id: true, name: true } });
+}
+
+type MediaTitleOverrides = {
+  name?: string;
+  categoryId?: number | null;
+  type?: MediaType | null;
+  format?: MediaFormat | null;
+  platformId?: number | null;
+  year?: number | null;
+};
+
+// A Media-section entry (a title) with its details row. Only the name is required.
+export async function createMediaTitle(overrides: MediaTitleOverrides = {}): Promise<{ id: number; name: string }> {
+  return prisma.entry.create({
+    data: {
+      section: MEDIA_SECTION,
+      name: overrides.name ?? nextName('Title'),
+      categoryId: overrides.categoryId ?? null,
+      mediaDetails: {
+        create: {
+          type: overrides.type ?? null,
+          format: overrides.format ?? null,
+          platformId: overrides.platformId ?? null,
+          year: overrides.year ?? null,
+        },
+      },
     },
     select: { id: true, name: true },
   });

@@ -2,7 +2,7 @@ import { env } from '../../config/env.ts';
 import { readSizeAsJpeg } from '../../lib/imageStorage.ts';
 import { getAllImages } from '../images/images.service.ts';
 import type { ImageListEntry } from '../images/images.type.ts';
-import { STATUES_SECTION } from '../../lib/sections.ts';
+import { MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
 import { exportRepository } from './export.repository.ts';
 import { toCsv, toFunkoTree, toImagesCsv, toListCsv } from './export.formats.ts';
 import {
@@ -23,6 +23,7 @@ import type {
   ExportListKind,
   ExportListQuery,
   ExportResponse,
+  ExportMediaSection,
   ExportStatuesSection,
   FunkoExportLine,
   FunkosExportResponse,
@@ -66,10 +67,33 @@ export async function getExport(): Promise<ExportResponse> {
     tags: data.tags,
     items,
     statues: await loadStatuesSection(tagIdsByItem),
+    media: await loadMediaSection(tagIdsByItem),
   };
 }
 
 type ItemTagsByItem = Map<number, { itemId: number; tagId: number }[]>;
+
+type EntryItemRow = Awaited<ReturnType<typeof exportRepository.statueItems>>[number];
+
+type EntryImageRow = Awaited<ReturnType<typeof exportRepository.statueImages>>[number];
+
+// The items of a section other than Funko, with their tags and ISO dates.
+function toExportEntryItems(items: EntryItemRow[], tagIdsByItem: ItemTagsByItem) {
+  return items.map((item) => ({
+    ...item,
+    tagIds: (tagIdsByItem.get(item.id) ?? []).map((itemTag) => itemTag.tagId),
+    createdAt: item.createdAt.toISOString(),
+    updatedAt: item.updatedAt.toISOString(),
+  }));
+}
+
+// Each entry's images, as the backup lists them under the entry.
+function groupExportImages(images: EntryImageRow[]) {
+  const imagesByEntry = groupBy(images, (image) => image.entryId);
+
+  return (entryId: number) =>
+    (imagesByEntry.get(entryId) ?? []).map(({ id, fileKey, position }) => ({ id, fileKey, position }));
+}
 
 // The Statues section's block of the full backup.
 async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportStatuesSection> {
@@ -83,7 +107,7 @@ async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportS
     exportRepository.tags(STATUES_SECTION),
     exportRepository.statueItems(),
   ]);
-  const imagesByStatue = groupBy(images, (image) => image.entryId);
+  const imagesOf = groupExportImages(images);
 
   return {
     categories,
@@ -91,18 +115,41 @@ async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportS
     scales,
     statues: statues.map((statue) => ({
       ...statue,
-      images: (imagesByStatue.get(statue.id) ?? []).map(({ id, fileKey, position }) => ({ id, fileKey, position })),
+      images: imagesOf(statue.id),
       createdAt: statue.createdAt.toISOString(),
       updatedAt: statue.updatedAt.toISOString(),
     })),
     collections,
     tags,
-    items: items.map((item) => ({
-      ...item,
-      tagIds: (tagIdsByItem.get(item.id) ?? []).map((itemTag) => itemTag.tagId),
-      createdAt: item.createdAt.toISOString(),
-      updatedAt: item.updatedAt.toISOString(),
+    items: toExportEntryItems(items, tagIdsByItem),
+  };
+}
+
+// The Media section's block of the full backup.
+async function loadMediaSection(tagIdsByItem: ItemTagsByItem): Promise<ExportMediaSection> {
+  const [categories, platforms, titles, images, collections, tags, items] = await Promise.all([
+    exportRepository.categories(MEDIA_SECTION),
+    exportRepository.platforms(MEDIA_SECTION),
+    exportRepository.mediaTitles(),
+    exportRepository.mediaImages(),
+    exportRepository.collections(MEDIA_SECTION),
+    exportRepository.tags(MEDIA_SECTION),
+    exportRepository.mediaItems(),
+  ]);
+  const imagesOf = groupExportImages(images);
+
+  return {
+    categories,
+    platforms,
+    titles: titles.map((title) => ({
+      ...title,
+      images: imagesOf(title.id),
+      createdAt: title.createdAt.toISOString(),
+      updatedAt: title.updatedAt.toISOString(),
     })),
+    collections,
+    tags,
+    items: toExportEntryItems(items, tagIdsByItem),
   };
 }
 
