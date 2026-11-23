@@ -1,26 +1,44 @@
 // Every managed list answers the same five routes; a new list adds a row to LISTS.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { createStatue, type SignedInClient, signIn } from '../../testFixtures.ts';
+import { createMediaTitle, createStatue, type SignedInClient, signIn } from '../../testFixtures.ts';
 
 const MISSING_ID = 999;
 
-type ListCase = { path: string; detailField: 'makerId' | 'scaleId'; first: string; second: string; inUse: string };
+// `useValue` makes an entry of the list's section that uses the value.
+type ListCase = {
+  path: string;
+  section: string;
+  useValue: (id: number) => Promise<unknown>;
+  first: string;
+  second: string;
+  inUse: string;
+};
 
 const LISTS: ListCase[] = [
   {
     path: '/makers',
-    detailField: 'makerId',
+    section: 'STATUES',
+    useValue: (id) => createStatue({ makerId: id }),
     first: 'Sideshow',
     second: 'Prime 1 Studio',
     inUse: 'Statues still use this maker. Move them to another maker first',
   },
   {
     path: '/scales',
-    detailField: 'scaleId',
+    section: 'STATUES',
+    useValue: (id) => createStatue({ scaleId: id }),
     first: '1:4',
     second: '1:6',
     inUse: 'Statues still use this scale. Move them to another scale first',
+  },
+  {
+    path: '/platforms',
+    section: 'MEDIA',
+    useValue: (id) => createMediaTitle({ platformId: id }),
+    first: 'PlayStation 5',
+    second: 'Switch',
+    inUse: 'Titles still use this platform. Move them to another platform first',
   },
 ];
 
@@ -42,8 +60,8 @@ beforeEach(async () => {
   api = await signIn(app);
 });
 
-describe.each(LISTS)('managed list $path', ({ path, detailField, first, second, inUse }) => {
-  async function add(name: string, section = 'STATUES') {
+describe.each(LISTS)('managed list $path', ({ path, section: listSection, useValue, first, second, inUse }) => {
+  async function add(name: string, section = listSection) {
     return api.inject({ method: 'POST', url: path, payload: { section, name } });
   }
 
@@ -51,9 +69,9 @@ describe.each(LISTS)('managed list $path', ({ path, detailField, first, second, 
     const used = (await add(first)).json<ValueBody>();
     await add(second);
     await add('Elsewhere', 'BOOKS');
-    await createStatue({ [detailField]: used.id });
+    await useValue(used.id);
 
-    const response = await api.inject({ method: 'GET', url: path, query: { section: 'STATUES' } });
+    const response = await api.inject({ method: 'GET', url: path, query: { section: listSection } });
 
     expect(response.statusCode).toBe(200);
     const names = response.json<{ data: ValueBody[] }>().data.map((value) => [value.name, value.entryCount]);
@@ -99,9 +117,9 @@ describe.each(LISTS)('managed list $path', ({ path, detailField, first, second, 
     expect((await api.inject({ method: 'GET', url: `${path}/${value.id}` })).statusCode).toBe(404);
   });
 
-  it('refuses to delete a value a statue uses, with 409 in words', async () => {
+  it('refuses to delete a value an entry uses, with 409 in words', async () => {
     const value = (await add(first)).json<ValueBody>();
-    await createStatue({ [detailField]: value.id });
+    await useValue(value.id);
 
     const response = await api.inject({ method: 'DELETE', url: `${path}/${value.id}` });
 

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdParamSchema } from '../../lib/ids.ts';
 import { ITEM_CONDITIONS } from '../collections/collections.type.ts';
 import { FUNKO_TYPES } from '../funkos/funkos.type.ts';
+import { MEDIA_FORMATS, MEDIA_TYPES } from '../media/media.type.ts';
 import { BooleanQuerySchema } from '../../lib/queryParams.ts';
 
 const ExportCategorySchema = z.object({ id: z.number().int(), name: z.string() });
@@ -75,6 +76,29 @@ const ExportStatuesSectionSchema = z.object({
   items: z.array(ExportEntryItemSchema),
 });
 
+const ExportMediaTitleSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  categoryId: z.number().int().nullable(),
+  type: z.enum(MEDIA_TYPES).nullable(),
+  format: z.enum(MEDIA_FORMATS).nullable(),
+  platformId: z.number().int().nullable(),
+  year: z.number().int().nullable(),
+  images: z.array(ExportImageSchema),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+// The Media section, in the full backup: its own lists, titles, collections, tags and items.
+const ExportMediaSectionSchema = z.object({
+  categories: z.array(ExportNamedSchema),
+  platforms: z.array(ExportNamedSchema),
+  titles: z.array(ExportMediaTitleSchema),
+  collections: z.array(ExportCollectionSchema),
+  tags: z.array(ExportTagSchema),
+  items: z.array(ExportEntryItemSchema),
+});
+
 export const ExportResponseSchema = z
   .object({
     exportedAt: z.iso.datetime(),
@@ -86,6 +110,7 @@ export const ExportResponseSchema = z
     items: z.array(ExportItemSchema),
     // Every other built section has a block of its own.
     statues: ExportStatuesSectionSchema,
+    media: ExportMediaSectionSchema,
   })
   .meta({ id: 'Export' });
 
@@ -181,6 +206,7 @@ export type ExportResponse = z.infer<typeof ExportResponseSchema>;
 export type ExportFunko = z.infer<typeof ExportFunkoSchema>;
 export type ExportItem = z.infer<typeof ExportItemSchema>;
 export type ExportStatuesSection = z.infer<typeof ExportStatuesSectionSchema>;
+export type ExportMediaSection = z.infer<typeof ExportMediaSectionSchema>;
 
 // One stored image as the image export lists it: no file, only what it is and links to it.
 const ImageExportSchema = z.object({

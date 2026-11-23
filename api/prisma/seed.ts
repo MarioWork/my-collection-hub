@@ -7,7 +7,8 @@ import { hashPassword } from '../src/lib/passwordHash.ts';
 import { prisma } from '../src/lib/prisma.ts';
 import type { ItemCondition } from '../src/modules/collections/collections.type.ts';
 import type { FunkoType } from '../src/modules/funkos/funkos.type.ts';
-import { FUNKO_SECTION, STATUES_SECTION } from '../src/lib/sections.ts';
+import { FUNKO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../src/lib/sections.ts';
+import type { MediaFormat, MediaType } from '../src/modules/media/media.type.ts';
 
 type SeedFunko = {
   name: string;
@@ -437,6 +438,74 @@ for (const statue of STATUES) {
     await prisma.collectionItem.create({ data: { collectionId: statuesOwned.id, entryId: created.id } });
 }
 
+// The Media section: its own categories and platforms, a few titles, and one of them in its Owned. Mirrors
+// web/src/mocks/mockMediaSeed.ts.
+const MEDIA_CATEGORY_NAMES = ['Sci-fi', 'Adventure'];
+const PLATFORM_NAMES = ['PlayStation 5', 'Switch'];
+
+type SeedMediaTitle = {
+  name: string;
+  category?: string;
+  type?: MediaType;
+  format?: MediaFormat;
+  platform?: string;
+  year?: number;
+  isOwned?: boolean;
+};
+
+const MEDIA_TITLES: SeedMediaTitle[] = [
+  { name: 'Alien', category: 'Sci-fi', type: 'MOVIE', format: 'UHD_4K', year: 1979, isOwned: true },
+  {
+    name: 'The Legend of Zelda: Tears of the Kingdom',
+    category: 'Adventure',
+    type: 'GAME',
+    format: 'CARTRIDGE',
+    platform: 'Switch',
+    year: 2023,
+  },
+  { name: 'Abbey Road', type: 'MUSIC', format: 'VINYL', year: 1969 },
+];
+
+const mediaCategoryIds = await namedRowsIn(() =>
+  prisma.category.createManyAndReturn({
+    data: MEDIA_CATEGORY_NAMES.map((name) => ({ section: MEDIA_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const platformIds = await namedRowsIn(() =>
+  prisma.platform.createManyAndReturn({
+    data: PLATFORM_NAMES.map((name) => ({ section: MEDIA_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const mediaOwned = await prisma.collection.findFirst({
+  where: { section: MEDIA_SECTION, isDefault: true },
+  select: NAME_SELECT,
+});
+
+if (!mediaOwned) throw new Error('The Media "Owned" collection is missing: run yarn db:migrate first');
+
+for (const title of MEDIA_TITLES) {
+  const created = await prisma.entry.create({
+    data: {
+      section: MEDIA_SECTION,
+      name: title.name,
+      categoryId: title.category ? idFor(mediaCategoryIds, 'media category', title.category) : null,
+      mediaDetails: {
+        create: {
+          type: title.type ?? null,
+          format: title.format ?? null,
+          platformId: title.platform ? idFor(platformIds, 'platform', title.platform) : null,
+          year: title.year ?? null,
+        },
+      },
+    },
+    select: NAME_SELECT,
+  });
+
+  if (title.isOwned) await prisma.collectionItem.create({ data: { collectionId: mediaOwned.id, entryId: created.id } });
+}
+
 // Solid-colour placeholders through the real pipeline, so dev lists have thumbnails of the right shape.
 function seedImage(hue: number): Promise<Buffer> {
   return generateImage({
@@ -468,6 +537,7 @@ logger.info(
     items: ITEMS.length,
     images: imageCount,
     statues: STATUES.length,
+    mediaTitles: MEDIA_TITLES.length,
   },
   'seeded',
 );

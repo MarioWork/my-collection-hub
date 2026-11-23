@@ -1,6 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
-import { STATUES_SECTION, type Section } from '../../lib/sections.ts';
+import { MEDIA_SECTION, STATUES_SECTION, type Section } from '../../lib/sections.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
@@ -63,6 +63,21 @@ const STATUE_SELECT = {
   name: true,
   categoryId: true,
   statueDetails: { select: { makerId: true, scaleId: true } },
+  createdAt: true,
+  updatedAt: true,
+} as const satisfies Prisma.EntrySelect;
+
+// The Media section's entries: its titles.
+const MEDIA_ENTRY_WHERE = {
+  section: MEDIA_SECTION,
+  mediaDetails: { isNot: null },
+} as const satisfies Prisma.EntryWhereInput;
+
+const MEDIA_TITLE_SELECT = {
+  id: true,
+  name: true,
+  categoryId: true,
+  mediaDetails: { select: { type: true, format: true, platformId: true, year: true } },
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
@@ -133,6 +148,36 @@ export const exportRepository = {
 
   statueItems: () =>
     prisma.collectionItem.findMany({ where: { entry: STATUE_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
+
+  platforms: (section: Section) =>
+    prisma.platform.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
+
+  // One flat row per title: the entry's columns and its details'.
+  mediaTitles: async () => {
+    const entries = await prisma.entry.findMany({
+      where: MEDIA_ENTRY_WHERE,
+      select: MEDIA_TITLE_SELECT,
+      orderBy: BY_ID,
+    });
+
+    return entries.map(({ mediaDetails, ...entry }) => ({
+      ...entry,
+      type: mediaDetails?.type ?? null,
+      format: mediaDetails?.format ?? null,
+      platformId: mediaDetails?.platformId ?? null,
+      year: mediaDetails?.year ?? null,
+    }));
+  },
+
+  mediaImages: () =>
+    prisma.entryImage.findMany({
+      where: { entry: MEDIA_ENTRY_WHERE },
+      select: IMAGE_SELECT,
+      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
+    }),
+
+  mediaItems: () =>
+    prisma.collectionItem.findMany({ where: { entry: MEDIA_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   itemTags: async () => {
     const rows = await prisma.collectionItemTag.findMany({

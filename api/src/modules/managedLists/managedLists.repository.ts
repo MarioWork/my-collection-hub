@@ -131,7 +131,51 @@ const scalesTable: ManagedListTable = {
   delete: async (id) => deletedIdOrUndefined(id, await prisma.scale.deleteMany({ where: { id } })),
 };
 
+// --- Platforms: what a Media title (a game) runs on ---------------------------------------------------------------
+
+const PLATFORM_SELECT = {
+  ...VALUE_COLUMNS,
+  _count: { select: { mediaDetails: true } },
+} as const satisfies Prisma.PlatformSelect;
+
+function toPlatformRow({
+  _count,
+  ...platform
+}: Prisma.PlatformGetPayload<{ select: typeof PLATFORM_SELECT }>): ManagedValueRow {
+  return { ...platform, entryCount: _count.mediaDetails };
+}
+
+async function findPlatform(id: number): Promise<ManagedValueRow | undefined> {
+  const platform = await prisma.platform.findUnique({ where: { id }, select: PLATFORM_SELECT });
+
+  return platform ? toPlatformRow(platform) : undefined;
+}
+
+const platformsTable: ManagedListTable = {
+  findById: findPlatform,
+
+  existsInSection: async (id, section) => (await prisma.platform.count({ where: { id, section } })) > 0,
+
+  list: async (query) => {
+    const where = listWhere(query);
+    const [rows, totalResultNumber] = await prisma.$transaction([
+      prisma.platform.findMany({ where, select: PLATFORM_SELECT, orderBy: listOrder(query), ...toSkipTake(query) }),
+      prisma.platform.count({ where }),
+    ]);
+
+    return { data: rows.map(toPlatformRow), totalResultNumber };
+  },
+
+  create: async (data) => toPlatformRow(await prisma.platform.create({ data, select: PLATFORM_SELECT })),
+
+  update: async (id, data) =>
+    reloadIfUpdated(await prisma.platform.updateMany({ where: { id }, data }), () => findPlatform(id)),
+
+  delete: async (id) => deletedIdOrUndefined(id, await prisma.platform.deleteMany({ where: { id } })),
+};
+
 export const MANAGED_LIST_TABLES: Record<ManagedList, ManagedListTable> = {
   MAKERS: makersTable,
   SCALES: scalesTable,
+  PLATFORMS: platformsTable,
 };
