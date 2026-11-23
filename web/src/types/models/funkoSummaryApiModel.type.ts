@@ -10,7 +10,6 @@ export interface FunkoSummaryApiModel {
   type: FunkoTypeUtil;
   isChase: boolean;
   exclusive: string;
-  barcode: string | null;
   category: NamedApiModel;
   // The series it belongs to; every funko has one.
   series: NamedApiModel;

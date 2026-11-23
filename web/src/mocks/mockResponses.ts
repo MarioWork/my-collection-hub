@@ -82,7 +82,6 @@ export function toFunkoSummary(row: MockFunkoRow): FunkoSummaryApiModel {
     type: row.type,
     isChase: row.isChase,
     exclusive: row.exclusive,
-    barcode: row.barcode,
     category: named(mockStore.categories.find((category) => category.id === row.categoryId)),
     series: named(mockStore.series.find((series) => series.id === row.seriesId)),
     primaryImage: toPrimaryImage(primary),

@@ -18,7 +18,7 @@ export default async function globalSetup() {
   const routesToWarm = [
     BASE_ROUTES_PATHS.HOME,
     FUNKO_ROUTES_PATHS.BASE,
-    ADD_ROUTES_PATHS.MANUAL,
+    ADD_ROUTES_PATHS.BASE,
     COLLECTION_ROUTES_PATHS.detail(SEED_COLLECTION_ID),
   ];
 

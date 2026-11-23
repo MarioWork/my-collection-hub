@@ -4,9 +4,6 @@ import { FunkoTypeUtil } from '@app-types/utility';
 const FUNKO_NAME_MAX_LENGTH = 150;
 const FUNKO_NUMBER_MAX_LENGTH = 20;
 const FUNKO_EXCLUSIVE_MAX_LENGTH = 100;
-const BARCODE_MIN_LENGTH = 8;
-const BARCODE_MAX_LENGTH = 14;
-const BARCODE_PATTERN = /^\d+$/;
 // As the API caps it.
 const CHASE_LABEL = 'Chase';
 const EXCLUSIVE_LABEL = 'Exclusive';
@@ -50,18 +47,6 @@ export const funkoExclusiveSchema = string()
   .max(FUNKO_EXCLUSIVE_MAX_LENGTH, `Exclusive must be at most ${FUNKO_EXCLUSIVE_MAX_LENGTH} characters`)
   .defined()
   .default('');
-
-// Empty means "no barcode"; the form turns '' into null before it reaches the service.
-export const funkoBarcodeSchema = string()
-  .trim()
-  .matches(BARCODE_PATTERN, { message: 'Only digits', excludeEmptyString: true })
-  .test('barcode-length', `Between ${BARCODE_MIN_LENGTH} and ${BARCODE_MAX_LENGTH} digits`, (value) => {
-    if (!value) return true;
-
-    return value.length >= BARCODE_MIN_LENGTH && value.length <= BARCODE_MAX_LENGTH;
-  })
-  .nullable()
-  .notRequired();
 
 // What a one-line funko label reads: the number and name, plus what sets a chase or an exclusive apart.
 type LabelledFunko = { number: string; name: string; isChase: boolean; exclusive: string };

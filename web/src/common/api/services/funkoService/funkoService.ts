@@ -12,7 +12,6 @@ import {
 import type { CreateFunko, DeleteFunkoOptions, UpdateFunko } from './funkoService.type';
 
 const BASE_FUNKOS_URL = '/funkos';
-const BY_BARCODE_SEGMENT = 'by-barcode';
 export const FORCE_PARAM = 'force';
 
 export default {
@@ -38,12 +37,6 @@ export default {
 
   getFunko: async (id: FunkoId): Promise<FunkoDetailApiModel> => {
     const response = await axios.get<FunkoDetailApiModel>(`${BASE_FUNKOS_URL}/${id}`);
-
-    return response.data;
-  },
-
-  getFunkoByBarcode: async (barcode: string): Promise<FunkoApiModel> => {
-    const response = await axios.get<FunkoApiModel>(`${BASE_FUNKOS_URL}/${BY_BARCODE_SEGMENT}/${barcode}`);
 
     return response.data;
   },
@@ -77,7 +70,6 @@ export const FunkoApiSearchFields = {
   QUERY: 'q',
   NAME: 'name',
   NUMBER: 'number',
-  BARCODE: 'barcode',
   EXCLUSIVE: 'exclusive',
   TYPE: 'type',
   IS_CHASE: 'isChase',

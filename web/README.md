@@ -1,6 +1,6 @@
 # MyCollectionHub — web
 
-The React app: browse the catalog, open a funko with its photos, scan a box with the phone camera to add it, keep
+The React app: browse the catalog, open a funko with its photos, add one with a plain form, keep
 collections (Owned, Wishlist, ...) and tag items with the box they live in. Phone-first, with a proper desktop
 layout (sidebar, wide grid, tables, ⌘K search).
 
@@ -13,7 +13,6 @@ layout (sidebar, wide grid, tables, ⌘K search).
 | Routing  | React Router 8, data mode (loaders and actions)                                 |
 | Data     | axios, one Fastify API (`../api`)                                               |
 | Forms    | react-hook-form + yup (`useFormCompat` under the compiler)                      |
-| Scanner  | `barcode-detector` ponyfill (zxing-wasm, self-hosted from `public/wasm/`)       |
 | Tables   | TanStack Table 9                                                                |
 | Mocks    | MSW 3 (`msw/vite` plugin, `@msw/playwright` for E2E), in-memory store with seed |
 | Tests    | Vitest 5 + Testing Library, Playwright for E2E                                  |
@@ -52,8 +51,8 @@ Node version: see `.node-version` (fnm reads it).
 
 | Script               | Does                                                                 |
 | -------------------- | -------------------------------------------------------------------- |
-| `yarn dev`           | Starts the dev server (copies the scanner's `.wasm` first)           |
-| `yarn build`         | Copies the `.wasm`, type-checks, builds, checks `dist/` (see below)  |
+| `yarn dev`           | Starts the dev server                                                |
+| `yarn build`         | Type-checks, builds, checks `dist/` (see below)                      |
 | `yarn build:demo`    | The public demo: mock data in the browser, a demo banner, `404.html` |
 | `yarn dev:big`       | Mock mode with 300 extra generated funkos, to try long lists         |
 | `yarn dev:mocks`     | Mock mode, signed in (`dev:signed-out`, `dev:setup`: see above)      |
@@ -65,7 +64,6 @@ Node version: see `.node-version` (fnm reads it).
 | `yarn test:coverage` | Runs them with a coverage report                                     |
 | `yarn test-e2e`      | Type-checks `e2e/`, then runs Playwright against the mocked app      |
 | `yarn icons`         | Regenerates the PWA icons in `public/icons/` from the SVG            |
-| `yarn wasm:copy`     | Copies zxing-wasm from `node_modules` to `public/wasm/` (gitignored) |
 
 ## Environment
 
@@ -104,8 +102,8 @@ src/
     models/               API models (`*ApiModel`)
     utility/              shared types and value sets (`*Util`)
 e2e/                      Playwright config, fixtures, page objects, tests
-public/                   manifest, icons, the scanner's wasm (copied at dev/build time)
-scripts/                  icon generation, wasm copy
+public/                   manifest, icons
+scripts/                  icon generation, production bundle check
 ```
 
 Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, `@components`, `@hooks`, `@mocks`, `@test-utils`.
@@ -116,7 +114,7 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/home`                             | Your stats (the funkos in your collections), recent funkos, your collections, by category, quick actions                                                               |
 | `/funkos`, `/funkos/:id`            | The catalog: grid or table, search + filters + sort, detail with gallery                                                                                               |
-| `/add`, `/add/manual`               | Scan-first add page: images, details, a card per collection (own copy)                                                                                                 |
+| `/add`                              | Add page: images, details, a card per collection (own copy)                                                                                                            |
 | `/collections`, `/collections/:id`  | Your lists and their items (table on desktop, cards on phones)                                                                                                         |
 | `/items`                            | Every item across collections (filter by tag to find a box); its grid cards show the collection as a tag on the photo, then number + name, series, chase and exclusive |
 | `/search`                           | The phone's search tab; on desktop press ⌘K / Ctrl+K anywhere                                                                                                          |
@@ -139,8 +137,8 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 5. **Routed dialogs and sheets** (edit funko, add/edit item, add/edit collection) are child routes with their own
    loader and action; closing navigates back.
 
-Every funko has a series (issue #40), like its category; the barcode stays optional. The Add, scan-first and Edit
-forms require it (`funkoSeriesIdSchema`, the message under the Series field through `aria-describedby` and
+Every funko has a series (issue #40), like its category. The Add and Edit forms
+require it (`funkoSeriesIdSchema`, the message under the Series field through `aria-describedby` and
 `aria-invalid`), the actions refuse a payload without one, and the mock handlers answer 400 like the API. A category
 or series with funkos cannot be deleted: the button is disabled with the reason, and if one slips
 through anyway, the API and mocks answer 409 in words ("Funkos still use this category. Move them to another
@@ -182,18 +180,8 @@ HttpOnly cookie the app never sees.
 - **E2E.** `auth.e2e.test.ts` runs the real ceremonies against Chrome's virtual authenticator (the
   `virtualAuthenticator` fixture): first run, sign out, sign back in.
 
-## Scanner and photos
+## Photos
 
-- The scanner uses the `barcode-detector` ponyfill everywhere (Safari's native API is unreliable), reading a centred
-  crop of the camera frame a few times a second; two agreeing frames count. UPC-A (12 digits) is normalised to
-  EAN-13 (a leading zero) on both the app and the API, so a scan matches a typed code.
-- The reader is zxing-wasm's `zxing_reader.wasm`, served from the app's own origin at `wasm/` (no CDN on a LAN).
-  `scripts/copyWasm.ts` copies it from `node_modules` into `public/wasm/` (git-ignored) as the first step of
-  `yarn dev` and `yarn build`, written into those scripts because Yarn 4 never runs `pre*` hooks; `yarn test-e2e`
-  gets it through `yarn dev`. `scripts/checkProductionBundle.ts` fails the build when `dist/wasm/` lacks it, so the
-  Docker image and the demo build always ship it.
-- The camera needs a secure context: `localhost` in dev, HTTPS through Caddy in production (see the root README
-  for trusting the certificate). Without it the scanner shows a manual-entry form only.
 - Photos are resized on the device to a 2000 px long edge before upload; the API makes the three WebP sizes.
 
 ## Deployment

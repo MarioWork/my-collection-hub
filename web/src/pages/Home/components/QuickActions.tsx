@@ -1,14 +1,14 @@
-import { ScanBarcode } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { ADD_ROUTES_PATHS } from '@application/routes/routesUtils';
 import LinkButton from '@components/LinkButton';
 
-// The thing done most: scan a box. Typing one in starts from the Funkos page (or the Add tab on phones).
+// The thing done most: add a funko.
 function QuickActions() {
   return (
     <section aria-label="Quick actions" className="flex flex-wrap gap-2">
       <LinkButton to={ADD_ROUTES_PATHS.BASE}>
-        <ScanBarcode data-icon="inline-start" aria-hidden="true" />
-        Scan
+        <Package data-icon="inline-start" aria-hidden="true" />
+        Add funko
       </LinkButton>
     </section>
   );

@@ -1,6 +1,5 @@
 import { object, type InferType } from 'yup';
 import {
-  funkoBarcodeSchema,
   funkoCategoryIdSchema,
   funkoSeriesIdSchema,
   funkoExclusiveSchema,
@@ -18,7 +17,6 @@ export const CreateFunkoSchema = object({
   seriesId: funkoSeriesIdSchema,
   isChase: funkoIsChaseSchema,
   exclusive: funkoExclusiveSchema,
-  barcode: funkoBarcodeSchema,
 });
 
 export const UpdateFunkoSchema = CreateFunkoSchema.partial();

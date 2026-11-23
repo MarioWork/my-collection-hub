@@ -3,7 +3,7 @@ import SettingsSection from './SettingsSection';
 
 const isSecure = typeof window !== 'undefined' && window.isSecureContext;
 
-// Version, and the one thing people get stuck on: the camera needs HTTPS, which means trusting the home CA once.
+// Version, and the one thing people get stuck on: passkeys and install need HTTPS, which means trusting the home CA once.
 function AboutSection() {
   return (
     <SettingsSection title="About">
@@ -13,7 +13,7 @@ function AboutSection() {
         <dt className="text-muted-foreground">Version</dt>
         <dd className="tabular-nums">{__APP_VERSION__}</dd>
         <dt className="text-muted-foreground">Connection</dt>
-        <dd>{isSecure ? 'Secure (camera and install available)' : 'Not secure: the camera scanner is off'}</dd>
+        <dd>{isSecure ? 'Secure (passkeys and install available)' : 'Not secure: passkeys and install are off'}</dd>
       </dl>
       {isSecure ? null : (
         <p className="text-sm text-muted-foreground">

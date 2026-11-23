@@ -3,7 +3,7 @@ import { releasePreviews, toPendingPhotos, type PendingPhoto } from '@utils/pend
 import { withViewTransition } from '@utils/viewTransitionUtils';
 
 // The photos picked for a funko that does not exist yet. They are sent with the form; the previews are given back
-// when the form goes away (saved, or left), so a long scanning session does not keep every photo in memory.
+// when the form goes away (saved, or left), so a long adding session does not keep every photo in memory.
 export function usePendingPhotos() {
   const [photos, setPhotos] = useState<PendingPhoto[]>([]);
   const latestPhotos = useRef<PendingPhoto[]>([]);

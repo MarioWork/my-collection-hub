@@ -4,7 +4,7 @@ import AppLogo from '@components/AppLogo';
 import { BASE_ROUTES_PATHS } from '@application/routes/routesUtils';
 import MobileMenu from './MobileMenu';
 
-// Phones only: the ☰ menu and the logo, nothing else (scan is the round Add button). On desktop the sidebar's own
+// Phones only: the ☰ menu and the logo, nothing else (adding is the round Add button). On desktop the sidebar's own
 // edge collapses it (SidebarEdgeToggle), so there is no top bar.
 function TopBar() {
   return (
