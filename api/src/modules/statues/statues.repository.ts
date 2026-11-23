@@ -7,13 +7,9 @@ import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { STATUES_SECTION } from '../../lib/sections.ts';
 import type { CreateStatue, ListStatuesQuery, UpdateStatue } from './statues.schema.ts';
+import { STATUE_ENTRY_WHERE } from './statues.type.ts';
 
 const NAMED_SELECT = { select: { id: true, name: true } } as const;
-
-const STATUE_ENTRY_WHERE = {
-  section: STATUES_SECTION,
-  statueDetails: { isNot: null },
-} as const satisfies Prisma.EntryWhereInput;
 
 const STATUE_SELECT = {
   id: true,

@@ -1,7 +1,13 @@
 // The Media section's seed rows. Mirrors the titles in api/prisma/seed.ts, in the same order.
-import { SectionUtil, type MediaFormatUtil, type MediaTypeUtil } from '@app-types/utility';
+import { MediaFormatUtil, MediaTypeUtil, SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
-import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockMediaTitleRow } from './mockStore.type';
+import type {
+  MockCategoryRow,
+  MockItemRow,
+  MockManagedValueRow,
+  MockMediaTitleRow,
+  MockNamedRow,
+} from './mockStore.type';
 import { mockDate } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Sci-fi', 'Adventure'];
@@ -18,16 +24,31 @@ type SeedMediaTitle = {
 };
 
 const SEED_TITLES: SeedMediaTitle[] = [
-  { name: 'Alien', category: 'Sci-fi', type: 'MOVIE', format: 'UHD_4K', platform: null, year: 1979, isOwned: true },
+  {
+    name: 'Alien',
+    category: 'Sci-fi',
+    type: MediaTypeUtil.MOVIE,
+    format: MediaFormatUtil.UHD_4K,
+    platform: null,
+    year: 1979,
+    isOwned: true,
+  },
   {
     name: 'The Legend of Zelda: Tears of the Kingdom',
     category: 'Adventure',
-    type: 'GAME',
-    format: 'CARTRIDGE',
+    type: MediaTypeUtil.GAME,
+    format: MediaFormatUtil.CARTRIDGE,
     platform: 'Switch',
     year: 2023,
   },
-  { name: 'Abbey Road', category: null, type: 'MUSIC', format: 'VINYL', platform: null, year: 1969 },
+  {
+    name: 'Abbey Road',
+    category: null,
+    type: MediaTypeUtil.MUSIC,
+    format: MediaFormatUtil.VINYL,
+    platform: null,
+    year: 1969,
+  },
 ];
 
 // Where the titles' rows start, after the other tables' own rows.
@@ -57,7 +78,7 @@ function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
   }));
 }
 
-function idOf(rows: { id: number; name: string }[], name: string | null): number | null {
+function idOf(rows: MockNamedRow[], name: string | null): number | null {
   return rows.find((row) => row.name === name)?.id ?? null;
 }
 

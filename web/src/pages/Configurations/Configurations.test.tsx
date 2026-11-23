@@ -312,7 +312,9 @@ describe('the Media section', () => {
     const alien = mockStore.mediaTitles.find((title) => title.name === 'Alien');
 
     // Another tab gives a title this platform while the page still shows it unused.
-    if (alien && playStation) alien.platformId = playStation.id;
+    if (!alien || !playStation) throw new Error('The seed’s Alien or PlayStation 5 is missing');
+
+    alien.platformId = playStation.id;
 
     await userEvent.click(within(platforms).getByRole('button', { name: 'Delete PlayStation 5' }));
     await userEvent.click(

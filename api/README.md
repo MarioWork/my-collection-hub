@@ -293,8 +293,9 @@ writes, and what it gets for free:
    own word conditions and filters, create/update writing the entry and its details), `<section>.service.ts`
    (reference checks, `getEntryExtras` for photo + collections, `deleteEntry` for the delete), `<section>.route.ts`
    and `<section>.route.test.ts` (the happy paths, every 400, 404 and the 409 delete); `app.ts` mounts the route at
-   `/<section>`. Its `<SECTION>_SECTION` constant goes in `lib/sections.ts`, and its entry and list-value factories in
-   `testFixtures.ts`.
+   `/<section>`. Its `<SECTION>_SECTION` constant goes in `lib/sections.ts`; its `<SECTION>_ENTRY_WHERE` (which
+   entries are its own: the section, with a details row) in `<section>.type.ts`, for its repository and the export;
+   its entry and list-value factories in `testFixtures.ts`.
 4. **For free**: photos (`/entries/:id/images`), items in the section's collections (`entryId`), `GET /items?section=`,
    `GET /stats?section=`, the global search (`GET /suggest` returns its entries as `entries`), categories, collections
    and tags per section, recent adds (its list sorted by `CREATION_DATE`).
