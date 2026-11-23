@@ -38,10 +38,6 @@ _Avoid_: Rare, limited
 The store or event a funko was sold through only, such as "SDCC 2024" or "Hot Topic". None means a regular release.
 _Avoid_: Sticker, retailer
 
-**Barcode**:
-The code printed on the box, always in its 13-digit form. Many funkos have none.
-_Avoid_: UPC, EAN, SKU
-
 **Catalogue**:
 Every funko in the app.
 _Avoid_: Database, library, collection

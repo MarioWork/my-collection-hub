@@ -14,8 +14,8 @@ The global React/Node conventions apply; this file holds only what is specific t
 - `compose.yaml` — the deployment: Caddy (`web/`) on 80/443 with a local CA, proxying `/api` and `/uploads` to the
   api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
   `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
-- UI decisions to keep: image-first grid, scan-first add, filters as a drawer, toast + Undo for undoable writes.
-  The All items grid has its own card (collection tag, ⋯ and ×N on the photo; number + name, series, chase,
+- UI decisions to keep: image-first grid, a plain form to add (no barcode scanner), filters as a drawer, toast +
+  Undo for undoable writes. The All items grid has its own card (collection tag, ⋯ and ×N on the photo; number + name, series, chase,
   exclusive under it; no price, tags or notes); a collection's grid keeps the item card with the copy's facts.
 
 ## Vocabulary
@@ -59,17 +59,14 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 - Passkeys are bound to the host name in `APP_ORIGIN` (`x-app-address` in `compose.yaml`): never an IP address, and
   changing it orphans every passkey (`yarn auth:reset` then makes new ones).
 - A funko is an entry (issue #59): a `FUNKO` row in `entries` (section, name, category) plus its `funko_details` row
-  (number, type, series, chase, exclusive, barcode), same id. Images (`entry_images`) and items point at the entry;
+  (number, type, series, chase, exclusive), same id. Images (`entry_images`) and items point at the entry;
   upload folders stay `uploads/funkos/<id>/`. The raw lists read funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`).
   Funko repositories call the entry id `funkoId`, so the `/funkos` API is unchanged. The funko identity
   (category, number, name, chase, exclusive) spans both tables, so only the service's duplicate guard checks it.
-- Every funko has a series (issue #40); the barcode stays optional (and unique). `funko_details.series_id` is NOT
-  NULL with `ON DELETE RESTRICT`: `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 in words while any
-  funko uses it (caught by SQLSTATE with `isRestrictViolation()`; the mock handlers say the same). No made-up
-  "Unknown" series. Create and update never leave a funko without one; the web forms, yup schemas and mock handlers
-  refuse it too.
-- Barcodes are stored and looked up in the 13-digit EAN form: a 12-digit UPC-A gets a leading zero on both sides
-  (`api/src/lib/barcode.ts`, `web/src/common/utils/barcodeUtils.ts`). Keep them in step.
+- Every funko has a series (issue #40). `funko_details.series_id` is NOT NULL with `ON DELETE RESTRICT`:
+  `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 in words while any funko uses it (caught by
+  SQLSTATE with `isRestrictViolation()`; the mock handlers say the same). No made-up "Unknown" series. Create and
+  update never leave a funko without one; the web forms, yup schemas and mock handlers refuse it too.
 
 ## Git workflow
 
@@ -109,9 +106,8 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
 ## Gotchas
 
 - Yarn 4.18 has a package age gate: the newest point releases are refused ("quarantined"). Pick an older range.
-- Yarn 4 never runs `pre*` / `post*` script hooks: write the step into the script itself. The web's `dev` and
-  `build` start with `yarn wasm:copy` (the scanner's wasm into `public/wasm/`), and `build` ends with
-  `scripts/checkProductionBundle.ts` (fails if `dist/` lacks the wasm or holds dev-only code).
+- Yarn 4 never runs `pre*` / `post*` script hooks: write the step into the script itself. The web's `build` ends with
+  `scripts/checkProductionBundle.ts` (fails if `dist/` holds dev-only code).
 - No `.then()` chains, no `process.env` outside `config/env.ts` (the test exceptions are commented in
   `src/setupTests.ts` and `src/testGlobalSetup.ts`), no cross-module `.repository.ts` imports: go through the
   other module's service.
@@ -158,9 +154,8 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `signedInUserMiddleware` (`src/application/routes/`) asks `/auth/status` once, keeps it until sign-out, a 401 or a
   password save, and puts it in the router `context`. Loaders and actions read `context.get(signedInUserContext)`;
   components use `useSignedInUser`. Never call `getStatus()` again.
-- Two reads call a service outside a loader, on purpose (kept 2026-10-23): the scanner's barcode lookup in
-  `pages/Add/hooks/useAddFlow.ts` (reads `error.response` to tell "not found" from a failure) and the type-ahead in
-  `common/hookUtils/useSuggestions.ts` (an effect, debounced). Do not add a third without asking.
+- One read calls a service outside a loader, on purpose (kept 2026-10-23): the type-ahead in
+  `common/hookUtils/useSuggestions.ts` (an effect, debounced). Do not add another without asking.
   Forms use `useFormCompat` (`'use no memo'`) with `<Field>` + `<Controller>` + `yupResolver`.
 - List state (q, filters, sort, page) lives in the URL through `useListParams` / `useItemListParams`; the loader
   reads it and the mocks filter, sort and page the same way.
