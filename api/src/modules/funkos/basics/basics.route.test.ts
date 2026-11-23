@@ -283,6 +283,16 @@ describe('GET /funkos', () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
+
+  it('lists only the funko when an entry of another section has the same name', async () => {
+    const funko = await createFunko({ name: 'Dune' });
+    await createOtherSectionEntry('Dune');
+
+    const response = await api.inject({ method: 'GET', url: `${URL}?q=Dune` });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json<ListBody>().data.map((row) => row.id)).toEqual([funko.id]);
+  });
 });
 
 describe('GET /funkos/by-barcode/:barcode', () => {
@@ -349,6 +359,14 @@ describe('GET /funkos/:funkoId', () => {
 
   it('returns 404 when it does not exist', async () => {
     const response = await api.inject({ method: 'GET', url: `${URL}/${MISSING_ID}` });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  it('returns 404 when the id is an entry of another section', async () => {
+    const book = await createOtherSectionEntry();
+
+    const response = await api.inject({ method: 'GET', url: `${URL}/${book.id}` });
 
     expect(response.statusCode).toBe(404);
   });
@@ -522,26 +540,6 @@ describe('PATCH /funkos/:funkoId', () => {
 
   it('returns 404 when it does not exist', async () => {
     const response = await api.inject({ method: 'PATCH', url: `${URL}/${MISSING_ID}`, payload: { name: 'x' } });
-
-    expect(response.statusCode).toBe(404);
-  });
-});
-
-describe('funkos among the entries of other sections', () => {
-  it('lists only the funko when an entry of another section has the same name', async () => {
-    const funko = await createFunko({ name: 'Dune' });
-    await createOtherSectionEntry('Dune');
-
-    const response = await api.inject({ method: 'GET', url: `${URL}?q=Dune` });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.json<ListBody>().data.map((row) => row.id)).toEqual([funko.id]);
-  });
-
-  it('answers 404 when the id is an entry of another section', async () => {
-    const book = await createOtherSectionEntry();
-
-    const response = await api.inject({ method: 'GET', url: `${URL}/${book.id}` });
 
     expect(response.statusCode).toBe(404);
   });

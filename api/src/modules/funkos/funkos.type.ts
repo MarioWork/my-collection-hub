@@ -2,10 +2,17 @@
 // suggest) as a zod schema for their response contracts, and its types. Everything else stays in
 // the jobs' own schemas.
 import { z } from 'zod';
+import type { Prisma } from '../../generated/prisma/client.ts';
 import type { FunkoResponseSchema } from './basics/basics.schema.ts';
 
 // The section a funko's entry belongs to (the `Section` enum in prisma/schema.prisma).
 export const FUNKO_SECTION = 'FUNKO';
+
+// Which entries are funkos: the Funko section's, each with its details row (always there for a funko).
+export const FUNKO_ENTRY_WHERE = {
+  section: FUNKO_SECTION,
+  funkoDetails: { isNot: null },
+} as const satisfies Prisma.EntryWhereInput;
 
 // Matches the `FunkoType` enum in prisma/schema.prisma; the repositories fail to compile if the two drift apart.
 export const FUNKO_TYPES = [

@@ -1,6 +1,6 @@
 import type { Prisma } from '../../../generated/prisma/client.ts';
 import { ID_SELECT, prisma } from '../../../lib/prisma.ts';
-import { FUNKO_ENTRY_WHERE } from '../funkos.repository.ts';
+import { FUNKO_ENTRY_WHERE } from '../funkos.type.ts';
 
 const IMAGE_SELECT = {
   id: true,

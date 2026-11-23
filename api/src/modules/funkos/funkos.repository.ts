@@ -2,13 +2,7 @@
 // (`entries`) with its `funko_details` row; inside this module its entry id is called the funko id.
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
-import { FUNKO_SECTION, type FunkoRow } from './funkos.type.ts';
-
-// Only the Funko section's entries, and only those with their details row (always, for a funko).
-export const FUNKO_ENTRY_WHERE = {
-  section: FUNKO_SECTION,
-  funkoDetails: { isNot: null },
-} as const satisfies Prisma.EntryWhereInput;
+import { FUNKO_ENTRY_WHERE, type FunkoRow } from './funkos.type.ts';
 
 export const FUNKO_SELECT = {
   id: true,
