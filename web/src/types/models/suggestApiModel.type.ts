@@ -1,10 +1,10 @@
 import type { FunkoSummaryApiModel } from './funkoSummaryApiModel.type';
-import type { NamedApiModel } from './namedApiModel.type';
+import type { SectionNamedApiModel } from './sectionNamedApiModel.type';
 
 export interface SuggestApiModel {
   funkos: FunkoSummaryApiModel[];
-  categories: NamedApiModel[];
-  series: NamedApiModel[];
-  collections: NamedApiModel[];
-  tags: NamedApiModel[];
+  categories: SectionNamedApiModel[];
+  series: SectionNamedApiModel[];
+  collections: SectionNamedApiModel[];
+  tags: SectionNamedApiModel[];
 }

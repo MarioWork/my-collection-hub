@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useFetcher } from 'react-router';
 import type { CollectionId, CollectionItemApiModel } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { useActionToast } from '@hooks/useActionToast';
 import type { CreateCollectionItem } from '@services/collectionItemService/collectionItemService.type';
 import { createFormData } from '@utils/formDataUtils';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type PendingKind = 'move' | 'remove' | 'restore';
 
@@ -34,6 +34,8 @@ function toSnapshot(item: CollectionItemApiModel): CreateCollectionItem {
 // Move and remove for the items of a list, owned by the list itself: a row that is removed unmounts before its
 // own fetcher settles, so the toast (and its Undo) must live one level up, in something that stays on screen.
 export function useItemActions() {
+  const sectionPaths = useSectionPaths();
+
   const fetcher = useFetcher<JSONResponseUtil>();
   const [pending, setPending] = useState<Pending | null>(null);
   const busyItemId = fetcher.state === 'idle' ? undefined : pending?.item.id;
@@ -42,7 +44,7 @@ export function useItemActions() {
     setPending({ kind: 'restore', item });
     void fetcher.submit(createFormData({ item: toSnapshot(item) }), {
       method: HttpVerbsUtil.POST,
-      action: COLLECTION_ROUTES_PATHS.restoreItem(String(item.collection.id)),
+      action: sectionPaths.collections.restoreItem(String(item.collection.id)),
     });
   };
 
@@ -50,7 +52,7 @@ export function useItemActions() {
     setPending({ kind: 'move', item });
     void fetcher.submit(createFormData({ toCollectionId }), {
       method: HttpVerbsUtil.POST,
-      action: COLLECTION_ROUTES_PATHS.moveItem(String(item.collection.id), String(item.id)),
+      action: sectionPaths.collections.moveItem(String(item.collection.id), String(item.id)),
     });
   };
 
@@ -58,7 +60,7 @@ export function useItemActions() {
     setPending({ kind: 'remove', item });
     void fetcher.submit(null, {
       method: HttpVerbsUtil.DELETE,
-      action: COLLECTION_ROUTES_PATHS.deleteItem(String(item.collection.id), String(item.id)),
+      action: sectionPaths.collections.deleteItem(String(item.collection.id), String(item.id)),
     });
   };
 

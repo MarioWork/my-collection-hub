@@ -111,11 +111,23 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 ## Pages
 
 The app is split into sections (`docs/adr/0004-fixed-sections.md`). Only Funko is built; the other four are not shown
-anywhere yet. A section's pages sit under its segment (`/funko/...`); the section route's middleware
-(`application/routes/sectionMiddleware.ts`) puts the section in the router context, and every loader and action below
-it passes `context.get(sectionContext)` to the API by name. The old addresses (`/funkos/...`, `/collections/...`,
-`/items`, `/add`, `/tags/...`, `/categories`, `/series`) redirect to their Funko pages, query kept
-(`featureRoutes/legacyRoutes.tsx`).
+anywhere yet. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of live sections: the routes, the
+navigation, the Home cards, the global search and the recent adds are all built from it.
+
+- **Paths.** `sectionRoutesPaths(section)` (`application/routes/routesUtils.ts`) builds every path of a section from its
+  segment (`/funko/...`). Pages any section can show (collections, items, tags, Configurations) link with
+  `useSectionPaths()`; code that only means Funko uses `FUNKO_SECTION_PATHS`.
+- **Routes.** `sectionRoutes(section)` (`featureRoutes/sectionRoutes.tsx`) mounts the section's own pages
+  (`SECTION_OWN_ROUTES`) plus the shared ones. Its middleware puts the section in the router context, and every loader
+  and action below passes `context.get(sectionContext)` to the API by name; its handle gives components `useSection()`.
+- **Configurations.** One page and one pair of actions for every managed list, keyed by `:listKind`
+  (`ManagedListUtil`). A section's lists are `SECTION_MANAGED_LISTS`; each list's API calls are in
+  `common/api/managedLists.ts` and its copy in `pages/Configurations/configurationsUtils.ts`.
+- **Making a section live:** add it to `LIVE_SECTIONS`, give it `SECTION_OWN_ROUTES`, `SECTION_MANAGED_LISTS`, a
+  reader in `SECTION_RECENT_ADDS` and a card in `RECENT_ADD_CARDS` (`pages/Home`). The compiler asks for each.
+
+The old addresses (`/funkos/...`, `/collections/...`, `/items`, `/add`, `/tags/...`, `/categories`, `/series`)
+redirect to their Funko pages, query kept (`featureRoutes/legacyRoutes.tsx`).
 
 | Path                                           | What                                                                                                                                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -126,7 +138,7 @@ it passes `context.get(sectionContext)` to the API by name. The old addresses (`
 | `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                          |
 | `/funko/items`                                 | Every item across collections (filter by tag to find a box); its grid cards show the collection as a tag on the photo, then number + name, series, chase and exclusive  |
 | `/funko/tags`                                  | The section's tags (storage boxes)                                                                                                                                      |
-| `/funko/configurations`                        | The section's managed lists: categories and series, each with New, rename, delete (refused while in use) and Export                                                     |
+| `/funko/configurations`                        | The section's managed lists (`/funko/configurations/:listKind`): categories and series, each with New, rename, delete (refused while in use) and Export                 |
 | `/search`                                      | Every section at once; the phone's search tab; on desktop press ⌘K / Ctrl+K anywhere                                                                                    |
 | `/settings`                                    | Theme, default collection, "Adding to" defaults, exports                                                                                                                |
 | `/images`                                      | Every stored image, loose files included, and when it was uploaded                                                                                                      |

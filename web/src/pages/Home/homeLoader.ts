@@ -1,27 +1,20 @@
-import { DEFAULT_FIRST_PAGE, SortingDirectionUtil } from '@app-types/utility';
-import funkoService, { FunkoApiSortingFields } from '@services/funkoService/funkoService';
 import statsService from '@services/statsService/statsService';
-import { RECENT_FUNKOS_PAGE_SIZE } from '@utils/funkoUtils';
-import { LIVE_SECTIONS } from '@utils/sectionUtils';
+import { LIVE_SECTIONS, type LiveSection } from '@utils/sectionUtils';
+import { newestRecentAdds, SECTION_RECENT_ADDS } from './homeUtils';
 import type { SectionTotals } from './types';
 
-async function sectionTotalsOf(section: SectionTotals['section']): Promise<SectionTotals> {
+async function sectionTotalsOf(section: LiveSection): Promise<SectionTotals> {
   const stats = await statsService.getStats(section);
 
   return { section, stats };
 }
 
-// Every live section's totals (one request each, asked for by name) and the newest entries. Funko is the only
-// section with entries so far, so its newest funkos are the recent adds.
+// Every live section's totals and newest entries, each asked for by section, the recent adds merged newest first.
 export async function loader() {
-  const [sectionTotals, recentResponse] = await Promise.all([
+  const [sectionTotals, recentPerSection] = await Promise.all([
     Promise.all(LIVE_SECTIONS.map(sectionTotalsOf)),
-    funkoService.getFunkos({
-      pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_FUNKOS_PAGE_SIZE },
-      sortingField: FunkoApiSortingFields.CREATION_DATE,
-      direction: SortingDirectionUtil.DESC,
-    }),
+    Promise.all(LIVE_SECTIONS.map((section) => SECTION_RECENT_ADDS[section]())),
   ]);
 
-  return { sectionTotals, recentFunkos: recentResponse.data };
+  return { sectionTotals, recentAdds: newestRecentAdds(recentPerSection) };
 }

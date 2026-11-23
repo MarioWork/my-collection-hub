@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import type { CollectionApiModel } from '@app-types/models';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { Badge } from '@components/ui/badge';
 import { TableCell, TableRow } from '@components/ui/table';
 import { formatCents } from '@utils/moneyUtils';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
   collection: CollectionApiModel;
@@ -12,12 +12,14 @@ type Props = {
 
 // One collection in the list layout: the name links the whole row, the ⋯ menu sits above that link.
 function CollectionTableRow({ collection, menu }: Props) {
+  const sectionPaths = useSectionPaths();
+
   return (
     <TableRow className="relative">
       <TableCell className="font-medium">
         <Link
           viewTransition
-          to={COLLECTION_ROUTES_PATHS.detail(String(collection.id))}
+          to={sectionPaths.collections.detail(String(collection.id))}
           className="rounded-sm outline-none after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-ring"
         >
           {collection.name}

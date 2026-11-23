@@ -18,16 +18,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { SectionUtil } from '@app-types/utility';
-import {
-  BASE_ROUTES_PATHS,
-  COLLECTION_ROUTES_PATHS,
-  FUNKO_ROUTES_PATHS,
-  IMAGE_ROUTES_PATHS,
-  ITEM_ROUTES_PATHS,
-  SECTION_ROUTES_PATHS,
-  TAG_ROUTES_PATHS,
-} from '@application/routes/routesUtils';
-import { SECTION_LABELS } from './sectionUtils';
+import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import { LIVE_SECTIONS, SECTION_ENTRY_LABELS, SECTION_LABELS, type LiveSection } from './sectionUtils';
 
 // One icon per page, shared by the sidebar, the bottom bar and each page's title (PageHeader).
 export const PAGE_ICONS = {
@@ -64,12 +56,37 @@ export type NavigationItem = {
 
 // A section's entries in the navigation: its pages, then the lists it manages.
 export type SectionNavigation = {
-  section: SectionUtil;
+  section: LiveSection;
   label: string;
   icon: LucideIcon;
   pages: NavigationItem[];
   managePages: NavigationItem[];
 };
+
+// The same pages for every section, from its own paths: Overview (its home), its catalogue, All items and
+// Collections, then Tags and Configurations.
+function sectionNavigationOf(section: LiveSection): SectionNavigation {
+  const paths = sectionRoutesPaths(section);
+
+  return {
+    section,
+    label: SECTION_LABELS[section],
+    icon: SECTION_ICONS[section],
+    pages: [
+      { label: 'Overview', to: paths.HOME, icon: PAGE_ICONS.OVERVIEW, isExact: true },
+      { label: SECTION_ENTRY_LABELS[section], to: paths.catalogue.BASE, icon: SECTION_ICONS[section] },
+      { label: 'All items', to: paths.ITEMS, icon: PAGE_ICONS.ITEMS },
+      { label: 'Collections', to: paths.collections.BASE, icon: PAGE_ICONS.COLLECTIONS },
+    ],
+    managePages: [
+      { label: 'Tags', to: paths.tags.BASE, icon: PAGE_ICONS.TAGS },
+      { label: 'Configurations', to: paths.configurations.BASE, icon: PAGE_ICONS.CONFIGURATIONS },
+    ],
+  };
+}
+
+// Every live section and its pages: in the sidebar on desktop, in the menu on phones.
+export const SECTION_NAVIGATION: SectionNavigation[] = LIVE_SECTIONS.map(sectionNavigationOf);
 
 // The pages above every section in the sidebar.
 export const GLOBAL_ITEMS: NavigationItem[] = [
@@ -77,40 +94,20 @@ export const GLOBAL_ITEMS: NavigationItem[] = [
   { label: 'Search', to: BASE_ROUTES_PATHS.SEARCH, icon: PAGE_ICONS.SEARCH },
 ];
 
-// The four tabs of the phone's bottom bar. "Add" is an action, so it is a button, never a tab.
+const [FIRST_SECTION_PATHS] = LIVE_SECTIONS.map(sectionRoutesPaths);
+const [FIRST_SECTION] = LIVE_SECTIONS;
+
+// The four tabs of the phone's bottom bar: Home, the first section's catalogue and collections, Search. Every
+// section is in the phone's menu. "Add" is an action, so it is a button, never a tab.
 export const BOTTOM_NAV_ITEMS: NavigationItem[] = [
   { label: 'Home', to: BASE_ROUTES_PATHS.HOME, icon: PAGE_ICONS.HOME },
-  { label: 'Funkos', to: FUNKO_ROUTES_PATHS.BASE, icon: PAGE_ICONS.FUNKOS },
-  { label: 'Collections', to: COLLECTION_ROUTES_PATHS.BASE, icon: PAGE_ICONS.COLLECTIONS },
-  { label: 'Search', to: BASE_ROUTES_PATHS.SEARCH, icon: PAGE_ICONS.SEARCH },
-];
-
-// Every live section (sectionUtils LIVE_SECTIONS) and its pages: in the sidebar on desktop, in the menu on phones.
-export const SECTION_NAVIGATION: SectionNavigation[] = [
   {
-    section: SectionUtil.FUNKO,
-    label: SECTION_LABELS[SectionUtil.FUNKO],
-    icon: SECTION_ICONS[SectionUtil.FUNKO],
-    pages: [
-      {
-        label: 'Overview',
-        to: SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO),
-        icon: PAGE_ICONS.OVERVIEW,
-        isExact: true,
-      },
-      { label: 'Funkos', to: FUNKO_ROUTES_PATHS.BASE, icon: PAGE_ICONS.FUNKOS },
-      { label: 'All items', to: ITEM_ROUTES_PATHS.BASE, icon: PAGE_ICONS.ITEMS },
-      { label: 'Collections', to: COLLECTION_ROUTES_PATHS.BASE, icon: PAGE_ICONS.COLLECTIONS },
-    ],
-    managePages: [
-      { label: 'Tags', to: TAG_ROUTES_PATHS.BASE, icon: PAGE_ICONS.TAGS },
-      {
-        label: 'Configurations',
-        to: SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO),
-        icon: PAGE_ICONS.CONFIGURATIONS,
-      },
-    ],
+    label: SECTION_ENTRY_LABELS[FIRST_SECTION],
+    to: FIRST_SECTION_PATHS.catalogue.BASE,
+    icon: SECTION_ICONS[FIRST_SECTION],
   },
+  { label: 'Collections', to: FIRST_SECTION_PATHS.collections.BASE, icon: PAGE_ICONS.COLLECTIONS },
+  { label: 'Search', to: BASE_ROUTES_PATHS.SEARCH, icon: PAGE_ICONS.SEARCH },
 ];
 
 // The pages outside every section, below them: in the sidebar on desktop, in the menu on phones.

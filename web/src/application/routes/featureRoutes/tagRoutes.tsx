@@ -1,16 +1,17 @@
 import type { RouteObject } from 'react-router';
-import { TAG_ROUTES_PATHS } from '../routesUtils';
+import type { SectionRoutesPaths } from '../routesUtils';
 
-export const tagRoutes: RouteObject[] = [
-  {
-    path: TAG_ROUTES_PATHS.BASE,
-    lazy: () => import('@pages/TagList/TagList.route'),
-    children: [
-      { path: TAG_ROUTES_PATHS.ADD, lazy: () => import('@pages/TagList/components/TagAddPanel/TagAddPanel.route') },
-    ],
-  },
-  {
-    path: TAG_ROUTES_PATHS.update(),
-    lazy: { action: async () => (await import('@pages/TagList/tagListActions')).tagAction },
-  },
-];
+// A section's tags: the list with its routed New form, and each tag's rename and delete.
+export function tagRoutes({ tags }: SectionRoutesPaths): RouteObject[] {
+  return [
+    {
+      path: tags.BASE,
+      lazy: () => import('@pages/TagList/TagList.route'),
+      children: [{ path: tags.ADD, lazy: () => import('@pages/TagList/components/TagAddPanel/TagAddPanel.route') }],
+    },
+    {
+      path: tags.update(),
+      lazy: { action: async () => (await import('@pages/TagList/tagListActions')).tagAction },
+    },
+  ];
+}

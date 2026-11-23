@@ -1,5 +1,5 @@
 import { Package } from 'lucide-react';
-import { ADD_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import EmptyState from '@components/EmptyState';
 import LinkButton from '@components/LinkButton';
 import { Button } from '@components/ui/button';
@@ -36,7 +36,7 @@ function FunkoListEmpty({ isFiltered, onClearFilters }: Props) {
 
   return (
     <EmptyState pose="waiting" title={EMPTY_TITLE} description={EMPTY_DESCRIPTION}>
-      <LinkButton to={ADD_ROUTES_PATHS.BASE} aria-label="New funko">
+      <LinkButton to={FUNKO_SECTION_PATHS.ADD} aria-label="New funko">
         <Package data-icon="inline-start" aria-hidden="true" />
         New
       </LinkButton>

@@ -1,6 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { SectionUtil } from '@app-types/utility';
-import { SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 
 // A section's Configurations page: its managed lists (for Funko, categories and series), each a titled region.
 export class ConfigurationsPage {
@@ -16,7 +15,7 @@ export class ConfigurationsPage {
   }
 
   async goto() {
-    await this.page.goto(SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO));
+    await this.page.goto(FUNKO_SECTION_PATHS.configurations.BASE);
   }
 
   // The New form is a dialog on desktop and its own page on phones; either way it is the only Name field on screen.

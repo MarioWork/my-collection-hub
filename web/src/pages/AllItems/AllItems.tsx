@@ -1,15 +1,17 @@
 import { Outlet, useLoaderData } from 'react-router';
 import type { LoaderDataUtil } from '@app-types/utility';
-import { ADD_ROUTES_PATHS, COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import ItemsList from '@components/ItemsList';
 import LinkButton from '@components/LinkButton';
 import { useGoBack } from '@hooks/useGoBack';
 import type { loader } from './allItemsLoader';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 // Every item across every collection: "everything in Box 3", whatever list it is in.
 function AllItems() {
+  const sectionPaths = useSectionPaths();
+
   const data = useLoaderData<LoaderDataUtil<typeof loader>>();
-  const goBack = useGoBack(COLLECTION_ROUTES_PATHS.BASE);
+  const goBack = useGoBack(sectionPaths.collections.BASE);
 
   return (
     <div className="flex flex-col gap-4">
@@ -29,7 +31,7 @@ function AllItems() {
         hasCollectionFilter
         emptyTitle="No items yet"
         emptyDescription="Add a funko to a collection and it shows up here."
-        emptyAction={<LinkButton to={ADD_ROUTES_PATHS.BASE}>Add funko</LinkButton>}
+        emptyAction={<LinkButton to={sectionPaths.ADD}>Add funko</LinkButton>}
       />
       <Outlet />
     </div>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { Card, CardContent, CardHeader } from '@components/ui/card';
 import { CARD_HOVER_CLASS } from '@utils/cardUtils';
 import { formatCents } from '@utils/moneyUtils';
@@ -41,7 +41,7 @@ function SectionCard({ sectionTotals: { section, stats } }: Props) {
           <Icon className="size-5 text-primary" aria-hidden="true" />
           <Link
             viewTransition
-            to={SECTION_ROUTES_PATHS.home(section)}
+            to={sectionRoutesPaths(section).HOME}
             className="outline-none after:absolute after:inset-0 after:rounded-xl"
           >
             {label}
