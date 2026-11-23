@@ -6,7 +6,7 @@ import collectionService from '@services/collectionService/collectionService';
 import { CreateCollectionSchema, UpdateCollectionSchema } from '@services/collectionService/collectionService.type';
 import { parseFormData } from '@utils/formDataUtils';
 import { failWhenInvalid } from '@utils/actionUtils';
-import type { CollectionPayload } from './collectionFormUtils';
+import type { CollectionPayload } from './types';
 
 // The form never names a section: a new collection joins the section whose page it was made on.
 type CollectionFormData = { collection: CollectionPayload };

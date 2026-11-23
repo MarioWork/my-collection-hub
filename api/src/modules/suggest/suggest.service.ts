@@ -33,6 +33,9 @@ function toSummary(funko: FunkoResponse): FunkoSummary {
 
 type NamedSuggestions = Omit<SuggestResponse, 'funkos'>;
 
+// A category, series, collection or tag row as the other modules list it.
+type NamedRow = { id: number; name: string };
+
 // One section's matching categories, series, collections and tags, each tagged with the section.
 async function namedSuggestionsIn(section: Section, q: string): Promise<NamedSuggestions> {
   const query = { ...NAME_SORT, section, name: q };
@@ -43,7 +46,7 @@ async function namedSuggestionsIn(section: Section, q: string): Promise<NamedSug
     getTags(query),
   ]);
 
-  const tagged = (rows: { id: number; name: string }[]) => rows.map(({ id, name }) => ({ id, section, name }));
+  const tagged = (rows: NamedRow[]) => rows.map(({ id, name }) => ({ id, section, name }));
 
   return {
     categories: tagged(categoryPage.data),

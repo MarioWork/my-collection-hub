@@ -1,20 +1,15 @@
-import { DEFAULT_FIRST_PAGE, SectionUtil, SortingDirectionUtil } from '@app-types/utility';
-import funkoService, { FunkoApiSortingFields } from '@services/funkoService/funkoService';
+import { SectionUtil, type LiveSectionUtil } from '@app-types/utility';
+import { getRecentFunkos } from '@api/recentFunkos';
 import { RECENT_FUNKOS_PAGE_SIZE } from '@utils/funkoUtils';
-import type { LiveSection } from '@utils/sectionUtils';
 import type { RecentAdd } from './types';
 
 // How many recent adds the Home page shows, across every section.
 export const RECENT_ADDS_COUNT = Number(RECENT_FUNKOS_PAGE_SIZE);
 
 async function recentFunkoAdds(): Promise<RecentAdd[]> {
-  const response = await funkoService.getFunkos({
-    pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_FUNKOS_PAGE_SIZE },
-    sortingField: FunkoApiSortingFields.CREATION_DATE,
-    direction: SortingDirectionUtil.DESC,
-  });
+  const funkos = await getRecentFunkos();
 
-  return response.data.map((funko) => ({
+  return funkos.map((funko) => ({
     section: SectionUtil.FUNKO,
     id: funko.id,
     createdAt: funko.createdAt,
@@ -23,7 +18,7 @@ async function recentFunkoAdds(): Promise<RecentAdd[]> {
 }
 
 // Each live section's newest entries, from its own list endpoint. A new section adds its reader here.
-export const SECTION_RECENT_ADDS: Record<LiveSection, () => Promise<RecentAdd[]>> = {
+export const SECTION_RECENT_ADDS: Record<LiveSectionUtil, () => Promise<RecentAdd[]>> = {
   [SectionUtil.FUNKO]: recentFunkoAdds,
 };
 

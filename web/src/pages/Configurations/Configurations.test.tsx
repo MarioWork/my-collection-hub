@@ -5,6 +5,14 @@ import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRout
 import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
 
+// What the handler sees of a request, and the part of a create body the test reads.
+type HandlerArgs = { request: Request };
+type SectionBody = { section?: unknown };
+
+afterEach(() => {
+  server.events.removeAllListeners();
+});
+
 const renderPage = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.configurations.BASE] });
 
 it('holds the Funko categories and series, each in its own titled list', async () => {
@@ -21,7 +29,7 @@ it('holds the Funko categories and series, each in its own titled list', async (
 
 it('asks the API for the Funko section’s lists by name', async () => {
   const requestedSections: (string | null)[] = [];
-  const recordSection = ({ request }: { request: Request }) => {
+  const recordSection = ({ request }: HandlerArgs) => {
     requestedSections.push(new URL(request.url).searchParams.get('section'));
 
     return HttpResponse.json({ data: [], currentPage: 1, totalResultNumber: 0 });
@@ -39,7 +47,7 @@ it('adds a series through the New series form, in the Funko section', async () =
   server.events.on('request:start', async ({ request }) => {
     const isSeriesCreate = request.method === 'POST' && request.url.endsWith('/series');
 
-    if (isSeriesCreate) sentSection = ((await request.clone().json()) as { section?: unknown }).section;
+    if (isSeriesCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
   });
   renderPage();
 
@@ -54,7 +62,6 @@ it('adds a series through the New series form, in the Funko section', async () =
 
   expect(await within(series).findByText('Andor')).toBeVisible();
   expect(sentSection).toBe(SectionUtil.FUNKO);
-  server.events.removeAllListeners();
 });
 
 it('lists the seeded categories and disables delete, with the reason, for the ones in use', async () => {
