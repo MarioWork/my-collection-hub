@@ -1,6 +1,8 @@
 import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
-import { getFunkoSummaries, getFunkoSummary } from '../../funkos/basics/basics.service.ts';
+import { getEntrySection, getEntrySummaries } from '../../entries/entries.service.ts';
+import type { EntrySummary } from '../../entries/entries.type.ts';
+import { getFunkoSummaries } from '../../funkos/basics/basics.service.ts';
 import type { Section } from '../../../lib/sections.ts';
 import type { FunkoSummary } from '../../funkos/funkos.type.ts';
 import { assertTagsInSection } from '../../tags/tags.service.ts';
@@ -10,6 +12,7 @@ import type {
   CollectionItemListResponse,
   CollectionItemResponse,
   CreateCollectionItem,
+  ItemListFilters,
   ListAllItemsQuery,
   ListCollectionItemsQuery,
   MoveCollectionItem,
@@ -18,10 +21,16 @@ import type {
 
 const ENTITY = 'Collection item';
 
-function toResponse(row: ItemRow, funko: FunkoSummary, itemTags: TagRow[]): CollectionItemResponse {
+function toResponse(
+  row: ItemRow,
+  entry: EntrySummary,
+  funko: FunkoSummary | null,
+  itemTags: TagRow[],
+): CollectionItemResponse {
   return {
     id: row.id,
     collection: { id: row.collectionId, name: row.collectionName },
+    entry,
     funko,
     quantity: row.quantity,
     condition: row.condition,
@@ -35,17 +44,21 @@ function toResponse(row: ItemRow, funko: FunkoSummary, itemTags: TagRow[]): Coll
   };
 }
 
-// Funko summaries and tags for a whole page come from two queries, not two per row.
+// Entry summaries, funko facts and tags for a whole page come from a few queries, not a few per row. Funko facts only
+// exist for Funko entries; any other entry's item has `funko: null`.
 async function toResponses(rows: ItemRow[]): Promise<CollectionItemResponse[]> {
-  const [funkosById, tagsByItem] = await Promise.all([
-    getFunkoSummaries(rows.map((row) => row.funkoId)),
+  const entryIds = rows.map((row) => row.entryId);
+  const [entriesById, funkosById, tagsByItem] = await Promise.all([
+    getEntrySummaries(entryIds),
+    getFunkoSummaries(entryIds),
     itemsRepository.tagsByItemIds(rows.map((row) => row.id)),
   ]);
 
   return rows.flatMap((row) => {
-    const funko = funkosById.get(row.funkoId);
+    const entry = entriesById.get(row.entryId);
+    const funko = funkosById.get(row.entryId) ?? null;
 
-    return funko ? [toResponse(row, funko, tagsByItem.get(row.id) ?? [])] : [];
+    return entry ? [toResponse(row, entry, funko, tagsByItem.get(row.id) ?? [])] : [];
   });
 }
 
@@ -67,17 +80,6 @@ async function collectionSection(collectionId: number): Promise<Section> {
   return collection.section;
 }
 
-// The section of an existing funko's entry; NotFoundError (404) through the funkos service when there is none.
-async function entrySection(funkoId: number): Promise<Section> {
-  await getFunkoSummary(funkoId);
-
-  const section = await itemsRepository.entrySection(funkoId);
-
-  if (!section) throw new NotFoundError('Funko', funkoId);
-
-  return section;
-}
-
 // An item's collection is in its entry's section: 400 otherwise.
 function assertCollectionFitsEntry(collectionId: number, collectionSection: Section, entrySection: Section): void {
   const isSameSection = collectionSection === entrySection;
@@ -85,10 +87,10 @@ function assertCollectionFitsEntry(collectionId: number, collectionSection: Sect
   if (!isSameSection) throw new BadRequestError(`Collection ${collectionId} is in another section than the entry`);
 }
 
-async function assertNotAlreadyInCollection(collectionId: number, funkoId: number): Promise<void> {
-  const existing = await itemsRepository.findIdByFunko(collectionId, funkoId);
+async function assertNotAlreadyInCollection(collectionId: number, entryId: number): Promise<void> {
+  const existing = await itemsRepository.findIdByEntry(collectionId, entryId);
 
-  if (existing) throw new ConflictError('This funko is already in the collection', existing.id);
+  if (existing) throw new ConflictError('This entry is already in the collection', existing.id);
 }
 
 // The item in that collection, or NotFoundError.
@@ -106,13 +108,18 @@ export async function getCollectionItems(
 ): Promise<CollectionItemListResponse> {
   await collectionSection(collectionId);
 
-  return getAllItems({ ...query, collectionId: [collectionId] });
+  return listItems({ ...query, collectionId: [collectionId] });
 }
 
-export async function getAllItems(query: ListAllItemsQuery): Promise<CollectionItemListResponse> {
+async function listItems(query: ItemListFilters): Promise<CollectionItemListResponse> {
   const { data, totalResultNumber } = await itemsRepository.list(query);
 
   return { data: await toResponses(data), totalResultNumber, currentPage: query.page };
+}
+
+// One section's items across its collections.
+export async function getAllItems(query: ListAllItemsQuery): Promise<CollectionItemListResponse> {
+  return listItems(query);
 }
 
 export async function getCollectionItem(collectionId: number, itemId: number): Promise<CollectionItemResponse> {
@@ -127,9 +134,9 @@ export async function addCollectionItem(
 ): Promise<CollectionItemResponse> {
   const section = await collectionSection(collectionId);
 
-  assertCollectionFitsEntry(collectionId, section, await entrySection(data.funkoId));
+  assertCollectionFitsEntry(collectionId, section, await getEntrySection(data.entryId));
   await assertTagsInSection(tagIds ?? [], section);
-  await assertNotAlreadyInCollection(collectionId, data.funkoId);
+  await assertNotAlreadyInCollection(collectionId, data.entryId);
 
   const row = await itemsRepository.create({ ...data, collectionId }, [...new Set(tagIds ?? [])]);
 
@@ -147,7 +154,7 @@ export async function updateCollectionItem(
 ): Promise<CollectionItemResponse> {
   const current = await findItem(collectionId, itemId);
 
-  if (tagIds) await assertTagsInSection(tagIds, await entrySection(current.funkoId));
+  if (tagIds) await assertTagsInSection(tagIds, await getEntrySection(current.entryId));
 
   const row = await itemsRepository.update(itemId, data, tagIds ? [...new Set(tagIds)] : undefined);
 
@@ -168,9 +175,9 @@ export async function moveCollectionItem(
   assertCollectionFitsEntry(
     toCollectionId,
     await collectionSection(toCollectionId),
-    await entrySection(current.funkoId),
+    await getEntrySection(current.entryId),
   );
-  await assertNotAlreadyInCollection(toCollectionId, current.funkoId);
+  await assertNotAlreadyInCollection(toCollectionId, current.entryId);
 
   const row = await itemsRepository.move(itemId, toCollectionId);
 

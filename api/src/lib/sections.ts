@@ -8,6 +8,27 @@ export type Section = (typeof SECTIONS)[number];
 // The section every funko's entry belongs to.
 export const FUNKO_SECTION = 'FUNKO' satisfies Section;
 
+// The section whose entries are statues.
+export const STATUES_SECTION = 'STATUES' satisfies Section;
+
+// What one entry of each section is called in a message ("Statue 4 not found", "The statue is in ...").
+export const SECTION_ENTRY_NOUNS: Record<Section, string> = {
+  FUNKO: 'Funko',
+  STATUES: 'Statue',
+  BOOKS: 'Book',
+  MEDIA: 'Title',
+  LEGO: 'Set',
+};
+
+// The same, for several ("Statues still use this maker").
+export const SECTION_ENTRY_PLURALS: Record<Section, string> = {
+  FUNKO: 'Funkos',
+  STATUES: 'Statues',
+  BOOKS: 'Books',
+  MEDIA: 'Titles',
+  LEGO: 'Sets',
+};
+
 // What a list or create request means when it names no section: the web app still speaks only Funko.
 export const DEFAULT_SECTION: Section = FUNKO_SECTION;
 

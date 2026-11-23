@@ -101,17 +101,19 @@ model Series {
 }
 
 // One thing in the catalogue of a section: what every section has. What only one section has lives in that
-// section's details table (`funko_details` for a funko), keyed by the entry's id.
+// section's details table (`funko_details` for a funko, `statue_details` for a statue), keyed by the entry's id. The
+// category is optional, except for a funko (a check in the migration: Funko entries always have one).
 model Entry {
   id         Int      @id @default(autoincrement())
   section    Section
   name       String
-  categoryId Int      @map("category_id")
+  categoryId Int?     @map("category_id")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category        Category?        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   funkoDetails    FunkoDetails?
+  statueDetails   StatueDetails?
   images          EntryImage[]
   collectionItems CollectionItem[]
 
@@ -143,6 +145,54 @@ model FunkoDetails {
   @@index([seriesId], map: "funko_details_series_id_idx")
   @@index([number], map: "funko_details_number_idx")
   @@map("funko_details")
+}
+
+// Who made a statue: "Sideshow", "Prime 1 Studio". A managed list of its section; names are unique per section, and a
+// maker a statue uses cannot be deleted.
+model Maker {
+  id        Int      @id @default(autoincrement())
+  section   Section
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  statueDetails StatueDetails[]
+
+  @@unique([section, name], map: "makers_section_name_uidx")
+  @@index([createdAt], map: "makers_created_at_idx")
+  @@map("makers")
+}
+
+// A statue's size against the real thing: "1:4", "1:6". A managed list of its section, like makers.
+model Scale {
+  id        Int      @id @default(autoincrement())
+  section   Section
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  statueDetails StatueDetails[]
+
+  @@unique([section, name], map: "scales_section_name_uidx")
+  @@index([createdAt], map: "scales_created_at_idx")
+  @@map("scales")
+}
+
+// What only a statue has, one row per Statues entry. Both are optional.
+model StatueDetails {
+  entryId   Int      @id @map("entry_id")
+  makerId   Int?     @map("maker_id")
+  scaleId   Int?     @map("scale_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entry Entry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  maker Maker? @relation(fields: [makerId], references: [id], onDelete: Restrict)
+  scale Scale? @relation(fields: [scaleId], references: [id], onDelete: Restrict)
+
+  @@index([makerId], map: "statue_details_maker_id_idx")
+  @@index([scaleId], map: "statue_details_scale_id_idx")
+  @@map("statue_details")
 }
 
 // One uploaded photo of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,

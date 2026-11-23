@@ -3,7 +3,7 @@ import { IdSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
 import { BooleanQuerySchema, ContainsQuerySchema, IdListQuerySchema } from '../../../lib/queryParams.ts';
 import { FUNKO_TYPES, FunkoSummarySchema } from '../funkos.type.ts';
-import { FunkoImageResponseSchema } from '../images/images.type.ts';
+import { EntryImageResponseSchema } from '../../entries/entries.type.ts';
 
 export const FUNKO_NAME_MAX_LENGTH = 150;
 export const FUNKO_NUMBER_MAX_LENGTH = 20;
@@ -74,7 +74,7 @@ export const FunkoResponseSchema = FunkoSummarySchema.extend({
 }).meta({ id: 'Funko' });
 
 export const FunkoDetailResponseSchema = FunkoResponseSchema.extend({
-  images: z.array(FunkoImageResponseSchema),
+  images: z.array(EntryImageResponseSchema),
 }).meta({ id: 'FunkoDetail' });
 
 export const FunkoListResponseSchema = paginatedResponseSchema(FunkoResponseSchema);

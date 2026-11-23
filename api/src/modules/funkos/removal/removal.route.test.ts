@@ -102,7 +102,7 @@ describe('DELETE /funkos/:funkoId', () => {
     const { thanosChase } = await seedCatalog();
     await api.inject({
       method: 'POST',
-      url: `${URL}/${thanosChase.id}/images`,
+      url: `/entries/${thanosChase.id}/images`,
       payload: toFormData([{ buffer: await makeImage() }]),
     });
 

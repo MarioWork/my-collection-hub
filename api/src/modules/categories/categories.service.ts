@@ -1,6 +1,6 @@
 import { isRestrictViolation } from '../../lib/databaseErrors.ts';
 import { ConflictError, NotFoundError } from '../../lib/httpErrors.ts';
-import type { Section } from '../../lib/sections.ts';
+import { SECTION_ENTRY_PLURALS, type Section } from '../../lib/sections.ts';
 import { categoriesRepository, type CategoryRow } from './categories.repository.ts';
 import type {
   CategoryListResponse,
@@ -11,7 +11,6 @@ import type {
 } from './categories.schema.ts';
 
 const ENTITY = 'Category';
-const IN_USE_MESSAGE = 'Funkos still use this category. Move them to another category first';
 
 function toResponse(row: CategoryRow): CategoryResponse {
   return {
@@ -53,7 +52,7 @@ export async function updateCategory(id: number, data: UpdateCategory): Promise<
   return toResponse(row);
 }
 
-// Every funko has a category, so one that funkos use is refused by the database (`onDelete: Restrict`), answered here
+// Every funko has a category, so one that entries use is refused by the database (`onDelete: Restrict`), answered here
 // in words.
 export async function deleteCategory(id: number): Promise<void> {
   const deleted = await deleteOrExplain(id);
@@ -61,11 +60,20 @@ export async function deleteCategory(id: number): Promise<void> {
   if (!deleted) throw new NotFoundError(ENTITY, id);
 }
 
+// "Funkos still use this category. Move them to another category first", in the category's own section's words.
+function inUseMessage(section: Section): string {
+  return `${SECTION_ENTRY_PLURALS[section]} still use this category. Move them to another category first`;
+}
+
 async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> {
+  const current = await categoriesRepository.findById(id);
+
+  if (!current) return undefined;
+
   try {
     return await categoriesRepository.delete(id);
   } catch (error: unknown) {
-    if (isRestrictViolation(error)) throw new ConflictError(IN_USE_MESSAGE);
+    if (isRestrictViolation(error)) throw new ConflictError(inUseMessage(current.section));
 
     throw error;
   }

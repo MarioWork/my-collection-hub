@@ -46,7 +46,7 @@ beforeEach(async () => {
 async function uploadImage(funkoId: number, width = 64, client = api): Promise<void> {
   await client.inject({
     method: 'POST',
-    url: `/funkos/${funkoId}/images`,
+    url: `/entries/${funkoId}/images`,
     payload: toFormData([{ buffer: await makeImage({ width, noise: true }) }]),
   });
 }
