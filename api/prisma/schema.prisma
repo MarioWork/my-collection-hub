@@ -67,6 +67,16 @@ enum MediaFormat {
   @@map("media_format")
 }
 
+// A book's binding or kind. Matches BOOK_FORMATS in src/modules/books/books.type.ts.
+enum BookFormat {
+  HARDCOVER
+  PAPERBACK
+  COMIC
+  MANGA
+
+  @@map("book_format")
+}
+
 enum ItemCondition {
   MINT_IN_BOX
   BOX_DAMAGED
@@ -117,6 +127,7 @@ model Series {
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   funkoDetails FunkoDetails[]
+  bookDetails  BookDetails[]
 
   @@unique([section, name], map: "series_section_name_uidx")
   @@index([createdAt], map: "series_created_at_idx")
@@ -137,6 +148,7 @@ model Entry {
   category        Category?        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   funkoDetails    FunkoDetails?
   statueDetails   StatueDetails?
+  bookDetails     BookDetails?
   mediaDetails    MediaDetails?
   legoDetails     LegoDetails?
   images          EntryImage[]
@@ -268,6 +280,45 @@ model LegoDetails {
   entry Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
 
   @@map("lego_details")
+}
+
+// Who wrote a book: "Terry Pratchett", "Eiichiro Oda". A managed list of its section, like makers; an author a book
+// uses cannot be deleted.
+model Author {
+  id        Int      @id @default(autoincrement())
+  section   Section
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  bookDetails BookDetails[]
+
+  @@unique([section, name], map: "authors_section_name_uidx")
+  @@index([createdAt], map: "authors_created_at_idx")
+  @@map("authors")
+}
+
+// What only a book has, one row per Books entry. All optional. The ISBN is unique when present and the volume number
+// is positive (a partial unique index and a check in the migration, which Prisma cannot declare).
+model BookDetails {
+  entryId      Int         @id @map("entry_id")
+  authorId     Int?        @map("author_id")
+  // A series of the Books section.
+  seriesId     Int?        @map("series_id")
+  // Digits only (an ISBN-10 may end in X), without hyphens or spaces.
+  isbn         String?
+  format       BookFormat?
+  volumeNumber Int?        @map("volume_number")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entry  Entry   @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  author Author? @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  series Series? @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+
+  @@index([authorId], map: "book_details_author_id_idx")
+  @@index([seriesId], map: "book_details_series_id_idx")
+  @@map("book_details")
 }
 
 // One uploaded photo of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,

@@ -174,8 +174,52 @@ const platformsTable: ManagedListTable = {
   delete: async (id) => deletedIdOrUndefined(id, await prisma.platform.deleteMany({ where: { id } })),
 };
 
+// --- Authors: a book's author --------------------------------------------------------------------------------------
+
+const AUTHOR_SELECT = {
+  ...VALUE_COLUMNS,
+  _count: { select: { bookDetails: true } },
+} as const satisfies Prisma.AuthorSelect;
+
+function toAuthorRow({
+  _count,
+  ...author
+}: Prisma.AuthorGetPayload<{ select: typeof AUTHOR_SELECT }>): ManagedValueRow {
+  return { ...author, entryCount: _count.bookDetails };
+}
+
+async function findAuthor(id: number): Promise<ManagedValueRow | undefined> {
+  const author = await prisma.author.findUnique({ where: { id }, select: AUTHOR_SELECT });
+
+  return author ? toAuthorRow(author) : undefined;
+}
+
+const authorsTable: ManagedListTable = {
+  findById: findAuthor,
+
+  existsInSection: async (id, section) => (await prisma.author.count({ where: { id, section } })) > 0,
+
+  list: async (query) => {
+    const where = listWhere(query);
+    const [rows, totalResultNumber] = await prisma.$transaction([
+      prisma.author.findMany({ where, select: AUTHOR_SELECT, orderBy: listOrder(query), ...toSkipTake(query) }),
+      prisma.author.count({ where }),
+    ]);
+
+    return { data: rows.map(toAuthorRow), totalResultNumber };
+  },
+
+  create: async (data) => toAuthorRow(await prisma.author.create({ data, select: AUTHOR_SELECT })),
+
+  update: async (id, data) =>
+    reloadIfUpdated(await prisma.author.updateMany({ where: { id }, data }), () => findAuthor(id)),
+
+  delete: async (id) => deletedIdOrUndefined(id, await prisma.author.deleteMany({ where: { id } })),
+};
+
 export const MANAGED_LIST_TABLES: Record<ManagedList, ManagedListTable> = {
   MAKERS: makersTable,
   SCALES: scalesTable,
   PLATFORMS: platformsTable,
+  AUTHORS: authorsTable,
 };

@@ -6,5 +6,5 @@
 // Restrict foreign key from the details table), its name here, its words in MANAGED_LIST_WORDS
 // (managedLists.service.ts), its table in MANAGED_LIST_TABLES (managedLists.repository.ts) and one
 // `app.register(managedListRoutes, { prefix: '/<list>', list: '<LIST>' })` line in app.ts.
-export const MANAGED_LISTS = ['MAKERS', 'SCALES', 'PLATFORMS'] as const;
+export const MANAGED_LISTS = ['MAKERS', 'SCALES', 'PLATFORMS', 'AUTHORS'] as const;
 export type ManagedList = (typeof MANAGED_LISTS)[number];

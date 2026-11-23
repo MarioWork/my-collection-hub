@@ -5,9 +5,10 @@ import { clearUploads, generateImage, processImage } from '../src/lib/imageStora
 import { logger } from '../src/lib/logger.ts';
 import { hashPassword } from '../src/lib/passwordHash.ts';
 import { prisma } from '../src/lib/prisma.ts';
+import type { BookFormat } from '../src/modules/books/books.type.ts';
 import type { ItemCondition } from '../src/modules/collections/collections.type.ts';
 import type { FunkoType } from '../src/modules/funkos/funkos.type.ts';
-import { FUNKO_SECTION, LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../src/lib/sections.ts';
+import { BOOKS_SECTION, FUNKO_SECTION, LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../src/lib/sections.ts';
 import type { MediaFormat, MediaType } from '../src/modules/media/media.type.ts';
 
 type SeedFunko = {
@@ -559,6 +560,93 @@ for (const legoSet of LEGO_SETS) {
     await prisma.collectionItem.create({ data: { collectionId: legoOwned.id, entryId: created.id } });
 }
 
+// The Books section: its own category, authors and series, a few books, and one of them in its Owned. Mirrors
+// web/src/mocks/mockBooksSeed.ts.
+const BOOK_CATEGORY_NAMES = ['Fantasy', 'Manga'];
+const AUTHOR_NAMES = ['Terry Pratchett', 'Eiichiro Oda', 'Frank Herbert'];
+const BOOK_SERIES_NAMES = ['Discworld', 'One Piece'];
+
+type SeedBook = {
+  name: string;
+  category?: string;
+  author?: string;
+  series?: string;
+  isbn?: string;
+  format?: BookFormat;
+  volumeNumber?: number;
+  isOwned?: boolean;
+};
+
+const BOOKS: SeedBook[] = [
+  {
+    name: 'The Colour of Magic',
+    category: 'Fantasy',
+    author: 'Terry Pratchett',
+    series: 'Discworld',
+    isbn: '9780552124751',
+    format: 'PAPERBACK',
+    volumeNumber: 1,
+    isOwned: true,
+  },
+  {
+    name: 'Romance Dawn',
+    category: 'Manga',
+    author: 'Eiichiro Oda',
+    series: 'One Piece',
+    isbn: '9781569319017',
+    format: 'MANGA',
+    volumeNumber: 1,
+  },
+  { name: 'Dune', author: 'Frank Herbert', format: 'HARDCOVER' },
+];
+
+const bookCategoryIds = await namedRowsIn(() =>
+  prisma.category.createManyAndReturn({
+    data: BOOK_CATEGORY_NAMES.map((name) => ({ section: BOOKS_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const authorIds = await namedRowsIn(() =>
+  prisma.author.createManyAndReturn({
+    data: AUTHOR_NAMES.map((name) => ({ section: BOOKS_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const bookSeriesIds = await namedRowsIn(() =>
+  prisma.series.createManyAndReturn({
+    data: BOOK_SERIES_NAMES.map((name) => ({ section: BOOKS_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const booksOwned = await prisma.collection.findFirst({
+  where: { section: BOOKS_SECTION, isDefault: true },
+  select: NAME_SELECT,
+});
+
+if (!booksOwned) throw new Error('The Books "Owned" collection is missing: run yarn db:migrate first');
+
+for (const book of BOOKS) {
+  const created = await prisma.entry.create({
+    data: {
+      section: BOOKS_SECTION,
+      name: book.name,
+      categoryId: book.category ? idFor(bookCategoryIds, 'book category', book.category) : null,
+      bookDetails: {
+        create: {
+          authorId: book.author ? idFor(authorIds, 'author', book.author) : null,
+          seriesId: book.series ? idFor(bookSeriesIds, 'book series', book.series) : null,
+          isbn: book.isbn ?? null,
+          format: book.format ?? null,
+          volumeNumber: book.volumeNumber ?? null,
+        },
+      },
+    },
+    select: NAME_SELECT,
+  });
+
+  if (book.isOwned) await prisma.collectionItem.create({ data: { collectionId: booksOwned.id, entryId: created.id } });
+}
+
 // Solid-colour placeholders through the real pipeline, so dev lists have thumbnails of the right shape.
 function seedImage(hue: number): Promise<Buffer> {
   return generateImage({
@@ -592,6 +680,7 @@ logger.info(
     statues: STATUES.length,
     mediaTitles: MEDIA_TITLES.length,
     legoSets: LEGO_SETS.length,
+    books: BOOKS.length,
   },
   'seeded',
 );

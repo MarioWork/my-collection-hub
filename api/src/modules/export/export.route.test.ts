@@ -1,6 +1,8 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
+  createAuthor,
+  createBook,
   createCategory,
   createCollection,
   createFunko,
@@ -136,6 +138,31 @@ describe('GET /export', () => {
     expect(body.lego.categories).toEqual([{ id: starWars.id, name: 'Star Wars' }]);
     expect(body.lego.sets).toEqual([expect.objectContaining({ id: falcon.id, setNumber: '75192', pieceCount: null })]);
     expect(body.lego.items).toEqual([expect.objectContaining({ entryId: falcon.id })]);
+  });
+
+  it('carries the Books section in its own block', async () => {
+    const author = await createAuthor('Terry Pratchett');
+    const series = await createSeries('Discworld', 'BOOKS');
+    const owned = await createCollection({ name: 'Owned', section: 'BOOKS' });
+    const book = await createBook({ name: 'Mort', authorId: author.id, seriesId: series.id, format: 'PAPERBACK' });
+    await createItem(owned.id, book.id);
+
+    const response = await api.inject({ method: 'GET', url: '/export' });
+
+    const body = response.json<{
+      books: {
+        authors: { id: number; name: string }[];
+        series: { id: number; name: string }[];
+        books: { id: number; name: string; authorId: number | null; seriesId: number | null; format: string | null }[];
+        items: { entryId: number }[];
+      };
+    }>();
+    expect(body.books.authors).toEqual([{ id: author.id, name: 'Terry Pratchett' }]);
+    expect(body.books.series).toEqual([{ id: series.id, name: 'Discworld' }]);
+    expect(body.books.books).toEqual([
+      expect.objectContaining({ id: book.id, authorId: author.id, seriesId: series.id, format: 'PAPERBACK' }),
+    ]);
+    expect(body.books.items).toEqual([expect.objectContaining({ entryId: book.id })]);
   });
 });
 
