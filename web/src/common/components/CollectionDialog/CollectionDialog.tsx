@@ -56,7 +56,7 @@ function CollectionDialog() {
   return (
     <FormPanel
       title={isEdit ? `Edit ${collection.name}` : 'New collection'}
-      description="A list of funkos: owned, wanted, for sale, a shelf…"
+      description="A list in this section: owned, wanted, for sale, a shelf…"
       onClose={close}
       footer={
         <>

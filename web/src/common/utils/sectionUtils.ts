@@ -1,17 +1,15 @@
 import { mixed } from 'yup';
 import { ManagedListUtil, SectionUtil, type LiveSectionUtil } from '@app-types/utility';
 
-// The sections with pages of their own: the one list the routes, the navigation, the Home cards, the global search
-// and the recent adds are built from. The others are not built yet, so the app does not show them at all. Making a
-// section live = adding it here, plus its own pages (featureRoutes/sectionRoutes.tsx, SECTION_OWN_ROUTES), its
-// recent adds (pages/Home/homeUtils.ts) and its managed lists below.
-export const LIVE_SECTIONS = [
+// The sections with pages of their own, in their order on screen: the one list the routes, the navigation, the Home
+// cards, the global search and the recent adds are built from.
+export const LIVE_SECTIONS: readonly LiveSectionUtil[] = [
   SectionUtil.FUNKO,
   SectionUtil.STATUES,
   SectionUtil.MEDIA,
   SectionUtil.LEGO,
   SectionUtil.BOOKS,
-] as const;
+];
 
 // What each section is called on screen.
 export const SECTION_LABELS: Record<SectionUtil, string> = {
@@ -62,6 +60,12 @@ export const SECTION_MANAGED_LISTS: Record<LiveSectionUtil, ManagedListUtil[]> =
 // A list name from the URL that this section really has; anything else is not one of its lists.
 export function managedListOf(section: LiveSectionUtil, value: string | undefined): ManagedListUtil | undefined {
   return SECTION_MANAGED_LISTS[section].find((list) => list === value);
+}
+
+// Whether the section's lists offer the export menus. The export files (`/export/funkos.*` and the whole-list ones)
+// hold funkos only, so only the Funko section has them; the full backup in Settings covers every section.
+export function hasListExports(section: SectionUtil): boolean {
+  return section === SectionUtil.FUNKO;
 }
 
 // The section a create request names: the API refuses one it does not know.

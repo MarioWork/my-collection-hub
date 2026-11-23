@@ -1,5 +1,4 @@
-// The app's five fixed sections. Mirrors SECTIONS in api/src/lib/sections.ts. The web still speaks only Funko: the
-// API answers Funko when a request names no section.
+// The app's five fixed sections. Mirrors SECTIONS in api/src/lib/sections.ts.
 export const SectionUtil = {
   FUNKO: 'FUNKO',
   STATUES: 'STATUES',

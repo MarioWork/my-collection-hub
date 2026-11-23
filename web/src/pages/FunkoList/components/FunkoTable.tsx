@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { FunkoApiModel } from '@app-types/models';
 import { FUNKO_TYPE_LABELS } from '@app-types/utility';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import TableSkeletonRows from '@components/TableSkeletonRows';
 import { Badge } from '@components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui/table';
@@ -60,7 +60,7 @@ function FunkoTableRow({ funko }: RowProps) {
   return (
     <TableRow className="relative">
       <TableCell>
-        <FunkoImage
+        <EntryImage
           image={funko.primaryImage}
           alt={funko.name}
           sizes={THUMB_SIZES}

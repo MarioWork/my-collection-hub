@@ -1,7 +1,7 @@
 import { ExternalLink, Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import LinkButton from '@components/LinkButton';
 import { Button } from '@components/ui/button';
 import type { AddResult } from '../addUtils';
@@ -30,7 +30,7 @@ function SavedCard({ result, onAddAnother }: Props) {
   return (
     <section aria-label="Saved" className="flex max-w-xl flex-col gap-4 rounded-xl border bg-card p-4">
       <div className="flex gap-3">
-        <FunkoImage
+        <EntryImage
           image={funko.primaryImage}
           alt={funko.name}
           sizes={THUMB_SIZES}

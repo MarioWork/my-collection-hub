@@ -1,13 +1,13 @@
-import { FunkoGridDensityUtil, FunkoLayoutUtil, ImageViewUtil } from '@app-types/utility';
+import { EntryGridDensityUtil, EntryLayoutUtil, ImageViewUtil } from '@app-types/utility';
 
 // The grid density each layout uses; the list has none.
-export const LAYOUT_DENSITY_MAP: Record<FunkoLayoutUtil, FunkoGridDensityUtil | null> = {
-  [FunkoLayoutUtil.LARGE_GRID]: FunkoGridDensityUtil.COMFORTABLE,
-  [FunkoLayoutUtil.SMALL_GRID]: FunkoGridDensityUtil.COMPACT,
-  [FunkoLayoutUtil.LIST]: null,
+export const LAYOUT_DENSITY_MAP: Record<EntryLayoutUtil, EntryGridDensityUtil | null> = {
+  [EntryLayoutUtil.LARGE_GRID]: EntryGridDensityUtil.COMFORTABLE,
+  [EntryLayoutUtil.SMALL_GRID]: EntryGridDensityUtil.COMPACT,
+  [EntryLayoutUtil.LIST]: null,
 };
 
-export const DEFAULT_FUNKO_LAYOUT = FunkoLayoutUtil.LARGE_GRID;
+export const DEFAULT_ENTRY_LAYOUT = EntryLayoutUtil.LARGE_GRID;
 
 // --- Each list's layout preference, kept on this device; Settings → Layouts and the page share it ---------------
 

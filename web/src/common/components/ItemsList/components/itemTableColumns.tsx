@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import { cn } from '@utils/classNameUtils';
 import { LINK_FOCUS_CLASS } from '@utils/focusUtils';
 import { entriesInCategoryPath, entryDetailPath } from '@utils/entryLinkUtils';
@@ -13,7 +13,7 @@ const photoColumn = itemColumnHelper.display({
   id: 'photo',
   header: () => <span className="sr-only">Image</span>,
   cell: ({ row }) => (
-    <FunkoImage
+    <EntryImage
       image={row.original.entry.primaryImage}
       alt=""
       sizes={THUMB_SIZES}

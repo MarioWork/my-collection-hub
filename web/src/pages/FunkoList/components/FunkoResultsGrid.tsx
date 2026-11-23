@@ -1,12 +1,12 @@
 import type { FunkoApiModel } from '@app-types/models';
 import FunkoCard from '@components/FunkoCard';
-import FunkoGrid from '@components/FunkoGrid';
-import type { FunkoGridDensityUtil } from '@app-types/utility';
+import EntryGrid from '@components/EntryGrid';
+import type { EntryGridDensityUtil } from '@app-types/utility';
 import FunkoCardSkeleton from './FunkoCardSkeleton';
 
 type Props = {
   funkos: FunkoApiModel[];
-  density: FunkoGridDensityUtil;
+  density: EntryGridDensityUtil;
   isLoadingMore: boolean;
 };
 
@@ -20,14 +20,14 @@ function LoadingCards() {
 // The funkos as photo cards, with placeholders at the end while more load.
 function FunkoResultsGrid({ funkos, density, isLoadingMore }: Props) {
   return (
-    <FunkoGrid label="Funkos" density={density}>
+    <EntryGrid label="Funkos" density={density}>
       {funkos.map((funko) => (
         <li key={funko.id}>
           <FunkoCard funko={funko} density={density} />
         </li>
       ))}
       {isLoadingMore ? <LoadingCards /> : null}
-    </FunkoGrid>
+    </EntryGrid>
   );
 }
 

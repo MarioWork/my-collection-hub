@@ -3,7 +3,7 @@ import type { SegmentedOption } from '@components/SegmentedToggle';
 import SegmentedToggle from '@components/SegmentedToggle';
 import { useLayoutPreference } from '@hooks/useLayoutPreference';
 import { useLocalStorage } from '@hooks/useLocalStorage';
-import { CollectionLayoutUtil, FunkoLayoutUtil, ImageViewUtil } from '@app-types/utility';
+import { CollectionLayoutUtil, EntryLayoutUtil, ImageViewUtil } from '@app-types/utility';
 import {
   COLLECTION_LAYOUT_STORAGE_KEY,
   DEFAULT_IMAGE_VIEW,
@@ -19,10 +19,10 @@ type LayoutRowProps<Value extends string> = {
   onChange: (value: Value) => void;
 };
 
-const FUNKO_OPTIONS: SegmentedOption<FunkoLayoutUtil>[] = [
-  { value: FunkoLayoutUtil.LARGE_GRID, label: 'Large grid', icon: LayoutGrid },
-  { value: FunkoLayoutUtil.SMALL_GRID, label: 'Small grid', icon: Grid3x3 },
-  { value: FunkoLayoutUtil.LIST, label: 'List', icon: List },
+const FUNKO_OPTIONS: SegmentedOption<EntryLayoutUtil>[] = [
+  { value: EntryLayoutUtil.LARGE_GRID, label: 'Large grid', icon: LayoutGrid },
+  { value: EntryLayoutUtil.SMALL_GRID, label: 'Small grid', icon: Grid3x3 },
+  { value: EntryLayoutUtil.LIST, label: 'List', icon: List },
 ];
 
 const COLLECTION_OPTIONS: SegmentedOption<CollectionLayoutUtil>[] = [

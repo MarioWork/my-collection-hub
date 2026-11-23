@@ -9,7 +9,7 @@ import { downloadImageAsJpeg } from './imageDownloadUtils';
 
 type Props = {
   url: string;
-  funkoName: string;
+  entryName: string;
   // 1-based, for the file name.
   imageNumber: number;
   // Where it sits: the caller places it (the gallery pins it to the frame's corner).
@@ -20,18 +20,18 @@ const NON_FILENAME_CHARACTERS = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-|-$/g;
 const DOWNLOAD_FAILED_MESSAGE = 'The image could not be downloaded.';
 
-// "Eleven", image 2 → "eleven-2.jpg": the funko's name, safe for any file system.
-function downloadFileName(funkoName: string, imageNumber: number): string {
-  const slug = funkoName.toLowerCase().replace(NON_FILENAME_CHARACTERS, '-').replace(EDGE_DASHES, '');
+// "Eleven", image 2 → "eleven-2.jpg": the entry's name, safe for any file system.
+function downloadFileName(entryName: string, imageNumber: number): string {
+  const slug = entryName.toLowerCase().replace(NON_FILENAME_CHARACTERS, '-').replace(EDGE_DASHES, '');
 
-  return `${slug || 'funko'}-${imageNumber}.jpg`;
+  return `${slug || 'image'}-${imageNumber}.jpg`;
 }
 
 // Saves the shown image at full size (2000 px) as a JPEG, converted in the browser. Spins while it works; a
 // failure says so in a toast.
-function ImageDownloadButton({ url, funkoName, imageNumber, className }: Props) {
+function ImageDownloadButton({ url, entryName, imageNumber, className }: Props) {
   const [isSaving, setIsSaving] = useState(false);
-  const fileName = downloadFileName(funkoName, imageNumber);
+  const fileName = downloadFileName(entryName, imageNumber);
 
   const save = async () => {
     setIsSaving(true);

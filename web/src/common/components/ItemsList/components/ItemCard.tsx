@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import type { CollectionItemApiModel } from '@app-types/models';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import { Badge } from '@components/ui/badge';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import { getItemFacts } from '../itemsListUtils';
@@ -29,7 +29,7 @@ function ItemCard({ item }: Props) {
         isBusy && DIMMED_CLASS,
       )}
     >
-      <FunkoImage
+      <EntryImage
         image={item.entry.primaryImage}
         alt=""
         sizes={THUMB_SIZES}

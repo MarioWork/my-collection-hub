@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { EntrySummaryApiModel } from '@app-types/models';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import { Badge } from '@components/ui/badge';
 
-// The photo's width per grid column count (FunkoGrid); the browser picks the image size from it.
+// The photo's width per grid column count (EntryGrid); the browser picks the image size from it.
 const CARD_SIZES = '(min-width: 1536px) 15vw, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw';
 
 type FramedEntry = Pick<EntrySummaryApiModel, 'name' | 'primaryImage'>;
@@ -34,7 +34,7 @@ function EntryCardFrame({ entry, to, quantity, photoCorner, children }: Props) {
       className="group flex flex-col gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <div className="relative aspect-3/4 overflow-hidden rounded-xl bg-card shadow-xs transition-shadow group-hover:ring-2 group-hover:ring-primary group-focus-visible:ring-2 group-focus-visible:ring-primary motion-reduce:transition-none">
-        <FunkoImage image={entry.primaryImage} alt={entry.name} sizes={CARD_SIZES} className="size-full" />
+        <EntryImage image={entry.primaryImage} alt={entry.name} sizes={CARD_SIZES} className="size-full" />
         {photoCorner}
         {hasExtraCopies ? (
           <Badge className="absolute right-2 bottom-2" variant="default">

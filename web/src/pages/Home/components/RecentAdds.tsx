@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { FunkoGridDensityUtil, SectionUtil, type LiveSectionUtil } from '@app-types/utility';
+import { EntryGridDensityUtil, SectionUtil, type LiveSectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
-import FunkoGrid from '@components/FunkoGrid';
+import EntryGrid from '@components/EntryGrid';
 import { bookSeriesLine } from '@utils/bookUtils';
 import { legoSetCardDetails } from '@utils/legoSetUtils';
 import { mediaTitleCardDetails } from '@utils/mediaUtils';
@@ -19,13 +19,13 @@ type RecentAddCards = { [Section in LiveSectionUtil]: (item: RecentAddItems[Sect
 
 // Each section's card for one of its entries. A new section adds its card here.
 const RECENT_ADD_CARDS: RecentAddCards = {
-  [SectionUtil.FUNKO]: (funko) => <FunkoCard funko={funko} density={FunkoGridDensityUtil.COMPACT} />,
+  [SectionUtil.FUNKO]: (funko) => <FunkoCard funko={funko} density={EntryGridDensityUtil.COMPACT} />,
   [SectionUtil.STATUES]: ({ id, name, primaryImage, maker, scale }) => (
     <EntryCard
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.STATUES).catalogue.detail(String(id))}
       details={[maker?.name, scale?.name]}
-      density={FunkoGridDensityUtil.COMPACT}
+      density={EntryGridDensityUtil.COMPACT}
     />
   ),
   [SectionUtil.MEDIA]: ({ id, name, primaryImage, year, format }) => (
@@ -33,7 +33,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.MEDIA).catalogue.detail(String(id))}
       details={mediaTitleCardDetails({ year, format })}
-      density={FunkoGridDensityUtil.COMPACT}
+      density={EntryGridDensityUtil.COMPACT}
     />
   ),
   [SectionUtil.LEGO]: ({ id, name, primaryImage, setNumber, year }) => (
@@ -41,7 +41,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.LEGO).catalogue.detail(String(id))}
       details={legoSetCardDetails({ setNumber, year })}
-      density={FunkoGridDensityUtil.COMPACT}
+      density={EntryGridDensityUtil.COMPACT}
     />
   ),
   [SectionUtil.BOOKS]: ({ id, name, primaryImage, author, series, volumeNumber }) => (
@@ -49,7 +49,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.BOOKS).catalogue.detail(String(id))}
       details={[author?.name, bookSeriesLine({ series, volumeNumber })]}
-      density={FunkoGridDensityUtil.COMPACT}
+      density={EntryGridDensityUtil.COMPACT}
     />
   ),
 };
@@ -64,11 +64,11 @@ function recentAddCard<Section extends LiveSectionUtil>({ section, item }: Recen
 // The cards, each drawn by its own section.
 function RecentAddsGrid({ recentAdds }: Props) {
   return (
-    <FunkoGrid label="Recently added" density={FunkoGridDensityUtil.COMPACT}>
+    <EntryGrid label="Recently added" density={EntryGridDensityUtil.COMPACT}>
       {recentAdds.map((recentAdd) => (
         <li key={`${recentAdd.section}-${recentAdd.id}`}>{recentAddCard(recentAdd)}</li>
       ))}
-    </FunkoGrid>
+    </EntryGrid>
   );
 }
 

@@ -1,5 +1,5 @@
 import type { EntrySummaryApiModel } from '@app-types/models';
-import { FunkoGridDensityUtil } from '@app-types/utility';
+import { EntryGridDensityUtil } from '@app-types/utility';
 import EntryCardFrame from '@components/EntryCardFrame';
 import { cn } from '@utils/classNameUtils';
 
@@ -10,13 +10,13 @@ type Props = {
   // The short facts under the name ("Sideshow · 1:4"); empty ones are left out.
   details: (string | null | undefined)[];
   quantity?: number;
-  density?: FunkoGridDensityUtil;
+  density?: EntryGridDensityUtil;
 };
 
 // Any section's entry as a grid card: photo, name, then one line of facts. A funko has its own card (FunkoCard) for
 // its number, chase and exclusive.
-function EntryCard({ entry, to, details, quantity, density = FunkoGridDensityUtil.COMFORTABLE }: Props) {
-  const isCompact = density === FunkoGridDensityUtil.COMPACT;
+function EntryCard({ entry, to, details, quantity, density = EntryGridDensityUtil.COMFORTABLE }: Props) {
+  const isCompact = density === EntryGridDensityUtil.COMPACT;
   const detailLine = details.filter((detail) => Boolean(detail)).join(' · ');
 
   return (

@@ -1,5 +1,5 @@
 import type { EntryImageApiModel } from '@app-types/models';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import { cn } from '@utils/classNameUtils';
 
 type Props = {
@@ -28,7 +28,7 @@ function PhotoThumbnail({ image, label, isHighlighted, isPressed, onClick }: Pro
         isHighlighted && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
       )}
     >
-      <FunkoImage image={image} alt="" sizes={THUMB_SIZES} className="size-full" />
+      <EntryImage image={image} alt="" sizes={THUMB_SIZES} className="size-full" />
     </button>
   );
 }

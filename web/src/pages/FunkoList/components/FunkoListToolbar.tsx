@@ -3,7 +3,7 @@ import FilterPanel from '@components/FilterPanel';
 import SearchInput from '@components/SearchInput';
 import LayoutMenu from '@components/LayoutMenu';
 import SortSelect from '@components/SortSelect';
-import type { FunkoLayoutUtil } from '@app-types/utility';
+import type { EntryLayoutUtil } from '@app-types/utility';
 import { FunkoApiSortingFields } from '@services/funkoService/funkoService';
 import { buildQuickFilters, FUNKO_SORT_FIELDS } from '../funkoListUtils';
 import { useFunkoListParams } from '../hooks/useFunkoListParams';
@@ -11,8 +11,8 @@ import FunkoFilters from './FunkoFilters';
 import QuickFilters from './QuickFilters';
 
 type Props = {
-  layout: FunkoLayoutUtil;
-  onLayoutChange: (layout: FunkoLayoutUtil) => void;
+  layout: EntryLayoutUtil;
+  onLayoutChange: (layout: EntryLayoutUtil) => void;
 };
 
 // Search, sort, filters and the layout choice; quick filters under them, then the other applied filters.

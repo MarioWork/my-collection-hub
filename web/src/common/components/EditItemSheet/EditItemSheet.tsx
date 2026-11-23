@@ -21,8 +21,9 @@ import FormPanel from '@components/FormPanel';
 const FORM_ID = 'edit-item';
 const BACK = -1;
 
-// Routed under /collections/:id/items/:itemId/edit, and over a funko's page at
-// /funkos/:funkoId/collections/:id/items/:itemId/edit. Owns its loader and action; closing goes back.
+// Routed under a section's collection page (`/<section>/collections/:collectionId/items/:itemId/edit`), and over an
+// entry's page (`/<section>/catalogue/:entryId/collections/:collectionId/items/:itemId/edit`). Owns its loader and
+// action; closing goes back.
 function EditItemSheet() {
   const { item, tags } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const fetcher = useFetcher<JSONResponseUtil<CollectionItemApiModel>>();

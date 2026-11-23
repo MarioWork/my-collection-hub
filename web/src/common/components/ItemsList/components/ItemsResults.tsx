@@ -1,7 +1,7 @@
 import { ViewTransition } from 'react';
 import type { CollectionItemApiModel } from '@app-types/models';
-import type { FunkoGridDensityUtil } from '@app-types/utility';
-import FunkoGrid from '@components/FunkoGrid';
+import type { EntryGridDensityUtil } from '@app-types/utility';
+import EntryGrid from '@components/EntryGrid';
 import { useIsDesktop } from '@hooks/useIsDesktop';
 import { LIST_ITEM_TRANSITION_CLASS } from '@utils/motionUtils';
 import { useItemsListContext } from '../hooks/useItemsListContext';
@@ -13,7 +13,7 @@ import ItemTable from './ItemTable';
 type Props = {
   items: CollectionItemApiModel[];
   // The grid's density, or null for the list layout.
-  density: FunkoGridDensityUtil | null;
+  density: EntryGridDensityUtil | null;
 };
 
 // The items in the chosen layout: a large or small grid (All items cards across collections, item cards inside one), or a list (a table from `lg`, rows below it). Each item
@@ -26,13 +26,13 @@ function ItemsResults({ items, density }: Props) {
 
   if (density) {
     return (
-      <FunkoGrid label="Items" density={density}>
+      <EntryGrid label="Items" density={density}>
         {items.map((item) => (
           <ViewTransition key={item.id} default={LIST_ITEM_TRANSITION_CLASS}>
             <GridCard item={item} density={density} />
           </ViewTransition>
         ))}
-      </FunkoGrid>
+      </EntryGrid>
     );
   }
 
