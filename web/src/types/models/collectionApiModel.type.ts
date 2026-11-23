@@ -1,5 +1,8 @@
+import type { SectionUtil } from '@app-types/utility';
+
 export interface CollectionApiModel {
   id: number;
+  section: SectionUtil;
   name: string;
   notes: string | null;
   isDefault: boolean;

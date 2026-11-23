@@ -1,5 +1,9 @@
 // Small helpers every mock handler shares: the env, ids and a clock.
-import type { MockRowWithId } from './mockStore.type';
+import { SectionUtil } from '@app-types/utility';
+import type { MockRowWithId, MockSectionRow } from './mockStore.type';
+
+const SECTION_QUERY_PARAM = 'section';
+const SECTIONS: readonly string[] = Object.values(SectionUtil);
 
 // Vite's env in the browser and in Vitest. Playwright loads this file in plain Node, where import.meta.env does
 // not exist, so it reads as empty there (the defaults: no extra funkos, signed in).
@@ -33,4 +37,22 @@ export function nowIso(): string {
 
 export function resetMockClock(): void {
   clock = CLOCK_START;
+}
+
+function isSection(value: unknown): value is SectionUtil {
+  return typeof value === 'string' && SECTIONS.includes(value);
+}
+
+// The section a create body names, or Funko when it names none, as the API answers.
+export function sectionOrFunko(value: unknown): SectionUtil {
+  return isSection(value) ? value : SectionUtil.FUNKO;
+}
+
+// The section a list request asks for with `?section=`, or Funko.
+export function requestedSection(request: Request): SectionUtil {
+  return sectionOrFunko(new URL(request.url).searchParams.get(SECTION_QUERY_PARAM));
+}
+
+export function inSection<Row extends MockSectionRow>(rows: Row[], section: SectionUtil): Row[] {
+  return rows.filter((row) => row.section === section);
 }

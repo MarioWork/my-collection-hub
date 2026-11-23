@@ -2,6 +2,7 @@
 import {
   FunkoTypeUtil,
   ItemConditionUtil,
+  SectionUtil,
   type FunkoTypeUtil as FunkoType,
   type ItemConditionUtil as ItemCondition,
 } from '@app-types/utility';
@@ -14,6 +15,11 @@ type MockSeedData = Omit<MockStore, 'auth'>;
 
 const OWNED_COLLECTION_ID = 1;
 const WISHLIST_COLLECTION_ID = 2;
+const OWNED_NOTES = 'Everything on the shelves and in the boxes';
+const WISHLIST_NOTES = 'Next buys';
+// The sections that start with only their Owned and Wishlist (inserted by the API's migrations), after Funko's.
+const OTHER_SECTIONS = [SectionUtil.STATUES, SectionUtil.BOOKS, SectionUtil.MEDIA, SectionUtil.LEGO];
+const COLLECTIONS_PER_SECTION = 2;
 
 const CATEGORY_NAMES = ['Pop! Marvel', 'Pop! Television', 'Pop! Star Wars', 'Pop! Animation', 'Pop! Games'];
 const TAG_NAMES = ['Box 1', 'Box 2', 'Display shelf'];
@@ -335,22 +341,53 @@ function createImages(funkos: MockFunkoRow[]): MockImageRow[] {
   );
 }
 
+// Owned (the default) and Wishlist for every section but Funko, with ids after Funko's two.
+function createOtherSectionCollections(): MockCollectionRow[] {
+  return OTHER_SECTIONS.flatMap((section, sectionIndex) => {
+    const ownedId = WISHLIST_COLLECTION_ID + 1 + sectionIndex * COLLECTIONS_PER_SECTION;
+
+    return [
+      {
+        id: ownedId,
+        section,
+        name: 'Owned',
+        notes: OWNED_NOTES,
+        isDefault: true,
+        createdAt: mockDate(0),
+        updatedAt: mockDate(0),
+      },
+      {
+        id: ownedId + 1,
+        section,
+        name: 'Wishlist',
+        notes: WISHLIST_NOTES,
+        isDefault: false,
+        createdAt: mockDate(1),
+        updatedAt: mockDate(1),
+      },
+    ];
+  });
+}
+
 // Every table but auth, fresh: the seed rows, plus the generated ones for `yarn dev:big`.
 export function createSeedData(): MockSeedData {
   const categories = CATEGORY_NAMES.map((name, index) => ({
     id: index + 1,
+    section: SectionUtil.FUNKO,
     name,
     createdAt: mockDate(index),
     updatedAt: mockDate(index),
   }));
   const series = SERIES_NAMES.map((name, index) => ({
     id: index + 1,
+    section: SectionUtil.FUNKO,
     name,
     createdAt: mockDate(index),
     updatedAt: mockDate(index),
   }));
   const tags = TAG_NAMES.map((name, index) => ({
     id: index + 1,
+    section: SectionUtil.FUNKO,
     name,
     notes: null,
     createdAt: mockDate(index),
@@ -359,20 +396,23 @@ export function createSeedData(): MockSeedData {
   const collections: MockCollectionRow[] = [
     {
       id: OWNED_COLLECTION_ID,
+      section: SectionUtil.FUNKO,
       name: 'Owned',
-      notes: 'Everything on the shelves and in the boxes',
+      notes: OWNED_NOTES,
       isDefault: true,
       createdAt: mockDate(0),
       updatedAt: mockDate(0),
     },
     {
       id: WISHLIST_COLLECTION_ID,
+      section: SectionUtil.FUNKO,
       name: 'Wishlist',
-      notes: 'Next buys',
+      notes: WISHLIST_NOTES,
       isDefault: false,
       createdAt: mockDate(1),
       updatedAt: mockDate(1),
     },
+    ...createOtherSectionCollections(),
   ];
   const funkos: MockFunkoRow[] = SEED_FUNKOS.map((seed, index) => ({
     id: index + 1,

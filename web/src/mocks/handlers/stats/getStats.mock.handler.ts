@@ -3,9 +3,11 @@ import { delay } from 'msw/utils/delay';
 import type { StatsApiModel } from '@app-types/models';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { toCollectionModel } from '@mocks/mockResponses';
+import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
+import { inSection } from '@mocks/mockStoreUtils';
 
-// Like the API: the collections, and the funkos in them (with their categories and images), not the whole catalogue.
+// Like the API: the Funko collections, and the funkos in them (with their categories and images), not the whole catalogue.
 export default (baseUrl: string) => [
   http.get(`${baseUrl}/stats`, async (): Promise<HttpResponse<StatsApiModel>> => {
     await delay(MOCK_DELAY);
@@ -20,10 +22,10 @@ export default (baseUrl: string) => [
     return HttpResponse.json({
       funkoCount: ownFunkos.length,
       categoryCount: ownCategories.length,
-      tagCount: mockStore.tags.length,
+      tagCount: inSection(mockStore.tags, SectionUtil.FUNKO).length,
       imageCount: ownImages.length,
       imageBytes: ownImages.reduce((sum, image) => sum + image.sizeBytes, 0),
-      collections: [...mockStore.collections]
+      collections: inSection(mockStore.collections, SectionUtil.FUNKO)
         .sort((first, second) => first.name.localeCompare(second.name))
         .map((row) => {
           const { id, name, isDefault, itemCount, totalQuantity, totalSpentCents } = toCollectionModel(row);

@@ -1,7 +1,16 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { badRequest, conflict, noContent, notFound, tagsNotFound, toItemModel } from '@mocks/mockResponses';
+import { SectionUtil } from '@app-types/utility';
+import {
+  badRequest,
+  conflict,
+  noContent,
+  notFound,
+  refuseNonFunkoCollection,
+  refuseTags,
+  toItemModel,
+} from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type {
@@ -26,9 +35,11 @@ export default (baseUrl: string) => [
 
     const { tagIds, ...fields } = (await request.json()) as UpdateCollectionItem;
 
-    const missingTags = tagsNotFound(tagIds ?? []);
+    const section = mockStore.collections.find((collection) => collection.id === row.collectionId)?.section;
 
-    if (missingTags) return missingTags;
+    const refusedTags = refuseTags(tagIds ?? [], section ?? SectionUtil.FUNKO);
+
+    if (refusedTags) return refusedTags;
 
     Object.assign(row, fields, tagIds ? { tagIds: [...new Set(tagIds)] } : {}, { updatedAt: nowIso() });
 
@@ -44,8 +55,13 @@ export default (baseUrl: string) => [
     const { toCollectionId } = (await request.json()) as MoveCollectionItem;
 
     if (toCollectionId === row.collectionId) return badRequest('The item is already in that collection');
-    if (!mockStore.collections.some((collection) => collection.id === toCollectionId))
-      return notFound('Collection', toCollectionId);
+    const target = mockStore.collections.find((collection) => collection.id === toCollectionId);
+
+    if (!target) return notFound('Collection', toCollectionId);
+
+    const otherSection = refuseNonFunkoCollection(target);
+
+    if (otherSection) return otherSection;
 
     const clash = mockStore.items.find((item) => item.collectionId === toCollectionId && item.funkoId === row.funkoId);
 

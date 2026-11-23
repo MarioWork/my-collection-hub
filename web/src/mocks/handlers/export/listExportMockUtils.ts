@@ -1,8 +1,9 @@
 // The rules of the API's GET /export/<list>.{csv,json,xlsx} over the mock store: the list's own columns, and the
 // funkos of every entry when includeFunkos is set.
-import { ExportFunkosScopeUtil, ExportListKindUtil } from '@app-types/utility';
+import { ExportFunkosScopeUtil, ExportListKindUtil, SectionUtil } from '@app-types/utility';
 import { isTrueParam } from '@mocks/mockListUtils';
 import { mockStore } from '@mocks/mockStore';
+import { inSection } from '@mocks/mockStoreUtils';
 import { INCLUDE_FUNKOS_PARAM } from '@services/exportService/exportService';
 import { CENTS_PER_UNIT, linesOfEntry, type Cell, type ExportLine } from './funkosExportMockUtils';
 
@@ -27,7 +28,7 @@ const LIST_READERS: Record<ExportListKindUtil, ListReader> = {
     scope: ExportFunkosScopeUtil.CATEGORY,
     columns: ['id', 'name', 'funko_count'],
     entries: () =>
-      mockStore.categories
+      inSection(mockStore.categories, SectionUtil.FUNKO)
         .map(({ id, name }) => {
           const funkoCount = mockStore.funkos.filter((funko) => funko.categoryId === id).length;
 
@@ -39,7 +40,7 @@ const LIST_READERS: Record<ExportListKindUtil, ListReader> = {
     scope: ExportFunkosScopeUtil.SERIES,
     columns: ['id', 'name', 'funko_count'],
     entries: () =>
-      mockStore.series
+      inSection(mockStore.series, SectionUtil.FUNKO)
         .map(({ id, name }) => {
           const funkoCount = mockStore.funkos.filter((funko) => funko.seriesId === id).length;
 
@@ -51,7 +52,7 @@ const LIST_READERS: Record<ExportListKindUtil, ListReader> = {
     scope: ExportFunkosScopeUtil.COLLECTION,
     columns: ['id', 'name', 'is_default', 'funko_count', 'pieces', 'total_spent', 'notes'],
     entries: () =>
-      mockStore.collections
+      inSection(mockStore.collections, SectionUtil.FUNKO)
         .map(({ id, name, notes, isDefault }) => {
           const items = mockStore.items.filter((item) => item.collectionId === id);
           const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
@@ -74,7 +75,7 @@ const LIST_READERS: Record<ExportListKindUtil, ListReader> = {
     scope: ExportFunkosScopeUtil.TAG,
     columns: ['id', 'name', 'item_count', 'notes'],
     entries: () =>
-      mockStore.tags
+      inSection(mockStore.tags, SectionUtil.FUNKO)
         .map(({ id, name, notes }) => {
           const itemCount = mockStore.items.filter((item) => item.tagIds.includes(id)).length;
 

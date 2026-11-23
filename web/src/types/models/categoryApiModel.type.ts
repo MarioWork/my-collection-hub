@@ -1,5 +1,8 @@
+import type { SectionUtil } from '@app-types/utility';
+
 export interface CategoryApiModel {
   id: number;
+  section: SectionUtil;
   name: string;
   funkoCount: number;
   createdAt: string;

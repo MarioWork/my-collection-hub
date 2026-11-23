@@ -7,6 +7,7 @@ import { paginateMockList } from '@mocks/mockListUtils';
 import { toCategoryModel } from '@mocks/mockResponses';
 import { CategoryApiSearchFields, CategoryApiSortingFields } from '@services/categoryService/categoryService';
 import { mockStore } from '@mocks/mockStore';
+import { inSection, requestedSection } from '@mocks/mockStoreUtils';
 
 export default (baseUrl: string) => [
   http.get(
@@ -15,7 +16,7 @@ export default (baseUrl: string) => [
       await delay(MOCK_DELAY);
 
       return HttpResponse.json(
-        paginateMockList(request, mockStore.categories.map(toCategoryModel), {
+        paginateMockList(request, inSection(mockStore.categories, requestedSection(request)).map(toCategoryModel), {
           filters: { [CategoryApiSearchFields.NAME]: (category) => category.name },
           sorts: {
             [CategoryApiSortingFields.NAME]: (category) => category.name,

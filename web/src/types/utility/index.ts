@@ -21,5 +21,6 @@ export { FunkoGridDensityUtil } from './funkoGridDensityUtil.type';
 export { CollectionLayoutUtil } from './collectionLayoutUtil.type';
 export { ImageViewUtil } from './imageViewUtil.type';
 export { ThemeUtil } from './themeUtil.type';
+export { SectionUtil } from './sectionUtil.type';
 export { ReauthMethodUtil } from './reauthUtil.type';
 export type { ReauthUtil } from './reauthUtil.type';

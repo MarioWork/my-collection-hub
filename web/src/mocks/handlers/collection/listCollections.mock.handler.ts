@@ -6,6 +6,7 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { paginateMockList } from '@mocks/mockListUtils';
 import { toCollectionModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
+import { inSection, requestedSection } from '@mocks/mockStoreUtils';
 import { CollectionApiSearchFields, CollectionApiSortingFields } from '@services/collectionService/collectionService';
 
 export default (baseUrl: string) => [
@@ -15,7 +16,7 @@ export default (baseUrl: string) => [
       await delay(MOCK_DELAY);
 
       return HttpResponse.json(
-        paginateMockList(request, mockStore.collections.map(toCollectionModel), {
+        paginateMockList(request, inSection(mockStore.collections, requestedSection(request)).map(toCollectionModel), {
           filters: { [CollectionApiSearchFields.NAME]: (collection) => collection.name },
           sorts: {
             [CollectionApiSortingFields.NAME]: (collection) => collection.name,
