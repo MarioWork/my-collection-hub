@@ -9,7 +9,7 @@ import { FUNKO_ITEMS_PAGE_SIZE } from '../../funkoDetailUtils';
 // The funko with its photos, the form's options (categories, collections, tags) and the collections it is in now.
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
-  const funkoId = Number(params.funkoId);
+  const funkoId = Number(params.entryId);
   const pagination = { page: DEFAULT_FIRST_PAGE, size: FUNKO_ITEMS_PAGE_SIZE };
 
   const [funko, categories, series, collections, tags, itemsResponse] = await Promise.all([
@@ -18,7 +18,7 @@ export async function loader({ context, params }: LoaderFunctionArgs) {
     getAllSeries(section),
     getAllCollections(section),
     getAllTags(section),
-    collectionItemService.getItems({ pagination, [ItemApiSearchFields.FUNKO_ID]: String(funkoId) }),
+    collectionItemService.getItems({ pagination, [ItemApiSearchFields.ENTRY_ID]: String(funkoId) }),
   ]);
 
   return {

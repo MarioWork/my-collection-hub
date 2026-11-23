@@ -1,9 +1,8 @@
 import { Link } from 'react-router';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import FunkoImage from '@components/FunkoImage';
 import { cn } from '@utils/classNameUtils';
 import { LINK_FOCUS_CLASS } from '@utils/focusUtils';
-import { funkosInCategoryPath } from '@utils/funkoLinkUtils';
+import { entriesInCategoryPath, entryDetailPath } from '@utils/entryLinkUtils';
 import { itemColumnHelper } from './itemTableColumnHelper';
 import { conditionColumn, dateColumn, priceColumn, quantityColumn, tagsColumn } from './itemTableDetailColumns';
 import ItemRowMenu from './ItemRowMenu';
@@ -15,7 +14,7 @@ const photoColumn = itemColumnHelper.display({
   header: () => <span className="sr-only">Image</span>,
   cell: ({ row }) => (
     <FunkoImage
-      image={row.original.funko.primaryImage}
+      image={row.original.entry.primaryImage}
       alt=""
       sizes={THUMB_SIZES}
       className="aspect-3/4 w-9 rounded-md"
@@ -23,13 +22,13 @@ const photoColumn = itemColumnHelper.display({
   ),
 });
 
-const nameColumn = itemColumnHelper.accessor((item) => item.funko.name, {
+const nameColumn = itemColumnHelper.accessor((item) => item.entry.name, {
   id: 'name',
-  header: 'Funko',
+  header: 'Name',
   cell: ({ row, getValue }) => (
     <Link
       viewTransition
-      to={FUNKO_ROUTES_PATHS.detail(String(row.original.funko.id))}
+      to={entryDetailPath(row.original.entry)}
       className={cn('font-medium underline-offset-4 hover:underline', LINK_FOCUS_CLASS)}
     >
       {getValue()}
@@ -42,24 +41,31 @@ const collectionColumn = itemColumnHelper.accessor((item) => item.collection.nam
   header: 'Collection',
 });
 
-const numberColumn = itemColumnHelper.accessor((item) => item.funko.number, {
+// Funko only: another section's items have no number.
+const numberColumn = itemColumnHelper.accessor((item) => item.funko?.number ?? '', {
   id: 'number',
   header: 'Number',
   cell: ({ getValue }) => <span className="tabular-nums">#{getValue()}</span>,
 });
 
-const categoryColumn = itemColumnHelper.accessor((item) => item.funko.category.name, {
+const categoryColumn = itemColumnHelper.accessor((item) => item.entry.category?.name ?? '', {
   id: 'category',
   header: 'Category',
-  cell: ({ row, getValue }) => (
-    <Link
-      viewTransition
-      to={funkosInCategoryPath(row.original.funko.category.id)}
-      className={cn('underline-offset-4 hover:underline', LINK_FOCUS_CLASS)}
-    >
-      {getValue()}
-    </Link>
-  ),
+  cell: ({ row, getValue }) => {
+    const { section, category } = row.original.entry;
+
+    if (!category) return null;
+
+    return (
+      <Link
+        viewTransition
+        to={entriesInCategoryPath(section, category.id)}
+        className={cn('underline-offset-4 hover:underline', LINK_FOCUS_CLASS)}
+      >
+        {getValue()}
+      </Link>
+    );
+  },
 });
 
 const actionsColumn = itemColumnHelper.display({
@@ -68,13 +74,14 @@ const actionsColumn = itemColumnHelper.display({
   cell: ({ row }) => <ItemRowMenu item={row.original} />,
 });
 
-// The collection column only where the list spans several collections (/items).
-export function buildItemTableColumns(hasCollectionColumn: boolean) {
+// The collection column only where the list spans several collections (/items); the number only for Funko.
+export function buildItemTableColumns(hasCollectionColumn: boolean, hasNumberColumn: boolean) {
   const leading = hasCollectionColumn ? [photoColumn, nameColumn, collectionColumn] : [photoColumn, nameColumn];
+  const numbered = hasNumberColumn ? [numberColumn] : [];
 
   return itemColumnHelper.columns([
     ...leading,
-    numberColumn,
+    ...numbered,
     categoryColumn,
     quantityColumn,
     conditionColumn,

@@ -1,4 +1,4 @@
-import { IMAGE_FILE_FIELD } from '@services/funkoImageService/funkoImageService';
+import { IMAGE_FILE_FIELD } from '@services/entryImageService/entryImageService';
 import { resizeImageFiles } from '@utils/imageResizeUtils';
 
 // image/jpeg first: Safari transcodes HEIC to the first listed type. No `capture` on this input, so iOS offers

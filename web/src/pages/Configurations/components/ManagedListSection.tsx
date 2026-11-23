@@ -5,9 +5,10 @@ import type { ManagedListUtil } from '@app-types/utility';
 import LinkButton from '@components/LinkButton';
 import ListExportMenu from '@components/ListExportMenu';
 import ManageList from '@components/ManageList';
+import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 import { reasonWhen } from '@utils/disabledReasonUtils';
-import { MANAGED_LIST_COPY, toManagedRow } from '../configurationsUtils';
+import { managedListCopy, toManagedRow } from '../configurationsUtils';
 
 type Props = {
   kind: ManagedListUtil;
@@ -55,8 +56,9 @@ function ManagedListSectionHeader({ icon, headingId, title, description, actions
 // One managed list on the Configurations page: its heading with New and Export, then the values with inline rename
 // and delete. The page holds several, so each is a titled region of its own.
 function ManagedListSection({ kind, values }: Props) {
+  const section = useSection();
   const { configurations } = useSectionPaths();
-  const copy = MANAGED_LIST_COPY[kind];
+  const copy = managedListCopy(section, kind);
   const headingId = `${kind}-heading`;
   const isEmpty = values.length === 0;
 
@@ -73,16 +75,18 @@ function ManagedListSection({ kind, values }: Props) {
               <copy.icon data-icon="inline-start" aria-hidden="true" />
               New
             </LinkButton>
-            <ListExportMenu
-              kind={copy.exportKind}
-              noun={copy.pluralNoun}
-              disabledReason={reasonWhen(isEmpty, `No ${copy.pluralNoun} to export yet.`)}
-            />
+            {copy.exportKind ? (
+              <ListExportMenu
+                kind={copy.exportKind}
+                noun={copy.pluralNoun}
+                disabledReason={reasonWhen(isEmpty, `No ${copy.pluralNoun} to export yet.`)}
+              />
+            ) : null}
           </>
         }
       />
       <ManageList
-        rows={values.map((value) => toManagedRow(value, copy))}
+        rows={values.map((value) => toManagedRow(value, copy, section))}
         noun={copy.noun}
         hasNotes={false}
         rowPath={(valueId) => configurations.value(kind, valueId)}

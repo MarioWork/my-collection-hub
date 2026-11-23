@@ -7,8 +7,8 @@ import { useItemActions } from '@hooks/useItemActions';
 import { cn } from '@utils/classNameUtils';
 import { formatCents } from '@utils/moneyUtils';
 import { DIMMABLE_CLASS, DIMMED_CLASS, FADE_IN_CLASS, LIST_ITEM_TRANSITION_CLASS } from '@utils/motionUtils';
-import MembershipActions from './MembershipActions';
-import MembershipDetails from './MembershipDetails';
+import MembershipActions from './components/MembershipActions';
+import MembershipDetails from './components/MembershipDetails';
 
 type Props = {
   items: CollectionItemApiModel[];
@@ -34,7 +34,7 @@ function quickLook(item: CollectionItemApiModel): string {
   return parts.filter((part) => part !== undefined).join(SUMMARY_SEPARATOR);
 }
 
-// One collection the funko is in, as an accordion row: folded, the name and a quick look; unfolded, every detail
+// One collection the entry is in, as an accordion row: folded, the name and a quick look; unfolded, every detail
 // including the notes. The ⋯ menu (edit, remove) stays on the row either way.
 function MembershipRow({ item, isBusy, onRemove }: RowProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -63,10 +63,10 @@ function MembershipRow({ item, isBusy, onRemove }: RowProps) {
   );
 }
 
-// The collections this funko sits in: one tile, a compact row per collection divided by hairlines. Removal is
+// The collections this entry (a funko, a statue) sits in: one tile, a compact row per collection divided by hairlines. Removal is
 // undoable from the toast. It may shrink (min-h-0): beside the gallery it fills what is left of the screen and its
 // list scrolls inside it instead of the page.
-function FunkoMemberships({ items }: Props) {
+function EntryMemberships({ items }: Props) {
   const { busyItemId, remove } = useItemActions();
 
   return (
@@ -89,4 +89,4 @@ function FunkoMemberships({ items }: Props) {
   );
 }
 
-export default FunkoMemberships;
+export default EntryMemberships;

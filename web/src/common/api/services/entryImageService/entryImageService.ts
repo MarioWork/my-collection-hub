@@ -1,9 +1,9 @@
 import { axiosActions } from '@api/axiosActions';
-import type { FunkoId, FunkoImageApiModel, FunkoImageId } from '@app-types/models';
+import type { EntryId, EntryImageApiModel, EntryImageId } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
-import type { ReorderImages, RotateImage } from './funkoImageService.type';
+import type { ReorderImages, RotateImage } from './entryImageService.type';
 
-const BASE_FUNKOS_URL = '/funkos';
+const BASE_ENTRIES_URL = '/entries';
 const IMAGES_SEGMENT = 'images';
 const ORDER_SEGMENT = 'order';
 const ROTATE_SEGMENT = 'rotate';
@@ -12,48 +12,48 @@ export const IMAGE_FILE_FIELD = 'file';
 const CONTENT_TYPE_HEADER = 'Content-Type';
 export const MULTIPART_CONTENT_TYPE = 'multipart/form-data';
 
-function imagesUrl(funkoId: FunkoId): string {
-  return `${BASE_FUNKOS_URL}/${funkoId}/${IMAGES_SEGMENT}`;
+function imagesUrl(entryId: EntryId): string {
+  return `${BASE_ENTRIES_URL}/${entryId}/${IMAGES_SEGMENT}`;
 }
 
 export default {
   // One multipart request per batch; the server makes every size. Caller passes already-resized files.
-  addFunkoImages: async (funkoId: FunkoId, files: File[]): Promise<JSONResponseUtil<FunkoImageApiModel[]>> => {
+  addEntryImages: async (entryId: EntryId, files: File[]): Promise<JSONResponseUtil<EntryImageApiModel[]>> => {
     const body = new FormData();
 
     for (const file of files) body.append(IMAGE_FILE_FIELD, file, file.name);
 
     // Told explicitly: with a FormData body axios otherwise labels the request urlencoded under the fetch adapter,
     // and lets the runtime add the multipart boundary when it sees this value.
-    return axiosActions<FunkoImageApiModel[]>({
-      url: imagesUrl(funkoId),
+    return axiosActions<EntryImageApiModel[]>({
+      url: imagesUrl(entryId),
       method: HttpVerbsUtil.POST,
       data: body,
       headers: { [CONTENT_TYPE_HEADER]: MULTIPART_CONTENT_TYPE },
     });
   },
 
-  reorderFunkoImages: async (
-    funkoId: FunkoId,
+  reorderEntryImages: async (
+    entryId: EntryId,
     fields: ReorderImages,
-  ): Promise<JSONResponseUtil<FunkoImageApiModel[]>> =>
-    axiosActions<FunkoImageApiModel[]>({
-      url: `${imagesUrl(funkoId)}/${ORDER_SEGMENT}`,
+  ): Promise<JSONResponseUtil<EntryImageApiModel[]>> =>
+    axiosActions<EntryImageApiModel[]>({
+      url: `${imagesUrl(entryId)}/${ORDER_SEGMENT}`,
       method: HttpVerbsUtil.PATCH,
       data: fields,
     }),
 
-  rotateFunkoImage: async (
-    funkoId: FunkoId,
-    imageId: FunkoImageId,
+  rotateEntryImage: async (
+    entryId: EntryId,
+    imageId: EntryImageId,
     fields: RotateImage,
-  ): Promise<JSONResponseUtil<FunkoImageApiModel>> =>
-    axiosActions<FunkoImageApiModel>({
-      url: `${imagesUrl(funkoId)}/${imageId}/${ROTATE_SEGMENT}`,
+  ): Promise<JSONResponseUtil<EntryImageApiModel>> =>
+    axiosActions<EntryImageApiModel>({
+      url: `${imagesUrl(entryId)}/${imageId}/${ROTATE_SEGMENT}`,
       method: HttpVerbsUtil.POST,
       data: fields,
     }),
 
-  deleteFunkoImage: async (funkoId: FunkoId, imageId: FunkoImageId): Promise<JSONResponseUtil> =>
-    axiosActions({ url: `${imagesUrl(funkoId)}/${imageId}`, method: HttpVerbsUtil.DELETE }),
+  deleteEntryImage: async (entryId: EntryId, imageId: EntryImageId): Promise<JSONResponseUtil> =>
+    axiosActions({ url: `${imagesUrl(entryId)}/${imageId}`, method: HttpVerbsUtil.DELETE }),
 };

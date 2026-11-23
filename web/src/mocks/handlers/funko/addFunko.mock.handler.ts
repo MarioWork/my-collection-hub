@@ -5,7 +5,8 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { conflict, created, toFunkoModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow } from '@mocks/mockStore.type';
-import { nextId, nowIso } from '@mocks/mockStoreUtils';
+import { nextEntryId } from '@mocks/mockEntries';
+import { nowIso } from '@mocks/mockStoreUtils';
 import type { CreateFunko } from '@services/funkoService/funkoService.type';
 import { DUPLICATE_FUNKO_MESSAGE, findDuplicate, missingSeriesRefusal, referenceRefusal } from './funkoMockUtils';
 
@@ -19,7 +20,7 @@ export default (baseUrl: string) => [
     if (missingSeries) return missingSeries;
 
     const row: MockFunkoRow = {
-      id: nextId(mockStore.funkos),
+      id: nextEntryId(),
       section: SectionUtil.FUNKO,
       name: body.name,
       number: body.number,

@@ -34,10 +34,10 @@ const CSV_HEADER = [
 const LAST_SEGMENT = /[^/]+$/;
 
 function toImageExport(image: MockImageRow) {
-  const funko = mockStore.funkos.find((candidate) => candidate.id === image.funkoId);
+  const funko = mockStore.funkos.find((candidate) => candidate.id === image.entryId);
 
   return {
-    funkoId: image.funkoId,
+    funkoId: image.entryId,
     funkoName: funko?.name ?? null,
     funkoNumber: funko?.number ?? null,
     fileName: LAST_SEGMENT.exec(image.url)?.[0] ?? image.url,

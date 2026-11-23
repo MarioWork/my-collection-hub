@@ -1,9 +1,9 @@
-import type { FunkoImageApiModel } from '@app-types/models';
+import type { EntryImageApiModel } from '@app-types/models';
 import FunkoImage from '@components/FunkoImage';
 import { cn } from '@utils/classNameUtils';
 
 type Props = {
-  image: FunkoImageApiModel;
+  image: EntryImageApiModel;
   // The button's name: "Show photo 2 of 3", "Open photo 1 of 3 (main photo)".
   label: string;
   // Ringed: the photo shown in the big frame (funko page) or the main photo (edit).

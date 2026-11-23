@@ -3,7 +3,8 @@ import { delay } from 'msw/utils/delay';
 import type { SuggestApiModel } from '@app-types/models';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { filterFunkos, relevance } from '@mocks/handlers/funko/funkoSearchUtils';
-import { toFunkoSummary } from '@mocks/mockResponses';
+import { entryRows } from '@mocks/mockEntries';
+import { toEntrySummary, toFunkoSummary } from '@mocks/mockResponses';
 import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
 import { inSection, sectionOrFunko } from '@mocks/mockStoreUtils';
@@ -12,6 +13,7 @@ import { SUGGEST_QUERY_PARAM, SUGGEST_SECTION_PARAM } from '@services/suggestSer
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
 
 const FUNKO_LIMIT = 5;
+const ENTRY_LIMIT = 5;
 const OTHER_LIMIT = 3;
 const SECTION_SEPARATOR = ',';
 
@@ -42,6 +44,17 @@ export default (baseUrl: string) => [
       );
     const funkoParams = new URLSearchParams({ [FunkoApiSearchFields.QUERY]: query });
     const funkoMatches = sections.includes(SectionUtil.FUNKO) ? filterFunkos(funkoParams) : [];
+    // The other sections' entries: every word in the name or the category, by name.
+    const words = lowered.split(/\s+/).filter((word) => word.length > 0);
+    const categoryName = (categoryId: number | null) =>
+      mockStore.categories.find((category) => category.id === categoryId)?.name.toLowerCase() ?? '';
+    const entryMatches = entryRows()
+      .filter((entry) => entry.section !== SectionUtil.FUNKO && sections.includes(entry.section))
+      .filter((entry) =>
+        words.every((word) => entry.name.toLowerCase().includes(word) || categoryName(entry.categoryId).includes(word)),
+      )
+      .sort((first, second) => first.name.localeCompare(second.name) || first.id - second.id)
+      .slice(0, ENTRY_LIMIT);
 
     return HttpResponse.json({
       funkos: funkoMatches
@@ -51,6 +64,7 @@ export default (baseUrl: string) => [
         )
         .slice(0, FUNKO_LIMIT)
         .map(toFunkoSummary),
+      entries: entryMatches.map(toEntrySummary),
       categories: byName(mockStore.categories),
       series: byName(mockStore.series),
       collections: byName(mockStore.collections),

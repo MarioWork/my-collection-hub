@@ -6,12 +6,14 @@ import { sectionMiddleware } from '../sectionMiddleware';
 import { collectionRoutes } from './collectionRoutes';
 import { configurationRoutes } from './configurationRoutes';
 import { funkoRoutes } from './funkoRoutes';
+import { statueRoutes } from './statueRoutes';
 import { itemRoutes } from './itemRoutes';
 import { tagRoutes } from './tagRoutes';
 
 // Each live section's own pages: its home (the index route), Add, its catalogue and its entries' pages.
 const SECTION_OWN_ROUTES: Record<LiveSectionUtil, RouteObject[]> = {
   [SectionUtil.FUNKO]: funkoRoutes,
+  [SectionUtil.STATUES]: statueRoutes,
 };
 
 // One section's route: its own pages plus the ones every section shares (collections, items, tags, Configurations),

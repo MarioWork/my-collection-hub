@@ -18,11 +18,11 @@ type PikachuItem = {
 // The seed's Pikachu and the first item it is in; its other items go, so the page shows one card.
 function onlyPikachuItem(): PikachuItem {
   const funko = mockStore.funkos.find((candidate) => candidate.name === FUNKO_NAME);
-  const item = mockStore.items.find((candidate) => candidate.funkoId === funko?.id);
+  const item = mockStore.items.find((candidate) => candidate.entryId === funko?.id);
 
   if (!funko || !item) throw new Error(`The mock seed has no ${FUNKO_NAME} item`);
 
-  const otherItems = mockStore.items.filter((candidate) => candidate.funkoId === funko.id && candidate !== item);
+  const otherItems = mockStore.items.filter((candidate) => candidate.entryId === funko.id && candidate !== item);
 
   for (const otherItem of otherItems) mockStore.items.splice(mockStore.items.indexOf(otherItem), 1);
 

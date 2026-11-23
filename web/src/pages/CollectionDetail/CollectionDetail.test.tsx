@@ -22,7 +22,7 @@ function savedFields({
 function richOwnedItem() {
   const owned = mockStore.collections.find((collection) => collection.isDefault);
   const ownedItems = mockStore.items.filter((item) => item.collectionId === owned?.id);
-  const nameOf = (item: MockItemRow) => mockStore.funkos.find((funko) => funko.id === item.funkoId)?.name ?? '';
+  const nameOf = (item: MockItemRow) => mockStore.funkos.find((funko) => funko.id === item.entryId)?.name ?? '';
   const isUniqueName = (item: MockItemRow) => ownedItems.filter((other) => nameOf(other) === nameOf(item)).length === 1;
   const item = ownedItems.find(
     (candidate) => candidate.notes && candidate.tagIds.length > 0 && isUniqueName(candidate),
@@ -44,9 +44,9 @@ it('puts a removed item back with all its details when Undo is pressed', async (
 
   await waitFor(() =>
     expect(
-      mockStore.items.filter((row) => row.collectionId === collectionId && row.funkoId === item.funkoId),
+      mockStore.items.filter((row) => row.collectionId === collectionId && row.entryId === item.entryId),
     ).toHaveLength(1),
   );
-  const restored = mockStore.items.find((row) => row.collectionId === collectionId && row.funkoId === item.funkoId);
+  const restored = mockStore.items.find((row) => row.collectionId === collectionId && row.entryId === item.entryId);
   expect(restored && savedFields(restored)).toEqual(savedFields(item));
 });

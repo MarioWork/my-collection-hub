@@ -2,7 +2,8 @@ import { http, HttpResponse } from 'msw/http';
 import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import { mockStore } from '@mocks/mockStore';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
 
 // What the handler sees of a request, and the part of a create body the test reads.
@@ -154,4 +155,97 @@ it('exports every category from the header, with their funkos once the switch is
     'href',
     expect.stringMatching(/\/export\/categories\.json\?includeFunkos=true$/),
   );
+});
+
+describe('the Statues section', () => {
+  const renderStatuesPage = () =>
+    renderRoutes(liveSectionRoutes, {
+      initialEntries: [sectionRoutesPaths(SectionUtil.STATUES).configurations.BASE],
+    });
+
+  it('holds its categories, makers and scales, and no export menus', async () => {
+    renderStatuesPage();
+
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const scales = screen.getByRole('region', { name: 'Scales' });
+    const categories = screen.getByRole('region', { name: 'Categories' });
+
+    expect(within(makers).getByText('Sideshow')).toBeVisible();
+    expect(within(scales).getByText('1:4')).toBeVisible();
+    expect(within(categories).getByText('Marvel')).toBeVisible();
+    expect(within(categories).queryByText('Pop! Marvel')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+  });
+
+  it('adds a maker through the New maker form, in the Statues section', async () => {
+    let sentSection: unknown;
+    server.events.on('request:start', async ({ request }) => {
+      const isMakerCreate = request.method === 'POST' && request.url.endsWith('/makers');
+
+      if (isMakerCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
+    });
+    renderStatuesPage();
+
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+
+    await userEvent.click(within(makers).getByRole('link', { name: 'New maker' }));
+
+    const addForm = await screen.findByRole('dialog', { name: 'New maker' });
+
+    await userEvent.type(within(addForm).getByLabelText('Name'), 'XM Studios');
+    await userEvent.click(within(addForm).getByRole('button', { name: 'Add maker' }));
+
+    expect(await within(makers).findByText('XM Studios')).toBeVisible();
+    expect(sentSection).toBe(SectionUtil.STATUES);
+  });
+
+  it('renames a scale inline', async () => {
+    renderStatuesPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Rename 1:10' }));
+
+    const nameField = screen.getByRole('textbox', { name: 'Name' });
+
+    await userEvent.clear(nameField);
+    await userEvent.type(nameField, '1:12');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('1:12')).toBeVisible();
+  });
+
+  it('disables delete for a maker a statue uses, with the reason', async () => {
+    renderStatuesPage();
+
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const deleteInUse = within(makers).getByRole('button', { name: /Delete Sideshow/ });
+
+    expect(deleteInUse).toHaveAttribute('aria-disabled', 'true');
+    expect(deleteInUse).toHaveAccessibleDescription(/in use, so it cannot be deleted/);
+  });
+
+  it('shows the API’s refusal in words when a value turned out to be in use', async () => {
+    renderStatuesPage();
+
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+
+    await userEvent.click(within(makers).getByRole('link', { name: 'New maker' }));
+    const addForm = await screen.findByRole('dialog', { name: 'New maker' });
+    await userEvent.type(within(addForm).getByLabelText('Name'), 'Hot Toys');
+    await userEvent.click(within(addForm).getByRole('button', { name: 'Add maker' }));
+    await within(makers).findByText('Hot Toys');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New maker' })).not.toBeInTheDocument());
+
+    // Another tab gives a statue this maker while the page still shows it unused.
+    const hotToys = mockStore.makers.find((maker) => maker.name === 'Hot Toys');
+    const groot = mockStore.statues.find((statue) => statue.name === 'Groot');
+
+    if (groot && hotToys) groot.makerId = hotToys.id;
+
+    await userEvent.click(within(makers).getByRole('button', { name: 'Delete Hot Toys' }));
+    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+
+    expect(
+      await within(makers).findByText('Statues still use this maker. Move them to another maker first'),
+    ).toBeVisible();
+  });
 });

@@ -1,10 +1,12 @@
 import type { CollectionItemApiModel } from '@app-types/models';
+import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
 import { FunkoGridDensityUtil } from '@app-types/utility';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import ItemGridFacts from './ItemGridFacts';
 import ItemRowMenu from './ItemRowMenu';
 import { cn } from '@utils/classNameUtils';
+import { entryDetailPath } from '@utils/entryLinkUtils';
 import { DIMMABLE_CLASS, DIMMED_CLASS, FADE_IN_CLASS } from '@utils/motionUtils';
 
 type Props = {
@@ -22,7 +24,17 @@ function ItemGridCard({ item, density }: Props) {
 
   return (
     <li className={cn('relative', FADE_IN_CLASS, DIMMABLE_CLASS, isBusy && DIMMED_CLASS)}>
-      <FunkoCard funko={item.funko} quantity={item.quantity} density={density} />
+      {item.funko ? (
+        <FunkoCard funko={item.funko} quantity={item.quantity} density={density} />
+      ) : (
+        <EntryCard
+          entry={item.entry}
+          to={entryDetailPath(item.entry)}
+          details={[item.entry.category?.name]}
+          quantity={item.quantity}
+          density={density}
+        />
+      )}
       {isLargeGrid ? <ItemGridFacts item={item} /> : null}
       <div className="absolute top-2 right-2">
         <ItemRowMenu item={item} isOnPhoto />

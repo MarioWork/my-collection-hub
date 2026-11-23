@@ -9,7 +9,7 @@ import { Spinner } from '@components/ui/spinner';
 import { useActionToast } from '@hooks/useActionToast';
 import { prepareUpload, releasePreviews, toPendingPhotos, type PendingPhoto } from '@utils/pendingPhotoUtils';
 import DisabledReason from '@components/DisabledReason';
-import { MULTIPART_CONTENT_TYPE } from '@services/funkoImageService/funkoImageService';
+import { MULTIPART_CONTENT_TYPE } from '@services/entryImageService/entryImageService';
 import { DISABLED_REASONS, reasonWhen } from '@utils/disabledReasonUtils';
 
 type Props = {

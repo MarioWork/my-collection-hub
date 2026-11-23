@@ -3,7 +3,7 @@ import type { FunkoApiModel } from '@app-types/models';
 import type { JSONResponseUtil } from '@app-types/utility';
 import collectionItemService from '@services/collectionItemService/collectionItemService';
 import { CreateCollectionItemSchema } from '@services/collectionItemService/collectionItemService.type';
-import funkoImageService from '@services/funkoImageService/funkoImageService';
+import entryImageService from '@services/entryImageService/entryImageService';
 import funkoService from '@services/funkoService/funkoService';
 import { CreateFunkoSchema, type CreateFunko } from '@services/funkoService/funkoService.type';
 import { parseFormData } from '@utils/formDataUtils';
@@ -21,7 +21,7 @@ export type AddActionData = JSONResponseUtil<AddResult>;
 
 const MIN_PHOTOS = 1;
 const PHOTOS_REQUIRED = 'Add at least one image.';
-const NEW_ITEM_DETAILS_SCHEMA = CreateCollectionItemSchema.omit(['funkoId']);
+const NEW_ITEM_DETAILS_SCHEMA = CreateCollectionItemSchema.omit(['entryId']);
 const PHOTOS_FAILED = 'The images did not upload, so nothing was saved. Please try again.';
 const COLLECTION_FAILED = 'It could not be added to one of the lists, so nothing was saved. Please try again.';
 // The undo itself failed: the funko is there without everything, and the error links to it (existingId).
@@ -30,7 +30,7 @@ const PARTLY_SAVED = 'It was saved, but not completely. Open it to finish.';
 type StepResult = { success: true } | { success: false; message: string };
 
 async function uploadPhotos(funkoId: number, photos: File[]): Promise<StepResult> {
-  const uploaded = await funkoImageService.addFunkoImages(funkoId, photos);
+  const uploaded = await entryImageService.addEntryImages(funkoId, photos);
 
   if (uploaded.success) return { success: true };
 
@@ -48,7 +48,7 @@ async function validateItem({ collectionId, ...details }: AddItem): Promise<AddI
 async function fileInCollections(funkoId: number, items: AddItem[]): Promise<StepResult> {
   const results = await Promise.all(
     items.map(({ collectionId, ...details }) =>
-      collectionItemService.addCollectionItem(collectionId, { ...details, funkoId }),
+      collectionItemService.addCollectionItem(collectionId, { ...details, entryId: funkoId }),
     ),
   );
   const hasFailure = results.some((result) => !result.success);

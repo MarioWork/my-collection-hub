@@ -1,4 +1,4 @@
-export interface FunkoImageApiModel {
+export interface EntryImageApiModel {
   id: number;
   url: string;
   mediumUrl: string;
@@ -11,4 +11,4 @@ export interface FunkoImageApiModel {
   createdAt: string;
 }
 
-export type FunkoImageId = FunkoImageApiModel['id'];
+export type EntryImageId = EntryImageApiModel['id'];
