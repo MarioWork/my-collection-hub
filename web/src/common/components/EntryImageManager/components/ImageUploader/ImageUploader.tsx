@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { useFetcher } from 'react-router';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
 import InlineAlert from '@components/InlineAlert';
-import PhotoPicker from '@components/PhotoPicker';
+import ImagePicker from '@components/ImagePicker';
 import { Button } from '@components/ui/button';
 import { Spinner } from '@components/ui/spinner';
 import { useActionToast } from '@hooks/useActionToast';
-import { prepareUpload, releasePreviews, toPendingPhotos, type PendingPhoto } from '@utils/pendingPhotoUtils';
+import { prepareUpload, releasePreviews, toPendingImages, type PendingImage } from '@utils/pendingImageUtils';
 import DisabledReason from '@components/DisabledReason';
 import { MULTIPART_CONTENT_TYPE } from '@services/entryImageService/entryImageService';
 import { DISABLED_REASONS, reasonWhen } from '@utils/disabledReasonUtils';
@@ -20,11 +20,11 @@ type Props = {
 
 const UPLOAD_FAILED_MESSAGE = 'The upload failed. Please try again.';
 
-// Pick photos, see previews, upload in one batch. Photos are resized on the phone first; the server makes the three
+// Pick images, see previews, upload in one batch. Images are resized on the phone first; the server makes the three
 // sizes. Owns its fetcher, as a writing component should.
-function PhotoUploader({ actionPath, onUploaded }: Props) {
+function ImageUploader({ actionPath, onUploaded }: Props) {
   const fetcher = useFetcher<JSONResponseUtil<unknown[]>>();
-  const [pending, setPending] = useState<PendingPhoto[]>([]);
+  const [pending, setPending] = useState<PendingImage[]>([]);
   const [isPreparing, setIsPreparing] = useState(false);
   const isUploading = isPreparing || fetcher.state !== 'idle';
   const hasFailed = fetcher.state === 'idle' && fetcher.data?.success === false;
@@ -33,11 +33,11 @@ function PhotoUploader({ actionPath, onUploaded }: Props) {
     successMessage: (data) => `${Array.isArray(data) ? data.length : 1} image(s) added`,
   });
 
-  const addFiles = (files: File[]) => setPending((current) => [...current, ...toPendingPhotos(files)]);
+  const addFiles = (files: File[]) => setPending((current) => [...current, ...toPendingImages(files)]);
 
-  const remove = (photo: PendingPhoto) => {
-    releasePreviews([photo]);
-    setPending((current) => current.filter((candidate) => candidate.id !== photo.id));
+  const remove = (image: PendingImage) => {
+    releasePreviews([image]);
+    setPending((current) => current.filter((candidate) => candidate.id !== image.id));
   };
 
   const upload = async () => {
@@ -54,7 +54,7 @@ function PhotoUploader({ actionPath, onUploaded }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <PhotoPicker photos={pending} isDisabled={isUploading} onAdd={addFiles} onRemove={remove}>
+      <ImagePicker images={pending} isDisabled={isUploading} onAdd={addFiles} onRemove={remove}>
         {pending.length > 0 ? (
           <DisabledReason reason={reasonWhen(isUploading, DISABLED_REASONS.UPLOADING)}>
             <Button disabled={isUploading} onClick={() => void upload()}>
@@ -67,7 +67,7 @@ function PhotoUploader({ actionPath, onUploaded }: Props) {
             </Button>
           </DisabledReason>
         ) : null}
-      </PhotoPicker>
+      </ImagePicker>
       {hasFailed ? (
         <InlineAlert tone="error">{fetcher.data?.error?.message ?? UPLOAD_FAILED_MESSAGE}</InlineAlert>
       ) : null}
@@ -75,4 +75,4 @@ function PhotoUploader({ actionPath, onUploaded }: Props) {
   );
 }
 
-export default PhotoUploader;
+export default ImageUploader;

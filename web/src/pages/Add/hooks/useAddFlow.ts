@@ -3,7 +3,7 @@ import { useFetcher } from 'react-router';
 import { HttpVerbsUtil } from '@app-types/utility';
 import { type AddDestination } from '@utils/addDestinationUtils';
 import { createFormData } from '@utils/formDataUtils';
-import { prepareUpload } from '@utils/pendingPhotoUtils';
+import { prepareUpload } from '@utils/pendingImageUtils';
 import type { AddActionData } from '../addActions';
 import type { AddFunkoSubmission } from '../components/AddFunkoForm/types';
 import { AddStepUtil } from '../addUtils';
@@ -35,9 +35,9 @@ export function useAddFlow({ rememberDestination, rememberCategory }: Options) {
     setStep(AddStepUtil.FORM);
   };
 
-  // One request: the funko, its item in each chosen collection, and the photos (resized on the device first).
+  // One request: the funko, its item in each chosen collection, and the images (resized on the device first).
   // The collections and the first item's tags are remembered as the starting point for the next funko.
-  const submitCreate = async ({ funko, items, photos }: AddFunkoSubmission) => {
+  const submitCreate = async ({ funko, items, images }: AddFunkoSubmission) => {
     rememberCategory(String(funko.categoryId));
     rememberDestination({
       collectionIds: items.map((item) => item.collectionId),
@@ -45,7 +45,7 @@ export function useAddFlow({ rememberDestination, rememberCategory }: Options) {
     });
     setIsPreparing(true);
 
-    const body = await prepareUpload(photos);
+    const body = await prepareUpload(images);
     const fields = createFormData({ funko, items });
 
     setIsPreparing(false);

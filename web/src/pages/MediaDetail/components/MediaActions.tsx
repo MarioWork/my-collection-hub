@@ -12,7 +12,7 @@ type Props = {
 
 const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
-// Edit (its fields and photos, over this page) and Delete (a confirm dialog).
+// Edit (its fields and images, over this page) and Delete (a confirm dialog).
 function MediaActions({ titleId, titleName, onDelete }: Props) {
   return (
     <>

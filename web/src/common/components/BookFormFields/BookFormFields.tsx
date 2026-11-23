@@ -52,10 +52,10 @@ function BookFormFields({ control, idPrefix, options }: Props) {
       <OptionalSelectField
         control={control}
         name="format"
-        label="Format"
+        label="Book format"
         idPrefix={idPrefix}
         options={BOOK_FORMAT_OPTIONS}
-        noneLabel="No format"
+        noneLabel="No book format"
       />
       <TextField
         control={control}

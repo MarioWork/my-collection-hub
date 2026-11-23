@@ -1,4 +1,4 @@
-import { DEFAULT_FIRST_PAGE, SectionUtil, SortingDirectionUtil, type LiveSectionUtil } from '@app-types/utility';
+import { DEFAULT_FIRST_PAGE, SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { getRecentFunkos } from '@api/recentFunkos';
 import legoSetService, { LegoSetApiSortingFields } from '@services/legoSetService/legoSetService';
 import bookService, { BookApiSortingFields } from '@services/bookService/bookService';
@@ -78,7 +78,7 @@ async function recentBookAdds(): Promise<RecentAdd[]> {
 }
 
 // Each live section's newest entries, from its own list endpoint. A new section adds its reader here.
-export const SECTION_RECENT_ADDS: Record<LiveSectionUtil, () => Promise<RecentAdd[]>> = {
+export const SECTION_RECENT_ADDS: Record<SectionUtil, () => Promise<RecentAdd[]>> = {
   [SectionUtil.FUNKO]: recentFunkoAdds,
   [SectionUtil.STATUES]: recentStatueAdds,
   [SectionUtil.MEDIA]: recentMediaAdds,

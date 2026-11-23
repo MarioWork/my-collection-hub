@@ -20,7 +20,7 @@ type CornerProps = {
 // A hit on the name or the id is obvious from the card itself, so the caption leaves those out.
 const SELF_EVIDENT_MATCHES: FunkoMatchFieldUtil[] = [FunkoMatchFieldUtil.NAME, FunkoMatchFieldUtil.ID];
 
-// The photo's top-left corner: Chase and the exclusive, when the funko has them.
+// The image's top-left corner: Chase and the exclusive, when the funko has them.
 function ChaseAndExclusive({ funko }: CornerProps) {
   return (
     <div className="absolute top-2 left-2 flex gap-1">
@@ -45,7 +45,7 @@ function FunkoCard({ funko, quantity, density = EntryGridDensityUtil.COMFORTABLE
       entry={funko}
       to={FUNKO_ROUTES_PATHS.detail(String(funko.id))}
       quantity={quantity}
-      photoCorner={<ChaseAndExclusive funko={funko} />}
+      imageCorner={<ChaseAndExclusive funko={funko} />}
     >
       <span className={isCompact ? 'truncate text-sm font-medium' : 'line-clamp-2 text-sm font-medium'}>
         {funko.name}

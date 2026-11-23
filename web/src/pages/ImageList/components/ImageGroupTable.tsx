@@ -33,7 +33,7 @@ function imageCountText(count: number): string {
   return count === 1 ? '1 image' : `${count} images`;
 }
 
-// A funko's line: name, how many images, their total size and the newest date. The whole row opens or closes it.
+// An entry's line: name, how many images, their total size and the newest date. The whole row opens or closes it.
 function GroupRow({ group, isExpanded, onToggle }: GroupRowProps) {
   return (
     <TableRow className="relative">
@@ -64,7 +64,7 @@ function GroupRow({ group, isExpanded, onToggle }: GroupRowProps) {
   );
 }
 
-// One row per funko with its totals; opening a row lists its images under it, each opening its preview.
+// One row per entry with its totals; opening a row lists its images under it, each opening its preview.
 function ImageGroupTable({ groups, onOpen, isLoadingMore = false }: Props) {
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
 

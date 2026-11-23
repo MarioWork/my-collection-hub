@@ -1,10 +1,10 @@
-import type { LiveSectionUtil } from '@app-types/utility';
+import type { SectionUtil } from '@app-types/utility';
 import statsService from '@services/statsService/statsService';
 import { LIVE_SECTIONS } from '@utils/sectionUtils';
 import { newestRecentAdds, SECTION_RECENT_ADDS } from './homeUtils';
 import type { SectionTotals } from './types';
 
-async function sectionTotalsOf(section: LiveSectionUtil): Promise<SectionTotals> {
+async function sectionTotalsOf(section: SectionUtil): Promise<SectionTotals> {
   const stats = await statsService.getStats(section);
 
   return { section, stats };

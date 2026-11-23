@@ -6,7 +6,7 @@ import collectionItemService, { ItemApiSearchFields } from '@services/collection
 import { ENTRY_ITEMS_PAGE_SIZE } from '@utils/entryMembershipUtils';
 import bookService from '@services/bookService/bookService';
 
-// The book with its photos, the section's collections (for the toggles) and its items (one per collection).
+// The book with its images, the section's collections (for the toggles) and its items (one per collection).
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
   const bookId = Number(params.entryId);

@@ -12,7 +12,7 @@ type Props = {
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
-// Edit (its fields and photos, over this page) and Delete (a confirm dialog).
+// Edit (its fields and images, over this page) and Delete (a confirm dialog).
 function StatueActions({ statueId, statueName, onDelete }: Props) {
   return (
     <>

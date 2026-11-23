@@ -12,7 +12,7 @@ type Props = {
 };
 
 // Four numbers, all about the signed-in user's own collections: the funkos in them, pieces in the default list,
-// money in it, photos of those funkos (a link to the Images page).
+// money in it, images of those funkos (a link to the Images page).
 function StatsGrid({ stats }: Props) {
   const sectionPaths = useSectionPaths();
 

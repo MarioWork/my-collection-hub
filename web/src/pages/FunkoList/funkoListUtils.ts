@@ -67,7 +67,7 @@ export type QuickFilter = {
   value: string;
 };
 
-// One chip per collection ("Owned", "Wishlist"), then chase and the funkos still missing a photo.
+// One chip per collection ("Owned", "Wishlist"), then chase and the funkos still missing an image.
 export function buildQuickFilters(collections: CollectionApiModel[]): QuickFilter[] {
   const collectionFilters = collections.map((collection) => ({
     key: `collection-${collection.id}`,
@@ -79,6 +79,6 @@ export function buildQuickFilters(collections: CollectionApiModel[]): QuickFilte
   return [
     ...collectionFilters,
     { key: 'chase', label: 'Chase', field: FunkoApiSearchFields.IS_CHASE, value: TRUE_VALUE },
-    { key: 'no-photos', label: 'No images', field: FunkoApiSearchFields.HAS_IMAGES, value: FALSE_VALUE },
+    { key: 'no-images', label: 'No images', field: FunkoApiSearchFields.HAS_IMAGES, value: FALSE_VALUE },
   ];
 }

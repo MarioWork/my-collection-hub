@@ -2,37 +2,37 @@ import { Save } from 'lucide-react';
 import FunkoFormError from '@components/FunkoFormError';
 import EntryImage from '@components/EntryImage';
 import SubmitButton from '@components/SubmitButton';
-import type { PendingPhoto } from '@utils/pendingPhotoUtils';
+import type { PendingImage } from '@utils/pendingImageUtils';
 
 type Props = {
   formId: string;
-  mainPhoto: PendingPhoto | undefined;
+  mainImage: PendingImage | undefined;
   collectionNames: string[];
   isSubmitting: boolean;
   errorMessage?: string;
   existingFunkoId?: number;
 };
 
-// Every funko goes in the catalog; the collections come on top of it.
-const CATALOG_NAME = 'Catalog';
-const NO_PHOTO_ALT = 'New funko';
+// Every funko goes in the catalogue; the collections come on top of it.
+const CATALOGUE_NAME = 'Catalogue';
+const NO_IMAGE_ALT = 'New funko';
 const THUMB_SIZES = '64px';
 
 // What Save will do, and Save itself. A column beside the form on a computer, so it stays in view however long
 // the form gets; on a phone the button sticks above the bottom bar and the summary is left out.
-function AddSaveBar({ formId, mainPhoto, collectionNames, isSubmitting, errorMessage, existingFunkoId }: Props) {
-  const destination = [CATALOG_NAME, ...collectionNames].join(', ');
+function AddSaveBar({ formId, mainImage, collectionNames, isSubmitting, errorMessage, existingFunkoId }: Props) {
+  const destination = [CATALOGUE_NAME, ...collectionNames].join(', ');
 
   return (
     // `contents` on a phone: the button's sticky box then spans the whole form, not just this column.
     <div className="contents lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-3 lg:rounded-xl lg:border lg:bg-card lg:p-4">
       <div className="hidden gap-3 lg:flex">
-        {mainPhoto ? (
-          <img src={mainPhoto.previewUrl} alt="" className="aspect-3/4 w-16 shrink-0 rounded-md object-cover" />
+        {mainImage ? (
+          <img src={mainImage.previewUrl} alt="" className="aspect-3/4 w-16 shrink-0 rounded-md object-cover" />
         ) : (
           <EntryImage
             image={null}
-            alt={NO_PHOTO_ALT}
+            alt={NO_IMAGE_ALT}
             sizes={THUMB_SIZES}
             className="aspect-3/4 w-16 shrink-0 rounded-md"
           />

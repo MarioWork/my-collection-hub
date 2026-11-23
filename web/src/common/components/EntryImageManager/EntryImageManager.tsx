@@ -4,21 +4,21 @@ import type { EntryImageApiModel, EntryImageId, EntryId } from '@app-types/model
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
 import Lightbox from '@components/Lightbox';
 import { useSectionPaths } from '@hooks/useSectionPaths';
-import PhotoUploader from './components/PhotoUploader';
+import ImageUploader from './components/ImageUploader';
 import { createFormData } from '@utils/formDataUtils';
-import EditablePhotoThumbnail from './components/EditablePhotoThumbnail';
+import EditableImageThumbnail from './components/EditableImageThumbnail';
 import type { MoveDirection } from './types';
 
-// Any section's entry with its photos (a funko, a statue).
-type PhotoManagedEntry = { id: EntryId; name: string; images: EntryImageApiModel[] };
+// Any section's entry with its images (a funko, a statue).
+type ImageManagedEntry = { id: EntryId; name: string; images: EntryImageApiModel[] };
 
 type Props = {
-  entry: PhotoManagedEntry;
+  entry: ImageManagedEntry;
 };
 
-// The photos while editing: each one's ⋯ menu (main photo, order, rotate, delete) and the uploader. These changes
+// The images while editing: each one's ⋯ menu (main image, order, rotate, delete) and the uploader. These changes
 // apply right away, as each one is saved on its own; order changes go through one PATCH.
-function EntryPhotoManager({ entry }: Props) {
+function EntryImageManager({ entry }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const orderFetcher = useFetcher<JSONResponseUtil>();
   const { catalogue } = useSectionPaths();
@@ -50,7 +50,7 @@ function EntryPhotoManager({ entry }: Props) {
       {images.length > 0 ? (
         <ul className="-m-1 flex gap-2 overflow-x-auto p-1" aria-label="Images">
           {images.map((image, index) => (
-            <EditablePhotoThumbnail
+            <EditableImageThumbnail
               key={image.id}
               image={image}
               index={index}
@@ -64,10 +64,10 @@ function EntryPhotoManager({ entry }: Props) {
           ))}
         </ul>
       ) : null}
-      <PhotoUploader actionPath={imagesPath} />
+      <ImageUploader actionPath={imagesPath} />
       <Lightbox images={images} openIndex={openIndex} title={entry.name} onClose={() => setOpenIndex(null)} />
     </div>
   );
 }
 
-export default EntryPhotoManager;
+export default EntryImageManager;

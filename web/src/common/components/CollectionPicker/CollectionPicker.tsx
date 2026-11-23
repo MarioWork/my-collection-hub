@@ -23,7 +23,7 @@ type Props = {
 };
 
 // Multi-select with chips over the collections: type to filter, Enter to pick, Backspace to drop the last chip.
-// None picked means the funko only goes in the catalog.
+// None picked means the funko only goes in the catalogue.
 function CollectionPicker({ id, label, collections, value, onChange }: Props) {
   const anchor = useComboboxAnchor();
   const selected = collections.filter((collection) => value.includes(collection.id));
@@ -32,7 +32,7 @@ function CollectionPicker({ id, label, collections, value, onChange }: Props) {
     <Field>
       <div className="flex items-center gap-1">
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        <InfoHint label={`About ${label.toLowerCase()}`}>If none is selected, it saves to the catalog only.</InfoHint>
+        <InfoHint label={`About ${label.toLowerCase()}`}>If none is selected, it saves to the catalogue only.</InfoHint>
       </div>
       <Combobox
         multiple

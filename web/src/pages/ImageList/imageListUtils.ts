@@ -47,10 +47,15 @@ export const HAS_ENTRY_OPTIONS: FilterOption[] = [
 ];
 
 const UNKNOWN = '—';
+const NO_ENTRY = 'No entry';
 
-// "Eleven #421", or "No funko" for a loose file.
-export function imageTitle(image: ImageListEntryApiModel): string {
-  return image.entry ? `${image.entry.name} #${image.entry.number}` : 'No funko';
+// "Eleven #421" (a funko's number), "Hulkbuster" (an entry with no number), or "No entry" for a loose file.
+export function imageTitle({ entry }: ImageListEntryApiModel): string {
+  if (!entry) return NO_ENTRY;
+
+  const hasNumber = entry.number !== '';
+
+  return hasNumber ? `${entry.name} #${entry.number}` : entry.name;
 }
 
 // "2000 × 2667", or a dash when it could not be read.

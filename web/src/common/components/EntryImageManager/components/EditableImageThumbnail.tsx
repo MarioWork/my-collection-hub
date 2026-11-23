@@ -6,8 +6,8 @@ import IconButton from '@components/IconButton';
 import { DropdownMenu, DropdownMenuTrigger } from '@components/ui/dropdown-menu';
 import { cn } from '@utils/classNameUtils';
 import { createFormData } from '@utils/formDataUtils';
-import PhotoMenu from './PhotoMenu';
-import PhotoThumbnail from '@components/PhotoThumbnail';
+import ImageMenu from './ImageMenu';
+import ImageThumbnail from '@components/ImageThumbnail';
 import type { MoveDirection } from '../types';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 
@@ -24,9 +24,9 @@ type Props = {
 
 const QUARTER_TURN = 90;
 
-// A photo in the edit strip: opens the viewer, and its ⋯ menu changes it right away (rotate and delete here, order
+// An image in the edit strip: opens the viewer, and its ⋯ menu changes it right away (rotate and delete here, order
 // through the parent's single PATCH).
-function EditablePhotoThumbnail({ image, index, count, entryId, isPrimary, onOpen, onMove, onMakePrimary }: Props) {
+function EditableImageThumbnail({ image, index, count, entryId, isPrimary, onOpen, onMove, onMakePrimary }: Props) {
   const fetcher = useFetcher<JSONResponseUtil>();
   const { catalogue } = useSectionPaths();
   const imagePath = catalogue.image(String(entryId), String(image.id));
@@ -38,7 +38,7 @@ function EditablePhotoThumbnail({ image, index, count, entryId, isPrimary, onOpe
 
   return (
     <li className={cn('relative shrink-0', isBusy && 'opacity-60')}>
-      <PhotoThumbnail
+      <ImageThumbnail
         image={image}
         label={`Open image ${index + 1} of ${count}${isPrimary ? ' (main image)' : ''}`}
         isHighlighted={isPrimary}
@@ -57,7 +57,7 @@ function EditablePhotoThumbnail({ image, index, count, entryId, isPrimary, onOpe
         >
           <MoreHorizontal aria-hidden="true" />
         </DropdownMenuTrigger>
-        <PhotoMenu
+        <ImageMenu
           index={index}
           count={count}
           isPrimary={isPrimary}
@@ -71,4 +71,4 @@ function EditablePhotoThumbnail({ image, index, count, entryId, isPrimary, onOpe
   );
 }
 
-export default EditablePhotoThumbnail;
+export default EditableImageThumbnail;

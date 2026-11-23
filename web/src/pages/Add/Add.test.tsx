@@ -2,8 +2,8 @@ import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 
-const PHOTOS_REQUIRED_MESSAGE = 'Add at least one image';
-const PREVIEW_URL = 'blob:photo-preview';
+const IMAGES_REQUIRED_MESSAGE = 'Add at least one image';
+const PREVIEW_URL = 'blob:image-preview';
 
 // The whole Funko section is mounted: creating a category or tag on the spot posts to its own list's action.
 const renderAddForm = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.ADD] });
@@ -44,7 +44,7 @@ it('gives the default collection its own card with the copy details, and drops i
   await userEvent.click(within(ownedCard).getByRole('button', { name: "Don't add to Owned" }));
 
   expect(screen.queryByRole('article', { name: 'Owned' })).not.toBeInTheDocument();
-  expect(screen.getByText(/saved to the catalog only/)).toBeVisible();
+  expect(screen.getByText(/saved to the catalogue only/)).toBeVisible();
 });
 
 it('folds a collection card to one row that still shows what it holds', async () => {
@@ -102,13 +102,13 @@ it('asks for a series and ties the message to the series field when saving witho
   expect(screen.queryByRole('region', { name: 'Saved' })).not.toBeInTheDocument();
 });
 
-describe('saving without a photo', () => {
-  // jsdom has no object URLs; the picker makes one for each photo's preview.
+describe('saving without an image', () => {
+  // jsdom has no object URLs; the picker makes one for each image's preview.
   beforeEach(() => {
     Object.assign(URL, { createObjectURL: vi.fn(() => PREVIEW_URL), revokeObjectURL: vi.fn() });
   });
 
-  it('asks for a photo, and drops the message once one is picked', async () => {
+  it('asks for an image, and drops the message once one is picked', async () => {
     renderAddForm();
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'No Photo Pop');
@@ -117,15 +117,15 @@ describe('saving without a photo', () => {
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Series' }), 'Super Mario');
     await userEvent.click(screen.getByRole('button', { name: 'Save funko' }));
 
-    const photoInput = screen.getByLabelText('Image files');
+    const imageInput = screen.getByLabelText('Image files');
 
-    expect(await screen.findByText(PHOTOS_REQUIRED_MESSAGE)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Choose images' })).toHaveAccessibleDescription(PHOTOS_REQUIRED_MESSAGE);
+    expect(await screen.findByText(IMAGES_REQUIRED_MESSAGE)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Choose images' })).toHaveAccessibleDescription(IMAGES_REQUIRED_MESSAGE);
     expect(screen.queryByRole('region', { name: 'Saved' })).not.toBeInTheDocument();
 
-    await userEvent.upload(photoInput, new File([new Uint8Array([1, 2, 3])], 'front.png', { type: 'image/png' }));
+    await userEvent.upload(imageInput, new File([new Uint8Array([1, 2, 3])], 'front.png', { type: 'image/png' }));
 
-    await waitFor(() => expect(screen.queryByText(PHOTOS_REQUIRED_MESSAGE)).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText(IMAGES_REQUIRED_MESSAGE)).not.toBeInTheDocument());
   });
 
   it('opens a picked image big when its thumbnail is clicked', async () => {

@@ -3,7 +3,7 @@ import { getAllCategories } from '@api/optionLists';
 import { sectionContext } from '@application/routes/sectionMiddleware';
 import legoSetService from '@services/legoSetService/legoSetService';
 
-// The set with its photos, and the themes its dropdown offers.
+// The set with its images, and the themes its dropdown offers.
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
 

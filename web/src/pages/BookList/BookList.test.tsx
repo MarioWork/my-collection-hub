@@ -49,7 +49,7 @@ it('narrows to one format with its filter in the filters panel', async () => {
 
   await screen.findByRole('list', { name: 'Books' });
   await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Format' }), 'Hardcover');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Book format' }), 'Hardcover');
 
   await waitFor(async () => expect(await shownNames()).toEqual([expect.stringContaining('Dune')]));
 });

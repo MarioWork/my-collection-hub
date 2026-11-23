@@ -23,7 +23,7 @@ function BookSummary({ book, actions }: Props) {
       <SpecRow label="Category">{nameOrDash(book.category)}</SpecRow>
       <SpecRow label="Author">{nameOrDash(book.author)}</SpecRow>
       <SpecRow label="Series">{bookSeriesLine(book) ?? NOT_SET}</SpecRow>
-      <SpecRow label="Format">{labelOrDash(book.format, BOOK_FORMAT_LABELS)}</SpecRow>
+      <SpecRow label="Book format">{labelOrDash(book.format, BOOK_FORMAT_LABELS)}</SpecRow>
       <SpecRow label="ISBN">{book.isbn ?? NOT_SET}</SpecRow>
       <SpecRow label="Added">{formatDateTime(book.createdAt)}</SpecRow>
     </EntrySummary>

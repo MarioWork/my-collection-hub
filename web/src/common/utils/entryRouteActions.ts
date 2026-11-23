@@ -16,7 +16,7 @@ import {
   type Membership,
 } from '@utils/entryMembershipUtils';
 import { parseFormData } from '@utils/formDataUtils';
-import { PHOTO_FIELD } from '@utils/pendingPhotoUtils';
+import { IMAGE_FIELD } from '@utils/pendingImageUtils';
 
 // The actions every section's entry page shares. Each page's Actions file exports them under its own names, one line
 // each, so the routes keep pointing at the page's own file.
@@ -70,7 +70,7 @@ export async function entryImagesAction({ request, params }: ActionFunctionArgs)
 
   if (request.method === HttpVerbsUtil.POST) {
     return failWhenInvalid(async () => {
-      const { files } = await UploadImagesSchema.validate({ files: formData.getAll(PHOTO_FIELD) });
+      const { files } = await UploadImagesSchema.validate({ files: formData.getAll(IMAGE_FIELD) });
 
       return entryImageService.addEntryImages(entryId, files);
     });

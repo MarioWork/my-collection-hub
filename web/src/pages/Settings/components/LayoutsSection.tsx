@@ -31,7 +31,7 @@ const COLLECTION_OPTIONS: SegmentedOption<CollectionLayoutUtil>[] = [
 ];
 
 const IMAGE_OPTIONS: SegmentedOption<ImageViewUtil>[] = [
-  { value: ImageViewUtil.FUNKOS, label: 'By funko', icon: ListTree },
+  { value: ImageViewUtil.ENTRIES, label: 'By entry', icon: ListTree },
   { value: ImageViewUtil.IMAGES, label: 'All images', icon: List },
 ];
 

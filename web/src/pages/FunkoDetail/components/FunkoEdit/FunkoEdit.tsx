@@ -12,7 +12,7 @@ import type { loader } from './funkoEditLoader';
 
 const BACK = -1;
 
-// Routed under /funkos/:funkoId/edit: the funko's details, filled in. A dialog on desktop, a page on phones. Photos change
+// Routed under /funkos/:funkoId/edit: the funko's details, filled in. A dialog on desktop, a page on phones. Images change
 // right away inside it; Save writes the details and the collections, then goes back to the funko.
 function FunkoEdit() {
   const { funko, categories, items } = useLoaderData<LoaderDataUtil<typeof loader>>();

@@ -9,7 +9,7 @@ test('adds a book with its author, series and ISBN, then edits it', async ({ pag
 
   await books.gotoAdd();
   await books.add('The Light Fantastic', {
-    picks: { Author: 'Terry Pratchett', Series: 'Discworld', Format: 'Paperback' },
+    picks: { Author: 'Terry Pratchett', Series: 'Discworld', 'Book format': 'Paperback' },
     texts: { Volume: '2', ISBN: '978-0-552-12848-3' },
   });
 
@@ -18,7 +18,7 @@ test('adds a book with its author, series and ISBN, then edits it', async ({ pag
   await expect(books.summary('The Light Fantastic')).toContainText('Discworld, vol. 2');
   await expect(books.summary('The Light Fantastic')).toContainText('9780552128483');
 
-  await books.edit('The Light Fantastic', { picks: { Category: 'Fantasy', Format: 'Hardcover' } });
+  await books.edit('The Light Fantastic', { picks: { Category: 'Fantasy', 'Book format': 'Hardcover' } });
 
   await expect(books.summary('The Light Fantastic')).toContainText('Fantasy');
   await expect(books.summary('The Light Fantastic')).toContainText('Hardcover');
@@ -30,7 +30,7 @@ test('filters the catalogue by format and opens a book', async ({ page }) => {
   await books.gotoCatalogue();
   await expect(books.grid.getByRole('link')).toHaveCount(3);
 
-  await books.filterBy('Format', 'Manga');
+  await books.filterBy('Book format', 'Manga');
 
   await expect(books.grid.getByRole('link')).toHaveCount(1);
   await books.openBook('Romance Dawn');

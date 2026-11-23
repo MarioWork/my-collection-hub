@@ -35,11 +35,11 @@ export class AddPage {
     await this.main.getByRole('button', { name: 'Save funko' }).click();
   }
 
-  async choosePhotos(paths: string[]) {
+  async chooseImages(paths: string[]) {
     await this.page.getByLabel('Image files').setInputFiles(paths);
   }
 
-  photosToUpload() {
+  imagesToUpload() {
     return this.page.getByRole('list', { name: 'Images to upload' }).getByRole('listitem');
   }
 

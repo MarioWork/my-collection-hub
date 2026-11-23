@@ -1,4 +1,4 @@
-// Shrinks a phone photo in the browser before upload: one decode + resize step via createImageBitmap (which also
+// Shrinks a phone image in the browser before upload: one decode + resize step via createImageBitmap (which also
 // applies the EXIF orientation), drawn once into an OffscreenCanvas. iOS caps a canvas near 16.7 MP, so a 48 MP
 // frame is resized during decode, never drawn at full size.
 const UPLOAD_LONG_EDGE_PX = 2000;
@@ -40,7 +40,7 @@ function jpegName(name: string): string {
   return name.replace(FILE_EXTENSION_PATTERN, '') + JPEG_EXTENSION;
 }
 
-// Returns the original file untouched when the browser cannot resize or the photo is already small enough.
+// Returns the original file untouched when the browser cannot resize or the image is already small enough.
 async function resizeImageFile(file: File): Promise<File> {
   if (!hasResizeSupport()) return file;
 

@@ -11,7 +11,7 @@ type AddMediaTitleFormData = { title: CreateMediaTitle; collectionIds: number[] 
 
 const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
-// Creates the title, files it in the ticked collections, then opens its page (where photos are added).
+// Creates the title, files it in the ticked collections, then opens its page (where images are added).
 export const createMediaTitleAction = async ({ request }: ActionFunctionArgs): Promise<JSONResponseUtil | Response> => {
   const { title, collectionIds } = parseFormData<AddMediaTitleFormData>(await request.formData());
 

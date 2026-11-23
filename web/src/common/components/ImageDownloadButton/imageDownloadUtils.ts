@@ -1,5 +1,5 @@
 // Saving an image as a JPEG. The server keeps WebP only (small and sharp), but a saved file should open
-// anywhere: in old photo apps, in Windows' viewer, as an email attachment. So the browser redraws it as a JPEG first.
+// anywhere: in old image apps, in Windows' viewer, as an email attachment. So the browser redraws it as a JPEG first.
 
 const JPEG_TYPE = 'image/jpeg';
 const JPEG_QUALITY = 0.92;
