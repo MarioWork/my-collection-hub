@@ -62,9 +62,8 @@ const mockSignedInUserMiddleware: MiddlewareFunction = ({ context }) => {
   context.set(signedInUserContext, mockUserOf(mockStore.auth));
 };
 
-// A stand-in for the app shell around the pages under test: it puts the signed-in user in the router context
-// (assertAdmin) and runs the real shell loader (useSignedInUser, useIsAdmin), read from the mock store at load
-// time. An admin unless the test called setMockUserRole().
+// A stand-in for the app shell around the pages under test: it puts the signed-in user in the router context and
+// runs the real shell loader (useSignedInUser), read from the mock store at load time.
 export function shellRoute(children: RouteObject[]): RouteObject {
   return { id: APP_SHELL_ROUTE_ID, middleware: [mockSignedInUserMiddleware], loader: appShellLoader, children };
 }

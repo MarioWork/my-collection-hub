@@ -4,10 +4,9 @@ import type { ExportListKindUtil } from '@app-types/utility';
 import AddFab from '@components/AddFab';
 import LinkButton from '@components/LinkButton';
 import ListExportMenu from '@components/ListExportMenu';
-import ManageList, { ManageListContext, type ManageRow } from '@components/ManageList';
+import ManageList, { type ManageRow } from '@components/ManageList';
 import PageHeader from '@components/PageHeader';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
-import { useReadOnlyReason } from '@hooks/useReadOnlyReason';
 import { reasonWhen } from '@utils/disabledReasonUtils';
 
 type Props = {
@@ -26,13 +25,10 @@ type Props = {
   addPath: string;
   emptyTitle: string;
   emptyDescription: string;
-  // False shows the list read-only: no New, rename or delete (a member on a catalogue list).
-  canEdit: boolean;
 };
 
 // The page around a ManageList (categories, series, tags): a header with New and Export, the list, the phone's
-// add button, and the routed New form. On phones that form is its own page instead. Read-only when `canEdit` is
-// false: the list and Export stay. For a read-only user New, rename and delete show disabled, saying why.
+// add button, and the routed New form. On phones that form is its own page instead.
 function ManageListPage({
   icon: Icon,
   title,
@@ -46,16 +42,13 @@ function ManageListPage({
   addPath,
   emptyTitle,
   emptyDescription,
-  canEdit,
 }: Props) {
   const childPage = useMobileChildPage();
-  const readOnlyReason = useReadOnlyReason();
-  const canWrite = canEdit && !readOnlyReason;
   const addLabel = `New ${noun}`;
   const isEmpty = rows.length === 0;
 
-  // On phones the New form is its own page; never for a read-only list or user.
-  if (childPage && canWrite) return childPage;
+  // On phones the New form is its own page.
+  if (childPage) return childPage;
 
   return (
     <div className="flex flex-col gap-4">
@@ -64,17 +57,10 @@ function ManageListPage({
         title={title}
         description={description}
         actions={
-          canEdit ? (
-            <LinkButton
-              to={addPath}
-              aria-label={addLabel}
-              disabledReason={readOnlyReason}
-              className="hidden lg:inline-flex"
-            >
-              <Icon data-icon="inline-start" aria-hidden="true" />
-              New
-            </LinkButton>
-          ) : null
+          <LinkButton to={addPath} aria-label={addLabel} className="hidden lg:inline-flex">
+            <Icon data-icon="inline-start" aria-hidden="true" />
+            New
+          </LinkButton>
         }
         iconActions={
           <ListExportMenu
@@ -84,18 +70,16 @@ function ManageListPage({
           />
         }
       />
-      <ManageListContext value={{ canEdit, readOnlyReason }}>
-        <ManageList
-          rows={rows}
-          noun={noun}
-          hasNotes={hasNotes}
-          rowPath={rowPath}
-          emptyTitle={emptyTitle}
-          emptyDescription={emptyDescription}
-        />
-      </ManageListContext>
-      {canEdit ? <AddFab to={addPath} label={addLabel} /> : null}
-      {canWrite ? <Outlet /> : null}
+      <ManageList
+        rows={rows}
+        noun={noun}
+        hasNotes={hasNotes}
+        rowPath={rowPath}
+        emptyTitle={emptyTitle}
+        emptyDescription={emptyDescription}
+      />
+      <AddFab to={addPath} label={addLabel} />
+      <Outlet />
     </div>
   );
 }

@@ -12,8 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu';
 import { Spinner } from '@components/ui/spinner';
-import { useReadOnlyReason } from '@hooks/useReadOnlyReason';
-import { DISABLED_REASONS, firstReason } from '@utils/disabledReasonUtils';
+import { DISABLED_REASONS } from '@utils/disabledReasonUtils';
 
 type Props = {
   item: CollectionItemApiModel;
@@ -48,9 +47,8 @@ function MembershipActionsContent({ item, editPath, onRemove }: MembershipAction
 }
 
 // The row's ⋯: Edit (the item sheet over this page) and Remove from the collection (undoable from the toast). The
-// button spins while a removal runs. Both are writes, so a read-only user gets the button disabled, saying why.
+// button spins while a removal runs.
 function MembershipActions({ item, isBusy, onRemove }: Props) {
-  const readOnlyReason = useReadOnlyReason();
   const editPath = FUNKO_ROUTES_PATHS.editItem(String(item.funko.id), String(item.collection.id), String(item.id));
 
   return (
@@ -62,8 +60,8 @@ function MembershipActions({ item, isBusy, onRemove }: Props) {
             variant="ghost"
             size="sm"
             className="rounded-full"
-            disabled={isBusy || readOnlyReason !== undefined}
-            disabledReason={firstReason(readOnlyReason, DISABLED_REASONS.WORKING)}
+            disabled={isBusy}
+            disabledReason={DISABLED_REASONS.WORKING}
           />
         }
       >

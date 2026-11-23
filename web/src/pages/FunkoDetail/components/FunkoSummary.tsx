@@ -1,11 +1,10 @@
 import { Link } from 'react-router';
 import type { FunkoDetailApiModel } from '@app-types/models';
-import { FUNKO_TYPE_LABELS, SubmissionStatusUtil } from '@app-types/utility';
+import { FUNKO_TYPE_LABELS } from '@app-types/utility';
 import { Badge } from '@components/ui/badge';
 import { Separator } from '@components/ui/separator';
 import { formatDateTime } from '@utils/dateUtils';
 import { funkosInCategoryPath, funkosInSeriesPath } from '@utils/funkoLinkUtils';
-import SubmissionDetails from './SubmissionDetails';
 
 type Props = {
   funko: FunkoDetailApiModel;
@@ -84,10 +83,8 @@ function SummaryHeading({ funko, actions }: HeadingProps) {
   );
 }
 
-// The funko at a glance, in one tile: name and actions, then the catalog facts. A submission says where it stands.
+// The funko at a glance, in one tile: name and actions, then the catalog facts.
 function FunkoSummary({ funko, actions }: Props) {
-  const isSubmission = funko.status !== SubmissionStatusUtil.APPROVED;
-
   return (
     <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4 rounded-xl border bg-card p-4">
       <SummaryHeading funko={funko} actions={actions} />
@@ -101,11 +98,6 @@ function FunkoSummary({ funko, actions }: Props) {
           {funko.barcode ? <span className="tabular-nums">{funko.barcode}</span> : 'None yet'}
         </SpecRow>
         <SpecRow label="Added">{formatDateTime(funko.createdAt)}</SpecRow>
-        {isSubmission ? (
-          <SpecRow label="Submission">
-            <SubmissionDetails funko={funko} />
-          </SpecRow>
-        ) : null}
       </dl>
     </section>
   );

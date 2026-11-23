@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { AuthStateUtil, UserRoleUtil } from '@app-types/utility';
+import { AuthStateUtil } from '@app-types/utility';
 import {
   createAuthenticationResponseMockModel,
   createRegistrationResponseMockModel,
@@ -14,7 +14,7 @@ describe('getStatus', () => {
   it('returns the signed-in user', async () => {
     expect(await authService.getStatus()).toEqual({
       state: AuthStateUtil.SIGNED_IN,
-      user: { name: 'Mario', username: null, role: UserRoleUtil.ADMIN, isReadOnly: false, mustChangePassword: false },
+      user: { name: 'Mario', username: null },
     });
   });
 
@@ -68,12 +68,12 @@ describe('finishSetup', () => {
     expect(result).toEqual({
       success: true,
       data: {
-        user: { name: 'Ana', username: null, role: UserRoleUtil.ADMIN, isReadOnly: false, mustChangePassword: false },
+        user: { name: 'Ana', username: null },
       },
     });
     expect(await authService.getStatus()).toEqual({
       state: AuthStateUtil.SIGNED_IN,
-      user: { name: 'Ana', username: null, role: UserRoleUtil.ADMIN, isReadOnly: false, mustChangePassword: false },
+      user: { name: 'Ana', username: null },
     });
   });
 
@@ -120,7 +120,7 @@ describe('finishLogin', () => {
     expect(result).toEqual({
       success: true,
       data: {
-        user: { name: 'Mario', username: null, role: UserRoleUtil.ADMIN, isReadOnly: false, mustChangePassword: false },
+        user: { name: 'Mario', username: null },
       },
     });
     expect(mockStore.auth.state).toBe(AuthStateUtil.SIGNED_IN);
@@ -158,9 +158,6 @@ describe('signInWithPassword', () => {
         user: {
           name: 'Mario',
           username: 'mario',
-          role: UserRoleUtil.ADMIN,
-          isReadOnly: false,
-          mustChangePassword: false,
         },
       },
     });

@@ -1,13 +1,11 @@
 // The mock sign-in: the one user, their passkeys, password and which page the app opens on.
-import { AuthStateUtil, UserRoleUtil, type AuthStateUtil as AuthState } from '@app-types/utility';
+import { AuthStateUtil, type AuthStateUtil as AuthState } from '@app-types/utility';
 import type { MockAuth, MockPasskeyRow } from './mockStore.type';
 import { mockDate, mockEnv } from './mockStoreUtils';
 
 // The first-run code the mocks accept, as the server would print it in /setup?code=...
 export const MOCK_SETUP_CODE = 'funko-first-run';
 const MOCK_USER_NAME = 'Mario';
-// The one mock user's id: what the images they upload record as their uploader.
-export const MOCK_USER_ID = 1;
 
 const SEED_PASSKEYS: MockPasskeyRow[] = [
   {
@@ -42,14 +40,10 @@ export function createMockAuth(state: AuthState): MockAuth {
   const hasUser = state !== AuthStateUtil.SETUP;
 
   return {
-    userId: MOCK_USER_ID,
     state,
     userName: hasUser ? MOCK_USER_NAME : '',
     username: null,
-    role: UserRoleUtil.ADMIN,
-    isReadOnly: false,
     password: null,
-    mustChangePassword: false,
     isSignInRecent: true,
     passkeys: hasUser ? SEED_PASSKEYS.map((passkey) => ({ ...passkey })) : [],
   };

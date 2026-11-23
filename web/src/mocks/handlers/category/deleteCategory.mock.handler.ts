@@ -15,7 +15,7 @@ export default (baseUrl: string) => [
 
     if (index === -1) return notFound('Category', String(params.categoryId));
 
-    // Every funko has a category, so one that any funko (a submission too) uses is refused, as the API does.
+    // Every funko has a category, so one that any funko uses is refused, as the API does.
     const isInUse = mockStore.funkos.some((funko) => String(funko.categoryId) === params.categoryId);
 
     if (isInUse) return conflict(CATEGORY_IN_USE_MESSAGE);

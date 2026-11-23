@@ -1,5 +1,4 @@
 import type { ImageListEntryApiModel } from '@app-types/models';
-import { uploaderOf } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockImageRow } from '@mocks/mockStore.type';
 import { looseImageMock } from './models/imageMockModel.mock';
@@ -21,7 +20,6 @@ function toListEntry(image: MockImageRow): ImageListEntryApiModel {
     sizeCount: STORED_SIZES,
     isMain: image.position === MAIN_POSITION,
     createdAt: image.createdAt,
-    uploadedBy: uploaderOf(image.uploadedById),
     url: image.url,
     mediumUrl: image.mediumUrl,
     smallUrl: image.smallUrl,

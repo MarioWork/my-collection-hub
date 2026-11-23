@@ -9,7 +9,6 @@ import { useActionToast } from '@hooks/useActionToast';
 import { createFormData, isSamePayload } from '@utils/formDataUtils';
 import ManageForm, { type ManageEntityFormData, type ManageFormValues } from '@components/ManageForm';
 import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
-import { useManageListContext } from '../hooks/useManageListContext';
 import type { ManageRow } from '../types';
 import ManageRowEditButtons from './ManageRowEditButtons';
 import { cn } from '@utils/classNameUtils';
@@ -27,10 +26,9 @@ const SUCCESS_MESSAGE_MAP: Record<string, (name: string) => string> = {
   [HttpVerbsUtil.DELETE]: (name) => `Deleted ${name}`,
 };
 
-// View mode: name, notes, what it is attached to, export its funkos, rename and delete (only when the list's
-// context says `canEdit`). Rename swaps the row for the inline form.
+// View mode: name, notes, what it is attached to, export its funkos, rename and delete. Rename swaps the row for the
+// inline form.
 function ManageRowItem({ row, rowPath, hasNotes, noun }: Props) {
-  const { canEdit, readOnlyReason } = useManageListContext();
   const fetcher = useFetcher<JSONResponseUtil>();
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -101,15 +99,12 @@ function ManageRowItem({ row, rowPath, hasNotes, noun }: Props) {
           hrefFor={(format) => exportService.getFunkosExportUrl(format, row.exportScope, row.id)}
           disabledReason={row.exportDisabledReason}
         />
-        {canEdit ? (
-          <ManageRowEditButtons
-            row={row}
-            isBusy={isBusy}
-            readOnlyReason={readOnlyReason}
-            onRename={() => setIsEditing(true)}
-            onDelete={() => setIsDeleteOpen(true)}
-          />
-        ) : null}
+        <ManageRowEditButtons
+          row={row}
+          isBusy={isBusy}
+          onRename={() => setIsEditing(true)}
+          onDelete={() => setIsDeleteOpen(true)}
+        />
       </div>
       {failure ? <InlineAlert tone="error">{failure.message ?? GENERIC_WRITE_ERROR}</InlineAlert> : null}
       <ConfirmDialog

@@ -8,22 +8,15 @@ import listPasskeysHandler from './listPasskeys.mock.handler';
 import logoutHandler from './logout.mock.handler';
 import logoutEverywhereHandler from './logoutEverywhere.mock.handler';
 import passwordLoginHandler from './passwordLogin.mock.handler';
-import requireAdminHandler from './requireAdmin.mock.handler';
-import requirePasswordChangeHandler from './requirePasswordChange.mock.handler';
 import requireSessionHandler from './requireSession.mock.handler';
-import requireWriteAccessHandler from './requireWriteAccess.mock.handler';
 import setPasswordHandler from './setPassword.mock.handler';
 import startAddPasskeyHandler from './startAddPasskey.mock.handler';
 import startLoginHandler from './startLogin.mock.handler';
 import startSetupHandler from './startSetup.mock.handler';
 
-// The session check comes first so it sees every request, then the temporary-password, read-only and admin-only
-// checks (the API's order); the root getHandlers() puts this group first too.
+// The session check comes first so it sees every request; the root getHandlers() puts this group first too.
 export const authMockHandlers = (baseUrl: string) => [
   ...requireSessionHandler(baseUrl),
-  ...requirePasswordChangeHandler(baseUrl),
-  ...requireWriteAccessHandler(baseUrl),
-  ...requireAdminHandler(baseUrl),
   ...getAuthStatusHandler(baseUrl),
   ...startSetupHandler(baseUrl),
   ...finishSetupHandler(baseUrl),

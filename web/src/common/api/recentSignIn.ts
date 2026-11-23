@@ -31,7 +31,7 @@ export async function withRecentSignIn<T>(
 
   if (!signIn.success) return { success: false, error: signIn.error };
 
-  // Renewing the recent sign-in replaces the session, and a passkey picked may be someone else's: ask who it is again.
+  // Renewing the recent sign-in replaces the session: ask for the signed-in user again.
   forgetSignedInUser();
 
   return write();

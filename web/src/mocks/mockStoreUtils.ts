@@ -1,13 +1,5 @@
 // Small helpers every mock handler shares: the env, ids and a clock.
-import type { MockReviewColumns, MockRowWithId } from './mockStore.type';
-
-// A funko no admin has reviewed or changed: every new one, and the seed's catalogue.
-export const NOT_REVIEWED: MockReviewColumns = {
-  reviewedAt: null,
-  rejectionReason: null,
-  changedByAdminAt: null,
-  mergedIntoId: null,
-};
+import type { MockRowWithId } from './mockStore.type';
 
 // Vite's env in the browser and in Vitest. Playwright loads this file in plain Node, where import.meta.env does
 // not exist, so it reads as empty there (the defaults: no extra funkos, signed in).
@@ -26,14 +18,6 @@ let clock = CLOCK_START;
 // The seed's dates: one day apart from 5 January 2026.
 export function mockDate(index: number): string {
   return new Date(FIRST_DATE + index * DAY_MS).toISOString();
-}
-
-const HOUR_MS = 60 * 60 * 1000;
-
-// A seed date `hoursAgo` hours before the mock clock starts: for rows the API keeps only for a while (notifications,
-// 90 days), so they are still recent when the store is made.
-export function mockRecentDate(hoursAgo: number): string {
-  return new Date(CLOCK_START - hoursAgo * HOUR_MS).toISOString();
 }
 
 export function nextId(rows: MockRowWithId[]): number {

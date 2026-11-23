@@ -4,7 +4,6 @@ import type { SuggestApiModel } from '@app-types/models';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { filterFunkos, relevance } from '@mocks/handlers/funko/funkoSearchUtils';
 import { toFunkoSummary } from '@mocks/mockResponses';
-import { catalogueCategories, catalogueSeries } from '@mocks/mockCatalogueUtils';
 import { mockStore } from '@mocks/mockStore';
 import type { MockNamedRow } from '@mocks/mockStore.type';
 import { SUGGEST_QUERY_PARAM } from '@services/suggestService/suggestService';
@@ -34,8 +33,8 @@ export default (baseUrl: string) => [
         )
         .slice(0, FUNKO_LIMIT)
         .map(toFunkoSummary),
-      categories: byName(catalogueCategories()),
-      series: byName(catalogueSeries()),
+      categories: byName(mockStore.categories),
+      series: byName(mockStore.series),
       collections: byName(mockStore.collections),
       tags: byName(mockStore.tags),
     });
