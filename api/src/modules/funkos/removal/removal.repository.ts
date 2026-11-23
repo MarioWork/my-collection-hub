@@ -1,5 +1,5 @@
 import { deletedIdOrUndefined, prisma } from '../../../lib/prisma.ts';
-import { FUNKO_ENTRY_WHERE } from '../funkos.repository.ts';
+import { FUNKO_ENTRY_WHERE } from '../funkos.type.ts';
 
 export const removalRepository = {
   // Its collection items go first (their tags cascade), then the funko's entry (its details and image rows cascade),

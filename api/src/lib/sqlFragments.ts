@@ -1,6 +1,7 @@
 // Building blocks for the raw SQL queries Prisma's query API cannot express (the funko list, the item list and the
 // collection totals). Every value goes in as a `${parameter}`; only fixed keywords go through `Prisma.raw`.
 import { Prisma } from '../generated/prisma/client.ts';
+import { FUNKO_SECTION } from '../modules/funkos/funkos.type.ts';
 import type { SortDirection } from './pagination.ts';
 
 const LEADING_DIGITS = '^[0-9]+';
@@ -67,5 +68,5 @@ export const FUNKO_ROWS = Prisma.sql`(
     d.barcode
   from entries e
   join funko_details d on d.entry_id = e.id
-  where e.section = 'FUNKO'::section
+  where e.section = ${FUNKO_SECTION}::section
 )`;
