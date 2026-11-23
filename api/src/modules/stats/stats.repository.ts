@@ -18,6 +18,15 @@ function inACollection(section: Section): Prisma.EntryWhereInput {
   return { section, collectionItems: { some: {} } };
 }
 
+// A category with how many of the section's entries in a collection it holds.
+function categoryTotalsSelect(section: Section) {
+  return {
+    id: true,
+    name: true,
+    _count: { select: { entries: { where: inACollection(section) } } },
+  } as const satisfies Prisma.CategorySelect;
+}
+
 export const statsRepository = {
   counts: async (section: Section) => {
     const inSectionCollection = inACollection(section);
@@ -59,10 +68,9 @@ export const statsRepository = {
 
   // Only the section's categories with an entry in a collection, each with how many it holds.
   perCategory: async (section: Section): Promise<CategoryTotalsRow[]> => {
-    const inSectionCollection = inACollection(section);
     const categories = await prisma.category.findMany({
-      where: { section, entries: { some: inSectionCollection } },
-      select: { id: true, name: true, _count: { select: { entries: { where: inSectionCollection } } } },
+      where: { section, entries: { some: inACollection(section) } },
+      select: categoryTotalsSelect(section),
       orderBy: { name: 'asc' },
     });
 

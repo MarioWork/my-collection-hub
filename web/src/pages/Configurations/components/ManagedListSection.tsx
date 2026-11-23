@@ -14,6 +14,26 @@ type Props = {
   values: ManagedValueApiModel[];
 };
 
+type TitleProps = {
+  icon: LucideIcon;
+  headingId: string;
+  title: string;
+  description: string;
+};
+
+// The list's name and what it holds.
+function ManagedListTitle({ icon: Icon, headingId, title, description }: TitleProps) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <h2 id={headingId} className="flex items-center gap-2 text-lg font-semibold">
+        <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
+        {title}
+      </h2>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </div>
+  );
+}
+
 type HeaderProps = {
   icon: LucideIcon;
   headingId: string;
@@ -23,16 +43,10 @@ type HeaderProps = {
 };
 
 // The list's title and what it holds, with its New and Export beside them.
-function ManagedListSectionHeader({ icon: Icon, headingId, title, description, actions }: HeaderProps) {
+function ManagedListSectionHeader({ icon, headingId, title, description, actions }: HeaderProps) {
   return (
     <div className="flex flex-wrap items-start gap-3">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 id={headingId} className="flex items-center gap-2 text-lg font-semibold">
-          <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
-          {title}
-        </h2>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </div>
+      <ManagedListTitle icon={icon} headingId={headingId} title={title} description={description} />
       <div className="flex items-center gap-2">{actions}</div>
     </div>
   );
