@@ -23,6 +23,11 @@ export function getSqlState(error: unknown): string | undefined {
   return typeof originalCode === 'string' ? originalCode : undefined;
 }
 
+// A write refused by a unique index (a value another row already holds).
+export function isUniqueViolation(error: unknown): boolean {
+  return getSqlState(error) === PG_UNIQUE_VIOLATION;
+}
+
 // A delete refused because other rows still point at the row (`onDelete: Restrict`).
 export function isRestrictViolation(error: unknown): boolean {
   return getSqlState(error) === PG_RESTRICT_VIOLATION;

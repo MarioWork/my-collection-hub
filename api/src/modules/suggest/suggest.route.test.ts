@@ -4,6 +4,7 @@ import {
   createCategory,
   createCollection,
   createFunko,
+  createLegoSet,
   createMediaTitle,
   createSeries,
   createStatue,
@@ -140,5 +141,20 @@ describe('GET /suggest across sections', () => {
 
     type Body = { entries: { name: string; section: string }[] };
     expect(response.json<Body>().entries).toEqual([expect.objectContaining({ name: 'Alien', section: 'MEDIA' })]);
+  });
+
+  it('returns the matching Lego sets as entries when Lego is asked for', async () => {
+    await createLegoSet({ name: 'Millennium Falcon', setNumber: '75192' });
+
+    const response = await api.inject({
+      method: 'GET',
+      url: '/suggest',
+      query: { q: 'falcon', section: 'FUNKO,LEGO' },
+    });
+
+    type Body = { entries: { name: string; section: string }[] };
+    expect(response.json<Body>().entries).toEqual([
+      expect.objectContaining({ name: 'Millennium Falcon', section: 'LEGO' }),
+    ]);
   });
 });

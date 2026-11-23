@@ -2,7 +2,7 @@ import { env } from '../../config/env.ts';
 import { readSizeAsJpeg } from '../../lib/imageStorage.ts';
 import { getAllImages } from '../images/images.service.ts';
 import type { ImageListEntry } from '../images/images.type.ts';
-import { MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
+import { LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
 import { exportRepository, type ExportEntryImageRow, type ExportEntryItemRow } from './export.repository.ts';
 import { toCsv, toFunkoTree, toImagesCsv, toListCsv } from './export.formats.ts';
 import {
@@ -24,6 +24,7 @@ import type {
   ExportListQuery,
   ExportResponse,
   ExportMediaSection,
+  ExportLegoSection,
   ExportStatuesSection,
   FunkoExportLine,
   FunkosExportResponse,
@@ -68,6 +69,7 @@ export async function getExport(): Promise<ExportResponse> {
     items,
     statues: await loadStatuesSection(tagIdsByItem),
     media: await loadMediaSection(tagIdsByItem),
+    lego: await loadLegoSection(tagIdsByItem),
   };
 }
 
@@ -142,6 +144,32 @@ async function loadMediaSection(tagIdsByItem: ItemTagsByItem): Promise<ExportMed
       images: imagesOf(title.id),
       createdAt: title.createdAt.toISOString(),
       updatedAt: title.updatedAt.toISOString(),
+    })),
+    collections,
+    tags,
+    items: toExportEntryItems(items, tagIdsByItem),
+  };
+}
+
+// The Lego section's block of the full backup.
+async function loadLegoSection(tagIdsByItem: ItemTagsByItem): Promise<ExportLegoSection> {
+  const [categories, sets, images, collections, tags, items] = await Promise.all([
+    exportRepository.categories(LEGO_SECTION),
+    exportRepository.legoSets(),
+    exportRepository.legoImages(),
+    exportRepository.collections(LEGO_SECTION),
+    exportRepository.tags(LEGO_SECTION),
+    exportRepository.legoItems(),
+  ]);
+  const imagesOf = groupExportImages(images);
+
+  return {
+    categories,
+    sets: sets.map((legoSet) => ({
+      ...legoSet,
+      images: imagesOf(legoSet.id),
+      createdAt: legoSet.createdAt.toISOString(),
+      updatedAt: legoSet.updatedAt.toISOString(),
     })),
     collections,
     tags,

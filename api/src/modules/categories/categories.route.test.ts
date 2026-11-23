@@ -1,6 +1,6 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { createCategory, createFunko, type SignedInClient, signIn } from '../../testFixtures.ts';
+import { createCategory, createFunko, createLegoSet, type SignedInClient, signIn } from '../../testFixtures.ts';
 
 const URL = '/categories';
 const MISSING_ID = 999;
@@ -211,6 +211,18 @@ describe('DELETE /categories/:categoryId', () => {
     });
     const funkoResponse = await api.inject({ method: 'GET', url: `/funkos/${funko.id}` });
     expect(funkoResponse.json()).toMatchObject({ id: funko.id, category: { id: created.id } });
+  });
+
+  it('calls it a theme in the refusal when Lego sets still use it', async () => {
+    const starWars = await createCategory('Star Wars', 'LEGO');
+    await createLegoSet({ categoryId: starWars.id });
+
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${starWars.id}` });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json<{ message: string }>().message).toBe(
+      'Sets still use this theme. Move them to another theme first',
+    );
   });
 
   it('returns 400 when the id is not a positive integer', async () => {

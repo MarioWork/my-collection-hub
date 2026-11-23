@@ -6,7 +6,14 @@ import { generateImage, type GeneratedImageOptions } from './lib/imageStorage.ts
 import type { SignInMethod } from './generated/prisma/client.ts';
 import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
-import { DEFAULT_SECTION, FUNKO_SECTION, MEDIA_SECTION, STATUES_SECTION, type Section } from './lib/sections.ts';
+import {
+  DEFAULT_SECTION,
+  FUNKO_SECTION,
+  LEGO_SECTION,
+  MEDIA_SECTION,
+  STATUES_SECTION,
+  type Section,
+} from './lib/sections.ts';
 import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
 import type { FunkoType } from './modules/funkos/funkos.type.ts';
@@ -141,6 +148,29 @@ export async function createMediaTitle(overrides: MediaTitleOverrides = {}): Pro
           year: overrides.year ?? null,
         },
       },
+    },
+    select: { id: true, name: true },
+  });
+}
+
+type LegoSetOverrides = {
+  name?: string;
+  categoryId?: number | null;
+  setNumber?: string | null;
+  pieceCount?: number | null;
+  year?: number | null;
+};
+
+// A Lego-section entry with its details row. Only the name is required.
+export async function createLegoSet(overrides: LegoSetOverrides = {}): Promise<{ id: number; name: string }> {
+  const { name, categoryId, setNumber, pieceCount, year } = overrides;
+
+  return prisma.entry.create({
+    data: {
+      section: LEGO_SECTION,
+      name: name ?? nextName('Set'),
+      categoryId: categoryId ?? null,
+      legoDetails: { create: { setNumber: setNumber ?? null, pieceCount: pieceCount ?? null, year: year ?? null } },
     },
     select: { id: true, name: true },
   });
