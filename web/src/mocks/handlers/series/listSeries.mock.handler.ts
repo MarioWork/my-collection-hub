@@ -5,8 +5,8 @@ import type { ResponseWithPaginationUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { paginateMockList } from '@mocks/mockListUtils';
 import { toSeriesModel } from '@mocks/mockResponses';
-import { catalogueSeries } from '@mocks/mockCatalogueUtils';
 import { SeriesApiSearchFields, SeriesApiSortingFields } from '@services/seriesService/seriesService';
+import { mockStore } from '@mocks/mockStore';
 
 export default (baseUrl: string) => [
   http.get(
@@ -15,7 +15,7 @@ export default (baseUrl: string) => [
       await delay(MOCK_DELAY);
 
       return HttpResponse.json(
-        paginateMockList(request, catalogueSeries().map(toSeriesModel), {
+        paginateMockList(request, mockStore.series.map(toSeriesModel), {
           filters: { [SeriesApiSearchFields.NAME]: (series) => series.name },
           sorts: {
             [SeriesApiSortingFields.NAME]: (series) => series.name,

@@ -2,16 +2,8 @@ import axios from 'axios';
 import { http, HttpResponse } from 'msw/http';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
 import { HttpVerbsUtil } from '@app-types/utility';
-import { FORBIDDEN_STATUS, SERVER_ERROR_STATUS, UNAUTHORIZED_STATUS } from '@utils/httpStatusUtils';
-import {
-  ADMIN_ONLY_ERROR_CODE,
-  axiosActions,
-  isAdminOnlyFailure,
-  isPasswordChangeFailure,
-  isUnauthorizedFailure,
-  PASSWORD_CHANGE_REQUIRED_ERROR_CODE,
-  UNAUTHORIZED_ERROR_CODE,
-} from './axiosActions';
+import { SERVER_ERROR_STATUS, UNAUTHORIZED_STATUS } from '@utils/httpStatusUtils';
+import { axiosActions, isUnauthorizedFailure, UNAUTHORIZED_ERROR_CODE } from './axiosActions';
 
 const TEST_PATH = '/actions-test';
 const TEST_URL = `${TEST_BASE_API_URL}${TEST_PATH}`;
@@ -90,76 +82,5 @@ describe('isUnauthorizedFailure', () => {
   it('is false for a success envelope and for an error that is not a request failure', () => {
     expect(isUnauthorizedFailure({ success: true, data: {} })).toBe(false);
     expect(isUnauthorizedFailure(new TypeError('bug'))).toBe(false);
-  });
-});
-
-describe('isAdminOnlyFailure', () => {
-  function refuseAsAdminOnly() {
-    return HttpResponse.json({ code: ADMIN_ONLY_ERROR_CODE, message: 'Admins only' }, { status: FORBIDDEN_STATUS });
-  }
-
-  it('is true for a read rejected with 403 ADMIN_ONLY', async () => {
-    server.use(http.get(TEST_URL, refuseAsAdminOnly));
-
-    await expect(axios.get(TEST_PATH)).rejects.toSatisfy(isAdminOnlyFailure);
-  });
-
-  it('is true for a write envelope with 403 ADMIN_ONLY', async () => {
-    server.use(http.post(TEST_URL, refuseAsAdminOnly));
-
-    const result = await axiosActions({ url: TEST_PATH, method: HttpVerbsUtil.POST });
-
-    expect(isAdminOnlyFailure(result)).toBe(true);
-  });
-
-  it('is false for a 403 that carries another code', async () => {
-    server.use(
-      http.post(TEST_URL, () =>
-        HttpResponse.json({ code: 'REAUTH_REQUIRED', message: 'Confirm' }, { status: FORBIDDEN_STATUS }),
-      ),
-    );
-
-    const result = await axiosActions({ url: TEST_PATH, method: HttpVerbsUtil.POST });
-
-    expect(isAdminOnlyFailure(result)).toBe(false);
-  });
-
-  it('is false for a success envelope and for an error that is not a request failure', () => {
-    expect(isAdminOnlyFailure({ success: true, data: {} })).toBe(false);
-    expect(isAdminOnlyFailure(new TypeError('bug'))).toBe(false);
-  });
-});
-
-describe('isPasswordChangeFailure', () => {
-  const refuseUntilPasswordChanged = () =>
-    HttpResponse.json(
-      { code: PASSWORD_CHANGE_REQUIRED_ERROR_CODE, message: 'Choose your own password first' },
-      { status: FORBIDDEN_STATUS },
-    );
-
-  it('is true for a read that threw 403 PASSWORD_CHANGE_REQUIRED', async () => {
-    server.use(http.get(TEST_URL, refuseUntilPasswordChanged));
-
-    await expect(axios.get(TEST_PATH)).rejects.toSatisfy(isPasswordChangeFailure);
-  });
-
-  it('is true for a write envelope with 403 PASSWORD_CHANGE_REQUIRED', async () => {
-    server.use(http.post(TEST_URL, refuseUntilPasswordChanged));
-
-    const result = await axiosActions({ url: TEST_PATH, method: HttpVerbsUtil.POST });
-
-    expect(isPasswordChangeFailure(result)).toBe(true);
-  });
-
-  it('is false for a 403 ADMIN_ONLY', async () => {
-    server.use(
-      http.post(TEST_URL, () =>
-        HttpResponse.json({ code: ADMIN_ONLY_ERROR_CODE, message: 'Admins only' }, { status: FORBIDDEN_STATUS }),
-      ),
-    );
-
-    const result = await axiosActions({ url: TEST_PATH, method: HttpVerbsUtil.POST });
-
-    expect(isPasswordChangeFailure(result)).toBe(false);
   });
 });

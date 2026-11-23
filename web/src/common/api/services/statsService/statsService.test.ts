@@ -1,6 +1,6 @@
 import statsService from './statsService';
 
-// The user's own collections and the funkos in them: 20 of the mock seed's 30 funkos, two images each.
+// The collections and the funkos in them: 20 of the mock seed's 30 funkos, two images each.
 const OWN_FUNKO_COUNT = 20;
 const OWN_IMAGE_COUNT = 40;
 const CATEGORY_COUNT = 5;

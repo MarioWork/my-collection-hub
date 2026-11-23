@@ -1,6 +1,6 @@
 import { boolean, object, string, type InferType } from 'yup';
-import type { CategoryApiModel, FunkoApiModel } from '@app-types/models';
-import { FunkoTypeUtil, SubmissionStatusUtil } from '@app-types/utility';
+import type { FunkoApiModel } from '@app-types/models';
+import { FunkoTypeUtil } from '@app-types/utility';
 import type { CreateFunko } from '@services/funkoService/funkoService.type';
 import {
   FUNKO_CATEGORY_REQUIRED_MESSAGE,
@@ -11,16 +11,6 @@ import {
   funkoNumberSchema,
   funkoTypeSchema,
 } from '@utils/funkoUtils';
-
-const WAITING_OPTION_SUFFIX = '(waiting for review)';
-
-// A category or series as the dropdowns show it.
-type ReferenceOption = Pick<CategoryApiModel, 'name' | 'status'>;
-
-// A category or series the member typed in with a submission says so in the dropdown: nobody else sees it yet.
-export function referenceOptionLabel({ name, status }: ReferenceOption): string {
-  return status === SubmissionStatusUtil.WAITING ? `${name} ${WAITING_OPTION_SUFFIX}` : name;
-}
 
 // Form values are strings as inputs produce them; `toPayload` turns them into the service's shape.
 export const funkoFormSchema = object({

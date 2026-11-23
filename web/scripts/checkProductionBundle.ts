@@ -1,11 +1,10 @@
 // The last step of `yarn build` (Yarn 4 runs no postbuild hook), so the Docker image and the demo build both pass
 // through it. It fails the build when:
 // - dist/ misses a file the app needs at runtime but no import pulls in (the scanner's wasm, copied into public/);
-// - dist/ holds anything that only exists in `yarn dev`. The dev sign-in picker and the "Development mode" banner
-//   render under import.meta.env.DEV, which Vite turns into `false` and drops from a build; this proves it.
+// - dist/ holds anything that only exists in `yarn dev`. The "Development mode" banner renders under
+//   import.meta.env.DEV, which Vite turns into `false` and drops from a build; this proves it.
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { DEV_SIGN_IN_PASSWORD } from '../src/common/utils/devPasswordUtils.ts';
 import { SCANNER_WASM_FILE } from './scannerWasm.ts';
 
 const DIST_DIR = join(import.meta.dirname, '..', 'dist');
@@ -14,15 +13,8 @@ const EXIT_CHECK_FAILED = 1;
 // Served from public/ and fetched by path at runtime, so a missing one only shows when the feature is used.
 const REQUIRED_FILES = [SCANNER_WASM_FILE];
 
-// The seed password, the banner's title and the picker's label and first option. A minifier may write the ellipsis
-// as an escape, so both spellings are looked for.
-const DEV_ONLY_TRACES = [
-  DEV_SIGN_IN_PASSWORD,
-  'Development mode',
-  'Sign in as…',
-  'Sign in as\\u2026',
-  'Pick a seeded user',
-];
+// The banner's title.
+const DEV_ONLY_TRACES = ['Development mode'];
 
 type Leak = { file: string; trace: string };
 

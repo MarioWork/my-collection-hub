@@ -9,7 +9,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@components/ui/dropdown-menu';
-import { useReadOnlyReason } from '@hooks/useReadOnlyReason';
 import { DISABLED_REASONS, firstReason, reasonWhen } from '@utils/disabledReasonUtils';
 import ExportSubmenu from './ExportSubmenu';
 
@@ -31,25 +30,13 @@ type DeleteItemProps = Omit<MenuActionItemProps, 'isDefault'>;
 
 type EditItemProps = {
   collectionId: string;
-  readOnlyReason: string | undefined;
 };
 
 const IS_DEFAULT_REASON = 'This is already the default collection.';
 const DELETE_DEFAULT_REASON = 'The default collection cannot be deleted. Make another one the default first.';
 
-// Edit opens the collection's dialog; a read-only user gets it disabled, saying why.
-function EditItem({ collectionId, readOnlyReason }: EditItemProps) {
-  if (readOnlyReason) {
-    return (
-      <DisabledReason reason={readOnlyReason} mode="wrapper" wrapperClassName="block">
-        <DropdownMenuItem disabled>
-          <Pencil aria-hidden="true" />
-          Edit
-        </DropdownMenuItem>
-      </DisabledReason>
-    );
-  }
-
+// Edit opens the collection's dialog.
+function EditItem({ collectionId }: EditItemProps) {
   return (
     <DropdownMenuItem render={<Link to={COLLECTION_ROUTES_PATHS.editInList(collectionId)} />}>
       <Pencil aria-hidden="true" />
@@ -80,23 +67,18 @@ function DeleteItem({ reason, onClick }: DeleteItemProps) {
   );
 }
 
-// The ⋯ menu of one collection: edit, make default, export, delete. Export stays open to a read-only user.
+// The ⋯ menu of one collection: edit, make default, export, delete.
 function CollectionMenu({ collection, isBusy, onMakeDefault, onDelete }: Props) {
   const id = String(collection.id);
-  const readOnlyReason = useReadOnlyReason();
-  // In order: the account is read-only, the collection is the default, a change is running.
+  // In order: the collection is the default, a change is running.
   const busyReason = reasonWhen(isBusy, DISABLED_REASONS.WORKING);
-  const makeDefaultReason = firstReason(
-    readOnlyReason,
-    reasonWhen(collection.isDefault, IS_DEFAULT_REASON),
-    busyReason,
-  );
-  const deleteReason = firstReason(readOnlyReason, reasonWhen(collection.isDefault, DELETE_DEFAULT_REASON), busyReason);
+  const makeDefaultReason = firstReason(reasonWhen(collection.isDefault, IS_DEFAULT_REASON), busyReason);
+  const deleteReason = firstReason(reasonWhen(collection.isDefault, DELETE_DEFAULT_REASON), busyReason);
 
   return (
     <DropdownMenuContent align="end">
       <DropdownMenuGroup>
-        <EditItem collectionId={id} readOnlyReason={readOnlyReason} />
+        <EditItem collectionId={id} />
         <MakeDefaultItem isDefault={collection.isDefault} reason={makeDefaultReason} onClick={onMakeDefault} />
         <ExportSubmenu collection={collection} />
       </DropdownMenuGroup>

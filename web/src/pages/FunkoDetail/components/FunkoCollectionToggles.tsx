@@ -1,12 +1,10 @@
 import { Bookmark, Heart, type LucideIcon } from 'lucide-react';
 import type { CollectionApiModel, CollectionItemApiModel, FunkoDetailApiModel } from '@app-types/models';
 import DisabledReason from '@components/DisabledReason';
-import { Button } from '@components/ui/button';
 import { Toggle } from '@components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip';
 import { cn } from '@utils/classNameUtils';
 import { WISHLIST_COLLECTION_NAME } from '@utils/collectionUtils';
-import { useReadOnlyReason } from '@hooks/useReadOnlyReason';
 import { DISABLED_REASONS } from '@utils/disabledReasonUtils';
 import { useFunkoMemberships } from '../hooks/useFunkoMemberships';
 
@@ -21,8 +19,6 @@ type ToggleProps = {
   icon: LucideIcon;
   isMember: boolean;
   isBusy: boolean;
-  // Set for a read-only user: the toggle shows disabled, saying why.
-  readOnlyReason: string | undefined;
   onToggle: (collection: CollectionApiModel) => void;
 };
 
@@ -33,26 +29,8 @@ type QuickCollection = { collection: CollectionApiModel; icon: LucideIcon };
 const TOGGLE_CLASS =
   'size-9 rounded-full bg-card p-0 aria-pressed:border-primary aria-pressed:bg-selected aria-pressed:text-selected-foreground motion-safe:aria-pressed:animate-pop';
 
-type ReadOnlyToggleProps = Pick<ToggleProps, 'collection' | 'icon' | 'isMember'> & { reason: string };
-
-// For a read-only user: the same look and pressed state, as a disabled button that keeps keyboard focus (a Base UI
-// Toggle can't), so the reason opens on focus too.
-function ReadOnlyCollectionToggle({ collection, icon: Icon, isMember, reason }: ReadOnlyToggleProps) {
-  return (
-    <DisabledReason reason={reason}>
-      <Button variant="outline" aria-label={collection.name} aria-pressed={isMember} disabled className={TOGGLE_CLASS}>
-        <Icon aria-hidden="true" className={cn(isMember && 'fill-current')} />
-      </Button>
-    </DisabledReason>
-  );
-}
-
-function CollectionToggle({ collection, icon: Icon, isMember, isBusy, readOnlyReason, onToggle }: ToggleProps) {
+function CollectionToggle({ collection, icon: Icon, isMember, isBusy, onToggle }: ToggleProps) {
   const hint = isMember ? `In ${collection.name} · tap to remove` : `Add to ${collection.name}`;
-
-  if (readOnlyReason) {
-    return <ReadOnlyCollectionToggle collection={collection} icon={Icon} isMember={isMember} reason={readOnlyReason} />;
-  }
 
   const toggle = (
     <Toggle
@@ -87,7 +65,6 @@ function CollectionToggle({ collection, icon: Icon, isMember, isBusy, readOnlyRe
 // bookmark) and the Wishlist (a heart). Every other collection is in ⋯ → Lists.
 function FunkoCollectionToggles({ funko, collections, items }: Props) {
   const { memberIds, isBusy, toggle } = useFunkoMemberships({ funko, items });
-  const readOnlyReason = useReadOnlyReason();
   const defaultCollection = collections.find((collection) => collection.isDefault);
   const wishlist = collections.find(
     (collection) => collection.name === WISHLIST_COLLECTION_NAME && !collection.isDefault,
@@ -106,7 +83,6 @@ function FunkoCollectionToggles({ funko, collections, items }: Props) {
           icon={icon}
           isMember={memberIds.has(collection.id)}
           isBusy={isBusy}
-          readOnlyReason={readOnlyReason}
           onToggle={toggle}
         />
       ))}

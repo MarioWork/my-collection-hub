@@ -52,8 +52,6 @@ function BrokenActions() {
 
 const ACTIONS_MAP: Record<ErrorKind, () => ReactNode> = {
   notFound: HomeActions,
-  adminOnly: HomeActions,
-  readOnly: HomeActions,
   broken: BrokenActions,
 };
 

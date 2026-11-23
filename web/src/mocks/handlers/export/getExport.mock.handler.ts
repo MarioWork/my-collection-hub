@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { readableCategories, readableFunkos } from '@mocks/mockCatalogueUtils';
 import { mockStore } from '@mocks/mockStore';
 import { nowIso } from '@mocks/mockStoreUtils';
 import { attachment, CSV_CONTENT_TYPE, CSV_LINE_BREAK } from './funkosExportMockUtils';
@@ -19,8 +18,8 @@ export default (baseUrl: string) => [
     return HttpResponse.json(
       {
         exportedAt: nowIso(),
-        categories: readableCategories().map(({ id, name }) => ({ id, name })),
-        funkos: readableFunkos().map(({ status: _status, submittedById: _submittedById, ...funko }) => funko),
+        categories: mockStore.categories.map(({ id, name }) => ({ id, name })),
+        funkos: mockStore.funkos,
         collections: mockStore.collections,
         tags: mockStore.tags,
         items: mockStore.items,

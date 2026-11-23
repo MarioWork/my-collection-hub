@@ -1,12 +1,4 @@
-import {
-  ADMIN_GROUP_LABEL,
-  ADMIN_ITEMS,
-  manageItemsFor,
-  SETTINGS_ITEM,
-  type NavigationItem,
-} from '@utils/navigationUtils';
-import { useId } from 'react';
-import { useIsAdmin } from '@hooks/useIsAdmin';
+import { MANAGE_ITEMS, SETTINGS_ITEM, type NavigationItem } from '@utils/navigationUtils';
 import MobileMenuLink from './MobileMenuLink';
 
 type Props = {
@@ -30,22 +22,11 @@ function LinkList({ items, onNavigate }: LinkListProps) {
   );
 }
 
-// The manage pages (and a member's Submissions) and Settings, then the Admin group for an admin.
+// The manage pages and Settings.
 function MobileMenuLinks({ onNavigate }: Props) {
-  const isAdmin = useIsAdmin();
-  const adminHeadingId = useId();
-
   return (
     <nav aria-label="More" className="flex flex-col gap-3">
-      <LinkList items={[...manageItemsFor(isAdmin), SETTINGS_ITEM]} onNavigate={onNavigate} />
-      {isAdmin ? (
-        <section aria-labelledby={adminHeadingId} className="flex flex-col gap-1">
-          <h2 id={adminHeadingId} className="px-3 text-xs font-medium text-muted-foreground">
-            {ADMIN_GROUP_LABEL}
-          </h2>
-          <LinkList items={ADMIN_ITEMS} onNavigate={onNavigate} />
-        </section>
-      ) : null}
+      <LinkList items={[...MANAGE_ITEMS, SETTINGS_ITEM]} onNavigate={onNavigate} />
     </nav>
   );
 }

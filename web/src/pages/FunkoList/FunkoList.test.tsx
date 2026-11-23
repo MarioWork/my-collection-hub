@@ -1,9 +1,7 @@
 import { renderRoutes, screen, userEvent } from '@test-utils';
 import { funkoRoutes } from '@application/routes/featureRoutes/funkoRoutes';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
-import { catalogueFunkos } from '@mocks/mockCatalogueUtils';
-import { MOCK_MEMBER_ID } from '@mocks/mockUsers';
-import { addMockSubmission, mockStore, setMockReadOnly } from '@mocks/mockStore';
+import { mockStore } from '@mocks/mockStore';
 import { nextId } from '@mocks/mockStoreUtils';
 import { FUNKO_PAGE_SIZE } from './funkoListUtils';
 
@@ -22,7 +20,7 @@ function addHulks(count: number): number {
     mockStore.funkos.push({ ...template, id: nextId(mockStore.funkos), name: `${EXTRA_FUNKO_NAME} ${i + 1}` });
   }
 
-  return catalogueFunkos().length;
+  return mockStore.funkos.length;
 }
 
 const renderPage = () => renderRoutes(funkoRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.BASE] });
@@ -51,28 +49,4 @@ it('starts over from the first page when the search changes', async () => {
   // A new list from page 1: the appended second page of the old one is gone.
   expect(await screen.findByText('All 2 funkos')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
-});
-
-it('lists the signed-in user’s own waiting submission and never another member’s', async () => {
-  addMockSubmission({ name: 'Hulk Mine' });
-  addMockSubmission({ name: 'Hulk Theirs', submittedById: MOCK_MEMBER_ID });
-  renderRoutes(funkoRoutes, { initialEntries: [`${FUNKO_ROUTES_PATHS.BASE}?q=${EXTRA_FUNKO_NAME}`] });
-
-  expect(await screen.findByText('Hulk Mine')).toBeVisible();
-  expect(screen.queryByText('Hulk Theirs')).not.toBeInTheDocument();
-});
-
-it('shows Scan and New disabled, saying the account is read-only, to a read-only user', async () => {
-  setMockReadOnly();
-  renderPage();
-
-  const scanButtons = await screen.findAllByRole('button', { name: 'Scan' });
-  const newButtons = screen.getAllByRole('button', { name: 'New funko' });
-  const addButton = screen.getByRole('button', { name: 'Add funko' });
-
-  for (const button of [...scanButtons, ...newButtons, addButton]) {
-    expect(button).toHaveAttribute('aria-disabled', 'true');
-    expect(button).toHaveAccessibleDescription(/Your account is read-only/);
-  }
-  expect(screen.queryByRole('link', { name: 'New funko' })).not.toBeInTheDocument();
 });
