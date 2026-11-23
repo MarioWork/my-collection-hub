@@ -1,36 +1,36 @@
-import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
-import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
+import { screen, userEvent, waitFor } from '@test-utils';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import { MediaApiSearchFields, MediaApiSortingFields } from '@services/mediaService/mediaService';
+import {
+  catalogueUrl,
+  filterCatalogueBy,
+  renderSectionPage,
+  shownEntryNames,
+  sortParams,
+} from '@pages/sectionPageTestUtils';
 
-const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
+const SECTION = SectionUtil.MEDIA;
 const ZELDA = 'The Legend of Zelda: Tears of the Kingdom';
+// The seed's title with no year.
+const NO_YEAR_TITLE = 'Spirited Away';
 
-const renderList = (entry: string = MEDIA_PATHS.catalogue.BASE) =>
-  renderRoutes(liveSectionRoutes, { initialEntries: [entry] });
-
-async function shownNames(): Promise<string[]> {
-  const grid = await screen.findByRole('list', { name: 'Titles' });
-
-  return within(grid)
-    .getAllByRole('link')
-    .map((link) => link.textContent ?? '');
-}
+const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
 
 it('lists the seeded titles by name, each with its year and format', async () => {
   renderList();
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Titles' })).toBeVisible();
-  const names = await shownNames();
+  const names = await shownEntryNames(SECTION);
 
-  expect(names).toHaveLength(3);
+  expect(names).toHaveLength(4);
   expect(names[0]).toContain('Abbey Road');
   expect(names[1]).toContain('Alien');
   expect(names[1]).toContain('1979 · 4K');
 });
 
 it('opens the catalogue from the section home', async () => {
-  renderList(MEDIA_PATHS.HOME);
+  renderList(sectionRoutesPaths(SECTION).HOME);
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Titles' })).toBeVisible();
 });
@@ -38,45 +38,61 @@ it('opens the catalogue from the section home', async () => {
 it('narrows to one type with its filter in the filters panel', async () => {
   renderList();
 
-  await screen.findByRole('list', { name: 'Titles' });
-  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Media type' }), 'Game');
+  await filterCatalogueBy(SECTION, 'Media type', 'Game');
 
-  await waitFor(async () => expect(await shownNames()).toEqual([expect.stringContaining(ZELDA)]));
+  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining(ZELDA)]));
+});
+
+it('narrows to one format with its filter in the filters panel', async () => {
+  renderList();
+
+  await filterCatalogueBy(SECTION, 'Format', 'Vinyl');
+
+  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Abbey Road')]));
 });
 
 it('narrows to one platform with its filter', async () => {
   renderList();
 
-  await screen.findByRole('list', { name: 'Titles' });
-  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Platform' }), 'Switch');
+  await filterCatalogueBy(SECTION, 'Platform', 'Switch');
 
-  await waitFor(async () => expect(await shownNames()).toEqual([expect.stringContaining(ZELDA)]));
+  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining(ZELDA)]));
 });
 
-it('sorts by year, newest first', async () => {
-  renderList(`${MEDIA_PATHS.catalogue.BASE}?sorting_fields=YEAR&direction=DESC`);
+it('sorts by year, newest first, the title with no year last', async () => {
+  renderList(catalogueUrl(SECTION, sortParams(MediaApiSortingFields.YEAR, SortingDirectionUtil.DESC)));
 
-  expect(await shownNames()).toEqual([
+  expect(await shownEntryNames(SECTION)).toEqual([
     expect.stringContaining(ZELDA),
     expect.stringContaining('Alien'),
     expect.stringContaining('Abbey Road'),
+    expect.stringContaining(NO_YEAR_TITLE),
+  ]);
+});
+
+it('sorts by year, oldest first, the title with no year still last', async () => {
+  renderList(catalogueUrl(SECTION, sortParams(MediaApiSortingFields.YEAR, SortingDirectionUtil.ASC)));
+
+  expect(await shownEntryNames(SECTION)).toEqual([
+    expect.stringContaining('Abbey Road'),
+    expect.stringContaining('Alien'),
+    expect.stringContaining(ZELDA),
+    expect.stringContaining(NO_YEAR_TITLE),
   ]);
 });
 
 it('searches by platform', async () => {
-  renderList(`${MEDIA_PATHS.catalogue.BASE}?q=switch`);
+  renderList(catalogueUrl(SECTION, { [MediaApiSearchFields.QUERY]: 'switch' }));
 
-  expect(await shownNames()).toEqual([expect.stringContaining(ZELDA)]);
+  expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining(ZELDA)]);
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {
-  renderList(`${MEDIA_PATHS.catalogue.BASE}?q=nothing-like-this`);
+  renderList(catalogueUrl(SECTION, { [MediaApiSearchFields.QUERY]: 'nothing-like-this' }));
 
   expect(await screen.findByText('No title matches')).toBeVisible();
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-  expect(await shownNames()).toHaveLength(3);
+  expect(await shownEntryNames(SECTION)).toHaveLength(4);
 });

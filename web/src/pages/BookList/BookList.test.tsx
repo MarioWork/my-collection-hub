@@ -1,26 +1,24 @@
-import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
-import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
+import { screen, userEvent, waitFor } from '@test-utils';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import { BookApiSearchFields, BookApiSortingFields } from '@services/bookService/bookService';
+import {
+  catalogueUrl,
+  filterCatalogueBy,
+  renderSectionPage,
+  shownEntryNames,
+  sortParams,
+} from '@pages/sectionPageTestUtils';
 
-const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
+const SECTION = SectionUtil.BOOKS;
 
-const renderList = (entry: string = BOOKS_PATHS.catalogue.BASE) =>
-  renderRoutes(liveSectionRoutes, { initialEntries: [entry] });
-
-async function shownNames(): Promise<string[]> {
-  const grid = await screen.findByRole('list', { name: 'Books' });
-
-  return within(grid)
-    .getAllByRole('link')
-    .map((link) => link.textContent ?? '');
-}
+const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
 
 it('lists the seeded books by name, each with its author and series', async () => {
   renderList();
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Books' })).toBeVisible();
-  const names = await shownNames();
+  const names = await shownEntryNames(SECTION);
 
   expect(names).toHaveLength(3);
   expect(names[0]).toContain('Dune');
@@ -29,7 +27,7 @@ it('lists the seeded books by name, each with its author and series', async () =
 });
 
 it('opens the catalogue from the section home', async () => {
-  renderList(BOOKS_PATHS.HOME);
+  renderList(sectionRoutesPaths(SECTION).HOME);
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Books' })).toBeVisible();
 });
@@ -37,27 +35,38 @@ it('opens the catalogue from the section home', async () => {
 it('narrows to one author with its filter in the filters panel', async () => {
   renderList();
 
-  await screen.findByRole('list', { name: 'Books' });
-  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Author' }), 'Eiichiro Oda');
+  await filterCatalogueBy(SECTION, 'Author', 'Eiichiro Oda');
 
-  await waitFor(async () => expect(await shownNames()).toEqual([expect.stringContaining('Romance Dawn')]));
+  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Romance Dawn')]));
+});
+
+it('narrows to one series with its filter in the filters panel', async () => {
+  renderList();
+
+  await filterCatalogueBy(SECTION, 'Series', 'Discworld');
+
+  await waitFor(async () =>
+    expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('The Colour of Magic')]),
+  );
 });
 
 it('narrows to one format with its filter in the filters panel', async () => {
   renderList();
 
-  await screen.findByRole('list', { name: 'Books' });
-  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Book format' }), 'Hardcover');
+  await filterCatalogueBy(SECTION, 'Book format', 'Hardcover');
 
-  await waitFor(async () => expect(await shownNames()).toEqual([expect.stringContaining('Dune')]));
+  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Dune')]));
 });
 
 it('searches by series and sorts by date added', async () => {
-  renderList(`${BOOKS_PATHS.catalogue.BASE}?q=a&sorting_fields=CREATION_DATE&direction=DESC`);
+  renderList(
+    catalogueUrl(SECTION, {
+      [BookApiSearchFields.QUERY]: 'a',
+      ...sortParams(BookApiSortingFields.CREATION_DATE, SortingDirectionUtil.DESC),
+    }),
+  );
 
-  expect(await shownNames()).toEqual([
+  expect(await shownEntryNames(SECTION)).toEqual([
     expect.stringContaining('Dune'),
     expect.stringContaining('Romance Dawn'),
     expect.stringContaining('The Colour of Magic'),
@@ -65,17 +74,17 @@ it('searches by series and sorts by date added', async () => {
 });
 
 it('searches by ISBN, typed with hyphens or not', async () => {
-  renderList(`${BOOKS_PATHS.catalogue.BASE}?q=978-1-56931-901-7`);
+  renderList(catalogueUrl(SECTION, { [BookApiSearchFields.QUERY]: '978-1-56931-901-7' }));
 
-  expect(await shownNames()).toEqual([expect.stringContaining('Romance Dawn')]);
+  expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Romance Dawn')]);
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {
-  renderList(`${BOOKS_PATHS.catalogue.BASE}?q=nothing-like-this`);
+  renderList(catalogueUrl(SECTION, { [BookApiSearchFields.QUERY]: 'nothing-like-this' }));
 
   expect(await screen.findByText('No book matches')).toBeVisible();
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-  expect(await shownNames()).toHaveLength(3);
+  expect(await shownEntryNames(SECTION)).toHaveLength(3);
 });

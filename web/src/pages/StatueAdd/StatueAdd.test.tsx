@@ -1,12 +1,12 @@
-import { renderRoutes, screen, userEvent, within } from '@test-utils';
+import { screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
+import { renderSectionPage } from '@pages/sectionPageTestUtils';
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
-const renderAdd = () => renderRoutes(liveSectionRoutes, { initialEntries: [STATUES_PATHS.ADD] });
+const renderAdd = () => renderSectionPage(STATUES_PATHS.ADD);
 
 it('adds a statue with its maker and scale, files it in Owned and opens its page', async () => {
   renderAdd();

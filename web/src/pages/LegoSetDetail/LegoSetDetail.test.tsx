@@ -1,17 +1,11 @@
-import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
+import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
+import { renderEntryDetail, seedRow } from '@pages/sectionPageTestUtils';
 
-const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
+const SECTION = SectionUtil.LEGO;
 
-function legoSetId(name: string): string {
-  return String(mockStore.legoSets.find((legoSet) => legoSet.name === name)?.id);
-}
-
-const renderDetail = (name: string) =>
-  renderRoutes(liveSectionRoutes, { initialEntries: [LEGO_PATHS.catalogue.detail(legoSetId(name))] });
+const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
 it('shows the set’s facts and the collections it is in', async () => {
   renderDetail('Millennium Falcon');
@@ -38,7 +32,7 @@ it('edits the pieces and clears the year', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Bonsai Tree' })).not.toBeInTheDocument());
-  expect(mockStore.legoSets.find((legoSet) => legoSet.name === 'Bonsai Tree')).toMatchObject({
+  expect(seedRow(mockStore.legoSets, 'Bonsai Tree')).toMatchObject({
     pieceCount: 880,
     year: null,
   });
@@ -58,7 +52,17 @@ it('keeps the edit open and says so when the set number belongs to another set',
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   expect(await within(dialog).findByText('Another set already has the set number 75192')).toBeVisible();
-  expect(mockStore.legoSets.find((legoSet) => legoSet.name === 'Bonsai Tree')).toMatchObject({ setNumber: '10281' });
+  expect(seedRow(mockStore.legoSets, 'Bonsai Tree')).toMatchObject({ setNumber: '10281' });
+});
+
+it('adds the set to its Wishlist with the heart toggle', async () => {
+  renderDetail('Bonsai Tree');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Wishlist' }));
+
+  const collections = screen.getByRole('region', { name: 'Collections' });
+
+  expect(await within(collections).findByText('Wishlist')).toBeVisible();
 });
 
 it('deletes a set in a collection only once the box is ticked, then goes back to the list', async () => {

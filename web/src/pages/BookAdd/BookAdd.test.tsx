@@ -1,13 +1,13 @@
-import { renderRoutes, screen, userEvent, within } from '@test-utils';
+import { screen, userEvent, within } from '@test-utils';
 import { BookFormatUtil, SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
+import { renderSectionPage } from '@pages/sectionPageTestUtils';
 import { BOOK_VOLUME_MESSAGE } from '@utils/bookUtils';
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 
-const renderAdd = () => renderRoutes(liveSectionRoutes, { initialEntries: [BOOKS_PATHS.ADD] });
+const renderAdd = () => renderSectionPage(BOOKS_PATHS.ADD);
 
 it('adds a book with its author, series, volume, format and ISBN, files it in Owned and opens its page', async () => {
   renderAdd();

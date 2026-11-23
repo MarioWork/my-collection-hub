@@ -1,10 +1,12 @@
 import { http, HttpResponse } from 'msw/http';
-import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
+import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import { DUPLICATE_CONFLICT_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
+import { SECTION_QUERY_PARAM } from '@mocks/mockStoreUtils';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
+import { renderSectionPage, seedRow } from '@pages/sectionPageTestUtils';
 
 // What the handler sees of a request, and the part of a create body the test reads.
 type HandlerArgs = { request: Request };
@@ -14,10 +16,62 @@ afterEach(() => {
   server.events.removeAllListeners();
 });
 
-const renderPage = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.configurations.BASE] });
+const renderConfigurations = (section: SectionUtil = SectionUtil.FUNKO) =>
+  renderSectionPage(sectionRoutesPaths(section).configurations.BASE);
+
+// Records the section the page names in its create request to `path` (`/series`, `/makers`...); read it once the
+// value shows.
+function recordCreatedSection(path: string): () => unknown {
+  let sentSection: unknown;
+
+  server.events.on('request:start', async ({ request }) => {
+    const isCreate = request.method === 'POST' && request.url.endsWith(path);
+
+    if (isCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
+  });
+
+  return () => sentSection;
+}
+
+// Adds a value through a list's New form, and waits for the form to close.
+async function addValue(list: HTMLElement, noun: string, name: string) {
+  await userEvent.click(within(list).getByRole('link', { name: `New ${noun}` }));
+
+  const addForm = await screen.findByRole('dialog', { name: `New ${noun}` });
+
+  await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), name);
+  await userEvent.click(within(addForm).getByRole('button', { name: `Add ${noun}` }));
+  await within(list).findByText(name);
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: `New ${noun}` })).not.toBeInTheDocument());
+}
+
+// Renames a value inline and checks the list holds the new name instead of the old one.
+async function renameValue(list: HTMLElement, name: string, newName: string) {
+  await userEvent.click(await within(list).findByRole('button', { name: `Rename ${name}` }));
+
+  const nameField = within(list).getByRole('textbox', { name: 'Name' });
+
+  expect(nameField).toHaveValue(name);
+
+  await userEvent.clear(nameField);
+  await userEvent.type(nameField, newName);
+  await userEvent.click(within(list).getByRole('button', { name: 'Save' }));
+
+  expect(await within(list).findByText(newName)).toBeVisible();
+  expect(within(list).queryByText(name)).not.toBeInTheDocument();
+  expect(within(list).queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+}
+
+// Deletes a value through its confirm dialog.
+async function deleteValue(list: HTMLElement, name: string) {
+  await userEvent.click(within(list).getByRole('button', { name: `Delete ${name}` }));
+  await userEvent.click(
+    within(await screen.findByRole('alertdialog', { name: `Delete ${name}?` })).getByRole('button', { name: 'Delete' }),
+  );
+}
 
 it('holds the Funko categories and series, each in its own titled list', async () => {
-  renderPage();
+  renderConfigurations();
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Configurations' })).toBeVisible();
 
@@ -31,42 +85,29 @@ it('holds the Funko categories and series, each in its own titled list', async (
 it('asks the API for the Funko section’s lists by name', async () => {
   const requestedSections: (string | null)[] = [];
   const recordSection = ({ request }: HandlerArgs) => {
-    requestedSections.push(new URL(request.url).searchParams.get('section'));
+    requestedSections.push(new URL(request.url).searchParams.get(SECTION_QUERY_PARAM));
 
     return HttpResponse.json({ data: [], currentPage: 1, totalResultNumber: 0 });
   };
   server.use(http.get(`${TEST_BASE_API_URL}/categories`, recordSection));
   server.use(http.get(`${TEST_BASE_API_URL}/series`, recordSection));
-  renderPage();
+  renderConfigurations();
 
   expect(await screen.findByText('No categories yet')).toBeVisible();
   expect(requestedSections).toEqual([SectionUtil.FUNKO, SectionUtil.FUNKO]);
 });
 
 it('adds a series through the New series form, in the Funko section', async () => {
-  let sentSection: unknown;
-  server.events.on('request:start', async ({ request }) => {
-    const isSeriesCreate = request.method === 'POST' && request.url.endsWith('/series');
+  const sentSection = recordCreatedSection('/series');
+  renderConfigurations();
 
-    if (isSeriesCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
-  });
-  renderPage();
+  await addValue(await screen.findByRole('region', { name: 'Series' }), 'series', 'Andor');
 
-  const series = await screen.findByRole('region', { name: 'Series' });
-
-  await userEvent.click(within(series).getByRole('link', { name: 'New series' }));
-
-  const addForm = await screen.findByRole('dialog', { name: 'New series' });
-
-  await userEvent.type(within(addForm).getByLabelText('Name'), 'Andor');
-  await userEvent.click(within(addForm).getByRole('button', { name: 'Add series' }));
-
-  expect(await within(series).findByText('Andor')).toBeVisible();
-  expect(sentSection).toBe(SectionUtil.FUNKO);
+  expect(sentSection()).toBe(SectionUtil.FUNKO);
 });
 
 it('lists the seeded categories and disables delete, with the reason, for the ones in use', async () => {
-  renderPage();
+  renderConfigurations();
 
   expect(await screen.findByText('Pop! Marvel')).toBeVisible();
   const deleteInUse = screen.getByRole('button', { name: /Delete Pop! Marvel/ });
@@ -77,39 +118,37 @@ it('lists the seeded categories and disables delete, with the reason, for the on
 });
 
 it('adds a category through the New category form and shows it in the list', async () => {
-  renderPage();
+  renderConfigurations();
 
-  await userEvent.click(await screen.findByRole('link', { name: 'New category' }));
+  await addValue(await screen.findByRole('region', { name: 'Categories' }), 'category', 'Pop! Rocks');
 
-  const addForm = await screen.findByRole('dialog', { name: 'New category' });
-
-  await userEvent.type(within(addForm).getByLabelText('Name'), 'Pop! Rocks');
-  await userEvent.click(within(addForm).getByRole('button', { name: 'Add category' }));
-
-  expect(await screen.findByText('Pop! Rocks')).toBeVisible();
-  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New category' })).not.toBeInTheDocument());
   expect(screen.getByRole('button', { name: 'Delete Pop! Rocks' })).toBeEnabled();
 });
 
+it('says so, and keeps the form open, when the new name is already in the list', async () => {
+  renderConfigurations();
+
+  const categories = await screen.findByRole('region', { name: 'Categories' });
+
+  await userEvent.click(within(categories).getByRole('link', { name: 'New category' }));
+
+  const addForm = await screen.findByRole('dialog', { name: 'New category' });
+
+  await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Pop! Marvel');
+  await userEvent.click(within(addForm).getByRole('button', { name: 'Add category' }));
+
+  expect(await within(addForm).findByText(DUPLICATE_CONFLICT_MESSAGE)).toBeVisible();
+  expect(within(categories).getAllByText('Pop! Marvel')).toHaveLength(1);
+});
+
 it('renames a category inline', async () => {
-  renderPage();
+  renderConfigurations();
 
-  await userEvent.click(await screen.findByRole('button', { name: 'Rename Pop! Star Wars' }));
-
-  const nameField = screen.getByRole('textbox', { name: 'Name' });
-
-  expect(nameField).toHaveValue('Pop! Star Wars');
-
-  await userEvent.clear(nameField);
-  await userEvent.type(nameField, 'Pop! Star Wars');
-  await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-  expect(await screen.findByText('Pop! Star Wars')).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+  await renameValue(await screen.findByRole('region', { name: 'Categories' }), 'Pop! Star Wars', 'Pop! Galaxy');
 });
 
 it('exports a category in use as a spreadsheet, CSV or JSON from its Export menu', async () => {
-  renderPage();
+  renderConfigurations();
 
   await userEvent.click(await screen.findByRole('button', { name: 'Export Pop! Marvel' }));
 
@@ -125,21 +164,18 @@ it('exports a category in use as a spreadsheet, CSV or JSON from its Export menu
 });
 
 it('disables Export, with the reason, when the category has no funkos', async () => {
-  renderPage();
+  renderConfigurations();
 
-  await userEvent.click(await screen.findByRole('link', { name: 'New category' }));
-  const addForm = await screen.findByRole('dialog', { name: 'New category' });
-  await userEvent.type(within(addForm).getByLabelText('Name'), 'Pop! Empty');
-  await userEvent.click(within(addForm).getByRole('button', { name: 'Add category' }));
+  await addValue(await screen.findByRole('region', { name: 'Categories' }), 'category', 'Pop! Empty');
 
-  const emptyExport = await screen.findByRole('button', { name: 'Export Pop! Empty' });
+  const emptyExport = screen.getByRole('button', { name: 'Export Pop! Empty' });
 
   expect(emptyExport).toHaveAttribute('aria-disabled', 'true');
   expect(emptyExport).toHaveAccessibleDescription('No funko is in Pop! Empty yet.');
 });
 
 it('exports every category from the header, with their funkos once the switch is on', async () => {
-  renderPage();
+  renderConfigurations();
 
   await userEvent.click(await screen.findByRole('button', { name: 'Export all categories' }));
 
@@ -158,13 +194,8 @@ it('exports every category from the header, with their funkos once the switch is
 });
 
 describe('the Statues section', () => {
-  const renderStatuesPage = () =>
-    renderRoutes(liveSectionRoutes, {
-      initialEntries: [sectionRoutesPaths(SectionUtil.STATUES).configurations.BASE],
-    });
-
   it('holds its categories, makers and scales, and no export menus', async () => {
-    renderStatuesPage();
+    renderConfigurations(SectionUtil.STATUES);
 
     const makers = await screen.findByRole('region', { name: 'Makers' });
     const scales = screen.getByRole('region', { name: 'Scales' });
@@ -178,43 +209,22 @@ describe('the Statues section', () => {
   });
 
   it('adds a maker through the New maker form, in the Statues section', async () => {
-    let sentSection: unknown;
-    server.events.on('request:start', async ({ request }) => {
-      const isMakerCreate = request.method === 'POST' && request.url.endsWith('/makers');
+    const sentSection = recordCreatedSection('/makers');
+    renderConfigurations(SectionUtil.STATUES);
 
-      if (isMakerCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
-    });
-    renderStatuesPage();
+    await addValue(await screen.findByRole('region', { name: 'Makers' }), 'maker', 'XM Studios');
 
-    const makers = await screen.findByRole('region', { name: 'Makers' });
-
-    await userEvent.click(within(makers).getByRole('link', { name: 'New maker' }));
-
-    const addForm = await screen.findByRole('dialog', { name: 'New maker' });
-
-    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'XM Studios');
-    await userEvent.click(within(addForm).getByRole('button', { name: 'Add maker' }));
-
-    expect(await within(makers).findByText('XM Studios')).toBeVisible();
-    expect(sentSection).toBe(SectionUtil.STATUES);
+    expect(sentSection()).toBe(SectionUtil.STATUES);
   });
 
   it('renames a scale inline', async () => {
-    renderStatuesPage();
+    renderConfigurations(SectionUtil.STATUES);
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Rename 1:10' }));
-
-    const nameField = screen.getByRole('textbox', { name: 'Name' });
-
-    await userEvent.clear(nameField);
-    await userEvent.type(nameField, '1:12');
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-    expect(await screen.findByText('1:12')).toBeVisible();
+    await renameValue(await screen.findByRole('region', { name: 'Scales' }), '1:10', '1:12');
   });
 
   it('disables delete for a maker a statue uses, with the reason', async () => {
-    renderStatuesPage();
+    renderConfigurations(SectionUtil.STATUES);
 
     const makers = await screen.findByRole('region', { name: 'Makers' });
     const deleteInUse = within(makers).getByRole('button', { name: /Delete Sideshow/ });
@@ -224,29 +234,16 @@ describe('the Statues section', () => {
   });
 
   it('shows the API’s refusal in words when a value turned out to be in use', async () => {
-    renderStatuesPage();
+    renderConfigurations(SectionUtil.STATUES);
 
     const makers = await screen.findByRole('region', { name: 'Makers' });
 
-    await userEvent.click(within(makers).getByRole('link', { name: 'New maker' }));
-    const addForm = await screen.findByRole('dialog', { name: 'New maker' });
-    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Hot Toys');
-    await userEvent.click(within(addForm).getByRole('button', { name: 'Add maker' }));
-    await within(makers).findByText('Hot Toys');
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New maker' })).not.toBeInTheDocument());
+    await addValue(makers, 'maker', 'Hot Toys');
 
     // Another tab gives a statue this maker while the page still shows it unused.
-    const hotToys = mockStore.makers.find((maker) => maker.name === 'Hot Toys');
-    const groot = mockStore.statues.find((statue) => statue.name === 'Groot');
+    seedRow(mockStore.statues, 'Groot').makerId = seedRow(mockStore.makers, 'Hot Toys').id;
 
-    if (groot && hotToys) groot.makerId = hotToys.id;
-
-    await userEvent.click(within(makers).getByRole('button', { name: 'Delete Hot Toys' }));
-    await userEvent.click(
-      within(await screen.findByRole('alertdialog', { name: 'Delete Hot Toys?' })).getByRole('button', {
-        name: 'Delete',
-      }),
-    );
+    await deleteValue(makers, 'Hot Toys');
 
     expect(
       await within(makers).findByText('Statues still use this maker. Move them to another maker first'),
@@ -255,13 +252,8 @@ describe('the Statues section', () => {
 });
 
 describe('the Media section', () => {
-  const renderMediaPage = () =>
-    renderRoutes(liveSectionRoutes, {
-      initialEntries: [sectionRoutesPaths(SectionUtil.MEDIA).configurations.BASE],
-    });
-
   it('holds its categories and platforms, and no export menus', async () => {
-    renderMediaPage();
+    renderConfigurations(SectionUtil.MEDIA);
 
     const platforms = await screen.findByRole('region', { name: 'Platforms' });
     const categories = screen.getByRole('region', { name: 'Categories' });
@@ -273,29 +265,22 @@ describe('the Media section', () => {
   });
 
   it('adds a platform through the New platform form, in the Media section', async () => {
-    let sentSection: unknown;
-    server.events.on('request:start', async ({ request }) => {
-      const isPlatformCreate = request.method === 'POST' && request.url.endsWith('/platforms');
+    const sentSection = recordCreatedSection('/platforms');
+    renderConfigurations(SectionUtil.MEDIA);
 
-      if (isPlatformCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
-    });
-    renderMediaPage();
+    await addValue(await screen.findByRole('region', { name: 'Platforms' }), 'platform', 'Xbox Series X');
 
-    const platforms = await screen.findByRole('region', { name: 'Platforms' });
+    expect(sentSection()).toBe(SectionUtil.MEDIA);
+  });
 
-    await userEvent.click(within(platforms).getByRole('link', { name: 'New platform' }));
+  it('renames a platform inline', async () => {
+    renderConfigurations(SectionUtil.MEDIA);
 
-    const addForm = await screen.findByRole('dialog', { name: 'New platform' });
-
-    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Xbox Series X');
-    await userEvent.click(within(addForm).getByRole('button', { name: 'Add platform' }));
-
-    expect(await within(platforms).findByText('Xbox Series X')).toBeVisible();
-    expect(sentSection).toBe(SectionUtil.MEDIA);
+    await renameValue(await screen.findByRole('region', { name: 'Platforms' }), 'Switch', 'Nintendo Switch');
   });
 
   it('disables delete for a platform a title uses, with the reason', async () => {
-    renderMediaPage();
+    renderConfigurations(SectionUtil.MEDIA);
 
     const platforms = await screen.findByRole('region', { name: 'Platforms' });
     const deleteInUse = within(platforms).getByRole('button', { name: /Delete Switch/ });
@@ -305,23 +290,14 @@ describe('the Media section', () => {
   });
 
   it('shows the API’s refusal in words when a platform turned out to be in use', async () => {
-    renderMediaPage();
+    renderConfigurations(SectionUtil.MEDIA);
 
     const platforms = await screen.findByRole('region', { name: 'Platforms' });
-    const playStation = mockStore.platforms.find((platform) => platform.name === 'PlayStation 5');
-    const alien = mockStore.mediaTitles.find((title) => title.name === 'Alien');
 
     // Another tab gives a title this platform while the page still shows it unused.
-    if (!alien || !playStation) throw new Error('The seed’s Alien or PlayStation 5 is missing');
+    seedRow(mockStore.mediaTitles, 'Alien').platformId = seedRow(mockStore.platforms, 'PlayStation 5').id;
 
-    alien.platformId = playStation.id;
-
-    await userEvent.click(within(platforms).getByRole('button', { name: 'Delete PlayStation 5' }));
-    await userEvent.click(
-      within(await screen.findByRole('alertdialog', { name: 'Delete PlayStation 5?' })).getByRole('button', {
-        name: 'Delete',
-      }),
-    );
+    await deleteValue(platforms, 'PlayStation 5');
 
     expect(
       await within(platforms).findByText('Titles still use this platform. Move them to another platform first'),
@@ -330,13 +306,8 @@ describe('the Media section', () => {
 });
 
 describe('the Lego section', () => {
-  const renderLegoPage = () =>
-    renderRoutes(liveSectionRoutes, {
-      initialEntries: [sectionRoutesPaths(SectionUtil.LEGO).configurations.BASE],
-    });
-
   it('holds only its categories, called themes, and no export menus', async () => {
-    renderLegoPage();
+    renderConfigurations(SectionUtil.LEGO);
 
     const themes = await screen.findByRole('region', { name: 'Themes' });
 
@@ -347,29 +318,22 @@ describe('the Lego section', () => {
   });
 
   it('adds a theme in the Lego section', async () => {
-    let sentSection: unknown;
-    server.events.on('request:start', async ({ request }) => {
-      const isCategoryCreate = request.method === 'POST' && request.url.endsWith('/categories');
+    const sentSection = recordCreatedSection('/categories');
+    renderConfigurations(SectionUtil.LEGO);
 
-      if (isCategoryCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
-    });
-    renderLegoPage();
+    await addValue(await screen.findByRole('region', { name: 'Themes' }), 'theme', 'Technic');
 
-    const themes = await screen.findByRole('region', { name: 'Themes' });
+    expect(sentSection()).toBe(SectionUtil.LEGO);
+  });
 
-    await userEvent.click(within(themes).getByRole('link', { name: 'New theme' }));
+  it('renames a theme inline', async () => {
+    renderConfigurations(SectionUtil.LEGO);
 
-    const addForm = await screen.findByRole('dialog', { name: 'New theme' });
-
-    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Technic');
-    await userEvent.click(within(addForm).getByRole('button', { name: 'Add theme' }));
-
-    expect(await within(themes).findByText('Technic')).toBeVisible();
-    expect(sentSection).toBe(SectionUtil.LEGO);
+    await renameValue(await screen.findByRole('region', { name: 'Themes' }), 'Icons', 'Icons & Creator Expert');
   });
 
   it('disables delete for a theme a set uses, with the reason', async () => {
-    renderLegoPage();
+    renderConfigurations(SectionUtil.LEGO);
 
     const themes = await screen.findByRole('region', { name: 'Themes' });
     const deleteInUse = within(themes).getByRole('button', { name: /Delete Star Wars/ });
@@ -377,16 +341,28 @@ describe('the Lego section', () => {
     expect(deleteInUse).toHaveAttribute('aria-disabled', 'true');
     expect(deleteInUse).toHaveAccessibleDescription(/in use, so it cannot be deleted/);
   });
+
+  it('shows the API’s refusal in words when a theme turned out to be in use', async () => {
+    renderConfigurations(SectionUtil.LEGO);
+
+    const themes = await screen.findByRole('region', { name: 'Themes' });
+
+    await addValue(themes, 'theme', 'Technic');
+
+    // Another tab gives a set this theme while the page still shows it unused.
+    seedRow(mockStore.legoSets, 'Loose Bricks').categoryId = seedRow(mockStore.categories, 'Technic').id;
+
+    await deleteValue(themes, 'Technic');
+
+    expect(
+      await within(themes).findByText('Sets still use this theme. Move them to another theme first'),
+    ).toBeVisible();
+  });
 });
 
 describe('the Books section', () => {
-  const renderBooksPage = () =>
-    renderRoutes(liveSectionRoutes, {
-      initialEntries: [sectionRoutesPaths(SectionUtil.BOOKS).configurations.BASE],
-    });
-
   it('holds its categories, authors and series, and no export menus', async () => {
-    renderBooksPage();
+    renderConfigurations(SectionUtil.BOOKS);
 
     const authors = await screen.findByRole('region', { name: 'Authors' });
     const series = screen.getByRole('region', { name: 'Series' });
@@ -400,29 +376,22 @@ describe('the Books section', () => {
   });
 
   it('adds an author through the New author form, in the Books section', async () => {
-    let sentSection: unknown;
-    server.events.on('request:start', async ({ request }) => {
-      const isAuthorCreate = request.method === 'POST' && request.url.endsWith('/authors');
+    const sentSection = recordCreatedSection('/authors');
+    renderConfigurations(SectionUtil.BOOKS);
 
-      if (isAuthorCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
-    });
-    renderBooksPage();
+    await addValue(await screen.findByRole('region', { name: 'Authors' }), 'author', 'Ursula K. Le Guin');
 
-    const authors = await screen.findByRole('region', { name: 'Authors' });
+    expect(sentSection()).toBe(SectionUtil.BOOKS);
+  });
 
-    await userEvent.click(within(authors).getByRole('link', { name: 'New author' }));
+  it('renames an author inline', async () => {
+    renderConfigurations(SectionUtil.BOOKS);
 
-    const addForm = await screen.findByRole('dialog', { name: 'New author' });
-
-    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Ursula K. Le Guin');
-    await userEvent.click(within(addForm).getByRole('button', { name: 'Add author' }));
-
-    expect(await within(authors).findByText('Ursula K. Le Guin')).toBeVisible();
-    expect(sentSection).toBe(SectionUtil.BOOKS);
+    await renameValue(await screen.findByRole('region', { name: 'Authors' }), 'Frank Herbert', 'Frank P. Herbert');
   });
 
   it('disables delete for an author and a series a book uses, with the reason', async () => {
-    renderBooksPage();
+    renderConfigurations(SectionUtil.BOOKS);
 
     const authors = await screen.findByRole('region', { name: 'Authors' });
     const series = screen.getByRole('region', { name: 'Series' });
@@ -434,31 +403,16 @@ describe('the Books section', () => {
   });
 
   it('shows the API’s refusal in words when an author turned out to be in use', async () => {
-    renderBooksPage();
+    renderConfigurations(SectionUtil.BOOKS);
 
     const authors = await screen.findByRole('region', { name: 'Authors' });
 
-    await userEvent.click(within(authors).getByRole('link', { name: 'New author' }));
-    const addForm = await screen.findByRole('dialog', { name: 'New author' });
-    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Neil Gaiman');
-    await userEvent.click(within(addForm).getByRole('button', { name: 'Add author' }));
-    await within(authors).findByText('Neil Gaiman');
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New author' })).not.toBeInTheDocument());
+    await addValue(authors, 'author', 'Neil Gaiman');
 
     // Another tab gives a book this author while the page still shows it unused.
-    const gaiman = mockStore.authors.find((author) => author.name === 'Neil Gaiman');
-    const dune = mockStore.books.find((book) => book.name === 'Dune');
+    seedRow(mockStore.books, 'Dune').authorId = seedRow(mockStore.authors, 'Neil Gaiman').id;
 
-    if (!dune || !gaiman) throw new Error('The seed’s Dune or the new author is missing');
-
-    dune.authorId = gaiman.id;
-
-    await userEvent.click(within(authors).getByRole('button', { name: 'Delete Neil Gaiman' }));
-    await userEvent.click(
-      within(await screen.findByRole('alertdialog', { name: 'Delete Neil Gaiman?' })).getByRole('button', {
-        name: 'Delete',
-      }),
-    );
+    await deleteValue(authors, 'Neil Gaiman');
 
     expect(
       await within(authors).findByText('Books still use this author. Move them to another author first'),
