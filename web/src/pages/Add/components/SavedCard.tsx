@@ -1,4 +1,4 @@
-import { ExternalLink, Plus, ScanBarcode } from 'lucide-react';
+import { ExternalLink, Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import FunkoImage from '@components/FunkoImage';
@@ -9,7 +9,6 @@ import type { AddResult } from '../addUtils';
 type Props = {
   result: AddResult;
   onAddAnother: () => void;
-  onScanAnother: () => void;
 };
 
 const THUMB_SIZES = '96px';
@@ -21,7 +20,7 @@ function membershipText({ funko }: AddResult): string {
 }
 
 // After a save: what happened, then straight on to the next one.
-function SavedCard({ result, onAddAnother, onScanAnother }: Props) {
+function SavedCard({ result, onAddAnother }: Props) {
   const { funko } = result;
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -46,14 +45,10 @@ function SavedCard({ result, onAddAnother, onScanAnother }: Props) {
           </p>
         </div>
       </div>
-      <div className="grid gap-2 @md:grid-cols-3">
+      <div className="grid gap-2 @md:grid-cols-2">
         <Button onClick={onAddAnother}>
           <Plus data-icon="inline-start" aria-hidden="true" />
           Add another
-        </Button>
-        <Button variant="outline" onClick={onScanAnother}>
-          <ScanBarcode data-icon="inline-start" aria-hidden="true" />
-          Scan another
         </Button>
         <LinkButton to={FUNKO_ROUTES_PATHS.detail(String(funko.id))} variant="ghost">
           <ExternalLink data-icon="inline-start" aria-hidden="true" />

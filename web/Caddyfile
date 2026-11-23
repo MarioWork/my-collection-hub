@@ -1,4 +1,4 @@
-# The home-server front door: HTTPS with Caddy's own local CA (the camera and "Add to Home Screen" need a secure
+# The home-server front door: HTTPS with Caddy's own local CA (passkeys and "Add to Home Screen" need a secure
 # context), the built app as static files, and the API plus its image files proxied on the same origin.
 {$SITE_ADDRESS}
 
@@ -6,11 +6,11 @@ tls internal
 encode zstd gzip
 
 # Security headers for the app (helmet only covers the API's own answers).
-#  - CSP: only this site's own scripts, no inline ones; 'wasm-unsafe-eval' lets the barcode scanner's WebAssembly
-#    run; data:/blob: images are the blur placeholders and photo previews; nothing may frame the app.
-#  - Permissions-Policy: the camera (barcode scanner) for this site only.
+#  - CSP: only this site's own scripts, no inline ones; data:/blob: images are the blur placeholders and photo
+#    previews; nothing may frame the app.
+#  - Permissions-Policy: the camera (taking a photo of a funko) for this site only.
 header {
-	Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 	Referrer-Policy "same-origin"
 	X-Content-Type-Options "nosniff"
 	Permissions-Policy "camera=(self), microphone=(), geolocation=()"

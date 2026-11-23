@@ -22,7 +22,7 @@ function AddDefaultsSection({ collections, tags }: Props) {
   });
 
   return (
-    <SettingsSection title="Adding to" description="Where a scanned or typed funko goes. Kept on this device.">
+    <SettingsSection title="Adding to" description="Where a new funko goes. Kept on this device.">
       <CollectionPicker
         id={COLLECTIONS_ID}
         label="Save to collections"

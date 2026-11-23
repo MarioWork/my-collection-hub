@@ -8,7 +8,7 @@ import { SERVER_ERROR_STATUS } from '@utils/httpStatusUtils';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { PHOTO_FIELD } from '@utils/pendingPhotoUtils';
 import { addFunkoAction } from './addActions';
-import { AddIntentUtil, type AddItem } from './addUtils';
+import type { AddItem } from './addUtils';
 
 const NEW_FUNKO_NAME = 'Bulbasaur';
 const OWNED_ID = 1;
@@ -44,7 +44,6 @@ async function submitNewFunko(
 ) {
   const [category] = mockStore.categories;
   const formData = createFormData({
-    intent: AddIntentUtil.CREATE,
     funko: {
       name: NEW_FUNKO_NAME,
       number: '1',

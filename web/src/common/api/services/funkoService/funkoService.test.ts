@@ -47,18 +47,6 @@ describe('getFunkos', () => {
   });
 });
 
-describe('getFunkoByBarcode', () => {
-  it('returns the funko that carries the barcode', async () => {
-    const funko = await funkoService.getFunkoByBarcode('889698624008');
-
-    expect(funko).toMatchObject({ name: 'Spider-Man', barcode: '889698624008' });
-  });
-
-  it('throws for an unknown barcode so the route error boundary shows', async () => {
-    await expect(funkoService.getFunkoByBarcode('000000000000')).rejects.toMatchObject({ response: { status: 404 } });
-  });
-});
-
 describe('addFunko', () => {
   it('returns the created funko in a success envelope', async () => {
     const result = await funkoService.addFunko({
@@ -69,7 +57,6 @@ describe('addFunko', () => {
       seriesId: 1,
       isChase: false,
       exclusive: '',
-      barcode: null,
     });
 
     expect(result.success).toBe(true);
@@ -85,7 +72,6 @@ describe('addFunko', () => {
       seriesId: 1,
       isChase: false,
       exclusive: '',
-      barcode: null,
     });
 
     expect(result).toEqual({

@@ -50,7 +50,6 @@ export function matchedFields(row: MockFunkoRow, words: string[]): FunkoMatchFie
     if (String(row.id) === word) matched.add(FunkoMatchFieldUtil.ID);
     if (contains(row.name, word)) matched.add(FunkoMatchFieldUtil.NAME);
     if (numberWord && contains(row.number, numberWord)) matched.add(FunkoMatchFieldUtil.NUMBER);
-    if (contains(row.barcode, word)) matched.add(FunkoMatchFieldUtil.BARCODE);
     if (contains(row.exclusive, word)) matched.add(FunkoMatchFieldUtil.EXCLUSIVE);
     if (contains(categoryName(row), word)) matched.add(FunkoMatchFieldUtil.CATEGORY);
     if (contains(seriesName(row), word)) matched.add(FunkoMatchFieldUtil.SERIES);
@@ -81,7 +80,6 @@ export function filterFunkos(params: URLSearchParams): MockFunkoRow[] {
   const words = splitWords(params.get(FunkoApiSearchFields.QUERY));
   const name = params.get(FunkoApiSearchFields.NAME);
   const number = params.get(FunkoApiSearchFields.NUMBER)?.replace(LEADING_HASH, '');
-  const barcode = params.get(FunkoApiSearchFields.BARCODE);
   const exclusive = params.get(FunkoApiSearchFields.EXCLUSIVE);
   const type = params.get(FunkoApiSearchFields.TYPE);
   const isChase = params.get(FunkoApiSearchFields.IS_CHASE);
@@ -108,7 +106,6 @@ export function filterFunkos(params: URLSearchParams): MockFunkoRow[] {
       words.every((word) => matchedFields(row, [word]).length > 0),
       !name || contains(row.name, name),
       !number || row.number === number,
-      !barcode || row.barcode === barcode,
       !exclusive || contains(row.exclusive, exclusive),
       !type || row.type === type,
       isChase === null || row.isChase === isTrueParam(isChase),

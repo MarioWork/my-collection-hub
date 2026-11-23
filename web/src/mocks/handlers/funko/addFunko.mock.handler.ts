@@ -6,14 +6,7 @@ import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow } from '@mocks/mockStore.type';
 import { nextId, nowIso } from '@mocks/mockStoreUtils';
 import type { CreateFunko } from '@services/funkoService/funkoService.type';
-import {
-  DUPLICATE_BARCODE_MESSAGE,
-  DUPLICATE_FUNKO_MESSAGE,
-  findBarcodeTwin,
-  findDuplicate,
-  missingSeriesRefusal,
-  referenceRefusal,
-} from './funkoMockUtils';
+import { DUPLICATE_FUNKO_MESSAGE, findDuplicate, missingSeriesRefusal, referenceRefusal } from './funkoMockUtils';
 
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/funkos`, async ({ request }) => {
@@ -33,7 +26,6 @@ export default (baseUrl: string) => [
       seriesId: body.seriesId,
       isChase: body.isChase,
       exclusive: body.exclusive,
-      barcode: body.barcode ?? null,
       createdAt: nowIso(),
       updatedAt: nowIso(),
     };
@@ -44,10 +36,6 @@ export default (baseUrl: string) => [
     const duplicate = findDuplicate(row);
 
     if (duplicate) return conflict(DUPLICATE_FUNKO_MESSAGE, duplicate.id);
-
-    const sameBarcode = findBarcodeTwin(row);
-
-    if (sameBarcode) return conflict(DUPLICATE_BARCODE_MESSAGE, sameBarcode.id);
 
     mockStore.funkos.push(row);
 

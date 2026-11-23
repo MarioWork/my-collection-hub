@@ -7,7 +7,6 @@ import { FUNKO_TYPE_LABELS, FunkoTypeUtil } from '@app-types/utility';
 import { Field, FieldGroup, FieldLabel } from '@components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
 import { Switch } from '@components/ui/switch';
-import FunkoBarcodeField from './components/FunkoBarcodeField';
 import FunkoReferenceField from './components/FunkoReferenceField';
 import FunkoTextField from './components/FunkoTextField';
 import type { FunkoFormValues } from './funkoFormUtils';
@@ -16,7 +15,6 @@ type Props = {
   control: Control<FunkoFormValues>;
   categories: CategoryApiModel[];
   idPrefix: string;
-  barcodeAddon?: React.ReactNode;
 };
 
 // The series this form offers; the add and the edit loaders both return them under this name.
@@ -25,7 +23,7 @@ type SeriesOptions = {
 };
 
 // The fields of a funko, for the add flow and the edit sheet. Controller + Field: errors are linked to inputs.
-function FunkoFormFields({ control, categories, idPrefix, barcodeAddon }: Props) {
+function FunkoFormFields({ control, categories, idPrefix }: Props) {
   const { series } = useLoaderData<SeriesOptions>();
   const id = (name: string) => `${idPrefix}-${name}`;
 
@@ -99,7 +97,6 @@ function FunkoFormFields({ control, categories, idPrefix, barcodeAddon }: Props)
         label="Exclusive (optional)"
         placeholder="SDCC 2024, Hot Topic…"
       />
-      <FunkoBarcodeField control={control} id={id('barcode')} addon={barcodeAddon} />
     </FieldGroup>
   );
 }

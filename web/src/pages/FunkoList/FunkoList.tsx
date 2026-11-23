@@ -1,4 +1,4 @@
-import { Package, ScanBarcode } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { FunkoApiModel } from '@app-types/models';
 import type { LoaderDataUtil } from '@app-types/utility';
@@ -30,19 +30,12 @@ function funkosPageOf(loaderData: unknown) {
   return (loaderData as FunkoListLoaderData)?.funkosResponse;
 }
 
-// Scan and New.
 function DesktopActions() {
   return (
-    <>
-      <LinkButton to={ADD_ROUTES_PATHS.BASE} variant="outline">
-        <ScanBarcode data-icon="inline-start" aria-hidden="true" />
-        Scan
-      </LinkButton>
-      <LinkButton to={ADD_ROUTES_PATHS.MANUAL} aria-label="New funko">
-        <Package data-icon="inline-start" aria-hidden="true" />
-        New
-      </LinkButton>
-    </>
+    <LinkButton to={ADD_ROUTES_PATHS.BASE} aria-label="New funko">
+      <Package data-icon="inline-start" aria-hidden="true" />
+      New
+    </LinkButton>
   );
 }
 

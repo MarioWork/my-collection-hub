@@ -9,7 +9,7 @@ const PREVIEW_URL = 'blob:photo-preview';
 
 // The category and tag list routes are mounted too: creating one on the spot posts to their own actions.
 const renderAddForm = () =>
-  renderRoutes([...addRoutes, ...categoryRoutes, ...tagRoutes], { initialEntries: [ADD_ROUTES_PATHS.MANUAL] });
+  renderRoutes([...addRoutes, ...categoryRoutes, ...tagRoutes], { initialEntries: [ADD_ROUTES_PATHS.BASE] });
 
 it('creates a missing category from the + beside the dropdown and picks it', async () => {
   renderAddForm();

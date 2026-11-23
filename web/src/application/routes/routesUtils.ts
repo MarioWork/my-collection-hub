@@ -24,7 +24,6 @@ export const FUNKO_ROUTES_PATHS = {
 
 export const ADD_ROUTES_PATHS = {
   BASE: '/add',
-  MANUAL: '/add/manual',
 };
 
 export const COLLECTION_ROUTES_PATHS = {
