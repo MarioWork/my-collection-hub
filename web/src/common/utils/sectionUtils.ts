@@ -1,12 +1,11 @@
 import { mixed } from 'yup';
-import { ManagedListUtil, SectionUtil } from '@app-types/utility';
+import { ManagedListUtil, SectionUtil, type LiveSectionUtil } from '@app-types/utility';
 
 // The sections with pages of their own: the one list the routes, the navigation, the Home cards, the global search
 // and the recent adds are built from. The others are not built yet, so the app does not show them at all. Making a
 // section live = adding it here, plus its own pages (featureRoutes/sectionRoutes.tsx, SECTION_OWN_ROUTES), its
 // recent adds (pages/Home/homeUtils.ts) and its managed lists below.
 export const LIVE_SECTIONS = [SectionUtil.FUNKO] as const;
-export type LiveSection = (typeof LIVE_SECTIONS)[number];
 
 // What each section is called on screen.
 export const SECTION_LABELS: Record<SectionUtil, string> = {
@@ -27,12 +26,12 @@ export const SECTION_ENTRY_LABELS: Record<SectionUtil, string> = {
 };
 
 // The managed lists on each live section's Configurations page, in order.
-export const SECTION_MANAGED_LISTS: Record<LiveSection, ManagedListUtil[]> = {
+export const SECTION_MANAGED_LISTS: Record<LiveSectionUtil, ManagedListUtil[]> = {
   [SectionUtil.FUNKO]: [ManagedListUtil.CATEGORIES, ManagedListUtil.SERIES],
 };
 
 // A list name from the URL that this section really has; anything else is not one of its lists.
-export function managedListOf(section: LiveSection, value: string | undefined): ManagedListUtil | undefined {
+export function managedListOf(section: LiveSectionUtil, value: string | undefined): ManagedListUtil | undefined {
   return SECTION_MANAGED_LISTS[section].find((list) => list === value);
 }
 

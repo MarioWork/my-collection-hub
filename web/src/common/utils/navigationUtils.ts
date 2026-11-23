@@ -17,9 +17,9 @@ import {
   Trophy,
   type LucideIcon,
 } from 'lucide-react';
-import { SectionUtil } from '@app-types/utility';
+import { SectionUtil, type LiveSectionUtil } from '@app-types/utility';
 import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
-import { LIVE_SECTIONS, SECTION_ENTRY_LABELS, SECTION_LABELS, type LiveSection } from './sectionUtils';
+import { LIVE_SECTIONS, SECTION_ENTRY_LABELS, SECTION_LABELS } from './sectionUtils';
 
 // One icon per page, shared by the sidebar, the bottom bar and each page's title (PageHeader).
 export const PAGE_ICONS = {
@@ -56,7 +56,7 @@ export type NavigationItem = {
 
 // A section's entries in the navigation: its pages, then the lists it manages.
 export type SectionNavigation = {
-  section: LiveSection;
+  section: LiveSectionUtil;
   label: string;
   icon: LucideIcon;
   pages: NavigationItem[];
@@ -65,7 +65,7 @@ export type SectionNavigation = {
 
 // The same pages for every section, from its own paths: Overview (its home), its catalogue, All items and
 // Collections, then Tags and Configurations.
-function sectionNavigationOf(section: LiveSection): SectionNavigation {
+function sectionNavigationOf(section: LiveSectionUtil): SectionNavigation {
   const paths = sectionRoutesPaths(section);
 
   return {
