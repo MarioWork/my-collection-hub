@@ -7,7 +7,7 @@ import { hashPassword } from '../src/lib/passwordHash.ts';
 import { prisma } from '../src/lib/prisma.ts';
 import type { ItemCondition } from '../src/modules/collections/collections.type.ts';
 import type { FunkoType } from '../src/modules/funkos/funkos.type.ts';
-import { FUNKO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../src/lib/sections.ts';
+import { FUNKO_SECTION, LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../src/lib/sections.ts';
 import type { MediaFormat, MediaType } from '../src/modules/media/media.type.ts';
 
 type SeedFunko = {
@@ -506,6 +506,59 @@ for (const title of MEDIA_TITLES) {
   if (title.isOwned) await prisma.collectionItem.create({ data: { collectionId: mediaOwned.id, entryId: created.id } });
 }
 
+// The Lego section: its themes (categories), a few sets, and one of them in its Owned. Mirrors
+// web/src/mocks/mockLegoSeed.ts.
+const LEGO_THEME_NAMES = ['Star Wars', 'Icons', 'Botanicals'];
+
+type SeedLegoSet = {
+  name: string;
+  theme?: string;
+  setNumber?: string;
+  pieceCount?: number;
+  year?: number;
+  isOwned?: boolean;
+};
+
+const LEGO_SETS: SeedLegoSet[] = [
+  { name: 'Millennium Falcon', theme: 'Star Wars', setNumber: '75192', pieceCount: 7541, year: 2017, isOwned: true },
+  { name: 'Titanic', theme: 'Icons', setNumber: '10294-1', pieceCount: 9090, year: 2021 },
+  { name: 'Bonsai Tree', theme: 'Botanicals', setNumber: '10281', pieceCount: 878, year: 2021 },
+];
+
+const legoThemeIds = await namedRowsIn(() =>
+  prisma.category.createManyAndReturn({
+    data: LEGO_THEME_NAMES.map((name) => ({ section: LEGO_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const legoOwned = await prisma.collection.findFirst({
+  where: { section: LEGO_SECTION, isDefault: true },
+  select: NAME_SELECT,
+});
+
+if (!legoOwned) throw new Error('The Lego "Owned" collection is missing: run yarn db:migrate first');
+
+for (const legoSet of LEGO_SETS) {
+  const created = await prisma.entry.create({
+    data: {
+      section: LEGO_SECTION,
+      name: legoSet.name,
+      categoryId: legoSet.theme ? idFor(legoThemeIds, 'lego theme', legoSet.theme) : null,
+      legoDetails: {
+        create: {
+          setNumber: legoSet.setNumber ?? null,
+          pieceCount: legoSet.pieceCount ?? null,
+          year: legoSet.year ?? null,
+        },
+      },
+    },
+    select: NAME_SELECT,
+  });
+
+  if (legoSet.isOwned)
+    await prisma.collectionItem.create({ data: { collectionId: legoOwned.id, entryId: created.id } });
+}
+
 // Solid-colour placeholders through the real pipeline, so dev lists have thumbnails of the right shape.
 function seedImage(hue: number): Promise<Buffer> {
   return generateImage({
@@ -538,6 +591,7 @@ logger.info(
     images: imageCount,
     statues: STATUES.length,
     mediaTitles: MEDIA_TITLES.length,
+    legoSets: LEGO_SETS.length,
   },
   'seeded',
 );

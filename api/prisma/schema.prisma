@@ -138,6 +138,7 @@ model Entry {
   funkoDetails    FunkoDetails?
   statueDetails   StatueDetails?
   mediaDetails    MediaDetails?
+  legoDetails     LegoDetails?
   images          EntryImage[]
   collectionItems CollectionItem[]
 
@@ -251,6 +252,22 @@ model MediaDetails {
   @@index([platformId], map: "media_details_platform_id_idx")
   @@index([year], map: "media_details_year_idx")
   @@map("media_details")
+}
+
+// What only a Lego set has, one row per Lego entry. All optional. The set number is the one printed on the box
+// ("75192", "10294-1"), unique when present (a partial unique index by hand in the migration, like the piece-count and
+// year checks).
+model LegoDetails {
+  entryId    Int      @id @map("entry_id")
+  setNumber  String?  @map("set_number")
+  pieceCount Int?     @map("piece_count")
+  year       Int?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entry Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@map("lego_details")
 }
 
 // One uploaded photo of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,

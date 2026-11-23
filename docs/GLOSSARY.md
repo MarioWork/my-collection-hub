@@ -74,6 +74,23 @@ _Avoid_: Brand, manufacturer, studio
 How big a statue is next to the real thing, such as "1:4" or "1:6". A managed list of the Statues section.
 _Avoid_: Size, ratio
 
+### The Lego set
+
+**Set**:
+An entry of the Lego section: one boxed LEGO set as LEGO sells it. Only its name is required; it may also have a
+set number, a piece count and a year.
+_Avoid_: Kit, model, build
+
+**Set number**:
+The number LEGO prints on a set's box, such as "75192" or "10294-1", kept as typed. Optional, but two sets never share
+one.
+_Avoid_: Set ID, item number, SKU
+
+**Theme**:
+What the Lego section calls its categories: LEGO's own product line, such as "Star Wars" or "Icons". In code and the
+API it is the set's category.
+_Avoid_: Line, series (a series is something else)
+
 **Managed list**:
 A section's own list of names its entries pick from (categories, series, makers, scales, platforms), edited on the section's
 Configurations page. Names are unique within the list; a value entries still use cannot be deleted.

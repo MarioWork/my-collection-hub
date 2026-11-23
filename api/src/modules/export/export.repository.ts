@@ -2,6 +2,7 @@ import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type { Section } from '../../lib/sections.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
+import { LEGO_ENTRY_WHERE } from '../lego/lego.type.ts';
 import { MEDIA_ENTRY_WHERE } from '../media/media.type.ts';
 import { STATUE_ENTRY_WHERE } from '../statues/statues.type.ts';
 
@@ -68,6 +69,15 @@ const MEDIA_TITLE_SELECT = {
   name: true,
   categoryId: true,
   mediaDetails: { select: { type: true, format: true, platformId: true, year: true } },
+  createdAt: true,
+  updatedAt: true,
+} as const satisfies Prisma.EntrySelect;
+
+const LEGO_SET_SELECT = {
+  id: true,
+  name: true,
+  categoryId: true,
+  legoDetails: { select: { setNumber: true, pieceCount: true, year: true } },
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
@@ -172,6 +182,28 @@ export const exportRepository = {
 
   mediaItems: () =>
     prisma.collectionItem.findMany({ where: { entry: MEDIA_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
+
+  // One flat row per Lego set: the entry's columns and its details'.
+  legoSets: async () => {
+    const entries = await prisma.entry.findMany({ where: LEGO_ENTRY_WHERE, select: LEGO_SET_SELECT, orderBy: BY_ID });
+
+    return entries.map(({ legoDetails, ...entry }) => ({
+      ...entry,
+      setNumber: legoDetails?.setNumber ?? null,
+      pieceCount: legoDetails?.pieceCount ?? null,
+      year: legoDetails?.year ?? null,
+    }));
+  },
+
+  legoImages: () =>
+    prisma.entryImage.findMany({
+      where: { entry: LEGO_ENTRY_WHERE },
+      select: IMAGE_SELECT,
+      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
+    }),
+
+  legoItems: () =>
+    prisma.collectionItem.findMany({ where: { entry: LEGO_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   itemTags: async () => {
     const rows = await prisma.collectionItemTag.findMany({

@@ -14,6 +14,9 @@ export const STATUES_SECTION = 'STATUES' satisfies Section;
 // The section whose entries are films, series, games and music: titles.
 export const MEDIA_SECTION = 'MEDIA' satisfies Section;
 
+// The section whose entries are Lego sets.
+export const LEGO_SECTION = 'LEGO' satisfies Section;
+
 // What one entry of each section is called in a message ("Statue 4 not found", "The statue is in ...").
 export const SECTION_ENTRY_NOUNS: Record<Section, string> = {
   FUNKO: 'Funko',
@@ -30,6 +33,15 @@ export const SECTION_ENTRY_PLURALS: Record<Section, string> = {
   BOOKS: 'Books',
   MEDIA: 'Titles',
   LEGO: 'Sets',
+};
+
+// What each section calls its categories in a message ("Sets still use this theme").
+export const SECTION_CATEGORY_NOUNS: Record<Section, string> = {
+  FUNKO: 'category',
+  STATUES: 'category',
+  BOOKS: 'category',
+  MEDIA: 'category',
+  LEGO: 'theme',
 };
 
 // What a list or create request means when it names no section: the web app still speaks only Funko.
