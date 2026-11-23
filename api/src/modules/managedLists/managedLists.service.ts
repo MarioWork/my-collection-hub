@@ -17,6 +17,7 @@ type ListWords = { entity: string; noun: string };
 const MANAGED_LIST_WORDS: Record<ManagedList, ListWords> = {
   MAKERS: { entity: 'Maker', noun: 'maker' },
   SCALES: { entity: 'Scale', noun: 'scale' },
+  PLATFORMS: { entity: 'Platform', noun: 'platform' },
 };
 
 function toResponse(row: ManagedValueRow): ManagedValueResponse {
