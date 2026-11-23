@@ -72,6 +72,6 @@ async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> 
 }
 
 // For funkos: whether an entry of that section may point at this category (it exists and is in that section).
-export async function categoryExists(id: number, section: Section): Promise<boolean> {
+export async function categoryExistsInSection(id: number, section: Section): Promise<boolean> {
   return categoriesRepository.existsInSection(id, section);
 }

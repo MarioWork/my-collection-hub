@@ -17,16 +17,16 @@ vi.mock('../funkos.repository.ts', () => ({
 }));
 
 vi.mock('../../categories/categories.service.ts', () => ({
-  categoryExists: vi.fn(),
+  categoryExistsInSection: vi.fn(),
 }));
 
 vi.mock('../../series/series.service.ts', () => ({
-  seriesExists: vi.fn(),
+  seriesExistsInSection: vi.fn(),
 }));
 
 const { basicsRepository } = await import('./basics.repository.ts');
-const { categoryExists } = await import('../../categories/categories.service.ts');
-const { seriesExists } = await import('../../series/series.service.ts');
+const { categoryExistsInSection } = await import('../../categories/categories.service.ts');
+const { seriesExistsInSection } = await import('../../series/series.service.ts');
 
 const EXISTING_ID = 42;
 const CATEGORY_ID = 1;
@@ -41,8 +41,8 @@ const INPUT = {
 
 describe('addFunko', () => {
   it('throws ConflictError carrying the existing id when the identity is taken', async () => {
-    vi.mocked(categoryExists).mockResolvedValue(true);
-    vi.mocked(seriesExists).mockResolvedValue(true);
+    vi.mocked(categoryExistsInSection).mockResolvedValue(true);
+    vi.mocked(seriesExistsInSection).mockResolvedValue(true);
     vi.mocked(basicsRepository.findIdByIdentity).mockResolvedValue({ id: EXISTING_ID });
 
     const attempt = addFunko(INPUT);
@@ -53,7 +53,7 @@ describe('addFunko', () => {
   });
 
   it('throws a VALIDATION_ERROR when the category does not exist in the Funko section', async () => {
-    vi.mocked(categoryExists).mockResolvedValue(false);
+    vi.mocked(categoryExistsInSection).mockResolvedValue(false);
 
     const attempt = addFunko(INPUT);
 
@@ -62,7 +62,7 @@ describe('addFunko', () => {
       statusCode: 400,
       message: `Category ${CATEGORY_ID} does not exist in the Funko section`,
     });
-    expect(categoryExists).toHaveBeenCalledWith(CATEGORY_ID, 'FUNKO');
+    expect(categoryExistsInSection).toHaveBeenCalledWith(CATEGORY_ID, 'FUNKO');
     expect(basicsRepository.findIdByIdentity).not.toHaveBeenCalled();
   });
 });
