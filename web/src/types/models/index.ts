@@ -28,3 +28,5 @@ export type { ManagedListValueApiModel } from './managedListValueApiModel.type';
 export type { EntrySummaryApiModel, EntryId } from './entrySummaryApiModel.type';
 export type { StatueApiModel, StatueId } from './statueApiModel.type';
 export type { StatueDetailApiModel } from './statueDetailApiModel.type';
+export type { MediaTitleApiModel, MediaTitleId } from './mediaTitleApiModel.type';
+export type { MediaTitleDetailApiModel } from './mediaTitleDetailApiModel.type';

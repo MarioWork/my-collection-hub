@@ -253,3 +253,76 @@ describe('the Statues section', () => {
     ).toBeVisible();
   });
 });
+
+describe('the Media section', () => {
+  const renderMediaPage = () =>
+    renderRoutes(liveSectionRoutes, {
+      initialEntries: [sectionRoutesPaths(SectionUtil.MEDIA).configurations.BASE],
+    });
+
+  it('holds its categories and platforms, and no export menus', async () => {
+    renderMediaPage();
+
+    const platforms = await screen.findByRole('region', { name: 'Platforms' });
+    const categories = screen.getByRole('region', { name: 'Categories' });
+
+    expect(within(platforms).getByText('Switch')).toBeVisible();
+    expect(within(categories).getByText('Sci-fi')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Makers' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+  });
+
+  it('adds a platform through the New platform form, in the Media section', async () => {
+    let sentSection: unknown;
+    server.events.on('request:start', async ({ request }) => {
+      const isPlatformCreate = request.method === 'POST' && request.url.endsWith('/platforms');
+
+      if (isPlatformCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
+    });
+    renderMediaPage();
+
+    const platforms = await screen.findByRole('region', { name: 'Platforms' });
+
+    await userEvent.click(within(platforms).getByRole('link', { name: 'New platform' }));
+
+    const addForm = await screen.findByRole('dialog', { name: 'New platform' });
+
+    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Xbox Series X');
+    await userEvent.click(within(addForm).getByRole('button', { name: 'Add platform' }));
+
+    expect(await within(platforms).findByText('Xbox Series X')).toBeVisible();
+    expect(sentSection).toBe(SectionUtil.MEDIA);
+  });
+
+  it('disables delete for a platform a title uses, with the reason', async () => {
+    renderMediaPage();
+
+    const platforms = await screen.findByRole('region', { name: 'Platforms' });
+    const deleteInUse = within(platforms).getByRole('button', { name: /Delete Switch/ });
+
+    expect(deleteInUse).toHaveAttribute('aria-disabled', 'true');
+    expect(deleteInUse).toHaveAccessibleDescription(/in use, so it cannot be deleted/);
+  });
+
+  it('shows the API’s refusal in words when a platform turned out to be in use', async () => {
+    renderMediaPage();
+
+    const platforms = await screen.findByRole('region', { name: 'Platforms' });
+    const playStation = mockStore.platforms.find((platform) => platform.name === 'PlayStation 5');
+    const alien = mockStore.mediaTitles.find((title) => title.name === 'Alien');
+
+    // Another tab gives a title this platform while the page still shows it unused.
+    if (alien && playStation) alien.platformId = playStation.id;
+
+    await userEvent.click(within(platforms).getByRole('button', { name: 'Delete PlayStation 5' }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog', { name: 'Delete PlayStation 5?' })).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+
+    expect(
+      await within(platforms).findByText('Titles still use this platform. Move them to another platform first'),
+    ).toBeVisible();
+  });
+});

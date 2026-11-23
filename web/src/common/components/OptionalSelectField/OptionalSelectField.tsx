@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
-import type { NamedApiModel } from '@app-types/models';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
+
+// One choice: a managed list's value (its id), or a fixed value (a title's type).
+export type OptionalSelectOption = { id: number | string; name: string };
 
 type Props<Values extends FieldValues> = {
   control: Control<Values>;
@@ -10,8 +12,8 @@ type Props<Values extends FieldValues> = {
   name: Path<Values>;
   label: string;
   idPrefix: string;
-  // The managed list's values (a category, a maker, a scale...).
-  options: NamedApiModel[];
+  // The managed list's values (a category, a maker, a scale...) or a fixed set's.
+  options: OptionalSelectOption[];
   // The first option, which leaves the field empty: "No maker".
   noneLabel: string;
   description?: ReactNode;

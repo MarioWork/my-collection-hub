@@ -5,6 +5,9 @@ import { Input } from '@components/ui/input';
 
 type TextFieldType = 'text' | 'password';
 
+// The phone keyboard to show: digits only for a year.
+type TextFieldInputMode = 'text' | 'numeric';
+
 type Props<Values extends FieldValues> = {
   control: Control<Values>;
   // A field that holds a string.
@@ -20,6 +23,7 @@ type Props<Values extends FieldValues> = {
   serverError?: string;
   // Off for usernames and passwords: no capital first letter or spelling fix on phones.
   isPlainText?: boolean;
+  inputMode?: TextFieldInputMode;
 };
 
 // One labelled text field of a react-hook-form form, its hint and its error tied to the input.
@@ -34,6 +38,7 @@ function TextField<Values extends FieldValues>({
   autoComplete,
   serverError,
   isPlainText = false,
+  inputMode,
 }: Props<Values>) {
   const inputId = `${idPrefix}-${name}`;
   const descriptionId = `${inputId}-description`;
@@ -56,6 +61,7 @@ function TextField<Values extends FieldValues>({
               value={value ?? ''}
               id={inputId}
               type={type}
+              inputMode={inputMode}
               placeholder={placeholder}
               autoComplete={autoComplete}
               autoCapitalize={isPlainText ? 'none' : undefined}

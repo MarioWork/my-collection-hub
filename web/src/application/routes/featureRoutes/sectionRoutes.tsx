@@ -7,6 +7,7 @@ import { collectionRoutes } from './collectionRoutes';
 import { configurationRoutes } from './configurationRoutes';
 import { funkoRoutes } from './funkoRoutes';
 import { statueRoutes } from './statueRoutes';
+import { mediaRoutes } from './mediaRoutes';
 import { itemRoutes } from './itemRoutes';
 import { tagRoutes } from './tagRoutes';
 
@@ -14,6 +15,7 @@ import { tagRoutes } from './tagRoutes';
 const SECTION_OWN_ROUTES: Record<LiveSectionUtil, RouteObject[]> = {
   [SectionUtil.FUNKO]: funkoRoutes,
   [SectionUtil.STATUES]: statueRoutes,
+  [SectionUtil.MEDIA]: mediaRoutes,
 };
 
 // One section's route: its own pages plus the ones every section shares (collections, items, tags, Configurations),

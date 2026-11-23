@@ -1,7 +1,7 @@
-// The managed lists the API serves through one module (/makers, /scales): each list's rows in the store, the statue
-// column that uses it, and its words. A new list (authors, platforms) adds its entry here.
+// The managed lists the API serves through one module (/makers, /scales, /platforms): each list's rows in the store,
+// the entry column that uses it, and its words. A new list (authors...) adds its entry here.
 import { mockStore } from '@mocks/mockStore';
-import type { MockManagedValueRow, MockStatueRow } from '@mocks/mockStore.type';
+import type { MockManagedValueRow } from '@mocks/mockStore.type';
 import { ManagedValueApiLists } from '@services/managedValueService/managedValueService';
 
 type MockManagedList = {
@@ -10,8 +10,8 @@ type MockManagedList = {
   noun: string;
   rows: () => MockManagedValueRow[];
   setRows: (rows: MockManagedValueRow[]) => void;
-  // The statue column that points at a value of this list.
-  usedBy: (statue: MockStatueRow) => number | null;
+  // The value each entry of the list's section points at (the details column), one per entry.
+  usedIds: () => (number | null)[];
 };
 
 export const MOCK_MANAGED_LISTS: Record<ManagedValueApiLists, MockManagedList> = {
@@ -23,7 +23,7 @@ export const MOCK_MANAGED_LISTS: Record<ManagedValueApiLists, MockManagedList> =
     setRows: (rows) => {
       mockStore.makers = rows;
     },
-    usedBy: (statue) => statue.makerId,
+    usedIds: () => mockStore.statues.map((statue) => statue.makerId),
   },
   [ManagedValueApiLists.SCALES]: {
     path: 'scales',
@@ -33,7 +33,17 @@ export const MOCK_MANAGED_LISTS: Record<ManagedValueApiLists, MockManagedList> =
     setRows: (rows) => {
       mockStore.scales = rows;
     },
-    usedBy: (statue) => statue.scaleId,
+    usedIds: () => mockStore.statues.map((statue) => statue.scaleId),
+  },
+  [ManagedValueApiLists.PLATFORMS]: {
+    path: 'platforms',
+    entity: 'Platform',
+    noun: 'platform',
+    rows: () => mockStore.platforms,
+    setRows: (rows) => {
+      mockStore.platforms = rows;
+    },
+    usedIds: () => mockStore.mediaTitles.map((title) => title.platformId),
   },
 };
 
