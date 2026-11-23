@@ -8,9 +8,10 @@ import { mockStore } from '@mocks/mockStore';
 import type { MockLegoSetRow } from '@mocks/mockStore.type';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { CreateLegoSet } from '@services/legoSetService/legoSetService.type';
-import { legoSetReferenceRefusal, setNumberRefusal } from './legoSetMockUtils';
+import { legoSetRefusal, setNumberRefusal, VALIDATION_MESSAGE } from './legoSetMockUtils';
 
-// Only the name is required; the theme must be a Lego category (400) and the set number free (409), like the API.
+// Only the name is required; pieces and year in range and the theme a Lego category (400), the set number free
+// (409), like the API.
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/lego`, async ({ request }) => {
     await delay(MOCK_DELAY);
@@ -19,9 +20,9 @@ export default (baseUrl: string) => [
     const name = body.name?.trim() ?? '';
     const setNumber = body.setNumber?.trim() || null;
 
-    if (name.length === 0) return badRequest('Request validation failed');
+    if (name.length === 0) return badRequest(VALIDATION_MESSAGE);
 
-    const refusal = legoSetReferenceRefusal(body) ?? setNumberRefusal(setNumber);
+    const refusal = legoSetRefusal(body) ?? setNumberRefusal(setNumber);
 
     if (refusal) return refusal;
 

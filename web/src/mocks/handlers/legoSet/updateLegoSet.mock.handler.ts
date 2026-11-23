@@ -4,7 +4,7 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { notFound, toLegoSetModel } from '@mocks/mockResponses';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateLegoSet } from '@services/legoSetService/legoSetService.type';
-import { findLegoSet, LEGO_SET_ENTITY, legoSetReferenceRefusal, setNumberRefusal } from './legoSetMockUtils';
+import { findLegoSet, LEGO_SET_ENTITY, legoSetRefusal, setNumberRefusal } from './legoSetMockUtils';
 
 // A partial update; null clears an optional field. Another set's set number is a 409.
 export default (baseUrl: string) => [
@@ -21,7 +21,7 @@ export default (baseUrl: string) => [
     // Trimmed, and empty as null, like the API's schema.
     if (typeof changes.setNumber === 'string') changes.setNumber = changes.setNumber.trim() || null;
 
-    const refusal = legoSetReferenceRefusal(changes) ?? setNumberRefusal(changes.setNumber, row.id);
+    const refusal = legoSetRefusal(changes) ?? setNumberRefusal(changes.setNumber, row.id);
 
     if (refusal) return refusal;
 

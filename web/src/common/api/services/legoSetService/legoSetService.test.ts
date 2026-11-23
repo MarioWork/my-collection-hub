@@ -1,10 +1,20 @@
 import { http, HttpResponse } from 'msw/http';
 import { SortingDirectionUtil } from '@app-types/utility';
+import { mockStore } from '@mocks/mockStore';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
 import legoSetService, { LegoSetApiSearchFields, LegoSetApiSortingFields } from './legoSetService';
 
 const UNKNOWN_ID = 999;
 const EMPTY_SET = { categoryId: null, setNumber: null, pieceCount: null, year: null };
+
+// A set of the mock seed by name; a seed without it fails the test rather than skipping it.
+function seededSetId(name: string): number {
+  const legoSet = mockStore.legoSets.find((row) => row.name === name);
+
+  if (!legoSet) throw new Error(`The mock seed has no set named ${name}`);
+
+  return legoSet.id;
+}
 
 describe('getLegoSets', () => {
   it('sends the page, the sort and the filters under their wire names', async () => {
@@ -54,6 +64,16 @@ describe('addLegoSet', () => {
       error: { statusCode: 409, message: 'Another set already has the set number 75192' },
     });
     expect(result.error?.existingId).toBeGreaterThan(0);
+  });
+});
+
+describe('updateLegoSet', () => {
+  it('returns the 400 envelope for a year out of range or no pieces, like the API', async () => {
+    const tooOld = await legoSetService.updateLegoSet(seededSetId('Bonsai Tree'), { year: 1900 });
+    const noPieces = await legoSetService.updateLegoSet(seededSetId('Bonsai Tree'), { pieceCount: 0 });
+
+    expect(tooOld).toMatchObject({ success: false, error: { statusCode: 400 } });
+    expect(noPieces).toMatchObject({ success: false, error: { statusCode: 400 } });
   });
 });
 
