@@ -76,3 +76,6 @@ export type DeleteEntryQuery = z.infer<typeof DeleteEntryQuerySchema>;
 
 // What a section's list and detail embed for each entry: its first photo and the collections it is in.
 export type EntryExtras = { primaryImage: PrimaryImageSummary | null; collections: NamedRef[] };
+
+// An entry with no photo and in no collection.
+export const NO_ENTRY_EXTRAS: EntryExtras = { primaryImage: null, collections: [] };

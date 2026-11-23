@@ -15,10 +15,9 @@ import type {
   EntrySummary,
   PrimaryImageSummary,
 } from './entries.type.ts';
+import { NO_ENTRY_EXTRAS } from './entries.type.ts';
 
 const log = logger.child({ module: 'entries' });
-
-const NO_EXTRAS: EntryExtras = { primaryImage: null, collections: [] };
 
 export function toPrimaryImage(row: PrimaryImageRow | undefined): PrimaryImageSummary | null {
   if (!row) return null;
@@ -66,7 +65,7 @@ export async function getEntryExtras(ids: number[]): Promise<Map<number, EntryEx
 export async function getEntryExtrasOf(id: number): Promise<EntryExtras> {
   const extras = await getEntryExtras([id]);
 
-  return extras.get(id) ?? NO_EXTRAS;
+  return extras.get(id) ?? NO_ENTRY_EXTRAS;
 }
 
 // Summaries keyed by id, for collection items of any section.

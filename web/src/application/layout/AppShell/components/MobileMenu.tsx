@@ -7,7 +7,7 @@ import MobileMenuHeader from './MobileMenuHeader';
 import MobileMenuLinks from './MobileMenuLinks';
 
 // The phone's ☰: everything the four bottom tabs leave out (categories, tags, settings) and the theme. A link
-// closes the panel as it navigates.
+// closes the panel as it navigates. It scrolls once the sections outgrow a phone screen.
 function MobileMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -17,7 +17,7 @@ function MobileMenu() {
       <SheetTrigger render={<IconButton aria-label="Menu" variant="ghost" hasTooltip={false} />}>
         <Menu aria-hidden="true" />
       </SheetTrigger>
-      <SheetContent side="left" className="gap-6 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+      <SheetContent side="left" className="gap-6 overflow-y-auto p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
         <MobileMenuHeader />
         <MobileMenuLinks onNavigate={close} />
         <div className="mt-auto flex flex-col gap-2">
