@@ -1,5 +1,5 @@
-// The managed lists the API serves through one module (/makers, /scales, /platforms): each list's rows in the store,
-// the entry column that uses it, and its words. A new list (authors...) adds its entry here.
+// The managed lists the API serves through one module (/makers, /scales, /platforms, /authors): each list's rows in
+// the store, the entry column that uses it, and its words. A new list adds its entry here.
 import { mockStore } from '@mocks/mockStore';
 import type { MockManagedValueRow } from '@mocks/mockStore.type';
 import { ManagedValueApiLists } from '@services/managedValueService/managedValueService';
@@ -44,6 +44,16 @@ export const MOCK_MANAGED_LISTS: Record<ManagedValueApiLists, MockManagedList> =
       mockStore.platforms = rows;
     },
     usedIds: () => mockStore.mediaTitles.map((title) => title.platformId),
+  },
+  [ManagedValueApiLists.AUTHORS]: {
+    path: 'authors',
+    entity: 'Author',
+    noun: 'author',
+    rows: () => mockStore.authors,
+    setRows: (rows) => {
+      mockStore.authors = rows;
+    },
+    usedIds: () => mockStore.books.map((book) => book.authorId),
   },
 };
 

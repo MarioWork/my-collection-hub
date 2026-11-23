@@ -30,5 +30,7 @@ export type { StatueApiModel, StatueId } from './statueApiModel.type';
 export type { StatueDetailApiModel } from './statueDetailApiModel.type';
 export type { MediaTitleApiModel, MediaTitleId } from './mediaTitleApiModel.type';
 export type { MediaTitleDetailApiModel } from './mediaTitleDetailApiModel.type';
+export type { BookApiModel, BookId } from './bookApiModel.type';
+export type { BookDetailApiModel } from './bookDetailApiModel.type';
 export type { LegoSetApiModel, LegoSetId } from './legoSetApiModel.type';
 export type { LegoSetDetailApiModel } from './legoSetDetailApiModel.type';

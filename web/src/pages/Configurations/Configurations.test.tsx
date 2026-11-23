@@ -378,3 +378,90 @@ describe('the Lego section', () => {
     expect(deleteInUse).toHaveAccessibleDescription(/in use, so it cannot be deleted/);
   });
 });
+
+describe('the Books section', () => {
+  const renderBooksPage = () =>
+    renderRoutes(liveSectionRoutes, {
+      initialEntries: [sectionRoutesPaths(SectionUtil.BOOKS).configurations.BASE],
+    });
+
+  it('holds its categories, authors and series, and no export menus', async () => {
+    renderBooksPage();
+
+    const authors = await screen.findByRole('region', { name: 'Authors' });
+    const series = screen.getByRole('region', { name: 'Series' });
+    const categories = screen.getByRole('region', { name: 'Categories' });
+
+    expect(within(authors).getByText('Terry Pratchett')).toBeVisible();
+    expect(within(series).getByText('Discworld')).toBeVisible();
+    expect(within(series).queryByText('The Mandalorian')).not.toBeInTheDocument();
+    expect(within(categories).getByText('Fantasy')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+  });
+
+  it('adds an author through the New author form, in the Books section', async () => {
+    let sentSection: unknown;
+    server.events.on('request:start', async ({ request }) => {
+      const isAuthorCreate = request.method === 'POST' && request.url.endsWith('/authors');
+
+      if (isAuthorCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
+    });
+    renderBooksPage();
+
+    const authors = await screen.findByRole('region', { name: 'Authors' });
+
+    await userEvent.click(within(authors).getByRole('link', { name: 'New author' }));
+
+    const addForm = await screen.findByRole('dialog', { name: 'New author' });
+
+    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Ursula K. Le Guin');
+    await userEvent.click(within(addForm).getByRole('button', { name: 'Add author' }));
+
+    expect(await within(authors).findByText('Ursula K. Le Guin')).toBeVisible();
+    expect(sentSection).toBe(SectionUtil.BOOKS);
+  });
+
+  it('disables delete for an author and a series a book uses, with the reason', async () => {
+    renderBooksPage();
+
+    const authors = await screen.findByRole('region', { name: 'Authors' });
+    const series = screen.getByRole('region', { name: 'Series' });
+    const authorInUse = within(authors).getByRole('button', { name: /Delete Terry Pratchett/ });
+    const seriesInUse = within(series).getByRole('button', { name: /Delete Discworld/ });
+
+    expect(authorInUse).toHaveAttribute('aria-disabled', 'true');
+    expect(seriesInUse).toHaveAccessibleDescription(/in use, so it cannot be deleted/);
+  });
+
+  it('shows the API’s refusal in words when an author turned out to be in use', async () => {
+    renderBooksPage();
+
+    const authors = await screen.findByRole('region', { name: 'Authors' });
+
+    await userEvent.click(within(authors).getByRole('link', { name: 'New author' }));
+    const addForm = await screen.findByRole('dialog', { name: 'New author' });
+    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Neil Gaiman');
+    await userEvent.click(within(addForm).getByRole('button', { name: 'Add author' }));
+    await within(authors).findByText('Neil Gaiman');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New author' })).not.toBeInTheDocument());
+
+    // Another tab gives a book this author while the page still shows it unused.
+    const gaiman = mockStore.authors.find((author) => author.name === 'Neil Gaiman');
+    const dune = mockStore.books.find((book) => book.name === 'Dune');
+
+    if (!dune || !gaiman) throw new Error('The seed’s Dune or the new author is missing');
+
+    dune.authorId = gaiman.id;
+
+    await userEvent.click(within(authors).getByRole('button', { name: 'Delete Neil Gaiman' }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog', { name: 'Delete Neil Gaiman?' })).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+
+    expect(
+      await within(authors).findByText('Books still use this author. Move them to another author first'),
+    ).toBeVisible();
+  });
+});

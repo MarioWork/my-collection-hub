@@ -12,6 +12,7 @@ import type { MockCollectionRow, MockFunkoRow, MockImageRow, MockItemRow, MockSt
 import { createStatuesSeed } from './mockStatuesSeed';
 import { createMediaSeed } from './mockMediaSeed';
 import { createLegoSeed } from './mockLegoSeed';
+import { createBooksSeed } from './mockBooksSeed';
 import { mockDate, mockEnv } from './mockStoreUtils';
 
 type MockSeedData = Omit<MockStore, 'auth'>;
@@ -478,10 +479,32 @@ export function createSeedData(): MockSeedData {
     ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.LEGO)),
     dateIndex: funkos.length + statuesSeed.statues.length + mediaSeed.mediaTitles.length,
   });
+  const booksSeed = createBooksSeed({
+    entryId:
+      funkos.length +
+      extraFunkos.length +
+      statuesSeed.statues.length +
+      mediaSeed.mediaTitles.length +
+      legoSeed.legoSets.length +
+      1,
+    categoryId:
+      categories.length + statuesSeed.categories.length + mediaSeed.categories.length + legoSeed.categories.length + 1,
+    seriesId: series.length + 1,
+    itemId:
+      items.length + extraItems.length + statuesSeed.items.length + mediaSeed.items.length + legoSeed.items.length + 1,
+    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.BOOKS)),
+    dateIndex: funkos.length + statuesSeed.statues.length + mediaSeed.mediaTitles.length + legoSeed.legoSets.length,
+  });
 
   return {
-    categories: [...categories, ...statuesSeed.categories, ...mediaSeed.categories, ...legoSeed.categories],
-    series,
+    categories: [
+      ...categories,
+      ...statuesSeed.categories,
+      ...mediaSeed.categories,
+      ...legoSeed.categories,
+      ...booksSeed.categories,
+    ],
+    series: [...series, ...booksSeed.series],
     tags,
     collections,
     funkos: [...funkos, ...extraFunkos],
@@ -491,7 +514,9 @@ export function createSeedData(): MockSeedData {
     mediaTitles: mediaSeed.mediaTitles,
     platforms: mediaSeed.platforms,
     legoSets: legoSeed.legoSets,
+    books: booksSeed.books,
+    authors: booksSeed.authors,
     images: [...seedImages, ...extraImages],
-    items: [...items, ...extraItems, ...statuesSeed.items, ...mediaSeed.items, ...legoSeed.items],
+    items: [...items, ...extraItems, ...statuesSeed.items, ...mediaSeed.items, ...legoSeed.items, ...booksSeed.items],
   };
 }

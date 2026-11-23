@@ -3,22 +3,25 @@ import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { conflict, noContent, notFound } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
-
-// The API's 409 in words.
-const SERIES_IN_USE_MESSAGE = 'Funkos still use this series. Move them to another series first';
+import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 
 export default (baseUrl: string) => [
   http.delete(`${baseUrl}/series/:seriesId`, async ({ params }) => {
     await delay(MOCK_DELAY);
 
     const index = mockStore.series.findIndex((series) => String(series.id) === params.seriesId);
+    const series = mockStore.series[index];
 
-    if (index === -1) return notFound('Series', String(params.seriesId));
+    if (!series) return notFound('Series', String(params.seriesId));
 
-    // Every funko has a series, so one that any funko uses is refused, as the API does.
-    const isInUse = mockStore.funkos.some((funko) => String(funko.seriesId) === params.seriesId);
+    // A series a funko or a book uses is refused in its section's words, as the API does.
+    const isInUse = [...mockStore.funkos, ...mockStore.books].some((entry) => entry.seriesId === series.id);
 
-    if (isInUse) return conflict(SERIES_IN_USE_MESSAGE);
+    if (isInUse) {
+      return conflict(
+        `${SECTION_ENTRY_LABELS[series.section]} still use this series. Move them to another series first`,
+      );
+    }
 
     mockStore.series.splice(index, 1);
 

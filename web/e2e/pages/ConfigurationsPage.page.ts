@@ -11,6 +11,7 @@ export class ConfigurationsPage {
   readonly scales: Locator;
   readonly platforms: Locator;
   readonly themes: Locator;
+  readonly authors: Locator;
 
   private readonly page: Page;
 
@@ -22,6 +23,7 @@ export class ConfigurationsPage {
     this.scales = page.getByRole('region', { name: 'Scales' });
     this.platforms = page.getByRole('region', { name: 'Platforms' });
     this.themes = page.getByRole('region', { name: 'Themes' });
+    this.authors = page.getByRole('region', { name: 'Authors' });
   }
 
   async goto(section: SectionUtil = SectionUtil.FUNKO) {
@@ -43,6 +45,10 @@ export class ConfigurationsPage {
 
   async addTheme(name: string) {
     await this.addTo(this.themes, 'theme', name);
+  }
+
+  async addAuthor(name: string) {
+    await this.addTo(this.authors, 'author', name);
   }
 
   // Rename swaps the row for its inline form, whose Name field is the only one on screen.

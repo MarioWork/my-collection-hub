@@ -4,7 +4,13 @@ import { mockStore } from './mockStore';
 import type { MockEntryRow } from './mockStore.type';
 
 export function entryRows(): MockEntryRow[] {
-  return [...mockStore.funkos, ...mockStore.statues, ...mockStore.mediaTitles, ...mockStore.legoSets];
+  return [
+    ...mockStore.funkos,
+    ...mockStore.statues,
+    ...mockStore.mediaTitles,
+    ...mockStore.legoSets,
+    ...mockStore.books,
+  ];
 }
 
 export function findEntryRow(id: number | string): MockEntryRow | undefined {

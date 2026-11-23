@@ -77,6 +77,17 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first platform; new games pick from this list.',
     deleteDescription: 'No title uses this platform. This cannot be undone.',
   },
+  [ManagedListUtil.AUTHORS]: {
+    icon: PAGE_ICONS.AUTHORS,
+    title: 'Authors',
+    description: 'Who wrote the book, like Terry Pratchett. An author books still use cannot be deleted.',
+    noun: 'author',
+    pluralNoun: 'authors',
+    addDescription: 'A writer or artist: Terry Pratchett, Eiichiro Oda, Frank Herbert…',
+    emptyTitle: 'No authors yet',
+    emptyDescription: 'Add the first author; new books pick from this list.',
+    deleteDescription: 'No book uses this author. This cannot be undone.',
+  },
 };
 
 // A section's rewording of some of its lists.
@@ -100,6 +111,25 @@ const SECTION_COPY_OVERRIDES: Partial<Record<LiveSectionUtil, SectionCopyOverrid
       addDescription: 'A grouping of titles: Sci-fi, Adventure, Jazz…',
       emptyDescription: 'Add the first category; new titles pick from this list.',
       deleteDescription: 'No title uses this category. This cannot be undone.',
+      exportKind: undefined,
+      exportScope: undefined,
+    },
+  },
+  [SectionUtil.BOOKS]: {
+    [ManagedListUtil.CATEGORIES]: {
+      description: 'A grouping of books, like Fantasy or Manga. A category books still use cannot be deleted.',
+      addDescription: 'A grouping of books: Fantasy, Manga, Science fiction…',
+      emptyDescription: 'Add the first category; new books pick from this list.',
+      deleteDescription: 'No book uses this category. This cannot be undone.',
+      exportKind: undefined,
+      exportScope: undefined,
+    },
+    [ManagedListUtil.SERIES]: {
+      description:
+        'The run of books a volume belongs to, like Discworld or One Piece. A series books still use cannot be deleted.',
+      addDescription: 'A run of books: Discworld, One Piece…',
+      emptyDescription: 'Add the first series; new books pick from this list.',
+      deleteDescription: 'No book uses this series. This cannot be undone.',
       exportKind: undefined,
       exportScope: undefined,
     },

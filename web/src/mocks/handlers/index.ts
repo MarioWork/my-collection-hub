@@ -13,6 +13,7 @@ import { tagMockHandlers } from './tag';
 import { managedValueMockHandlers } from './managedValue';
 import { statueMockHandlers } from './statue';
 import { mediaMockHandlers } from './media';
+import { bookMockHandlers } from './book';
 import { legoSetMockHandlers } from './legoSet';
 
 // Long enough to show loading states in local dev, short enough not to slow the tests.
@@ -28,6 +29,7 @@ export const getHandlers = (baseUrl: string) => [
   ...funkoMockHandlers(baseUrl),
   ...statueMockHandlers(baseUrl),
   ...mediaMockHandlers(baseUrl),
+  ...bookMockHandlers(baseUrl),
   ...legoSetMockHandlers(baseUrl),
   ...managedValueMockHandlers(baseUrl),
   ...entryImageMockHandlers(baseUrl),
