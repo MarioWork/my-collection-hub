@@ -2,7 +2,7 @@
 import { DEFAULT_PAGE } from '../../lib/pagination.ts';
 import { getCategories } from '../categories/categories.service.ts';
 import { getCollections } from '../collections/basics/basics.service.ts';
-import { type FunkoResponse, type FunkoSummary } from '../funkos/funkos.type.ts';
+import type { FunkoResponse, FunkoSummary } from '../funkos/funkos.type.ts';
 import { FUNKO_SECTION } from '../../lib/sections.ts';
 import { getFunkos } from '../funkos/basics/basics.service.ts';
 import { getSeriesList } from '../series/series.service.ts';

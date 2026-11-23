@@ -63,6 +63,31 @@ describe('GET /collections', () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
+
+  it('lists only the asked section, with its own Owned default and Wishlist, when section is set', async () => {
+    await createCollection({ name: 'Display', section: 'LEGO' });
+
+    const lego = await api.inject({ method: 'GET', url: URL, query: { section: 'LEGO' } });
+    const funko = await api.inject({ method: 'GET', url: URL });
+
+    const legoRows = lego.json<{ data: SectionCollectionBody[] }>().data;
+    expect(legoRows.map(({ name, isDefault, section }) => [name, isDefault, section])).toEqual([
+      ['Display', false, 'LEGO'],
+      ['Owned', true, 'LEGO'],
+      ['Wishlist', false, 'LEGO'],
+    ]);
+    expect(funko.json<{ data: SectionCollectionBody[] }>().data.map(({ name, section }) => [name, section])).toEqual([
+      ['Owned', 'FUNKO'],
+      ['Wishlist', 'FUNKO'],
+    ]);
+  });
+
+  it('returns 400 with VALIDATION_ERROR when the section is unknown', async () => {
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'COMICS' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
 });
 
 describe('GET /collections/:collectionId', () => {
@@ -116,6 +141,41 @@ describe('POST /collections', () => {
 
     expect(response.statusCode).toBe(409);
   });
+
+  it('creates the collection in the given section when the name is taken only in another one', async () => {
+    const taken = await api.inject({ method: 'POST', url: URL, payload: { name: 'Owned', section: 'BOOKS' } });
+    const created = await api.inject({ method: 'POST', url: URL, payload: { name: 'Signed', section: 'BOOKS' } });
+    const sameNameElsewhere = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { name: 'Signed', section: 'MEDIA' },
+    });
+
+    expect(taken.statusCode).toBe(409);
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({ name: 'Signed', section: 'BOOKS' });
+    expect(sameNameElsewhere.statusCode).toBe(201);
+  });
+
+  it('moves the default only within its section when a collection of another section becomes the default', async () => {
+    const funkoOwned = await createCollection({ name: 'Owned' });
+
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { name: 'Display', section: 'STATUES', isDefault: true },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const stillDefault = await api.inject({ method: 'GET', url: `${URL}/${funkoOwned.id}` });
+    expect(stillDefault.json()).toMatchObject({ isDefault: true });
+    const statues = await api.inject({ method: 'GET', url: URL, query: { section: 'STATUES' } });
+    const statuesDefaults = statues
+      .json<{ data: SectionCollectionBody[] }>()
+      .data.filter(({ isDefault }) => isDefault)
+      .map(({ name }) => name);
+    expect(statuesDefaults).toEqual(['Display']);
+  });
 });
 
 describe('PATCH /collections/:collectionId', () => {
@@ -162,6 +222,14 @@ describe('PATCH /collections/:collectionId', () => {
 
     expect(response.statusCode).toBe(404);
   });
+
+  it('returns 400 when the body tries to change the section', async () => {
+    const wishlist = await createCollection({ name: 'Wishlist' });
+
+    const response = await api.inject({ method: 'PATCH', url: `${URL}/${wishlist.id}`, payload: { section: 'LEGO' } });
+
+    expect(response.statusCode).toBe(400);
+  });
 });
 
 describe('DELETE /collections/:collectionId', () => {
@@ -196,70 +264,5 @@ describe('DELETE /collections/:collectionId', () => {
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}` });
 
     expect(response.statusCode).toBe(404);
-  });
-});
-
-describe('collections in sections', () => {
-  it('lists only the asked section, with its own Owned default and Wishlist, when section is set', async () => {
-    await createCollection({ name: 'Display', section: 'LEGO' });
-
-    const lego = await api.inject({ method: 'GET', url: URL, query: { section: 'LEGO' } });
-    const funko = await api.inject({ method: 'GET', url: URL });
-
-    const legoRows = lego.json<{ data: SectionCollectionBody[] }>().data;
-    expect(legoRows.map(({ name, isDefault, section }) => [name, isDefault, section])).toEqual([
-      ['Display', false, 'LEGO'],
-      ['Owned', true, 'LEGO'],
-      ['Wishlist', false, 'LEGO'],
-    ]);
-    expect(funko.json<{ data: SectionCollectionBody[] }>().data.map(({ name, section }) => [name, section])).toEqual([
-      ['Owned', 'FUNKO'],
-      ['Wishlist', 'FUNKO'],
-    ]);
-  });
-
-  it('creates the collection in the given section when the name is taken only in another one', async () => {
-    const taken = await api.inject({ method: 'POST', url: URL, payload: { name: 'Owned', section: 'BOOKS' } });
-    const created = await api.inject({ method: 'POST', url: URL, payload: { name: 'Signed', section: 'BOOKS' } });
-    const sameNameElsewhere = await api.inject({
-      method: 'POST',
-      url: URL,
-      payload: { name: 'Signed', section: 'MEDIA' },
-    });
-
-    expect(taken.statusCode).toBe(409);
-    expect(created.statusCode).toBe(201);
-    expect(created.json()).toMatchObject({ name: 'Signed', section: 'BOOKS' });
-    expect(sameNameElsewhere.statusCode).toBe(201);
-  });
-
-  it('moves the default only within its section when a collection of another section becomes the default', async () => {
-    const funkoOwned = await createCollection({ name: 'Owned' });
-
-    const response = await api.inject({
-      method: 'POST',
-      url: URL,
-      payload: { name: 'Display', section: 'STATUES', isDefault: true },
-    });
-
-    expect(response.statusCode).toBe(201);
-    const stillDefault = await api.inject({ method: 'GET', url: `${URL}/${funkoOwned.id}` });
-    expect(stillDefault.json()).toMatchObject({ isDefault: true });
-    const statues = await api.inject({ method: 'GET', url: URL, query: { section: 'STATUES' } });
-    const statuesDefaults = statues
-      .json<{ data: SectionCollectionBody[] }>()
-      .data.filter(({ isDefault }) => isDefault)
-      .map(({ name }) => name);
-    expect(statuesDefaults).toEqual(['Display']);
-  });
-
-  it('returns 400 when the section is unknown or a patch tries to change it', async () => {
-    const wishlist = await createCollection({ name: 'Wishlist' });
-
-    const unknown = await api.inject({ method: 'GET', url: URL, query: { section: 'COMICS' } });
-    const patch = await api.inject({ method: 'PATCH', url: `${URL}/${wishlist.id}`, payload: { section: 'LEGO' } });
-
-    expect(unknown.statusCode).toBe(400);
-    expect(patch.statusCode).toBe(400);
   });
 });

@@ -11,7 +11,7 @@ import type {
   SeriesApiModel,
   TagApiModel,
 } from '@app-types/models';
-import { SectionUtil } from '@app-types/utility';
+import type { SectionUtil } from '@app-types/utility';
 import { HttpResponse } from 'msw/http';
 import {
   BAD_REQUEST_STATUS,
