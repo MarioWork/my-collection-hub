@@ -95,7 +95,7 @@ it('searches every section from its search box, opening the Search page with the
   await userEvent.type(within(search).getByRole('textbox', { name: 'Search every section' }), 'Vecna{Enter}');
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Search' })).toBeVisible();
-  expect(screen.getByRole('textbox', { name: /Search funkos/ })).toHaveValue('Vecna');
+  expect(screen.getByRole('textbox', { name: /Search entries/ })).toHaveValue('Vecna');
   const funkoResults = await screen.findByRole('region', { name: 'Funkos' });
 
   expect(await within(funkoResults).findByRole('link', { name: /^Vecna/ })).toBeVisible();
