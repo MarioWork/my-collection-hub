@@ -51,7 +51,7 @@ function PreviewBody({ image }: BodyProps) {
         {image.url ? (
           <ImageDownloadButton
             url={image.url}
-            funkoName={image.entry?.name ?? image.fileName.replace(FILE_EXTENSION, '')}
+            entryName={image.entry?.name ?? image.fileName.replace(FILE_EXTENSION, '')}
             imageNumber={image.id ?? 0}
           />
         ) : null}

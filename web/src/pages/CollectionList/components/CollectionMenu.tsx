@@ -10,7 +10,9 @@ import {
 } from '@components/ui/dropdown-menu';
 import { DISABLED_REASONS, firstReason, reasonWhen } from '@utils/disabledReasonUtils';
 import ExportSubmenu from './ExportSubmenu';
+import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
+import { hasListExports } from '@utils/sectionUtils';
 
 type Props = {
   collection: CollectionApiModel;
@@ -69,8 +71,9 @@ function DeleteItem({ reason, onClick }: DeleteItemProps) {
   );
 }
 
-// The ⋯ menu of one collection: edit, make default, export, delete.
+// The ⋯ menu of one collection: edit, make default, export (Funko only), delete.
 function CollectionMenu({ collection, isBusy, onMakeDefault, onDelete }: Props) {
+  const isExportable = hasListExports(useSection());
   const id = String(collection.id);
   // In order: the collection is the default, a change is running.
   const busyReason = reasonWhen(isBusy, DISABLED_REASONS.WORKING);
@@ -82,7 +85,7 @@ function CollectionMenu({ collection, isBusy, onMakeDefault, onDelete }: Props) 
       <DropdownMenuGroup>
         <EditItem collectionId={id} />
         <MakeDefaultItem isDefault={collection.isDefault} reason={makeDefaultReason} onClick={onMakeDefault} />
-        <ExportSubmenu collection={collection} />
+        {isExportable ? <ExportSubmenu collection={collection} /> : null}
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>

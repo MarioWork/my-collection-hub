@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { EntryImageApiModel } from '@app-types/models';
 import DisabledReason from '@components/DisabledReason';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import Lightbox from '@components/Lightbox';
 import PhotoThumbnail from '@components/PhotoThumbnail';
 import { reasonWhen } from '@utils/disabledReasonUtils';
@@ -38,7 +38,7 @@ function GalleryFrame({ entryName, hero, heroIndex, imageCount, onOpen }: FrameP
           aria-label={hero ? `Open image ${heroIndex + 1} of ${imageCount} full size` : undefined}
           className="mx-auto aspect-3/4 max-h-[55svh] w-full overflow-hidden rounded-2xl bg-card shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-default @3xl:max-h-120"
         >
-          <FunkoImage
+          <EntryImage
             image={hero ?? null}
             alt={entryName}
             sizes={HERO_SIZES}
@@ -51,7 +51,7 @@ function GalleryFrame({ entryName, hero, heroIndex, imageCount, onOpen }: FrameP
       {hero ? (
         <ImageDownloadButton
           url={hero.url}
-          funkoName={entryName}
+          entryName={entryName}
           imageNumber={heroIndex + 1}
           // Beside (not inside) the button that opens the viewer, pinned to the frame's corner.
           className="absolute right-2 bottom-3"

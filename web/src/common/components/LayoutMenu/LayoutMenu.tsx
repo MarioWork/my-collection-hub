@@ -1,21 +1,21 @@
 import { Grid3x3, LayoutGrid, List } from 'lucide-react';
 import ViewMenu, { type ViewOption } from '@components/ViewMenu';
-import { FunkoLayoutUtil } from '@app-types/utility';
+import { EntryLayoutUtil } from '@app-types/utility';
 
 type Props = {
-  value: FunkoLayoutUtil;
-  onChange: (layout: FunkoLayoutUtil) => void;
+  value: EntryLayoutUtil;
+  onChange: (layout: EntryLayoutUtil) => void;
 };
 
-const LAYOUT_OPTIONS: ViewOption<FunkoLayoutUtil>[] = [
+const LAYOUT_OPTIONS: ViewOption<EntryLayoutUtil>[] = [
   {
-    value: FunkoLayoutUtil.LARGE_GRID,
+    value: EntryLayoutUtil.LARGE_GRID,
     label: 'Large grid',
     description: 'Big photos, a few per row',
     icon: LayoutGrid,
   },
-  { value: FunkoLayoutUtil.SMALL_GRID, label: 'Small grid', description: 'More on screen at once', icon: Grid3x3 },
-  { value: FunkoLayoutUtil.LIST, label: 'List', description: 'A table with every detail', icon: List },
+  { value: EntryLayoutUtil.SMALL_GRID, label: 'Small grid', description: 'More on screen at once', icon: Grid3x3 },
+  { value: EntryLayoutUtil.LIST, label: 'List', description: 'A table with every detail', icon: List },
 ];
 
 // Large grid, small grid or list, picked from one menu.

@@ -1,5 +1,5 @@
 import type { FunkoApiModel, FunkoSummaryApiModel } from '@app-types/models';
-import { FUNKO_MATCH_FIELD_LABELS, FunkoGridDensityUtil, FunkoMatchFieldUtil } from '@app-types/utility';
+import { FUNKO_MATCH_FIELD_LABELS, EntryGridDensityUtil, FunkoMatchFieldUtil } from '@app-types/utility';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import EntryCardFrame from '@components/EntryCardFrame';
 import { Badge } from '@components/ui/badge';
@@ -10,7 +10,7 @@ type FunkoCardFunko = FunkoSummaryApiModel & Partial<Pick<FunkoApiModel, 'matche
 type Props = {
   funko: FunkoCardFunko;
   quantity?: number;
-  density?: FunkoGridDensityUtil;
+  density?: EntryGridDensityUtil;
 };
 
 type CornerProps = {
@@ -36,9 +36,9 @@ function ChaseAndExclusive({ funko }: CornerProps) {
 
 // Image first, two badges at most, the whole card is the link (EntryCardFrame). Matched-by caption only when a
 // search hit it.
-function FunkoCard({ funko, quantity, density = FunkoGridDensityUtil.COMFORTABLE }: Props) {
+function FunkoCard({ funko, quantity, density = EntryGridDensityUtil.COMFORTABLE }: Props) {
   const matchedBy = (funko.matchedOn ?? []).filter((field) => !SELF_EVIDENT_MATCHES.includes(field));
-  const isCompact = density === FunkoGridDensityUtil.COMPACT;
+  const isCompact = density === EntryGridDensityUtil.COMPACT;
 
   return (
     <EntryCardFrame

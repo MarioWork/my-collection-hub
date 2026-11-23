@@ -12,7 +12,7 @@ it('shows every collection with its counts and marks the default one', async () 
     .find((card) => within(card).queryByRole('link', { name: 'Owned' }) !== null);
 
   expect(ownedCard).toHaveTextContent('Default');
-  expect(ownedCard).toHaveTextContent(/15 funkos/);
+  expect(ownedCard).toHaveTextContent(/15 items/);
   expect(screen.getByRole('link', { name: 'Wishlist' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Actions for Wishlist' })).toBeVisible();
 });

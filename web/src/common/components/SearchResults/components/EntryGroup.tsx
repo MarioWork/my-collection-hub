@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { EntrySummaryApiModel } from '@app-types/models';
 import type { SectionUtil } from '@app-types/utility';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import { entryDetailPath } from '@utils/entryLinkUtils';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 import { RESULT_LINK_CLASS } from '../searchResultsUtils';
@@ -28,7 +28,7 @@ function EntryGroup({ section, entries, onPick }: Props) {
         {entries.map((entry) => (
           <li key={entry.id}>
             <Link viewTransition to={entryDetailPath(entry)} onClick={onPick} className={RESULT_LINK_CLASS}>
-              <FunkoImage image={entry.primaryImage} alt="" sizes={THUMB_SIZES} className="aspect-3/4 w-8 rounded-sm" />
+              <EntryImage image={entry.primaryImage} alt="" sizes={THUMB_SIZES} className="aspect-3/4 w-8 rounded-sm" />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{entry.name}</span>
                 {entry.category ? (

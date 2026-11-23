@@ -13,7 +13,7 @@ type Props = {
 
 const EMPTY_EXPORT_REASON = 'Nothing to export: this collection has no items yet.';
 
-// Export → spreadsheet, CSV or JSON of the collection's funkos. Disabled, with the reason, while it is empty.
+// Export → spreadsheet, CSV or JSON of the collection's funkos (the Funko section only). Disabled, with the reason, while it is empty.
 function ExportSubmenu({ collection }: Props) {
   const isEmpty = collection.itemCount === 0;
 

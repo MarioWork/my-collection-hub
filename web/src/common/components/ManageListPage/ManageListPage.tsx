@@ -17,7 +17,8 @@ type Props = {
   // "tag" and "tags": in the labels, the ids and the export menu.
   noun: string;
   pluralNoun: string;
-  exportKind: ExportListKindUtil;
+  // The whole-list export in the header; left out where the section has none.
+  exportKind?: ExportListKindUtil;
   rows: ManageRow[];
   hasNotes: boolean;
   rowPath: (id: string) => string;
@@ -63,11 +64,13 @@ function ManageListPage({
           </LinkButton>
         }
         iconActions={
-          <ListExportMenu
-            kind={exportKind}
-            noun={pluralNoun}
-            disabledReason={reasonWhen(isEmpty, `No ${pluralNoun} to export yet.`)}
-          />
+          exportKind ? (
+            <ListExportMenu
+              kind={exportKind}
+              noun={pluralNoun}
+              disabledReason={reasonWhen(isEmpty, `No ${pluralNoun} to export yet.`)}
+            />
+          ) : null
         }
       />
       <ManageList

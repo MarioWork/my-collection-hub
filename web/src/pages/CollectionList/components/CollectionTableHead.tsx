@@ -6,7 +6,7 @@ function CollectionTableHead() {
   return (
     <TableRow className={TABLE_HEADER_ROW_CLASS}>
       <TableHead>Name</TableHead>
-      <TableHead className="w-24 text-right">Funkos</TableHead>
+      <TableHead className="w-24 text-right">Items</TableHead>
       <TableHead className="w-24 text-right">Pieces</TableHead>
       <TableHead className="w-32 text-right">Total</TableHead>
       <TableHead className="w-14">

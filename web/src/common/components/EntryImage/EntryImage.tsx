@@ -63,7 +63,7 @@ function LoadedImage({ image, alt, sizes, fit, isPriority }: LoadedImageProps) {
 // srcset over the API's three sizes, the blur placeholder behind it until the real file fades in, explicit
 // dimensions so nothing jumps. Keyed by the file, so switching to another image (the gallery) fades in again.
 // Dark mode dims white box backgrounds slightly and adds a hairline ring.
-function FunkoImage({ image, alt, sizes, fit = 'cover', isPriority = false, className }: Props) {
+function EntryImage({ image, alt, sizes, fit = 'cover', isPriority = false, className }: Props) {
   if (!image) {
     return (
       <div
@@ -86,4 +86,4 @@ function FunkoImage({ image, alt, sizes, fit = 'cover', isPriority = false, clas
   );
 }
 
-export default FunkoImage;
+export default EntryImage;
