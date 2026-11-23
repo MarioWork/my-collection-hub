@@ -1,17 +1,11 @@
-import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
+import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
+import { renderEntryDetail, seedRow } from '@pages/sectionPageTestUtils';
 
-const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
+const SECTION = SectionUtil.MEDIA;
 
-function titleId(name: string): string {
-  return String(mockStore.mediaTitles.find((title) => title.name === name)?.id);
-}
-
-const renderDetail = (name: string) =>
-  renderRoutes(liveSectionRoutes, { initialEntries: [MEDIA_PATHS.catalogue.detail(titleId(name))] });
+const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
 it('shows the title’s facts and the collections it is in', async () => {
   renderDetail('Alien');
@@ -38,7 +32,7 @@ it('edits the format and year and clears the type', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Abbey Road' })).not.toBeInTheDocument());
-  expect(mockStore.mediaTitles.find((title) => title.name === 'Abbey Road')).toMatchObject({
+  expect(seedRow(mockStore.mediaTitles, 'Abbey Road')).toMatchObject({
     type: null,
     format: 'CD',
     year: 1987,

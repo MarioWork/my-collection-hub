@@ -1,0 +1,67 @@
+// What the section pages' tests share: rendering a section's route, its catalogue's URL and the names its grid
+// shows, and the mock store's rows they aim at, found by name (a missing one fails the test, never skips it).
+import { renderRoutes, screen, userEvent, within } from '@test-utils';
+import { ApiUrlParamsUtil, type SectionUtil, type SortingDirectionUtil } from '@app-types/utility';
+import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import { entryRows } from '@mocks/mockEntries';
+import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
+
+type NamedRow = { name: string };
+
+// A catalogue's query string, by param name (`q`, a filter, the sort).
+type CatalogueParams = Record<string, string>;
+
+// Any page of the live sections, with its real loader and action.
+export function renderSectionPage(path: string) {
+  return renderRoutes(liveSectionRoutes, { initialEntries: [path] });
+}
+
+export function catalogueUrl(section: SectionUtil, params: CatalogueParams = {}): string {
+  const query = new URLSearchParams(params).toString();
+  const base = sectionRoutesPaths(section).catalogue.BASE;
+
+  return query ? `${base}?${query}` : base;
+}
+
+// A catalogue's sort params: one of its `*ApiSortingFields`, in a direction.
+export function sortParams(field: string, direction: SortingDirectionUtil): CatalogueParams {
+  return { [ApiUrlParamsUtil.sorting_fields]: field, [ApiUrlParamsUtil.sortingDirection]: direction };
+}
+
+// The text of each card in the section's catalogue grid, in order: the name and the facts under it.
+export async function shownEntryNames(section: SectionUtil): Promise<string[]> {
+  const grid = await screen.findByRole('list', { name: SECTION_ENTRY_LABELS[section] });
+
+  return within(grid)
+    .getAllByRole('link')
+    .map((link) => link.textContent ?? '');
+}
+
+// Waits for the catalogue's grid, opens its filters panel and picks one option in a filter.
+export async function filterCatalogueBy(section: SectionUtil, label: string, option: string): Promise<void> {
+  await shownEntryNames(section);
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: label }), option);
+}
+
+// The row with that name; throws when there is none, so a test never passes on a row that is not there.
+export function seedRow<Row extends NamedRow>(rows: Row[], name: string): Row {
+  const row = rows.find((candidate) => candidate.name === name);
+
+  if (!row) throw new Error(`No row named "${name}" in the mock store`);
+
+  return row;
+}
+
+// The id of the section's entry with that name, as its page's URL takes it.
+export function seedEntryId(section: SectionUtil, name: string): string {
+  const entries = entryRows().filter((entry) => entry.section === section);
+
+  return String(seedRow(entries, name).id);
+}
+
+// The page of the section's entry with that name.
+export function renderEntryDetail(section: SectionUtil, name: string) {
+  return renderSectionPage(sectionRoutesPaths(section).catalogue.detail(seedEntryId(section, name)));
+}

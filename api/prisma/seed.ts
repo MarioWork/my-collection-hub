@@ -465,6 +465,8 @@ const MEDIA_TITLES: SeedMediaTitle[] = [
     year: 2023,
   },
   { name: 'Abbey Road', type: 'MUSIC', format: 'VINYL', year: 1969 },
+  // No year: the year sort puts it last both ways.
+  { name: 'Spirited Away', type: 'MOVIE', format: 'BLU_RAY' },
 ];
 
 const mediaCategoryIds = await namedRowsIn(() =>
@@ -524,6 +526,8 @@ const LEGO_SETS: SeedLegoSet[] = [
   { name: 'Millennium Falcon', theme: 'Star Wars', setNumber: '75192', pieceCount: 7541, year: 2017, isOwned: true },
   { name: 'Titanic', theme: 'Icons', setNumber: '10294-1', pieceCount: 9090, year: 2021 },
   { name: 'Bonsai Tree', theme: 'Botanicals', setNumber: '10281', pieceCount: 878, year: 2021 },
+  // Loose bricks, with no set number or year: the set number and year sorts put it last both ways.
+  { name: 'Loose Bricks' },
 ];
 
 const legoThemeIds = await namedRowsIn(() =>

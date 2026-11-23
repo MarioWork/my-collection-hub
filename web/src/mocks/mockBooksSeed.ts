@@ -1,15 +1,8 @@
 // The Books section's seed rows. Mirrors the books in api/prisma/seed.ts, in the same order.
 import { BookFormatUtil, SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
-import type {
-  MockBookRow,
-  MockCategoryRow,
-  MockItemRow,
-  MockManagedValueRow,
-  MockNamedRow,
-  MockSeriesRow,
-} from './mockStore.type';
-import { mockDate } from './mockStoreUtils';
+import type { MockBookRow, MockCategoryRow, MockItemRow, MockManagedValueRow, MockSeriesRow } from './mockStore.type';
+import { idOfName, mockDate } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Fantasy', 'Manga'];
 const AUTHOR_NAMES = ['Terry Pratchett', 'Eiichiro Oda', 'Frank Herbert'];
@@ -78,10 +71,6 @@ function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
   }));
 }
 
-function idOf(rows: MockNamedRow[], name: string | undefined): number | null {
-  return rows.find((row) => row.name === name)?.id ?? null;
-}
-
 export function createBooksSeed(start: BooksSeedStart): BooksSeed {
   const categories: MockCategoryRow[] = valueRows(CATEGORY_NAMES, start.categoryId);
   const authors = valueRows(AUTHOR_NAMES, 1);
@@ -90,9 +79,9 @@ export function createBooksSeed(start: BooksSeedStart): BooksSeed {
     id: start.entryId + index,
     section: SectionUtil.BOOKS,
     name: seed.name,
-    categoryId: idOf(categories, seed.category),
-    authorId: idOf(authors, seed.author),
-    seriesId: idOf(series, seed.series),
+    categoryId: idOfName(categories, seed.category),
+    authorId: idOfName(authors, seed.author),
+    seriesId: idOfName(series, seed.series),
     isbn: seed.isbn ?? null,
     format: seed.format ?? null,
     volumeNumber: seed.volumeNumber ?? null,

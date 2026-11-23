@@ -99,6 +99,7 @@ export default defineConfig(({ mode }) => {
           'src/mocks/**',
           'src/setupTests.ts',
           'src/testUtils.tsx',
+          'src/pages/sectionPageTestUtils.ts',
           'src/main.tsx',
         ],
       },

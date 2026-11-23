@@ -1,12 +1,12 @@
-import { renderRoutes, screen, userEvent, within } from '@test-utils';
+import { screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
+import { renderSectionPage } from '@pages/sectionPageTestUtils';
 
 const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
-const renderAdd = () => renderRoutes(liveSectionRoutes, { initialEntries: [MEDIA_PATHS.ADD] });
+const renderAdd = () => renderSectionPage(MEDIA_PATHS.ADD);
 
 it('adds a game with its type, format, platform and year, files it in Owned and opens its page', async () => {
   renderAdd();
