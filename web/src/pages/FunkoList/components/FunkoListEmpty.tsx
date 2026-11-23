@@ -1,4 +1,4 @@
-import { Package, ScanBarcode } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { ADD_ROUTES_PATHS } from '@application/routes/routesUtils';
 import EmptyState from '@components/EmptyState';
 import LinkButton from '@components/LinkButton';
@@ -10,7 +10,7 @@ type Props = {
 };
 
 const EMPTY_TITLE = 'No funkos yet';
-const EMPTY_DESCRIPTION = 'Scan a box or type the first one in.';
+const EMPTY_DESCRIPTION = 'Type the first one in.';
 
 // Two empty states that must not look alike: a fresh catalog, and a search that found nothing.
 function FunkoListEmpty({ isFiltered, onClearFilters }: Props) {
@@ -36,11 +36,7 @@ function FunkoListEmpty({ isFiltered, onClearFilters }: Props) {
 
   return (
     <EmptyState pose="waiting" title={EMPTY_TITLE} description={EMPTY_DESCRIPTION}>
-      <LinkButton to={ADD_ROUTES_PATHS.BASE}>
-        <ScanBarcode data-icon="inline-start" aria-hidden="true" />
-        Scan
-      </LinkButton>
-      <LinkButton to={ADD_ROUTES_PATHS.MANUAL} variant="outline" aria-label="New funko">
+      <LinkButton to={ADD_ROUTES_PATHS.BASE} aria-label="New funko">
         <Package data-icon="inline-start" aria-hidden="true" />
         New
       </LinkButton>

@@ -6,7 +6,7 @@ import { LINK_FOCUS_CLASS } from '@utils/focusUtils';
 
 type Props = {
   message: string;
-  // The funko that already has these details or this barcode (a 409), so the user can jump to it.
+  // The funko that already has these details (a 409), so the user can jump to it.
   existingFunkoId?: number;
 };
 

@@ -2,13 +2,11 @@ import { badRequest, notFound } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow } from '@mocks/mockStore.type';
 
-// The API's 409 messages for a duplicate funko.
+// The API's 409 message for a duplicate funko.
 export const DUPLICATE_FUNKO_MESSAGE = 'This funko already exists';
-export const DUPLICATE_BARCODE_MESSAGE = 'This barcode belongs to another funko';
 // The API refuses a body without a series in its schema, so it answers with its generic validation message.
 const VALIDATION_MESSAGE = 'Request validation failed';
 
-type BarcodeCandidate = { barcode: string | null };
 type ReferenceCandidate = { categoryId: number; seriesId: number };
 
 // The funko a write aims at, or the response the API gives instead.
@@ -16,13 +14,6 @@ type FunkoLookup = { funko: MockFunkoRow } | { refusal: Response };
 
 // The fields that make two funkos the same one, as the API's unique index has them.
 type FunkoIdentity = Pick<MockFunkoRow, 'categoryId' | 'number' | 'name' | 'isChase' | 'exclusive'>;
-
-// Another funko with the same barcode; `selfId` leaves out the funko being edited.
-export function findBarcodeTwin(candidate: BarcodeCandidate, selfId?: number): MockFunkoRow | undefined {
-  if (!candidate.barcode) return undefined;
-
-  return mockStore.funkos.find((funko) => funko.id !== selfId && funko.barcode === candidate.barcode);
-}
 
 // Every funko has a series: a body that leaves it out (on a create) or clears it gets the API's 400. `seriesId` is
 // what came over the wire, so it is checked as unknown.

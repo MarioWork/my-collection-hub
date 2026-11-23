@@ -29,11 +29,9 @@ export class CollectionDetailPage {
     return this.main.getByRole('row').or(this.main.getByRole('listitem')).filter({ has: funkoLink });
   }
 
-  // Anything on the page that would add a funko or an item here: a link or button named Add / Scan / Pick.
+  // Anything on the page that would add a funko or an item here: a link or button named Add / Pick.
   addControls() {
-    return this.main
-      .getByRole('link', { name: /^(Add|Scan|Pick)/ })
-      .or(this.main.getByRole('button', { name: /^Add/ }));
+    return this.main.getByRole('link', { name: /^(Add|Pick)/ }).or(this.main.getByRole('button', { name: /^Add/ }));
   }
 
   async removeItem(funkoName: string) {

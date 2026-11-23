@@ -29,7 +29,7 @@ function AllItems() {
         hasCollectionFilter
         emptyTitle="No items yet"
         emptyDescription="Add a funko to a collection and it shows up here."
-        emptyAction={<LinkButton to={ADD_ROUTES_PATHS.BASE}>Scan</LinkButton>}
+        emptyAction={<LinkButton to={ADD_ROUTES_PATHS.BASE}>Add funko</LinkButton>}
       />
       <Outlet />
     </div>

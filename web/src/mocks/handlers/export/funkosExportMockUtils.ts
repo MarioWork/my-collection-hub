@@ -24,7 +24,6 @@ export const CSV_HEADER = [
   'type',
   'is_chase',
   'exclusive',
-  'barcode',
   'quantity',
   'condition',
   'purchase_price',
@@ -92,7 +91,6 @@ export function toFunkoFields(funko: MockFunkoRow) {
     type: funko.type,
     isChase: funko.isChase,
     exclusive: funko.exclusive,
-    barcode: funko.barcode,
     imageUrls: mockStore.images.filter((image) => image.funkoId === funko.id).map((image) => image.url),
   };
 }
@@ -126,7 +124,6 @@ export function toCells(funko: MockFunkoRow, item: MockItemRow | null): Cell[] {
     fields.type,
     fields.isChase,
     fields.exclusive,
-    fields.barcode,
     itemFields?.quantity ?? null,
     itemFields?.condition ?? null,
     itemFields?.purchasePrice?.toFixed(PRICE_DECIMALS) ?? null,

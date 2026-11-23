@@ -4,7 +4,6 @@ import { AddPage } from '../pages/AddPage.page';
 import { FunkoDetailPage } from '../pages/FunkoDetailPage.page';
 
 const PHOTOS = ['front.png', 'back.png'].map((file) => path.join(import.meta.dirname, '../fixtures/photos', file));
-const SEED_SPIDER_MAN_BARCODE = '889698624008';
 
 test('adds a funko by hand with two photos into two collections, each with its own details, in one save', async ({
   page,
@@ -12,7 +11,7 @@ test('adds a funko by hand with two photos into two collections, each with its o
   const add = new AddPage(page);
   const detail = new FunkoDetailPage(page);
 
-  await add.gotoManual();
+  await add.goto();
   await add.fillDetails({ name: 'Test Pop', number: '999', categoryName: 'Pop! Games', seriesName: 'Super Mario' });
   await add.choosePhotos(PHOTOS);
 
@@ -38,7 +37,7 @@ test('adds a funko by hand with two photos into two collections, each with its o
 test('"Add another" opens an empty form that keeps the collections picked last time', async ({ page }) => {
   const add = new AddPage(page);
 
-  await add.gotoManual();
+  await add.goto();
   await add.fillDetails({ name: 'First Pop', number: '1', categoryName: 'Pop! Games', seriesName: 'Super Mario' });
   await add.choosePhotos(PHOTOS.slice(0, 1));
   await add.dropLastCollection();
@@ -53,12 +52,11 @@ test('"Add another" opens an empty form that keeps the collections picked last t
   await expect(add.pickedCollections()).toHaveText([/^Wishlist/]);
 });
 
-test('a typed barcode of a funko already in the catalog offers +1 instead of a duplicate', async ({ page }) => {
+test('the Add page opens straight on the funko form', async ({ page }) => {
   const add = new AddPage(page);
 
   await add.goto();
-  await add.typeBarcode(SEED_SPIDER_MAN_BARCODE);
 
-  await expect(add.scanResult).toContainText('Spider-Man');
-  await expect(add.scanResult.getByRole('button', { name: '+1 in Owned' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('New funko');
+  await expect(page.getByLabel('Name', { exact: true })).toBeVisible();
 });

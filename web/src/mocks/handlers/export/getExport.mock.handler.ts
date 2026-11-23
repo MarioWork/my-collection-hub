@@ -9,7 +9,7 @@ const FULL_EXPORT_FILE_NAME = 'my-collection-hub.json';
 const ITEMS_CSV_FILE_NAME = 'items.csv';
 // The empty items.csv carries only its header; it has no image_urls column, unlike the funkos export.
 const ITEMS_CSV_HEADER =
-  'collection,funko_id,name,number,category,series,type,is_chase,exclusive,barcode,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes';
+  'collection,funko_id,name,number,category,series,type,is_chase,exclusive,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes';
 
 export default (baseUrl: string) => [
   http.get(`${baseUrl}/export`, async () => {

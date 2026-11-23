@@ -5,9 +5,7 @@ import { conflict, toFunkoModel } from '@mocks/mockResponses';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateFunko } from '@services/funkoService/funkoService.type';
 import {
-  DUPLICATE_BARCODE_MESSAGE,
   DUPLICATE_FUNKO_MESSAGE,
-  findBarcodeTwin,
   findDuplicate,
   findFunko,
   missingSeriesRefusal,
@@ -28,7 +26,7 @@ export default (baseUrl: string) => [
 
     if (missingSeries) return missingSeries;
 
-    const next = { ...row, ...body, barcode: body.barcode === undefined ? row.barcode : body.barcode };
+    const next = { ...row, ...body };
     const refusal = referenceRefusal(next);
 
     if (refusal) return refusal;
@@ -36,10 +34,6 @@ export default (baseUrl: string) => [
     const duplicate = findDuplicate(next, row.id);
 
     if (duplicate) return conflict(DUPLICATE_FUNKO_MESSAGE, duplicate.id);
-
-    const sameBarcode = findBarcodeTwin(next, row.id);
-
-    if (sameBarcode) return conflict(DUPLICATE_BARCODE_MESSAGE, sameBarcode.id);
 
     Object.assign(row, next, { updatedAt: nowIso() });
 

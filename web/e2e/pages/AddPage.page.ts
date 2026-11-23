@@ -11,7 +11,6 @@ type FunkoDetails = {
 export class AddPage {
   readonly main: Locator;
   readonly savedCard: Locator;
-  readonly scanResult: Locator;
 
   private readonly page: Page;
 
@@ -19,11 +18,6 @@ export class AddPage {
     this.page = page;
     this.main = page.getByRole('main');
     this.savedCard = page.getByRole('region', { name: 'Saved' });
-    this.scanResult = page.getByRole('region', { name: 'Scan result' });
-  }
-
-  async gotoManual() {
-    await this.page.goto(ADD_ROUTES_PATHS.MANUAL);
   }
 
   async goto() {
@@ -85,10 +79,5 @@ export class AddPage {
 
   async openSavedFunko(name: string) {
     await this.savedCard.getByRole('link', { name: `Open ${name}` }).click();
-  }
-
-  async typeBarcode(code: string) {
-    await this.page.getByLabel('Or type the code').fill(code);
-    await this.page.getByRole('button', { name: 'Use code' }).click();
   }
 }

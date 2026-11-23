@@ -24,7 +24,7 @@ const countHits = (suggestions: SuggestApiModel) =>
 function SearchResults({ query, suggestions, isLoading, onPick }: Props) {
   if (!query) {
     return (
-      <p className="px-2 py-6 text-center text-sm text-muted-foreground">Type a name, a number, a barcode, a box…</p>
+      <p className="px-2 py-6 text-center text-sm text-muted-foreground">Type a name, a number, a series, a box…</p>
     );
   }
 
@@ -46,7 +46,7 @@ function SearchResults({ query, suggestions, isLoading, onPick }: Props) {
             <>
               Nothing matches “{query}”.
               <br />
-              Try another word, a number or a barcode.
+              Try another word or a number.
             </>
           }
         />

@@ -39,5 +39,3 @@ dist-ssr
 !.yarn/sdks
 !.yarn/versions
 
-# Copied from node_modules by scripts/copyWasm.ts
-public/wasm/
