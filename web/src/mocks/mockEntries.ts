@@ -1,7 +1,6 @@
 // Entries of every section at once, as the API's `entries` table sees them: every section shares one id space, so a
 // new entry of any section takes the next id after all of them. A new section adds its rows to entryRows().
-import { FORCE_PARAM } from '@api/forceDeleteParams';
-import type { SectionUtil } from '@app-types/utility';
+import { ApiUrlParamsUtil, type SectionUtil } from '@app-types/utility';
 import { SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 import { isTrueParam } from './mockListUtils';
 import { inCollections, noContent } from './mockResponses';
@@ -50,7 +49,7 @@ function inCollectionsMessage(entryId: number, section: SectionUtil): string {
 // Every section's DELETE: an entry in a collection needs force=true, which removes it from them first; then its
 // items, images and row go. `removeRow` drops the row from its section's table.
 export function deleteEntry(request: Request, entry: MockEntryRow, removeRow: () => void): Response {
-  const isForced = isTrueParam(new URL(request.url).searchParams.get(FORCE_PARAM));
+  const isForced = isTrueParam(new URL(request.url).searchParams.get(ApiUrlParamsUtil.force));
   const isInCollections = mockStore.items.some((item) => item.entryId === entry.id);
 
   if (isInCollections && !isForced) return inCollections(inCollectionsMessage(entry.id, entry.section));

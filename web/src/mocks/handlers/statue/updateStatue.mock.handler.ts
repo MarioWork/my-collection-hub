@@ -6,7 +6,7 @@ import { updatedEntryName } from '@mocks/mockEntryBodies';
 import { badRequest, entryNotFound, toStatueModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateStatue } from '@services/statueService/statueService.type';
-import { findStatue, statueReferenceRefusal } from './statueMockUtils';
+import { findStatue, statueRefusal } from './statueMockUtils';
 
 // A partial update; null clears an optional field. A name sent is trimmed, and refused blank or too long.
 export default (baseUrl: string) => [
@@ -22,7 +22,7 @@ export default (baseUrl: string) => [
 
     if (name === undefined) return badRequest(VALIDATION_MESSAGE);
 
-    const refusal = statueReferenceRefusal(body);
+    const refusal = statueRefusal(body);
 
     if (refusal) return refusal;
 

@@ -1,7 +1,7 @@
 import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
-import { renderEntryDetail, seedRow } from '@pages/sectionPageTestUtils';
+import { renderEntryDetail, rowNamed } from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.BOOKS;
 
@@ -30,7 +30,7 @@ it('edits the author and clears the format', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Dune' })).not.toBeInTheDocument());
-  expect(seedRow(mockStore.books, 'Dune')).toMatchObject({ format: null });
+  expect(rowNamed(mockStore.books, 'Dune')).toMatchObject({ format: null });
   expect(await screen.findByText('Terry Pratchett')).toBeVisible();
 });
 

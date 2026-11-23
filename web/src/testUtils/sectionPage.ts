@@ -46,7 +46,7 @@ export async function filterCatalogueBy(section: SectionUtil, label: string, opt
 }
 
 // The row with that name; throws when there is none, so a test never passes on a row that is not there.
-export function seedRow<Row extends NamedRow>(rows: Row[], name: string): Row {
+export function rowNamed<Row extends NamedRow>(rows: Row[], name: string): Row {
   const row = rows.find((candidate) => candidate.name === name);
 
   if (!row) throw new Error(`No row named "${name}" in the mock store`);
@@ -58,7 +58,7 @@ export function seedRow<Row extends NamedRow>(rows: Row[], name: string): Row {
 export function seedEntryId(section: SectionUtil, name: string): string {
   const entries = entryRows().filter((entry) => entry.section === section);
 
-  return String(seedRow(entries, name).id);
+  return String(rowNamed(entries, name).id);
 }
 
 // The page of the section's entry with that name.
