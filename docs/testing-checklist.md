@@ -8,8 +8,9 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## Before you start
 
-- **Data.** Use a database with plenty in it: 300+ funkos, several images each, every category, series and tag in
-  use. Without a server, `yarn dev:big` in `web/` gives 330 sample funkos in the browser.
+- **Data.** Use a database with plenty in it: entries in every section (300+ funkos), several images each, and every
+  category, series, tag and managed list (makers, scales, platforms, authors) in use. Without a server, `yarn dev:big`
+  in `web/` adds 300 sample funkos to the mock data in the browser.
 - **Fresh start.** Keep one empty database too, for the first-run and empty states.
 - **Devices.** Test on each of these:
 
@@ -27,7 +28,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## 1. First run and the basics
 
-- [ ] On an empty database, Owned and Wishlist already exist, and Owned is the default.
+- [ ] On an empty database, every section already has its Owned and Wishlist, and Owned is the default.
 - [ ] Home on an empty database shows friendly empty states, each with a next step (add).
 - [ ] The browser tab shows the logo face favicon; _Add to Home Screen_ uses the face icon.
 - [ ] The first load shows the logo and a spinner (only if it is slow), never a blank page.
@@ -49,28 +50,20 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       minute are slowed down, never locked.
 - [ ] Changing the password signs out the other browsers that used the old one; passkey sign-ins stay.
 - [ ] _Sign out_ ends this browser's session; _Sign out everywhere_ ends all of them.
-- [ ] As an admin, _Users_ (Admin group) lists every user with their role and state in words. _New user_ asks for a
-      username and a role (and a passkey to confirm when the sign-in is older than 10 minutes), then shows the
-      temporary password once with a Copy button; after _Done_ it is gone, and the new user is listed with
-      "Temporary password". A taken username is refused on the field. A member opening `/users` gets "This page is
-      for admins".
-- [ ] Signing in with that temporary password goes straight to "Choose your password", whatever page was asked
-      for; every other page sends you back there. Saving the temporary one again is refused on the field; saving a
-      new one opens Home, and the new user sees only their own empty "Owned" and "Wishlist".
-- [ ] A temporary password unused for 7 days no longer signs in, with a message to ask an admin for a new one.
 - [ ] Locked out: `yarn auth:reset` (or the README's container command) removes every passkey and password
       and prints a new setup link; the collections are untouched, and the new passkey signs in to them.
 
 ## 2. Navigation
 
-- [ ] **Desktop sidebar:** Home, Funkos, Collections, Search; then Categories, Series, Tags; Users and Images under
-      Admin (admins only); Settings at the bottom. The current page is highlighted.
+- [ ] **Desktop sidebar:** Home and Search; then one group per section (Funko, Statues, Media...), each with
+      Overview, its catalogue, All items, Collections, Tags and Configurations; then Images; Settings at the bottom.
+      The current page is highlighted.
 - [ ] The sidebar collapses to icons and expands again from its edge (the arrow on hover or keyboard focus), smoothly,
       with no bounce or jump in the page. Collapsed, it is wide enough not to be clicked by mistake.
 - [ ] Collapsed, each icon still shows its name in a tooltip.
 - [ ] _Settings → Sidebar starts_ (expanded or collapsed) is how it opens next time.
-- [ ] **Phone bottom bar:** Home, Funkos, Collections, Search; the current tab is highlighted.
-- [ ] **Phone menu (☰):** reaches every page the sidebar does, including Settings.
+- [ ] **Phone bottom bar:** Home, Funkos, Collections (the Funko section's), Search; the current tab is highlighted.
+- [ ] **Phone menu (☰):** reaches every page the sidebar does, every section included, and Settings.
 - [ ] The bottom bar never covers the last row of a list or a form's Save button.
 - [ ] Moving between pages cross-fades; the sidebar and page headers stay perfectly still.
 - [ ] A thin teal bar shows at the top while a slow page loads (try "Slow 4G"), and disappears when it arrives.
@@ -83,8 +76,11 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] An address that does not exist shows the "This shelf is empty" page with Box 404, a link home and Search.
 - [ ] Pages never shift sideways when a scrollbar appears or goes.
 
-## 3. Home
+## 3. Home and a section's overview
 
+- [ ] **Home** shows one card per section with its totals, the newest entries of every section and a search box
+      across all of them; it has no Add button. Each card opens that section's overview.
+- [ ] A **section's overview** (Funko's below; the other sections have the same shape) shows its own totals only.
 - [ ] The stats tiles show the right totals for your own collections (the funkos in them, items, money spent,
       their images and size); the Funkos tile opens the funkos list filtered to "In a collection".
 - [ ] Each linked tile opens the matching page (the Images tile opens the Images page).
@@ -209,15 +205,15 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## 9. Categories, series and tags
 
-- [ ] Each page lists its entries with how many funkos or items use them.
+- [ ] Each page lists its values with how many entries or items use them.
 - [ ] **New** (the + button) adds one; a duplicate name is refused, also when renaming.
 - [ ] The + beside Category and Series in the funko form creates one on the spot.
 - [ ] The pencil switches the row to an edit form with a soft fade, and back on Save or Cancel.
-- [ ] **Category:** cannot be deleted while funkos use it (disabled, with the reason).
-- [ ] **Series:** deleting it keeps its funkos, now with no series.
+- [ ] **Configurations** (each section's) holds its categories, series and other managed lists (makers and scales
+      for Statues, platforms for Media, authors for Books); a section only shows its own values.
+- [ ] **Category, series or managed value:** deleting one that entries still use is refused, with the reason in the
+      section's words ("Sets still use this theme...").
 - [ ] **Tag:** deleting it only removes the label from items.
-- [ ] **Tags are your own:** signed in as a second user, the Tags page, the tag filters and the search suggestions
-      show only that user's tags, and they may reuse a name the first user has.
 
 ## 10. Images page
 
@@ -235,7 +231,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 ## 11. Search
 
 - [ ] **⌘K / Ctrl+K** opens the search box from any page; Escape closes it.
-- [ ] Results appear as you type, grouped: Funkos, Categories, Series, Collections, Tags.
+- [ ] Results appear as you type, grouped: Funkos, the other sections' entries, Categories, Series, Collections,
+      Tags, each saying its section.
 - [ ] Each result opens the right page or filtered list; _All results_ opens the catalog search.
 - [ ] The Search tab (phones) works the same.
 - [ ] No match shows "Try another word or a number" with the not-found figure.
@@ -250,7 +247,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] **Security:** see _Signing in_ above.
 - [ ] **Default collection** can be changed here too.
 - [ ] **Adding to:** the collections and tags new funkos go to, kept on this device.
-- [ ] **Configuration** links to Categories, Series and Tags (phones).
+- [ ] **Configuration** links to each section's Tags and Configurations (phones).
 - [ ] **Data:** _Export JSON_ downloads everything; _Export CSV_ opens in Excel, Numbers and Google Sheets with
       accents and € intact. (The other exports are in _19. Exports_.)
 - [ ] **About** shows the version.

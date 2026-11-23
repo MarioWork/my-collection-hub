@@ -160,7 +160,7 @@ The user's copy of one entry inside one collection, with its quantity, condition
 _Avoid_: Entry, ownership
 
 **Quantity**:
-How many of the same funko an item holds. Doubles raise the quantity; they never make a second item.
+How many of the same entry an item holds. Doubles raise the quantity; they never make a second item.
 _Avoid_: Count, copies
 
 **Condition**:

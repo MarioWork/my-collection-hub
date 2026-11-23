@@ -37,7 +37,7 @@ export const entryImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: 'Upload one or more photos (multipart, field "file")',
+        summary: 'Upload one or more images (multipart, field "file")',
         consumes: ['multipart/form-data'],
         params: EntryImagesParamsSchema,
         response: {

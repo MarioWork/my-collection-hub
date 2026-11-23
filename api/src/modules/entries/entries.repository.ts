@@ -1,4 +1,4 @@
-// What every section's entries share: their photos' first one, the collections they are in, a summary, a name search
+// What every section's entries share: their images' first one, the collections they are in, a summary, a name search
 // across sections, and deleting one with its items.
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { containsText } from '../../lib/likePatterns.ts';

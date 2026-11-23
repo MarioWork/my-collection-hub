@@ -1,4 +1,4 @@
-// What other modules use for entries of any section: the photo and collections a list embeds, summaries for items
+// What other modules use for entries of any section: the image and collections a list embeds, summaries for items
 // and search, the section of an entry, and deleting one. A section module (funkos, statues...) calls these instead of
 // repeating them.
 import { InCollectionsError, NotFoundError } from '../../lib/httpErrors.ts';
@@ -47,7 +47,7 @@ async function toSummaries(rows: EntrySummaryRow[]): Promise<EntrySummary[]> {
   return rows.map((row) => toSummary(row, primaryImages.get(row.id)));
 }
 
-// Each entry's first photo and its collections: two queries for a whole page, not two per row.
+// Each entry's first image and its collections: two queries for a whole page, not two per row.
 export async function getEntryExtras(ids: number[]): Promise<Map<number, EntryExtras>> {
   const [primaryImages, collections] = await Promise.all([
     entriesRepository.primaryImagesByEntryIds(ids),
@@ -76,7 +76,7 @@ export async function getEntrySummaries(ids: number[]): Promise<Map<number, Entr
   return new Map(summaries.map((summary) => [summary.id, summary]));
 }
 
-// Every photo of an entry, in order (its detail page lists them).
+// Every image of an entry, in order (its detail page lists them).
 export async function getEntryImages(id: number): Promise<EntryImageResponse[]> {
   return getImages(id);
 }
