@@ -33,6 +33,13 @@ export class ConfigurationsPage {
     await this.addTo(this.makers, 'maker', name);
   }
 
+  // Rename swaps the row for its inline form, whose Name field is the only one on screen.
+  async renameValue(list: Locator, name: string, newName: string) {
+    await list.getByRole('button', { name: `Rename ${name}` }).click();
+    await this.page.getByRole('textbox', { name: 'Name' }).fill(newName);
+    await this.page.getByRole('button', { name: 'Save' }).click();
+  }
+
   async deleteValue(list: Locator, name: string) {
     await list.getByRole('button', { name: `Delete ${name}`, exact: true }).click();
     await this.page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();

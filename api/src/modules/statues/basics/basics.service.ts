@@ -3,7 +3,7 @@ import { logger } from '../../../lib/logger.ts';
 import { STATUES_SECTION, type Section } from '../../../lib/sections.ts';
 import { categoryExistsInSection } from '../../categories/categories.service.ts';
 import { deleteEntry, getEntryExtras, getEntryExtrasOf, getEntryImages } from '../../entries/entries.service.ts';
-import type { DeleteEntryQuery, EntryExtras } from '../../entries/entries.type.ts';
+import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../../entries/entries.type.ts';
 import { managedValueExistsInSection } from '../../managedLists/managedLists.service.ts';
 import { basicsRepository, type StatueRow } from './basics.repository.ts';
 import type {
@@ -30,8 +30,6 @@ const REFERENCE_CHECKS: Record<keyof ReferenceIds, ReferenceCheck> = {
   makerId: { label: 'Maker', exists: (id, section) => managedValueExistsInSection('MAKERS', id, section) },
   scaleId: { label: 'Scale', exists: (id, section) => managedValueExistsInSection('SCALES', id, section) },
 };
-
-const NO_EXTRAS: EntryExtras = { primaryImage: null, collections: [] };
 
 function toResponse(row: StatueRow, extras: EntryExtras): StatueResponse {
   return {
@@ -68,7 +66,7 @@ export async function getStatues(query: ListStatuesQuery): Promise<StatueListRes
   const extras = await getEntryExtras(data.map((row) => row.id));
 
   return {
-    data: data.map((row) => toResponse(row, extras.get(row.id) ?? NO_EXTRAS)),
+    data: data.map((row) => toResponse(row, extras.get(row.id) ?? NO_ENTRY_EXTRAS)),
     totalResultNumber,
     currentPage: query.page,
   };

@@ -1,6 +1,7 @@
 import { useLoaderData } from 'react-router';
 import type { NamedApiModel } from '@app-types/models';
 import type { LoaderDataUtil } from '@app-types/utility';
+import FilterPanel from '@components/FilterPanel';
 import SearchInput from '@components/SearchInput';
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
@@ -25,10 +26,12 @@ function toOptions(rows: NamedApiModel[]): FilterOption[] {
   return rows.map((row) => ({ value: String(row.id), label: row.name }));
 }
 
-// The search box, a dropdown per filter (category, collection, tag, maker, scale) and the sort.
+// The search box, the sort, and the filters drawer with a dropdown per filter (category, collection, tag, maker,
+// scale), like the Funko list.
 function StatueListToolbar() {
-  const { options, sort } = useLoaderData<LoaderDataUtil<typeof loader>>();
+  const { options, sort, statuesResponse } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { query, filterValues, setQuery, setFilter, setSort } = useStatueListParams();
+  const activeCount = STATUE_FILTER_FIELDS.filter((field) => filterValues[field] !== undefined).length;
   const optionsByField: Record<StatueFilterField, FilterOption[]> = {
     [StatueApiSearchFields.CATEGORY_ID]: toOptions(options.categories),
     [StatueApiSearchFields.COLLECTION_ID]: toOptions(options.collections),
@@ -38,18 +41,16 @@ function StatueListToolbar() {
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-2">
-        <SearchInput
-          label="Search statues"
-          placeholder="Name, maker, scale, tag…"
-          value={query}
-          onChange={setQuery}
-          className="min-w-0 flex-1"
-        />
-        <SortSelect fields={STATUE_SORT_FIELDS} field={sort.field} direction={sort.direction} onChange={setSort} />
-      </div>
-      <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-5">
+    <div className="flex flex-wrap items-center gap-2">
+      <SearchInput
+        label="Search statues"
+        placeholder="Name, maker, scale, tag…"
+        value={query}
+        onChange={setQuery}
+        className="min-w-56 flex-1"
+      />
+      <SortSelect fields={STATUE_SORT_FIELDS} field={sort.field} direction={sort.direction} onChange={setSort} />
+      <FilterPanel activeCount={activeCount} resultCount={statuesResponse.totalResultNumber}>
         {STATUE_FILTER_FIELDS.map((field) => (
           <SelectFilter
             key={field}
@@ -61,7 +62,7 @@ function StatueListToolbar() {
             onChange={(value) => setFilter(field, value)}
           />
         ))}
-      </div>
+      </FilterPanel>
     </div>
   );
 }

@@ -25,8 +25,12 @@ export class StatuesPage {
     await this.page.goto(STATUES_PATHS.ADD);
   }
 
+  // The filters are a popover on desktop and a bottom drawer on phones; either way they apply at once, and Escape
+  // closes them.
   async filterBy(label: string, option: string) {
+    await this.page.getByRole('button', { name: 'Filters' }).click();
     await this.page.getByRole('combobox', { name: label }).selectOption({ label: option });
+    await this.page.keyboard.press('Escape');
   }
 
   async openStatue(name: string) {
