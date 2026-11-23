@@ -8,16 +8,10 @@ import {
   NamedRefSchema,
   PrimaryImageSchema,
 } from '../entries/entries.type.ts';
+import { LEGO_YEAR_MAX, LEGO_YEAR_MIN, PIECE_COUNT_MAX, PIECE_COUNT_MIN } from './lego.type.ts';
 
 // The set number as printed on the box: "75192", "10294-1". Text, so a suffix or a leading zero stays as typed.
 const SET_NUMBER_MAX_LENGTH = 20;
-
-// The first LEGO bricks and a far future; the migration's `lego_details_year_chk` holds the same range.
-const LEGO_YEAR_MIN = 1949;
-const LEGO_YEAR_MAX = 2100;
-
-// Far above the biggest set ever sold; a typo guard, not a rule.
-const PIECE_COUNT_MAX = 100_000;
 
 // How the Lego catalogue sorts: the shared two, plus its own.
 const LEGO_SORT_FIELDS = ['NAME', 'CREATION_DATE', 'SET_NUMBER', 'YEAR'] as const;
@@ -32,7 +26,7 @@ export const CreateLegoSetSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
   categoryId: IdSchema.nullable().optional(),
   setNumber: z.string().trim().min(1).max(SET_NUMBER_MAX_LENGTH).nullable().optional(),
-  pieceCount: z.number().int().min(1).max(PIECE_COUNT_MAX).nullable().optional(),
+  pieceCount: z.number().int().min(PIECE_COUNT_MIN).max(PIECE_COUNT_MAX).nullable().optional(),
   year: z.number().int().min(LEGO_YEAR_MIN).max(LEGO_YEAR_MAX).nullable().optional(),
 });
 

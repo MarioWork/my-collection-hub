@@ -22,6 +22,8 @@ import { SECTION_ICONS } from '@utils/navigationUtils';
 import type { loader } from './legoSetAddLoader';
 
 const FORM_ID = 'add-lego-set';
+// The form's accessible name (a form landmark needs one).
+const FORM_LABEL = 'New set';
 const COLLECTION_ID_PREFIX = `${FORM_ID}-collection`;
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
@@ -56,6 +58,7 @@ function LegoSetAdd() {
       />
       <form
         id={FORM_ID}
+        aria-label={FORM_LABEL}
         onSubmit={(event) => void onSubmit(event)}
         noValidate
         className="flex flex-col gap-6 rounded-xl border bg-card p-4"
