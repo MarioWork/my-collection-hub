@@ -71,7 +71,14 @@ describe('GET /stats', () => {
       tagCount: 1,
       collections: [
         { id: booksOwned.id, name: 'Owned', isDefault: true, itemCount: 1, totalQuantity: 3, totalSpentCents: 2700 },
-        { id: booksWishlist.id, name: 'Wishlist', isDefault: false, itemCount: 0, totalQuantity: 0, totalSpentCents: 0 },
+        {
+          id: booksWishlist.id,
+          name: 'Wishlist',
+          isDefault: false,
+          itemCount: 0,
+          totalQuantity: 0,
+          totalSpentCents: 0,
+        },
       ],
     });
   });
