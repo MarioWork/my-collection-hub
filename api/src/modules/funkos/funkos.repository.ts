@@ -1,43 +1,67 @@
-// What the funkos jobs share: a funko's row and the collections it is in.
+// What the funkos jobs share: a funko's row and the collections it is in. A funko is an entry of the Funko section
+// (`entries`) with its `funko_details` row; inside this module its entry id is called the funko id.
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type { FunkoRow } from './funkos.type.ts';
 
+export const FUNKO_SECTION = 'FUNKO' as const satisfies Prisma.EntryWhereInput['section'];
+
+// Only the Funko section's entries, and only those with their details row (always, for a funko).
+export const FUNKO_ENTRY_WHERE = {
+  section: FUNKO_SECTION,
+  funkoDetails: { isNot: null },
+} as const satisfies Prisma.EntryWhereInput;
+
 export const FUNKO_SELECT = {
   id: true,
   name: true,
-  number: true,
-  type: true,
-  isChase: true,
-  exclusive: true,
-  barcode: true,
   categoryId: true,
   category: { select: { name: true } },
-  seriesId: true,
-  series: { select: { name: true } },
+  funkoDetails: {
+    select: {
+      number: true,
+      type: true,
+      isChase: true,
+      exclusive: true,
+      barcode: true,
+      seriesId: true,
+      series: { select: { name: true } },
+    },
+  },
   createdAt: true,
   updatedAt: true,
-} as const satisfies Prisma.FunkoSelect;
+} as const satisfies Prisma.EntrySelect;
 
 const FUNKO_COLLECTION_SELECT = {
-  funkoId: true,
+  entryId: true,
   collection: { select: { id: true, name: true } },
 } as const satisfies Prisma.CollectionItemSelect;
 
 export type CollectionSummaryRow = { funkoId: number; id: number; name: string };
 
-export function toRow({
-  category,
-  series,
-  ...funko
-}: Prisma.FunkoGetPayload<{ select: typeof FUNKO_SELECT }>): FunkoRow {
-  return { ...funko, categoryName: category.name, seriesName: series.name };
+type SelectedFunko = Prisma.EntryGetPayload<{ select: typeof FUNKO_SELECT }>;
+
+// Undefined for an entry with no funko details, which FUNKO_ENTRY_WHERE already leaves out.
+export function toRow({ category, funkoDetails, ...entry }: SelectedFunko): FunkoRow | undefined {
+  if (!funkoDetails) return undefined;
+
+  const { series, ...details } = funkoDetails;
+
+  return { ...entry, ...details, categoryName: category.name, seriesName: series.name };
 }
 
-export async function findRow(where: Prisma.FunkoWhereInput): Promise<FunkoRow | undefined> {
-  const funko = await prisma.funko.findFirst({ where, select: FUNKO_SELECT, orderBy: { id: 'asc' } });
+export function toRows(entries: SelectedFunko[]): FunkoRow[] {
+  return entries.flatMap((entry) => toRow(entry) ?? []);
+}
 
-  return funko ? toRow(funko) : undefined;
+export async function findRow(where: Prisma.EntryWhereInput): Promise<FunkoRow | undefined> {
+  const entry = await prisma.entry.findFirst({
+    where: { ...where, ...FUNKO_ENTRY_WHERE },
+    select: FUNKO_SELECT,
+    orderBy: { id: 'asc' },
+  });
+
+  return entry ? toRow(entry) : undefined;
 }
 
 export function groupByFunkoId<Row extends { funkoId: number }>(rows: Row[]): Map<number, Row[]> {
@@ -61,11 +85,11 @@ export const funkosRepository = {
     if (funkoIds.length === 0) return new Map();
 
     const items = await prisma.collectionItem.findMany({
-      where: { funkoId: { in: funkoIds } },
+      where: { entryId: { in: funkoIds } },
       select: FUNKO_COLLECTION_SELECT,
       orderBy: { collection: { name: 'asc' } },
     });
 
-    return groupByFunkoId(items.map(({ funkoId, collection }) => ({ funkoId, ...collection })));
+    return groupByFunkoId(items.map(({ entryId, collection }) => ({ funkoId: entryId, ...collection })));
   },
 };

@@ -12,24 +12,24 @@ type CollectionTotalsRow = {
 
 type CategoryTotalsRow = { id: number; name: string; funkoCount: number };
 
-// The home page counts the collections and the funkos in them, not the whole catalogue.
-const IN_A_COLLECTION: Prisma.FunkoWhereInput = { collectionItems: { some: {} } };
+// The home page counts the collections and the funkos (Funko entries) in them, not the whole catalogue.
+const IN_A_COLLECTION: Prisma.EntryWhereInput = { section: 'FUNKO', collectionItems: { some: {} } };
 
 // A category with how many funkos in a collection it holds.
 const CATEGORY_TOTALS_SELECT = {
   id: true,
   name: true,
-  _count: { select: { funkos: { where: IN_A_COLLECTION } } },
+  _count: { select: { entries: { where: IN_A_COLLECTION } } },
 } as const satisfies Prisma.CategorySelect;
 
 export const statsRepository = {
   counts: async () => {
     const [funkoCount, categoryCount, tagCount, imageTotals] = await prisma.$transaction([
-      prisma.funko.count({ where: IN_A_COLLECTION }),
-      prisma.category.count({ where: { funkos: { some: IN_A_COLLECTION } } }),
+      prisma.entry.count({ where: IN_A_COLLECTION }),
+      prisma.category.count({ where: { entries: { some: IN_A_COLLECTION } } }),
       prisma.tag.count(),
-      prisma.funkoImage.aggregate({
-        where: { funko: IN_A_COLLECTION },
+      prisma.entryImage.aggregate({
+        where: { entry: IN_A_COLLECTION },
         _count: { _all: true },
         _sum: { sizeBytes: true },
       }),
@@ -62,11 +62,11 @@ export const statsRepository = {
   // Only the categories with a funko in a collection, each with how many it holds.
   perCategory: async (): Promise<CategoryTotalsRow[]> => {
     const categories = await prisma.category.findMany({
-      where: { funkos: { some: IN_A_COLLECTION } },
+      where: { entries: { some: IN_A_COLLECTION } },
       select: CATEGORY_TOTALS_SELECT,
       orderBy: { name: 'asc' },
     });
 
-    return categories.map(({ _count, ...category }) => ({ ...category, funkoCount: _count.funkos }));
+    return categories.map(({ _count, ...category }) => ({ ...category, funkoCount: _count.entries }));
   },
 };
