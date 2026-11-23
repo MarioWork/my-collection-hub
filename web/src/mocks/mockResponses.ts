@@ -9,6 +9,8 @@ import type {
   StatueDetailApiModel,
   MediaTitleApiModel,
   MediaTitleDetailApiModel,
+  BookApiModel,
+  BookDetailApiModel,
   LegoSetApiModel,
   LegoSetDetailApiModel,
   FunkoApiModel,
@@ -40,6 +42,7 @@ import type {
   MockManagedValueRow,
   MockStatueRow,
   MockMediaTitleRow,
+  MockBookRow,
   MockLegoSetRow,
   MockImageRow,
   MockItemRow,
@@ -72,7 +75,10 @@ export function toManagedListValueModel(
 }
 
 export function toSeriesModel(row: MockSeriesRow): SeriesApiModel {
-  return { ...row, funkoCount: mockStore.funkos.filter((funko) => funko.seriesId === row.id).length };
+  const entries = [...mockStore.funkos, ...mockStore.books];
+
+  // Funkos or books, like the API's count (the name predates sections).
+  return { ...row, funkoCount: entries.filter((entry) => entry.seriesId === row.id).length };
 }
 
 export function toTagModel(row: MockTagRow): TagApiModel {
@@ -179,6 +185,27 @@ export function toLegoSetModel(row: MockLegoSetRow): LegoSetApiModel {
 
 export function toLegoSetDetail(row: MockLegoSetRow): LegoSetDetailApiModel {
   return { ...toLegoSetModel(row), images: imagesOf(row.id) };
+}
+
+export function toBookModel(row: MockBookRow): BookApiModel {
+  return {
+    id: row.id,
+    name: row.name,
+    category: namedOrNull(mockStore.categories.find((category) => category.id === row.categoryId)),
+    author: namedOrNull(mockStore.authors.find((author) => author.id === row.authorId)),
+    series: namedOrNull(mockStore.series.find((series) => series.id === row.seriesId)),
+    isbn: row.isbn,
+    format: row.format,
+    volumeNumber: row.volumeNumber,
+    primaryImage: primaryImageOf(row.id),
+    collections: collectionsOf(row.id),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+export function toBookDetail(row: MockBookRow): BookDetailApiModel {
+  return { ...toBookModel(row), images: imagesOf(row.id) };
 }
 
 function imagesOf(entryId: number): EntryImageApiModel[] {

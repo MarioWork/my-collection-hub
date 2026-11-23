@@ -5,7 +5,13 @@ import { ManagedListUtil, SectionUtil, type LiveSectionUtil } from '@app-types/u
 // and the recent adds are built from. The others are not built yet, so the app does not show them at all. Making a
 // section live = adding it here, plus its own pages (featureRoutes/sectionRoutes.tsx, SECTION_OWN_ROUTES), its
 // recent adds (pages/Home/homeUtils.ts) and its managed lists below.
-export const LIVE_SECTIONS = [SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.LEGO] as const;
+export const LIVE_SECTIONS = [
+  SectionUtil.FUNKO,
+  SectionUtil.STATUES,
+  SectionUtil.MEDIA,
+  SectionUtil.LEGO,
+  SectionUtil.BOOKS,
+] as const;
 
 // What each section is called on screen.
 export const SECTION_LABELS: Record<SectionUtil, string> = {
@@ -49,6 +55,7 @@ export const SECTION_MANAGED_LISTS: Record<LiveSectionUtil, ManagedListUtil[]> =
   [SectionUtil.FUNKO]: [ManagedListUtil.CATEGORIES, ManagedListUtil.SERIES],
   [SectionUtil.STATUES]: [ManagedListUtil.CATEGORIES, ManagedListUtil.MAKERS, ManagedListUtil.SCALES],
   [SectionUtil.MEDIA]: [ManagedListUtil.CATEGORIES, ManagedListUtil.PLATFORMS],
+  [SectionUtil.BOOKS]: [ManagedListUtil.CATEGORIES, ManagedListUtil.AUTHORS, ManagedListUtil.SERIES],
   [SectionUtil.LEGO]: [ManagedListUtil.CATEGORIES],
 };
 

@@ -4,6 +4,7 @@ import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
 import FunkoGrid from '@components/FunkoGrid';
+import { bookSeriesLine } from '@utils/bookUtils';
 import { legoSetCardDetails } from '@utils/legoSetUtils';
 import { mediaTitleCardDetails } from '@utils/mediaUtils';
 import type { RecentAdd, RecentAddItems, RecentAddOf } from '../types';
@@ -40,6 +41,14 @@ const RECENT_ADD_CARDS: RecentAddCards = {
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.LEGO).catalogue.detail(String(id))}
       details={legoSetCardDetails({ setNumber, year })}
+      density={FunkoGridDensityUtil.COMPACT}
+    />
+  ),
+  [SectionUtil.BOOKS]: ({ id, name, primaryImage, author, series, volumeNumber }) => (
+    <EntryCard
+      entry={{ name, primaryImage }}
+      to={sectionRoutesPaths(SectionUtil.BOOKS).catalogue.detail(String(id))}
+      details={[author?.name, bookSeriesLine({ series, volumeNumber })]}
       density={FunkoGridDensityUtil.COMPACT}
     />
   ),
