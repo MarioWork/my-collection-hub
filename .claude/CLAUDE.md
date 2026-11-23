@@ -15,8 +15,9 @@ The global React/Node conventions apply; this file holds only what is specific t
   api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
   `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
 - UI decisions to keep: image-first grid, a plain form to add (no barcode scanner), filters as a drawer, toast +
-  Undo for undoable writes. The All items grid has its own card (collection tag, ⋯ and ×N on the photo; number + name, series, chase,
-  exclusive under it; no price, tags or notes); a collection's grid keeps the item card with the copy's facts.
+  Undo for undoable writes. The All items grid has its own card (collection tag, ⋯ and ×N on the photo; number +
+  name, series, chase, exclusive under it; no price, tags or notes); a collection's grid keeps the item card with
+  the copy's facts.
 
 ## Vocabulary
 
