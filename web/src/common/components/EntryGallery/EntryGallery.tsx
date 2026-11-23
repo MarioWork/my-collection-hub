@@ -3,11 +3,11 @@ import type { EntryImageApiModel } from '@app-types/models';
 import DisabledReason from '@components/DisabledReason';
 import EntryImage from '@components/EntryImage';
 import Lightbox from '@components/Lightbox';
-import PhotoThumbnail from '@components/PhotoThumbnail';
+import ImageThumbnail from '@components/ImageThumbnail';
 import { reasonWhen } from '@utils/disabledReasonUtils';
 import ImageDownloadButton from '@components/ImageDownloadButton';
 
-// Any section's entry with its photos.
+// Any section's entry with its images.
 type GalleryEntry = { name: string; images: EntryImageApiModel[] };
 
 type Props = {
@@ -23,14 +23,14 @@ type FrameProps = {
 };
 
 const HERO_SIZES = '(min-width: 1024px) 480px, 100vw';
-const NO_PHOTO_REASON = 'No image yet. Use Edit to add one.';
-const MAIN_PHOTO_INDEX = 0;
+const NO_IMAGE_REASON = 'No image yet. Use Edit to add one.';
+const MAIN_IMAGE_INDEX = 0;
 
 // The big frame: the shown image, a button that opens it full size, and its download button in the corner.
 function GalleryFrame({ entryName, hero, heroIndex, imageCount, onOpen }: FrameProps) {
   return (
     <div className="relative">
-      <DisabledReason reason={reasonWhen(!hero, NO_PHOTO_REASON)} mode="wrapper" wrapperClassName="flex w-full">
+      <DisabledReason reason={reasonWhen(!hero, NO_IMAGE_REASON)} mode="wrapper" wrapperClassName="flex w-full">
         <button
           type="button"
           onClick={onOpen}
@@ -61,16 +61,16 @@ function GalleryFrame({ entryName, hero, heroIndex, imageCount, onOpen }: FrameP
   );
 }
 
-// The big frame, the thumbnail strip and the viewer, in a tile like the page's other sections (so the grey no-photo
-// placeholder stands out from the page). A thumbnail only previews its photo in the frame; the main photo
-// stays as it is (it changes in Edit). The frame opens the photo on show full size.
+// The big frame, the thumbnail strip and the viewer, in a tile like the page's other sections (so the grey no-image
+// placeholder stands out from the page). A thumbnail only previews its image in the frame; the main image
+// stays as it is (it changes in Edit). The frame opens the image on show full size.
 function EntryGallery({ entry }: Props) {
-  const [shownIndex, setShownIndex] = useState(MAIN_PHOTO_INDEX);
+  const [shownIndex, setShownIndex] = useState(MAIN_IMAGE_INDEX);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const { images } = entry;
-  // A photo deleted in Edit can leave the index past the end: fall back to the main photo.
+  // An image deleted in Edit can leave the index past the end: fall back to the main image.
   const isShownIndexValid = shownIndex < images.length;
-  const heroIndex = isShownIndexValid ? shownIndex : MAIN_PHOTO_INDEX;
+  const heroIndex = isShownIndexValid ? shownIndex : MAIN_IMAGE_INDEX;
   const hero = images[heroIndex];
   const hasStrip = images.length > 1;
 
@@ -87,9 +87,9 @@ function EntryGallery({ entry }: Props) {
         <ul className="-m-1 flex gap-2 overflow-x-auto p-1" aria-label="All images">
           {images.map((image, index) => (
             <li key={image.id} className="shrink-0">
-              <PhotoThumbnail
+              <ImageThumbnail
                 image={image}
-                label={`Show image ${index + 1} of ${images.length}${index === MAIN_PHOTO_INDEX ? ' (main image)' : ''}`}
+                label={`Show image ${index + 1} of ${images.length}${index === MAIN_IMAGE_INDEX ? ' (main image)' : ''}`}
                 isHighlighted={index === heroIndex}
                 isPressed={index === heroIndex}
                 onClick={() => setShownIndex(index)}

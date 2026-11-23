@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { EntryGridDensityUtil, SectionUtil, type LiveSectionUtil } from '@app-types/utility';
+import { EntryGridDensityUtil, SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
@@ -16,7 +16,7 @@ type Props = {
 
 const HEADING_ID = 'recent-adds-heading';
 
-type RecentAddCards = { [Section in LiveSectionUtil]: (item: RecentAddItems[Section]) => ReactNode };
+type RecentAddCards = { [Section in SectionUtil]: (item: RecentAddItems[Section]) => ReactNode };
 
 // Each section's card for one of its entries. A new section adds its card here.
 const RECENT_ADD_CARDS: RecentAddCards = {
@@ -56,7 +56,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
 };
 
 // One recent add drawn with its own section's card.
-function recentAddCard<Section extends LiveSectionUtil>({ section, item }: RecentAddOf<Section>): ReactNode {
+function recentAddCard<Section extends SectionUtil>({ section, item }: RecentAddOf<Section>): ReactNode {
   const card: (item: RecentAddItems[Section]) => ReactNode = RECENT_ADD_CARDS[section];
 
   return card(item);

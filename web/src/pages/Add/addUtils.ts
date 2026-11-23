@@ -8,7 +8,7 @@ export const AddStepUtil = {
 } as const;
 export type AddStepUtil = (typeof AddStepUtil)[keyof typeof AddStepUtil];
 
-// What the saved card shows: the funko as it is now (photos, lists).
+// What the saved card shows: the funko as it is now (images, lists).
 export type AddResult = {
   funko: FunkoApiModel;
 };

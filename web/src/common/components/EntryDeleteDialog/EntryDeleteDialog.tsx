@@ -31,7 +31,7 @@ function failureMessage(answer: JSONResponseUtil | undefined): string | undefine
   return GENERIC_WRITE_ERROR;
 }
 
-// Deleting is not undoable (photos go too), so it confirms. When it is in collections
+// Deleting is not undoable (images go too), so it confirms. When it is in collections
 // the checkbox maps to ?force=true.
 function EntryDeleteDialog({ entry, items, isOpen, onClose }: Props) {
   const { catalogue } = useSectionPaths();

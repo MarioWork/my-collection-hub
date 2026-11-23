@@ -6,7 +6,7 @@ import collectionItemService, { ItemApiSearchFields } from '@services/collection
 import funkoService from '@services/funkoService/funkoService';
 import { ENTRY_ITEMS_PAGE_SIZE } from '@utils/entryMembershipUtils';
 
-// The funko with its photos, the form's options (categories, collections, tags) and the collections it is in now.
+// The funko with its images, the form's options (categories, collections, tags) and the collections it is in now.
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
   const funkoId = Number(params.entryId);

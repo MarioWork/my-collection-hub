@@ -7,7 +7,7 @@ type Props = {
   icon: LucideIcon;
   isDisabled: boolean;
   disabledReason: string | undefined;
-  // The id of a message about the missing photo, linked to this button.
+  // The id of a message about the missing image, linked to this button.
   errorId?: string;
   className?: string;
   onClick: () => void;

@@ -6,7 +6,7 @@ import type { NamedApiModel } from './namedApiModel.type';
 export interface CollectionItemApiModel {
   id: number;
   collection: NamedApiModel;
-  // What every section's entry has: name, category, photo.
+  // What every section's entry has: name, category, image.
   entry: EntrySummaryApiModel;
   // The funko's own facts, for an item of the Funko section; null for any other section's item.
   funko: FunkoSummaryApiModel | null;

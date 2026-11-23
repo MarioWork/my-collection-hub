@@ -16,7 +16,7 @@ it('adds a book with its author, series, volume, format and ISBN, files it in Ow
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Author' }), 'Terry Pratchett');
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Series' }), 'Discworld');
   await userEvent.type(screen.getByRole('textbox', { name: 'Volume' }), '2');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Format' }), 'Paperback');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Book format' }), 'Paperback');
   await userEvent.type(screen.getByRole('textbox', { name: 'ISBN' }), '978-0-552-12848-3');
 
   expect(screen.getByRole('checkbox', { name: 'Owned' })).toBeChecked();

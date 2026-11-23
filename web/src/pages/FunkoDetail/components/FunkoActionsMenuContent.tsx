@@ -56,7 +56,7 @@ function ListsSubmenu({ funko, collections, items }: ListsSubmenuProps) {
 
 type ExportSubmenuProps = Pick<Props, 'funko'>;
 
-// Export → this funko as a spreadsheet (its photos embedded), CSV or JSON (links to its photos).
+// Export → this funko as a spreadsheet (its images embedded), CSV or JSON (links to its images).
 function ExportSubmenu({ funko }: ExportSubmenuProps) {
   return (
     <DropdownMenuSub>

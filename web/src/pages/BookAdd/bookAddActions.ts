@@ -11,7 +11,7 @@ type AddBookFormData = { book: CreateBook; collectionIds: number[] };
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 
-// Creates the book, files it in the ticked collections, then opens its page (where photos are added).
+// Creates the book, files it in the ticked collections, then opens its page (where images are added).
 export const createBookAction = async ({ request }: ActionFunctionArgs): Promise<JSONResponseUtil | Response> => {
   const { book, collectionIds } = parseFormData<AddBookFormData>(await request.formData());
 

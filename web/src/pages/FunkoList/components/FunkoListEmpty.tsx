@@ -12,7 +12,7 @@ type Props = {
 const EMPTY_TITLE = 'No funkos yet';
 const EMPTY_DESCRIPTION = 'Type the first one in.';
 
-// Two empty states that must not look alike: a fresh catalog, and a search that found nothing.
+// Two empty states that must not look alike: a fresh catalogue, and a search that found nothing.
 function FunkoListEmpty({ isFiltered, onClearFilters }: Props) {
   if (isFiltered) {
     return (

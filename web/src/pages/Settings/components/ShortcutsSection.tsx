@@ -15,8 +15,8 @@ type ShortcutRowProps = {
 const SHORTCUTS: Shortcut[] = [
   { keys: [MODIFIER_KEY_LABEL, SEARCH_SHORTCUT_KEY.toUpperCase()], action: 'Search everything, from any page' },
   { keys: [MODIFIER_KEY_LABEL, SIDEBAR_SHORTCUT_KEY.toUpperCase()], action: 'Collapse or expand the sidebar' },
-  { keys: ['←', '→'], action: 'Previous or next photo, in the photo viewer' },
-  { keys: ['Esc'], action: 'Close a dialog, a menu or the photo viewer' },
+  { keys: ['←', '→'], action: 'Previous or next image, in the image viewer' },
+  { keys: ['Esc'], action: 'Close a dialog, a menu or the image viewer' },
   { keys: ['Enter'], action: 'Create, in the new category or series box' },
 ];
 

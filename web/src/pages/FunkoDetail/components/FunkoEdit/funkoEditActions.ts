@@ -35,7 +35,7 @@ async function syncCollections(funkoId: number, collectionIds: number[]): Promis
   return results.every((result) => result.success);
 }
 
-// PATCH /funkos/:funkoId, then the collection changes. Photos are not part of it: they change right away in the form.
+// PATCH /funkos/:funkoId, then the collection changes. Images are not part of it: they change right away in the form.
 export const editFunkoAction = async ({
   request,
   params,

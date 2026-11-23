@@ -12,7 +12,7 @@ type Props = {
 
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
-// Edit (its fields and photos, over this page) and Delete (a confirm dialog).
+// Edit (its fields and images, over this page) and Delete (a confirm dialog).
 function LegoSetActions({ legoSetId, legoSetName, onDelete }: Props) {
   return (
     <>

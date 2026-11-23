@@ -48,7 +48,7 @@ async function findCard(name: string) {
   return card;
 }
 
-it('shows an item card with its collection, copies and menu on the photo, and number, name, series, chase and exclusive under it', async () => {
+it('shows an item card with its collection, copies and menu on the image, and number, name, series, chase and exclusive under it', async () => {
   const { funko, item } = onlyPikachuItem();
   const series = rowById(mockStore.series, mockStore.series[0]?.id);
   Object.assign(funko, { isChase: true, exclusive: EXCLUSIVE, seriesId: series.id });

@@ -11,7 +11,7 @@ type AddStatueFormData = { statue: CreateStatue; collectionIds: number[] };
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
-// Creates the statue, files it in the ticked collections, then opens its page (where photos are added).
+// Creates the statue, files it in the ticked collections, then opens its page (where images are added).
 export const createStatueAction = async ({ request }: ActionFunctionArgs): Promise<JSONResponseUtil | Response> => {
   const { statue, collectionIds } = parseFormData<AddStatueFormData>(await request.formData());
 

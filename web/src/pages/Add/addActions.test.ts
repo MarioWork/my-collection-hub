@@ -6,7 +6,7 @@ import { server, TEST_BASE_API_URL } from '@mocks/server';
 import { createFormData } from '@utils/formDataUtils';
 import { SERVER_ERROR_STATUS } from '@utils/httpStatusUtils';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
-import { PHOTO_FIELD } from '@utils/pendingPhotoUtils';
+import { IMAGE_FIELD } from '@utils/pendingImageUtils';
 import { addFunkoAction } from './addActions';
 import type { AddItem } from './addUtils';
 
@@ -37,7 +37,7 @@ function newItem(collectionId: number, details: Partial<AddItem> = {}): AddItem 
   };
 }
 
-// The Add form's create submission: one new funko, one photo, filed in Owned unless other items are given.
+// The Add form's create submission: one new funko, one image, filed in Owned unless other items are given.
 async function submitNewFunko(
   items: AddItem[] = [newItem(OWNED_ID)],
   seriesId: number | null | undefined = mockStore.series[0]?.id,
@@ -54,7 +54,7 @@ async function submitNewFunko(
     },
     items,
   });
-  formData.append(PHOTO_FIELD, new File([new Uint8Array([1, 2, 3])], 'front.png', { type: 'image/png' }));
+  formData.append(IMAGE_FIELD, new File([new Uint8Array([1, 2, 3])], 'front.png', { type: 'image/png' }));
   const request = new Request('http://localhost/add', { method: 'POST', body: formData });
 
   return addFunkoAction({ request, params: {} } as ActionFunctionArgs);
@@ -64,7 +64,7 @@ function isNewFunkoStored() {
   return mockStore.funkos.some((funko) => funko.name === NEW_FUNKO_NAME);
 }
 
-it('saves the funko, its photo and its list when every step goes through', async () => {
+it('saves the funko, its image and its list when every step goes through', async () => {
   const result = await submitNewFunko();
 
   expect(result.success).toBe(true);
@@ -97,7 +97,7 @@ it('saves nothing when a collection card carries a bad value', async () => {
   expect(isNewFunkoStored()).toBe(false);
 });
 
-it('deletes the new funko again and says why when the photo upload fails', async () => {
+it('deletes the new funko again and says why when the image upload fails', async () => {
   server.use(http.post(`${TEST_BASE_API_URL}/entries/:entryId/images`, failWith500));
 
   const result = await submitNewFunko();

@@ -18,7 +18,7 @@ type CollectionTagProps = {
   name: string;
 };
 
-// The item's collection in the photo's top-left corner: a solid pill with a hairline edge, readable on any photo.
+// The item's collection in the image's top-left corner: a solid pill with a hairline edge, readable on any image.
 // The right padding keeps a long name clear of the ⋯ menu beside it.
 function CollectionTag({ name }: CollectionTagProps) {
   return (
@@ -30,7 +30,7 @@ function CollectionTag({ name }: CollectionTagProps) {
   );
 }
 
-// An item on the All items page, where items from every collection sit side by side: on the photo its collection,
+// An item on the All items page, where items from every collection sit side by side: on the image its collection,
 // the ⋯ menu and "×N" for more than one copy; under it, as plain lines, the funko's number and name, its series,
 // and "Chase" / "Exclusive: <name>" when it has them. Nothing about the copy itself (category, price, tags, notes):
 // those are in the list layout and the edit sheet. The whole card but the menu opens the funko.
@@ -46,7 +46,7 @@ function AllItemsGridCard({ item, density }: Props) {
         entry={item.entry}
         to={entryDetailPath(item.entry)}
         quantity={item.quantity}
-        photoCorner={<CollectionTag name={item.collection.name} />}
+        imageCorner={<CollectionTag name={item.collection.name} />}
       >
         <span className={cn('text-sm font-medium', isCompact ? 'truncate' : 'line-clamp-2')}>{title}</span>
         {details.map((detail) => (
@@ -56,7 +56,7 @@ function AllItemsGridCard({ item, density }: Props) {
         ))}
       </EntryCardFrame>
       <div className="absolute top-2 right-2">
-        <ItemRowMenu item={item} isOnPhoto />
+        <ItemRowMenu item={item} isOnImage />
       </div>
     </li>
   );

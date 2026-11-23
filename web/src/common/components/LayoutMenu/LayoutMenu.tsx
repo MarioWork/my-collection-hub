@@ -11,7 +11,7 @@ const LAYOUT_OPTIONS: ViewOption<EntryLayoutUtil>[] = [
   {
     value: EntryLayoutUtil.LARGE_GRID,
     label: 'Large grid',
-    description: 'Big photos, a few per row',
+    description: 'Big images, a few per row',
     icon: LayoutGrid,
   },
   { value: EntryLayoutUtil.SMALL_GRID, label: 'Small grid', description: 'More on screen at once', icon: Grid3x3 },

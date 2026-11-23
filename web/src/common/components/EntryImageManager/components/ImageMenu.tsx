@@ -21,8 +21,8 @@ type Props = {
 const MOVE_EARLIER: MoveDirection = -1;
 const MOVE_LATER: MoveDirection = 1;
 
-// The edit-only menu of one photo: main photo, order (buttons, never drag-only), rotate, delete.
-function PhotoMenu({ index, count, isPrimary, onMove, onMakePrimary, onRotate, onDelete }: Props) {
+// The edit-only menu of one image: main image, order (buttons, never drag-only), rotate, delete.
+function ImageMenu({ index, count, isPrimary, onMove, onMakePrimary, onRotate, onDelete }: Props) {
   const isFirst = index === 0;
   const isLast = index === count - 1;
 
@@ -66,4 +66,4 @@ function PhotoMenu({ index, count, isPrimary, onMove, onMakePrimary, onRotate, o
   );
 }
 
-export default PhotoMenu;
+export default ImageMenu;

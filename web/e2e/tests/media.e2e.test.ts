@@ -9,7 +9,7 @@ test('adds a game with its type, format, platform and year, then edits it', asyn
 
   await media.gotoAdd();
   await media.add('Astro Bot', {
-    picks: { Type: 'Game', Format: 'Game disc', Platform: 'PlayStation 5' },
+    picks: { 'Media type': 'Game', Format: 'Game disc', Platform: 'PlayStation 5' },
     year: '2024',
   });
 

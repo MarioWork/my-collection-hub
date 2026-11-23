@@ -6,7 +6,7 @@ import collectionItemService, { ItemApiSearchFields } from '@services/collection
 import { ENTRY_ITEMS_PAGE_SIZE } from '@utils/entryMembershipUtils';
 import statueService from '@services/statueService/statueService';
 
-// The statue with its photos, the section's collections (for the toggles) and its items (one per collection).
+// The statue with its images, the section's collections (for the toggles) and its items (one per collection).
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
   const statueId = Number(params.entryId);

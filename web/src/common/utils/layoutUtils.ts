@@ -16,10 +16,10 @@ export const FUNKO_LAYOUT_STORAGE_KEY = 'funkos.layout';
 export const COLLECTION_LAYOUT_STORAGE_KEY = 'collections.layout';
 
 export const IMAGE_VIEW_STORAGE_KEY = 'images.view';
-export const DEFAULT_IMAGE_VIEW = ImageViewUtil.FUNKOS;
+export const DEFAULT_IMAGE_VIEW = ImageViewUtil.ENTRIES;
 
 function isImageView(value: string | null): value is ImageViewUtil {
-  return value === ImageViewUtil.IMAGES || value === ImageViewUtil.FUNKOS;
+  return value === ImageViewUtil.IMAGES || value === ImageViewUtil.ENTRIES;
 }
 
 // The Images view saved on this device, for the loader (which runs outside React). Storage may be blocked.

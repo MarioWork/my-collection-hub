@@ -11,7 +11,7 @@ import { HAS_ENTRY_OPTIONS, IMAGE_SORT_FIELDS } from '../imageListUtils';
 
 const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
   {
-    value: ImageViewUtil.FUNKOS,
+    value: ImageViewUtil.ENTRIES,
     label: 'Group by entry',
     description: 'A row per entry, with its totals',
     icon: ListTree,
@@ -42,7 +42,7 @@ function ImageListToolbar() {
         />
         <FilterPanel activeCount={chips.length} resultCount={data.total}>
           <SelectFilter
-            id="filter-has-funko"
+            id="filter-has-entry"
             label="Entry"
             anyLabel="Any"
             value={hasEntry}

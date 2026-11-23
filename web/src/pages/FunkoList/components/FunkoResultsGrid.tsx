@@ -17,7 +17,7 @@ function LoadingCards() {
   return Array.from({ length: LOADING_CARD_COUNT }, (_, index) => <FunkoCardSkeleton key={index} />);
 }
 
-// The funkos as photo cards, with placeholders at the end while more load.
+// The funkos as image cards, with placeholders at the end while more load.
 function FunkoResultsGrid({ funkos, density, isLoadingMore }: Props) {
   return (
     <EntryGrid label="Funkos" density={density}>

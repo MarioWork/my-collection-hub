@@ -1,6 +1,6 @@
 import { cn } from '@utils/classNameUtils';
 
-// "waiting": no photo yet, nothing here yet. "searching": holds a magnifying glass, as the logo's figure does.
+// "waiting": no image yet, nothing here yet. "searching": holds a magnifying glass, as the logo's figure does.
 // "notFound": the glass, a frown and a question mark — a search that came back empty.
 export type FunkoFigurePose = 'waiting' | 'searching' | 'notFound';
 

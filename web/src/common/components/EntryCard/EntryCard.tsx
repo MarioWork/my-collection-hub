@@ -16,7 +16,7 @@ type Props = {
   density?: EntryGridDensityUtil;
 };
 
-// Any section's entry as a grid card: photo, name, then one line of facts. A funko has its own card (FunkoCard) for
+// Any section's entry as a grid card: image, name, then one line of facts. A funko has its own card (FunkoCard) for
 // its number, chase and exclusive.
 function EntryCard({ entry, to, details, quantity, density = EntryGridDensityUtil.COMFORTABLE }: Props) {
   const isCompact = density === EntryGridDensityUtil.COMPACT;

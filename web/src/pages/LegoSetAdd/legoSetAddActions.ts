@@ -11,7 +11,7 @@ type AddLegoSetFormData = { legoSet: CreateLegoSet; collectionIds: number[] };
 
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
-// Creates the set, files it in the ticked collections, then opens its page (where photos are added). A set number
+// Creates the set, files it in the ticked collections, then opens its page (where images are added). A set number
 // another set has comes back as the API's 409, naming it.
 export const createLegoSetAction = async ({ request }: ActionFunctionArgs): Promise<JSONResponseUtil | Response> => {
   const { legoSet, collectionIds } = parseFormData<AddLegoSetFormData>(await request.formData());

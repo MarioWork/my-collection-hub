@@ -17,7 +17,7 @@ const FILTER_COPY: Record<MediaFilterField, FilterCopy> = {
   [MediaApiSearchFields.CATEGORY_ID]: { label: 'Category', anyLabel: 'Any category' },
   [MediaApiSearchFields.COLLECTION_ID]: { label: 'Collection', anyLabel: 'Any collection' },
   [MediaApiSearchFields.TAG_ID]: { label: 'Tag', anyLabel: 'Any tag' },
-  [MediaApiSearchFields.TYPE]: { label: 'Type', anyLabel: 'Any type' },
+  [MediaApiSearchFields.TYPE]: { label: 'Media type', anyLabel: 'Any media type' },
   [MediaApiSearchFields.FORMAT]: { label: 'Format', anyLabel: 'Any format' },
   [MediaApiSearchFields.PLATFORM_ID]: { label: 'Platform', anyLabel: 'Any platform' },
 };

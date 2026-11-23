@@ -6,7 +6,7 @@ import collectionItemService, { ItemApiSearchFields } from '@services/collection
 import { ENTRY_ITEMS_PAGE_SIZE } from '@utils/entryMembershipUtils';
 import legoSetService from '@services/legoSetService/legoSetService';
 
-// The set with its photos, the section's collections (for the toggles) and its items (one per collection).
+// The set with its images, the section's collections (for the toggles) and its items (one per collection).
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
   const legoSetId = Number(params.entryId);

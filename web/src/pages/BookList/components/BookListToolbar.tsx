@@ -19,7 +19,7 @@ const FILTER_COPY: Record<BookFilterField, FilterCopy> = {
   [BookApiSearchFields.TAG_ID]: { label: 'Tag', anyLabel: 'Any tag' },
   [BookApiSearchFields.AUTHOR_ID]: { label: 'Author', anyLabel: 'Any author' },
   [BookApiSearchFields.SERIES_ID]: { label: 'Series', anyLabel: 'Any series' },
-  [BookApiSearchFields.FORMAT]: { label: 'Format', anyLabel: 'Any format' },
+  [BookApiSearchFields.FORMAT]: { label: 'Book format', anyLabel: 'Any book format' },
 };
 
 // The search box, the sort, and the filters drawer with a dropdown per filter (category, collection, tag, author,

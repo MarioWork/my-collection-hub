@@ -30,7 +30,7 @@ function knownCollectionIds(storedCollections: string, collections: CollectionAp
   return fallback === undefined ? [] : [fallback];
 }
 
-// The destination chosen once and kept: collections (none = just the catalog), tags, and the last category used.
+// The destination chosen once and kept: collections (none = just the catalogue), tags, and the last category used.
 // Shared by Add and Settings.
 export function useAddDestination({ collections, tags }: Options) {
   const [storedCollections, setStoredCollections] = useLocalStorage<string>(ADD_COLLECTION_STORAGE_KEY, '');
@@ -39,7 +39,7 @@ export function useAddDestination({ collections, tags }: Options) {
 
   const collectionIds = knownCollectionIds(storedCollections, collections);
   const isCatalogOnly = collectionIds.length === 0;
-  // Tags belong to items, so "just the catalog" carries none.
+  // Tags belong to items, so "just the catalogue" carries none.
   const tagIds = isCatalogOnly
     ? []
     : parseStoredIds(storedTags).filter((tagId) => tags.some((tag) => tag.id === tagId));

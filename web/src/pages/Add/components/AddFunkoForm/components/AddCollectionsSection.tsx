@@ -21,7 +21,7 @@ type Props = {
 };
 
 const SECTION_ID = 'add-collections';
-const CATALOG_ONLY_MESSAGE = 'In no collection: it is saved to the catalog only.';
+const CATALOGUE_ONLY_MESSAGE = 'In no collection: it is saved to the catalogue only.';
 
 // Where the funko goes, and for each collection the details of that copy. One card per collection, stacked, in the
 // collections' own order; removing a card is the same as unpicking the collection.
@@ -56,7 +56,7 @@ function AddCollectionsSection({
         value={collectionIds}
         onChange={onCollectionsChange}
       />
-      {chosen.length === 0 ? <p className="text-sm text-muted-foreground">{CATALOG_ONLY_MESSAGE}</p> : null}
+      {chosen.length === 0 ? <p className="text-sm text-muted-foreground">{CATALOGUE_ONLY_MESSAGE}</p> : null}
       <div className="flex flex-col gap-3">
         {chosen.map((collection) => (
           <CollectionItemCard
