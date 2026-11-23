@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdParamSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
 import { ContainsQuerySchema } from '../../../lib/queryParams.ts';
+import { SectionSchema, SectionWithDefaultSchema } from '../../../lib/sections.ts';
 
 export const COLLECTION_NAME_MAX_LENGTH = 100;
 export const COLLECTION_NOTES_MAX_LENGTH = 2000;
@@ -14,14 +15,17 @@ export const CollectionParamsSchema = z.object({
 });
 
 export const CreateCollectionSchema = z.strictObject({
+  section: SectionWithDefaultSchema,
   name: z.string().trim().min(1).max(COLLECTION_NAME_MAX_LENGTH),
   notes: z.string().trim().max(COLLECTION_NOTES_MAX_LENGTH).nullable().optional(),
   isDefault: z.boolean().optional(),
 });
 
-export const UpdateCollectionSchema = CreateCollectionSchema.partial();
+// The section is fixed at creation: its items are entries of that section.
+export const UpdateCollectionSchema = CreateCollectionSchema.omit({ section: true }).partial();
 
 export const ListCollectionsQuerySchema = PaginationQuerySchema.extend({
+  section: SectionWithDefaultSchema,
   sorting_fields: z.enum(COLLECTION_SORT_FIELDS).default('NAME'),
   name: ContainsQuerySchema,
 });
@@ -29,6 +33,7 @@ export const ListCollectionsQuerySchema = PaginationQuerySchema.extend({
 export const CollectionResponseSchema = z
   .object({
     id: z.number().int(),
+    section: SectionSchema,
     name: z.string(),
     notes: z.string().nullable(),
     isDefault: z.boolean(),

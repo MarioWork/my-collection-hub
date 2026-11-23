@@ -1,0 +1,14 @@
+import { z } from 'zod';
+
+// The app's five fixed sections (docs/adr/0004-fixed-sections.md). Matches the `Section` enum in
+// prisma/schema.prisma; the repositories fail to compile if the two drift apart.
+export const SECTIONS = ['FUNKO', 'STATUES', 'BOOKS', 'MEDIA', 'LEGO'] as const;
+export type Section = (typeof SECTIONS)[number];
+
+// What a list or create request means when it names no section: the web app still speaks only Funko.
+export const DEFAULT_SECTION: Section = 'FUNKO';
+
+export const SectionSchema = z.enum(SECTIONS);
+
+// `?section=` on a list, or `section` in a create body; absent means Funko.
+export const SectionWithDefaultSchema = SectionSchema.default(DEFAULT_SECTION);

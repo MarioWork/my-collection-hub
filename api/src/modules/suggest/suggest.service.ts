@@ -2,13 +2,20 @@
 import { DEFAULT_PAGE } from '../../lib/pagination.ts';
 import { getCategories } from '../categories/categories.service.ts';
 import { getCollections } from '../collections/basics/basics.service.ts';
-import type { FunkoResponse, FunkoSummary } from '../funkos/funkos.type.ts';
+import { FUNKO_SECTION, type FunkoResponse, type FunkoSummary } from '../funkos/funkos.type.ts';
 import { getFunkos } from '../funkos/basics/basics.service.ts';
 import { getSeriesList } from '../series/series.service.ts';
 import { getTags } from '../tags/tags.service.ts';
 import { SUGGEST_FUNKO_LIMIT, SUGGEST_OTHER_LIMIT, type SuggestQuery, type SuggestResponse } from './suggest.schema.ts';
 
-const NAME_SORT = { page: DEFAULT_PAGE, size: SUGGEST_OTHER_LIMIT, direction: 'ASC', sorting_fields: 'NAME' } as const;
+// The search bar still searches Funko only.
+const NAME_SORT = {
+  section: FUNKO_SECTION,
+  page: DEFAULT_PAGE,
+  size: SUGGEST_OTHER_LIMIT,
+  direction: 'ASC',
+  sorting_fields: 'NAME',
+} as const;
 
 function toSummary(funko: FunkoResponse): FunkoSummary {
   return {

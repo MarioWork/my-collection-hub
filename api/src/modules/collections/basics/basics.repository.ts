@@ -2,10 +2,12 @@ import { containsText } from '../../../lib/likePatterns.ts';
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { toOrderDirection, toSkipTake } from '../../../lib/pagination.ts';
 import { deletedIdOrUndefined, prisma, reloadIfUpdated, type DbExecutor } from '../../../lib/prisma.ts';
+import type { Section } from '../../../lib/sections.ts';
 import type { CollectionSortField, CreateCollection, ListCollectionsQuery, UpdateCollection } from './basics.schema.ts';
 
 const COLLECTION_SELECT = {
   id: true,
+  section: true,
   name: true,
   notes: true,
   isDefault: true,
@@ -69,12 +71,13 @@ async function findById(id: number, executor: DbExecutor = prisma): Promise<Coll
   return row;
 }
 
-function buildListFilter({ name }: ListCollectionsQuery): Prisma.CollectionWhereInput {
-  return name ? { name: containsText(name) } : {};
+function buildListFilter({ section, name }: ListCollectionsQuery): Prisma.CollectionWhereInput {
+  return name ? { section, name: containsText(name) } : { section };
 }
 
-async function clearDefault(executor: DbExecutor): Promise<void> {
-  await executor.collection.updateMany({ where: { isDefault: true }, data: { isDefault: false } });
+// Each section has its own default, so only that section's flag moves.
+async function clearDefault(section: Section, executor: DbExecutor): Promise<void> {
+  await executor.collection.updateMany({ where: { section, isDefault: true }, data: { isDefault: false } });
 }
 
 export const basicsRepository = {
@@ -98,20 +101,20 @@ export const basicsRepository = {
     return { data: await withStats(collections, prisma), totalResultNumber };
   },
 
-  // Becoming the default clears the flag on every other collection first, inside one transaction, so the partial
-  // unique index (one default at most) holds.
+  // Becoming the default clears the flag on every other collection of the section first, inside one transaction, so
+  // the partial unique index (one default per section at most) holds.
   create: (data: CreateCollection): Promise<CollectionRow | undefined> =>
     prisma.$transaction(async (tx) => {
-      if (data.isDefault) await clearDefault(tx);
+      if (data.isDefault) await clearDefault(data.section, tx);
 
       const created = await tx.collection.create({ data, select: COLLECTION_SELECT });
 
       return findById(created.id, tx);
     }),
 
-  update: (id: number, data: UpdateCollection): Promise<CollectionRow | undefined> =>
+  update: (id: number, section: Section, data: UpdateCollection): Promise<CollectionRow | undefined> =>
     prisma.$transaction(async (tx) => {
-      if (data.isDefault) await clearDefault(tx);
+      if (data.isDefault) await clearDefault(section, tx);
 
       const write = await tx.collection.updateMany({ where: { id }, data });
 

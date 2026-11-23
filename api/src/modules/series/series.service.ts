@@ -1,5 +1,6 @@
 import { isRestrictViolation } from '../../lib/databaseErrors.ts';
 import { ConflictError, NotFoundError } from '../../lib/httpErrors.ts';
+import type { Section } from '../../lib/sections.ts';
 import { seriesRepository, type SeriesRow } from './series.repository.ts';
 import type {
   CreateSeries,
@@ -15,6 +16,7 @@ const IN_USE_MESSAGE = 'Funkos still use this series. Move them to another serie
 function toResponse(row: SeriesRow): SeriesResponse {
   return {
     id: row.id,
+    section: row.section,
     name: row.name,
     funkoCount: row.funkoCount,
     createdAt: row.createdAt.toISOString(),
@@ -36,7 +38,7 @@ export async function getSeries(id: number): Promise<SeriesResponse> {
   return toResponse(row);
 }
 
-// A name already taken fails the unique index, which the error handler answers as a 409.
+// A name already taken in that section fails the unique index, which the error handler answers as a 409.
 export async function addSeries(data: CreateSeries): Promise<SeriesResponse> {
   const row = await seriesRepository.create(data);
 
@@ -69,7 +71,7 @@ async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> 
   }
 }
 
-// For funkos: whether a funko may point at this series.
-export async function seriesExists(id: number): Promise<boolean> {
-  return seriesRepository.exists(id);
+// For funkos: whether an entry of that section may point at this series (it exists and is in that section).
+export async function seriesExists(id: number, section: Section): Promise<boolean> {
+  return seriesRepository.existsInSection(id, section);
 }

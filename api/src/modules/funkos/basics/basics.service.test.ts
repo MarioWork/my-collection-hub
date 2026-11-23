@@ -52,7 +52,7 @@ describe('addFunko', () => {
     expect(basicsRepository.create).not.toHaveBeenCalled();
   });
 
-  it('throws a VALIDATION_ERROR when the category does not exist', async () => {
+  it('throws a VALIDATION_ERROR when the category does not exist in the Funko section', async () => {
     vi.mocked(categoryExists).mockResolvedValue(false);
 
     const attempt = addFunko(INPUT);
@@ -60,9 +60,9 @@ describe('addFunko', () => {
     await expect(attempt).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
       statusCode: 400,
-      message: `Category ${CATEGORY_ID} does not exist`,
+      message: `Category ${CATEGORY_ID} does not exist in the Funko section`,
     });
-    expect(categoryExists).toHaveBeenCalledWith(CATEGORY_ID);
+    expect(categoryExists).toHaveBeenCalledWith(CATEGORY_ID, 'FUNKO');
     expect(basicsRepository.findIdByIdentity).not.toHaveBeenCalled();
   });
 });

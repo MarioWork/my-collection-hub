@@ -59,6 +59,8 @@ const SERIES_NAMES = [
 ];
 // "Owned" (the default) and "Wishlist" come from the init migration: the seed keeps them.
 const REFERENCE_COLLECTION_NAMES = ['Owned', 'Wishlist'];
+// The example data is all Funko; the other sections start with only their own Owned and Wishlist.
+const SEED_SECTION = 'FUNKO';
 const WEBAUTHN_USER_ID_BYTES = 32;
 const TAG_NAMES = ['Box 1', 'Box 2', 'Display shelf'];
 // The one seeded user signs in with this password until they add a passkey. 22 characters and not on the common list.
@@ -281,13 +283,13 @@ function idFor(ids: Map<string, number>, kind: string, name: string): number {
 }
 
 const categoryRows = await prisma.category.createManyAndReturn({
-  data: CATEGORY_NAMES.map((name) => ({ name })),
+  data: CATEGORY_NAMES.map((name) => ({ section: SEED_SECTION, name })),
   select: NAME_SELECT,
 });
 const categoryIds = new Map(categoryRows.map((row) => [row.name, row.id]));
 
 const seriesRows = await prisma.series.createManyAndReturn({
-  data: SERIES_NAMES.map((name) => ({ name })),
+  data: SERIES_NAMES.map((name) => ({ section: SEED_SECTION, name })),
   select: NAME_SELECT,
 });
 const seriesIds = new Map(seriesRows.map((row) => [row.name, row.id]));
@@ -340,7 +342,7 @@ if (existingUser === null) {
   await prisma.user.update({ where: { id: existingUser.id }, data: devSignIn, select: { id: true } });
 }
 
-const collectionRows = await prisma.collection.findMany({ select: NAME_SELECT });
+const collectionRows = await prisma.collection.findMany({ where: { section: SEED_SECTION }, select: NAME_SELECT });
 const collectionIds = new Map(collectionRows.map((row) => [row.name, row.id]));
 
 for (const name of REFERENCE_COLLECTION_NAMES) {
@@ -348,7 +350,7 @@ for (const name of REFERENCE_COLLECTION_NAMES) {
 }
 
 const tagRows = await prisma.tag.createManyAndReturn({
-  data: TAG_NAMES.map((name) => ({ name })),
+  data: TAG_NAMES.map((name) => ({ section: SEED_SECTION, name })),
   select: NAME_SELECT,
 });
 const tagIds = new Map(tagRows.map((row) => [row.name, row.id]));

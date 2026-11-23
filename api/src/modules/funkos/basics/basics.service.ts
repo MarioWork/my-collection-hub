@@ -1,10 +1,17 @@
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { sizeUrl } from '../../../lib/imageStorage.ts';
 import { logger } from '../../../lib/logger.ts';
+import type { Section } from '../../../lib/sections.ts';
 import { categoryExists } from '../../categories/categories.service.ts';
 import { seriesExists } from '../../series/series.service.ts';
 import { funkosRepository, type CollectionSummaryRow } from '../funkos.repository.ts';
-import type { FunkoIdentity, FunkoRow, FunkoSummary, PrimaryImageSummary } from '../funkos.type.ts';
+import {
+  FUNKO_SECTION,
+  type FunkoIdentity,
+  type FunkoRow,
+  type FunkoSummary,
+  type PrimaryImageSummary,
+} from '../funkos.type.ts';
 import { getImages } from '../images/images.service.ts';
 import { basicsRepository, type ListedFunkoRow, type PrimaryImageRow } from './basics.repository.ts';
 import type {
@@ -27,8 +34,9 @@ type FunkoExtras = {
 
 const EMPTY_EXTRAS: FunkoExtras = { primaryImage: undefined, collections: [] };
 
-// A category or series a body points at that does not exist is the caller's input error: 400.
-type ReferenceCheck = { label: string; exists: (id: number) => Promise<boolean> };
+// A category or series a body points at that does not exist, or is in another section than Funko, is the caller's
+// input error: 400.
+type ReferenceCheck = { label: string; exists: (id: number, section: Section) => Promise<boolean> };
 
 const CATEGORY_CHECK: ReferenceCheck = { label: 'Category', exists: categoryExists };
 const SERIES_CHECK: ReferenceCheck = { label: 'Series', exists: seriesExists };
@@ -46,9 +54,9 @@ function toPrimaryImage(row: PrimaryImageRow | undefined): PrimaryImageSummary |
 }
 
 async function assertExists(check: ReferenceCheck, id: number): Promise<void> {
-  const exists = await check.exists(id);
+  const exists = await check.exists(id, FUNKO_SECTION);
 
-  if (!exists) throw new BadRequestError(`${check.label} ${id} does not exist`);
+  if (!exists) throw new BadRequestError(`${check.label} ${id} does not exist in the Funko section`);
 }
 
 function toSummary(row: FunkoRow, primaryImage: PrimaryImageRow | undefined): FunkoSummary {

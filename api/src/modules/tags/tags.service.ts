@@ -1,4 +1,5 @@
-import { NotFoundError } from '../../lib/httpErrors.ts';
+import { BadRequestError, NotFoundError } from '../../lib/httpErrors.ts';
+import type { Section } from '../../lib/sections.ts';
 import { tagsRepository, type TagRow } from './tags.repository.ts';
 import type { CreateTag, ListTagsQuery, TagListResponse, TagResponse, UpdateTag } from './tags.schema.ts';
 
@@ -7,6 +8,7 @@ const ENTITY = 'Tag';
 function toResponse(row: TagRow): TagResponse {
   return {
     id: row.id,
+    section: row.section,
     name: row.name,
     notes: row.notes,
     itemCount: row.itemCount,
@@ -50,12 +52,20 @@ export async function deleteTag(id: number): Promise<void> {
   if (!deleted) throw new NotFoundError(ENTITY, id);
 }
 
-// For another module about to put tags on an item: NotFoundError (404) unless every id is a tag.
-export async function assertTagsExist(ids: number[]): Promise<void> {
+// For another module about to put tags on an item of that section: NotFoundError (404) unless every id is a tag,
+// BadRequestError (400) when one of them belongs to another section.
+export async function assertTagsInSection(ids: number[], section: Section): Promise<void> {
   if (ids.length === 0) return;
 
-  const existingIds = await tagsRepository.existingIds(ids);
-  const missingIds = [...new Set(ids)].filter((id) => !existingIds.has(id));
+  const sectionsById = await tagsRepository.sectionsByIds(ids);
+  const uniqueIds = [...new Set(ids)];
+  const missingIds = uniqueIds.filter((id) => !sectionsById.has(id));
 
   if (missingIds.length > 0) throw new NotFoundError(ENTITY, missingIds.join(', '));
+
+  const otherSectionIds = uniqueIds.filter((id) => sectionsById.get(id) !== section);
+
+  if (otherSectionIds.length > 0) {
+    throw new BadRequestError(`Tag ${otherSectionIds.join(', ')} belongs to another section than the item`);
+  }
 }
