@@ -1,8 +1,9 @@
 // Small helpers every mock handler shares: the env, ids and a clock.
 import { SectionUtil } from '@app-types/utility';
-import type { MockRowWithId, MockSectionRow } from './mockStore.type';
+import type { MockNamedRow, MockRowWithId, MockSectionRow } from './mockStore.type';
 
-const SECTION_QUERY_PARAM = 'section';
+// The query param a list request names its section with.
+export const SECTION_QUERY_PARAM = 'section';
 const SECTIONS: readonly string[] = Object.values(SectionUtil);
 
 // Vite's env in the browser and in Vitest. Playwright loads this file in plain Node, where import.meta.env does
@@ -24,6 +25,11 @@ export function mockDate(index: number): string {
   return new Date(FIRST_DATE + index * DAY_MS).toISOString();
 }
 
+// The seeds' lookup of a row they made by its name (a category, maker, author...); null when it names none.
+export function idOfName(rows: MockNamedRow[], name: string | null | undefined): number | null {
+  return rows.find((row) => row.name === name)?.id ?? null;
+}
+
 export function nextId(rows: MockRowWithId[]): number {
   return rows.reduce((highest, row) => Math.max(highest, row.id), 0) + 1;
 }
@@ -39,8 +45,15 @@ export function resetMockClock(): void {
   clock = CLOCK_START;
 }
 
-function isSection(value: unknown): value is SectionUtil {
+export function isSection(value: unknown): value is SectionUtil {
   return typeof value === 'string' && SECTIONS.includes(value);
+}
+
+// The section a list request names with `?section=`, or undefined when it names none or one the API does not know.
+export function namedSection(request: Request): SectionUtil | undefined {
+  const section = new URL(request.url).searchParams.get(SECTION_QUERY_PARAM);
+
+  return isSection(section) ? section : undefined;
 }
 
 // The section a create body names, or Funko when it names none, as the API answers.

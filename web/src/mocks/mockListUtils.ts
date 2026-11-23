@@ -77,13 +77,12 @@ export function paginateMockList<T>(
     .split(',')
     .flatMap((field) => (sorts[field] ? [sorts[field]] : []));
 
+  // The direction turns the fields' order only: rows that tie keep the order they came in (the store's, by id), as
+  // the API breaks every tie by id ascending in both directions.
+  const sign = params.get(ApiUrlParamsUtil.sortingDirection) === SortingDirectionUtil.DESC ? -1 : 1;
   const ordered = [...narrowed].sort((row, other) =>
-    sortReaders.reduce((result, read) => (result === 0 ? compare(read(row), read(other)) : result), 0),
+    sortReaders.reduce((result, read) => (result === 0 ? sign * compare(read(row), read(other)) : result), 0),
   );
-
-  if (params.get(ApiUrlParamsUtil.sortingDirection) === SortingDirectionUtil.DESC) {
-    ordered.reverse();
-  }
 
   return pageMockList(params, ordered);
 }

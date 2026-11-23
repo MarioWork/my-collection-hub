@@ -2,15 +2,16 @@ import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { paginateMockList } from '@mocks/mockListUtils';
-import { toManagedListValueModel } from '@mocks/mockResponses';
-import { inSection, requestedSection } from '@mocks/mockStoreUtils';
+import { badRequest, toManagedListValueModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
+import { inSection, namedSection } from '@mocks/mockStoreUtils';
 import {
   ManagedValueApiSearchFields,
   ManagedValueApiSortingFields,
 } from '@services/managedValueService/managedValueService';
 import { MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS } from './managedValueMockUtils';
 
-// GET /makers (and /scales, /platforms): one section's values with how many entries use each.
+// GET /makers (and /scales, /platforms, /authors): one section's values with how many entries use each. The section
+// is required, as the API's query schema has it.
 export default (baseUrl: string) =>
   MANAGED_LIST_KEYS.map((key) => {
     const list = MOCK_MANAGED_LISTS[key];
@@ -18,9 +19,11 @@ export default (baseUrl: string) =>
     return http.get(`${baseUrl}/${list.path}`, async ({ request }) => {
       await delay(MOCK_DELAY);
 
-      const values = inSection(list.rows(), requestedSection(request)).map((row) =>
-        toManagedListValueModel(row, list.usedIds()),
-      );
+      const section = namedSection(request);
+
+      if (!section) return badRequest(VALIDATION_MESSAGE);
+
+      const values = inSection(list.rows(), section).map((row) => toManagedListValueModel(row, list.usedIds()));
 
       return HttpResponse.json(
         paginateMockList(request, values, {

@@ -7,14 +7,14 @@ import { fixedSetOptions } from './fixedSetUtils';
 export const BOOK_PAGE_SIZE = '24';
 
 // Room for an ISBN-13 typed with hyphens and spaces (the API's cap).
-const ISBN_INPUT_MAX_LENGTH = 30;
+export const ISBN_INPUT_MAX_LENGTH = 30;
 
 // ISBNs are sent and compared without hyphens or spaces, with an ISBN-10's X in upper case. Keep in step with
 // api/src/modules/books/books.isbn.ts.
 const ISBN_SEPARATORS = /[\s-]/g;
 
 // Ten characters (nine digits and a digit or X) or thirteen digits.
-const ISBN_PATTERN = /^(\d{9}[\dX]|\d{13})$/;
+export const ISBN_PATTERN = /^(\d{9}[\dX]|\d{13})$/;
 
 export const ISBN_MESSAGE = 'An ISBN is 10 or 13 digits (an ISBN-10 may end in X)';
 

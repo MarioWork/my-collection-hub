@@ -1,31 +1,38 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
+import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { notFound, toLegoSetModel } from '@mocks/mockResponses';
+import { updatedEntryName } from '@mocks/mockEntryBodies';
+import { badRequest, entryNotFound, toLegoSetModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateLegoSet } from '@services/legoSetService/legoSetService.type';
-import { findLegoSet, LEGO_SET_ENTITY, legoSetRefusal, setNumberRefusal } from './legoSetMockUtils';
+import { findLegoSet, legoSetRefusal, setNumberRefusal, withTrimmedSetNumber } from './legoSetMockUtils';
 
-// A partial update; null clears an optional field. Another set's set number is a 409.
+// A partial update; null clears an optional field. A name sent is trimmed, and refused blank or too long. Another
+// set's set number is a 409.
 export default (baseUrl: string) => [
   http.patch(`${baseUrl}/lego/:setId`, async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
     const row = findLegoSet(params.setId);
 
-    if (!row) return notFound(LEGO_SET_ENTITY, String(params.setId));
+    if (!row) return entryNotFound(SectionUtil.LEGO, String(params.setId));
 
-    const body = (await request.json()) as UpdateLegoSet;
-    const changes = { ...body };
+    const sent = (await request.json()) as UpdateLegoSet;
+    const name = updatedEntryName(sent.name, row.name);
 
-    // Trimmed, and empty as null, like the API's schema.
-    if (typeof changes.setNumber === 'string') changes.setNumber = changes.setNumber.trim() || null;
+    if (name === undefined) return badRequest(VALIDATION_MESSAGE);
 
-    const refusal = legoSetRefusal(changes) ?? setNumberRefusal(changes.setNumber, row.id);
+    const invalid = legoSetRefusal(sent);
 
-    if (refusal) return refusal;
+    if (invalid) return invalid;
 
-    Object.assign(row, changes, { updatedAt: nowIso() });
+    const body = withTrimmedSetNumber(sent);
+    const taken = setNumberRefusal(body.setNumber, row.id);
+
+    if (taken) return taken;
+
+    Object.assign(row, body, { name, updatedAt: nowIso() });
 
     return HttpResponse.json(toLegoSetModel(row));
   }),

@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import type { BookApiModel } from '@app-types/models';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { filterEntries, nameOf, type MockEntryFilterFields } from '@mocks/mockEntryFilters';
+import { filterEntries, isOneOf, nameOf, type MockEntryFilterFields } from '@mocks/mockEntryFilters';
 import { idList, paginateMockList, valueList } from '@mocks/mockListUtils';
 import { toBookModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
@@ -16,10 +16,6 @@ const SHARED_FILTER_FIELDS: MockEntryFilterFields = {
   collectionId: BookApiSearchFields.COLLECTION_ID,
   tagId: BookApiSearchFields.TAG_ID,
 };
-
-function isOneOf(value: string | number | null, wanted: (string | number)[] | undefined): boolean {
-  return !wanted || (value !== null && wanted.includes(value));
-}
 
 // What a search word may hit in a book, besides the shared fields: its author and its series.
 function bookNames(book: MockBookRow): string[] {

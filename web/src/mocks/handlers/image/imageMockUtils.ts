@@ -31,7 +31,7 @@ function toListEntry(image: MockImageRow): ImageListEntryApiModel {
 
 export const imageDisplayName = (entry: ImageListEntryApiModel) => entry.entry?.name ?? entry.fileName;
 
-// What GET /images holds in mock mode: every mock funko image as a row, plus the one loose file.
+// What GET /images holds in mock mode: every mock entry's image as a row, plus the one loose file.
 export function allImageEntries(): ImageListEntryApiModel[] {
   return [...mockStore.images.map(toListEntry), looseImageMock];
 }

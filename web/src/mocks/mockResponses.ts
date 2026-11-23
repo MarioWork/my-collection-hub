@@ -30,6 +30,7 @@ import {
   NO_CONTENT_STATUS,
   NOT_FOUND_STATUS,
 } from '@utils/httpStatusUtils';
+import { SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 import { entryRows, findEntryRow } from './mockEntries';
 import { toPrimaryImage } from './mockImageUtils';
 import { mockStore } from './mockStore';
@@ -60,6 +61,9 @@ const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
 
 // What the API answers when a unique name is taken.
 export const DUPLICATE_CONFLICT_MESSAGE = 'A record with these values already exists';
+
+// What the API answers when its schema refuses a body or a query.
+export const VALIDATION_MESSAGE = 'Request validation failed';
 
 // The count is of entries of any section, like the API's.
 export function toCategoryModel(row: MockCategoryRow): CategoryApiModel {
@@ -117,7 +121,11 @@ function collectionsOf(entryId: number): NamedApiModel[] {
     mockStore.items.filter((item) => item.entryId === entryId).map((item) => item.collectionId),
   );
 
-  return mockStore.collections.filter((collection) => collectionIds.has(collection.id)).map(named);
+  // By name, as the API lists them.
+  return mockStore.collections
+    .filter((collection) => collectionIds.has(collection.id))
+    .sort((first, second) => first.name.localeCompare(second.name))
+    .map(named);
 }
 
 export function toEntrySummary(row: MockEntryRow): EntrySummaryApiModel {
@@ -289,6 +297,13 @@ export function noContent(): Response {
 
 export function notFound(entity: string, id: string | number): Response {
   return errorResponse(NOT_FOUND_STATUS, NOT_FOUND_ERROR_CODE, `${entity} ${id} not found`);
+}
+
+// The 404 for an entry, named the way the API names one of its section's ("Statue 9 not found", "Set 9 not found").
+export function entryNotFound(section: SectionUtil, id: string | number): Response {
+  const noun = SECTION_ENTRY_NOUNS[section];
+
+  return notFound(`${noun.charAt(0).toUpperCase()}${noun.slice(1)}`, id);
 }
 
 // What the API answers when an item write names tags it cannot carry: 404 for a tag that does not exist, 400 for one

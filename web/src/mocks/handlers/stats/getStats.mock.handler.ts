@@ -14,17 +14,17 @@ export default (baseUrl: string) => [
     await delay(MOCK_DELAY);
 
     const section = requestedSection(request);
-    const sectionFunkos = inSection(entryRows(), section);
-    const collectedFunkoIds = new Set(mockStore.items.map((item) => item.entryId));
-    const ownFunkos = sectionFunkos.filter((funko) => collectedFunkoIds.has(funko.id));
-    const ownFunkoIds = new Set(ownFunkos.map((funko) => funko.id));
-    const ownImages = mockStore.images.filter((image) => ownFunkoIds.has(image.entryId));
+    const sectionEntries = inSection(entryRows(), section);
+    const collectedEntryIds = new Set(mockStore.items.map((item) => item.entryId));
+    const ownEntries = sectionEntries.filter((entry) => collectedEntryIds.has(entry.id));
+    const ownEntryIds = new Set(ownEntries.map((entry) => entry.id));
+    const ownImages = mockStore.images.filter((image) => ownEntryIds.has(image.entryId));
     const ownCategories = inSection(mockStore.categories, section).filter((category) =>
-      ownFunkos.some((funko) => funko.categoryId === category.id),
+      ownEntries.some((entry) => entry.categoryId === category.id),
     );
 
     return HttpResponse.json({
-      entryCount: ownFunkos.length,
+      entryCount: ownEntries.length,
       categoryCount: ownCategories.length,
       tagCount: inSection(mockStore.tags, section).length,
       imageCount: ownImages.length,
@@ -41,7 +41,7 @@ export default (baseUrl: string) => [
         .map((category) => ({
           id: category.id,
           name: category.name,
-          entryCount: ownFunkos.filter((funko) => funko.categoryId === category.id).length,
+          entryCount: ownEntries.filter((entry) => entry.categoryId === category.id).length,
         })),
     });
   }),

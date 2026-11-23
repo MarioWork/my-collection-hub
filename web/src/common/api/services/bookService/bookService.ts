@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { axiosActions } from '@api/axiosActions';
+import { FORCE_PARAM, FORCE_VALUE } from '@api/forceDeleteParams';
 import type { BookApiModel, BookDetailApiModel, BookId } from '@app-types/models';
 import {
   ApiUrlParamsUtil,
@@ -12,8 +13,6 @@ import {
 import type { CreateBook, DeleteBookOptions, UpdateBook } from './bookService.type';
 
 const BASE_BOOKS_URL = '/books';
-const FORCE_PARAM = 'force';
-const FORCE_VALUE = 'true';
 
 export default {
   // `q` searches name, category, author, series, ISBN, collection and tag; the ids narrow one field each.

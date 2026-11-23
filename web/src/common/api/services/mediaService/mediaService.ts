@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { axiosActions } from '@api/axiosActions';
+import { FORCE_PARAM, FORCE_VALUE } from '@api/forceDeleteParams';
 import type { MediaTitleApiModel, MediaTitleDetailApiModel, MediaTitleId } from '@app-types/models';
 import {
   ApiUrlParamsUtil,
@@ -12,8 +13,6 @@ import {
 import type { CreateMediaTitle, DeleteMediaTitleOptions, UpdateMediaTitle } from './mediaService.type';
 
 const BASE_MEDIA_URL = '/media';
-const FORCE_PARAM = 'force';
-const FORCE_VALUE = 'true';
 
 export default {
   // `q` searches name, category, platform, collection and tag; the others narrow one field each (comma lists).

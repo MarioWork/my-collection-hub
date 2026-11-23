@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { ApiUrlParamsUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { filterEntries, nameOf, type MockEntryFilterFields } from '@mocks/mockEntryFilters';
+import { filterEntries, isOneOf, nameOf, type MockEntryFilterFields } from '@mocks/mockEntryFilters';
 import { idList, orderWithEmptyLast, pageMockList, paginateMockList, valueList } from '@mocks/mockListUtils';
 import { toMediaTitleModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
@@ -15,10 +15,6 @@ const SHARED_FILTER_FIELDS: MockEntryFilterFields = {
   collectionId: MediaApiSearchFields.COLLECTION_ID,
   tagId: MediaApiSearchFields.TAG_ID,
 };
-
-function isOneOf(value: string | number | null, wanted: (string | number)[] | undefined): boolean {
-  return !wanted || (value !== null && wanted.includes(value));
-}
 
 // What a search word may hit in a title, besides the shared fields: its platform.
 function titleNames(title: MockMediaTitleRow): string[] {

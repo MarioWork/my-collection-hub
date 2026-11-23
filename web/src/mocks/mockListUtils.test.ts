@@ -155,6 +155,21 @@ describe('paginateMockList', () => {
     expect(response.data.map((item) => item.name)).toEqual(['Beta', 'Alpha']);
   });
 
+  it('keeps tied rows in the order they came in when descending, as the API keeps them by id', () => {
+    const items = [row({ name: 'First', size: 1 }), row({ name: 'Second', size: 1 }), row({ name: 'Big', size: 2 })];
+
+    const response = paginateMockList(
+      requestWith({
+        [ApiUrlParamsUtil.sorting_fields]: 'size',
+        [ApiUrlParamsUtil.sortingDirection]: SortingDirectionUtil.DESC,
+      }),
+      items,
+      { sorts: { size: (item) => item.size } },
+    );
+
+    expect(response.data.map((item) => item.name)).toEqual(['Big', 'First', 'Second']);
+  });
+
   it('breaks a tie on the first field with the second one', () => {
     const items = [
       row({ country: 'PT', name: 'Beta' }),

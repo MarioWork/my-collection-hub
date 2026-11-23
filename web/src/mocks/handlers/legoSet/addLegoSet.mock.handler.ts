@@ -2,36 +2,41 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { validEntryName } from '@mocks/mockEntryBodies';
 import { nextEntryId } from '@mocks/mockEntries';
-import { badRequest, created, toLegoSetModel } from '@mocks/mockResponses';
+import { badRequest, created, toLegoSetModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockLegoSetRow } from '@mocks/mockStore.type';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { CreateLegoSet } from '@services/legoSetService/legoSetService.type';
-import { legoSetRefusal, setNumberRefusal, VALIDATION_MESSAGE } from './legoSetMockUtils';
+import { legoSetRefusal, setNumberRefusal, withTrimmedSetNumber } from './legoSetMockUtils';
 
-// Only the name is required; pieces and year in range and the theme a Lego category (400), the set number free
-// (409), like the API.
+// Only the name is required; the set number, pieces and year as the schema takes them and the theme a Lego category
+// (400), the set number free (409), like the API.
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/lego`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    const body = (await request.json()) as Partial<CreateLegoSet>;
-    const name = body.name?.trim() ?? '';
-    const setNumber = body.setNumber?.trim() || null;
+    const sent = (await request.json()) as Partial<CreateLegoSet>;
+    const name = validEntryName(sent.name);
 
-    if (name.length === 0) return badRequest(VALIDATION_MESSAGE);
+    if (name === undefined) return badRequest(VALIDATION_MESSAGE);
 
-    const refusal = legoSetRefusal(body) ?? setNumberRefusal(setNumber);
+    const invalid = legoSetRefusal(sent);
 
-    if (refusal) return refusal;
+    if (invalid) return invalid;
+
+    const body = withTrimmedSetNumber(sent);
+    const taken = setNumberRefusal(body.setNumber);
+
+    if (taken) return taken;
 
     const row: MockLegoSetRow = {
       id: nextEntryId(),
       section: SectionUtil.LEGO,
       name,
       categoryId: body.categoryId ?? null,
-      setNumber,
+      setNumber: body.setNumber ?? null,
       pieceCount: body.pieceCount ?? null,
       year: body.year ?? null,
       createdAt: nowIso(),

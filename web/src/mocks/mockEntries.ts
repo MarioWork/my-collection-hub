@@ -1,5 +1,10 @@
-// Entries of every section at once, as the API's `entries` table sees them: funkos and statues share one id space,
-// so a new entry of any section takes the next id after all of them. A new section adds its rows to entryRows().
+// Entries of every section at once, as the API's `entries` table sees them: every section shares one id space, so a
+// new entry of any section takes the next id after all of them. A new section adds its rows to entryRows().
+import { FORCE_PARAM } from '@api/forceDeleteParams';
+import type { SectionUtil } from '@app-types/utility';
+import { SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
+import { isTrueParam } from './mockListUtils';
+import { inCollections, noContent } from './mockResponses';
 import { mockStore } from './mockStore';
 import type { MockEntryRow } from './mockStore.type';
 
@@ -21,20 +26,37 @@ export function nextEntryId(): number {
   return entryRows().reduce((highest, entry) => Math.max(highest, entry.id), 0) + 1;
 }
 
-// Removes an entry's items and photos, as the API's delete does once the entry row goes.
-export function forgetEntryRows(entryId: number): void {
+// Removes an entry's items and images, as the API's delete does once the entry row goes.
+function forgetEntryRows(entryId: number): void {
   mockStore.items = mockStore.items.filter((item) => item.entryId !== entryId);
   mockStore.images = mockStore.images.filter((image) => image.entryId !== entryId);
 }
 
-// The API's 409 words for an entry still in collections: "The statue is in "Owned". Send force=true ..."
-export function inCollectionsMessage(entryId: number, noun: string): string {
+// The API's 409 words for an entry still in collections, the collections by name: "The statue is in "Owned",
+// "Wishlist". Send force=true ..."
+function inCollectionsMessage(entryId: number, section: SectionUtil): string {
   const collectionIds = new Set(
     mockStore.items.filter((item) => item.entryId === entryId).map((item) => item.collectionId),
   );
   const places = mockStore.collections
     .filter((collection) => collectionIds.has(collection.id))
-    .map((collection) => `"${collection.name}"`);
+    .map((collection) => collection.name)
+    .sort((first, second) => first.localeCompare(second))
+    .map((name) => `"${name}"`);
 
-  return `The ${noun} is in ${places.join(', ')}. Send force=true to remove it from them and delete it`;
+  return `The ${SECTION_ENTRY_NOUNS[section]} is in ${places.join(', ')}. Send force=true to remove it from them and delete it`;
+}
+
+// Every section's DELETE: an entry in a collection needs force=true, which removes it from them first; then its
+// items, images and row go. `removeRow` drops the row from its section's table.
+export function deleteEntry(request: Request, entry: MockEntryRow, removeRow: () => void): Response {
+  const isForced = isTrueParam(new URL(request.url).searchParams.get(FORCE_PARAM));
+  const isInCollections = mockStore.items.some((item) => item.entryId === entry.id);
+
+  if (isInCollections && !isForced) return inCollections(inCollectionsMessage(entry.id, entry.section));
+
+  forgetEntryRows(entry.id);
+  removeRow();
+
+  return noContent();
 }
