@@ -1,14 +1,27 @@
 # MyCollectionHub
 
-A tracker for one person's Funko Pops: what figures exist, which lists they are in, and where each one is stored.
+A tracker for one person's collections (MyCollectionHub), split into sections: Funko Pops first, then statues, books,
+media and Lego. What exists in each, which lists it is in, and where each copy is stored.
 
 ## Language
+
+### Sections
+
+**Section**:
+One kind of thing collected: Funko, Statues, Books, Media or Lego. There are exactly these five; the user cannot add,
+rename or remove one. Every entry, category, series, collection and tag belongs to exactly one section.
+_Avoid_: Category, type, area, hub
+
+**Entry**:
+One thing in a section's catalogue, the same for everyone who owns it: a funko, a statue, a book, a film or game, a
+Lego set. Every entry has a name; the rest of its facts depend on its section.
+_Avoid_: Product, record, catalog item, item
 
 ### The figure
 
 **Funko**:
-One figure as Funko made it, the same for everyone who owns it. Owning two of them is still one funko.
-_Avoid_: Pop, figure, product, catalog entry
+An entry of the Funko section: one figure as Funko made it. Owning two of them is still one funko.
+_Avoid_: Pop, figure, product
 
 **Number**:
 The number printed on the box, as text ("01", "1300", "SE"). It repeats across categories, so it does not name a funko on its own.
@@ -19,11 +32,12 @@ The kind of product: a regular Pop, a Deluxe, a Ride, a Soda, a Bitty Pop, and s
 _Avoid_: Format, style
 
 **Category**:
-Funko's own line printed on the box, such as "Pop! Marvel" or "Pop! Star Wars". Every funko has exactly one.
+A grouping of entries within one section; for funkos, Funko's own line printed on the box, such as "Pop! Marvel" or
+"Pop! Star Wars". Every funko has exactly one. Two sections can each have a category of the same name.
 _Avoid_: Line, franchise, collection
 
 **Series**:
-The show, film or game a funko comes from, such as "Spider-Man: No Way Home" (category "Pop! Marvel"). Every funko has exactly one, so a series funkos still use cannot be deleted.
+The show, film or game an entry comes from, such as "Spider-Man: No Way Home" (category "Pop! Marvel"). It belongs to one section. Every funko has exactly one, so a series funkos still use cannot be deleted.
 _Avoid_: Show, franchise, category
 
 **Variant**:
@@ -39,7 +53,7 @@ The store or event a funko was sold through only, such as "SDCC 2024" or "Hot To
 _Avoid_: Sticker, retailer
 
 **Catalogue**:
-Every funko in the app.
+Every entry of one section; "the catalogue" alone means the Funko one.
 _Avoid_: Database, library, collection
 
 **Image**:
@@ -49,16 +63,18 @@ _Avoid_: Photo, picture
 ### The lists
 
 **Collection**:
-A list, such as "Owned" or "Wishlist". A funko can be in many.
+A list within one section, such as "Owned" or "Wishlist". It holds only that section's entries; an entry can be in
+many.
 _Avoid_: List, shelf, category
 
 **Default collection**:
-The collection new funkos go into unless the user picks another. "Owned" from the start; there is always exactly one.
+The collection a section's new entries go into unless the user picks another. "Owned" from the start; every section
+has exactly one.
 _Avoid_: Main list, primary
 
 **Item**:
-One funko inside one collection, with its quantity, condition, price, date, notes and tags.
-_Avoid_: Entry, copy, ownership
+The user's copy of one entry inside one collection, with its quantity, condition, price, date, notes and tags.
+_Avoid_: Entry, ownership
 
 **Quantity**:
 How many of the same funko an item holds. Doubles raise the quantity; they never make a second item.
@@ -69,7 +85,7 @@ The state of what the user has: mint in box, box damaged, or out of box. Empty o
 _Avoid_: Grade, state
 
 **Tag**:
-A label on items, mainly the storage box ("Box 3"). An item can have many.
+A label on items of one section, mainly the storage box ("Box 3"). An item can have many.
 _Avoid_: Label, box, location
 
 ### People and sign-in
