@@ -182,10 +182,10 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   components use `useSignedInUser`. Never call `getStatus()` again.
 - One read calls a service outside a loader, on purpose (kept 2026-10-23): the type-ahead in
   `common/hookUtils/useSuggestions.ts` (an effect, debounced). Do not add another without asking.
+  Forms use `useFormCompat` (`'use no memo'`) with `<Field>` + `<Controller>` + `yupResolver`.
 - Redirect-only loaders (old addresses from before sections, and a section's index sending to its first page) live
   together in one redirects module under `src/application/routes/`, loaded through the route's `lazy`, instead of a
   `<Page>.route.ts` each (a deliberate exception to the routing skill: they have no page).
-  Forms use `useFormCompat` (`'use no memo'`) with `<Field>` + `<Controller>` + `yupResolver`.
 - List state (q, filters, sort, page) lives in the URL through `useListParams` / `useItemListParams`; the loader
   reads it and the mocks filter, sort and page the same way.
 - Things that come and go glide (View Transitions; `index.css` sets the timing, reduced motion turns them off):

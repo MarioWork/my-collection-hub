@@ -8,7 +8,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## Before you start
 
-- **Data.** Use a database with plenty in it: entries in every section (300+ funkos), several images each, and every
+- **Data.** Use a database with plenty in it: a few hundred entries across the sections, several images each, and every
   category, series, tag and managed list (makers, scales, platforms, authors) in use. Without a server, `yarn dev:big`
   in `web/` adds 300 sample funkos to the mock data in the browser.
 - **Fresh start.** Keep one empty database too, for the first-run and empty states.

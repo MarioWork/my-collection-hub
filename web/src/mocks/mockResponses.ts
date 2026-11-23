@@ -77,7 +77,7 @@ export function toManagedListValueModel(
 export function toSeriesModel(row: MockSeriesRow): SeriesApiModel {
   const entries = [...mockStore.funkos, ...mockStore.books];
 
-  // Funkos or books, like the API's count (the name predates sections).
+  // Funkos or books, like the API's count.
   return { ...row, entryCount: entries.filter((entry) => entry.seriesId === row.id).length };
 }
 
