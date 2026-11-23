@@ -8,6 +8,8 @@ const FUNKO_COUNT_IN_COLLECTIONS = 20;
 const STATUE_COUNT_IN_COLLECTIONS = 1;
 // The mock seed's Media section: one title in its Owned.
 const MEDIA_COUNT_IN_COLLECTIONS = 1;
+// The mock seed's Lego section: one set in its Owned.
+const LEGO_SET_COUNT_IN_COLLECTIONS = 1;
 
 const routes = [
   { path: BASE_ROUTES_PATHS.HOME, lazy: () => import('./Home.route') },
@@ -22,7 +24,7 @@ it('shows one card per live section, with its count and value, linking to the se
   const sections = await screen.findByRole('region', { name: 'Sections' });
   const cards = within(sections).getAllByRole('article');
 
-  expect(cards).toHaveLength(3);
+  expect(cards).toHaveLength(4);
 
   const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
 
@@ -45,6 +47,14 @@ it('shows one card per live section, with its count and value, linking to the se
     sectionRoutesPaths(SectionUtil.MEDIA).HOME,
   );
   expect(mediaCard).toHaveTextContent(`In your collections${MEDIA_COUNT_IN_COLLECTIONS}`);
+
+  const legoCard = within(sections).getByRole('article', { name: 'Lego' });
+
+  expect(within(legoCard).getByRole('link', { name: 'Lego' })).toHaveAttribute(
+    'href',
+    sectionRoutesPaths(SectionUtil.LEGO).HOME,
+  );
+  expect(legoCard).toHaveTextContent(`In your collections${LEGO_SET_COUNT_IN_COLLECTIONS}`);
 });
 
 it('leaves out the sections that are not built yet', async () => {
@@ -52,7 +62,7 @@ it('leaves out the sections that are not built yet', async () => {
 
   const sections = await screen.findByRole('region', { name: 'Sections' });
 
-  for (const name of ['Books', 'Lego']) {
+  for (const name of ['Books']) {
     expect(within(sections).queryByRole('article', { name })).not.toBeInTheDocument();
   }
 });
@@ -68,6 +78,10 @@ it('shows the recent adds of every live section and has no Add button', async ()
   expect(screen.getByRole('link', { name: /Abbey Road/ })).toHaveAttribute(
     'href',
     expect.stringContaining(sectionRoutesPaths(SectionUtil.MEDIA).catalogue.BASE),
+  );
+  expect(screen.getByRole('link', { name: /Bonsai Tree/ })).toHaveAttribute(
+    'href',
+    expect.stringContaining(sectionRoutesPaths(SectionUtil.LEGO).catalogue.BASE),
   );
   expect(screen.queryByRole('link', { name: /^Add/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();

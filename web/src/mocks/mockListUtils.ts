@@ -88,6 +88,26 @@ export function paginateMockList<T>(
   return pageMockList(params, ordered);
 }
 
+// A value an entry may leave empty, which a details-column sort reads (a year, a set number).
+type OptionalSortValue = string | number | null;
+
+// A sort on one details column, as the API orders it: by the value in the asked direction, then by name, the rows
+// with no value last in both directions. Hand the result to pageMockList.
+export function orderWithEmptyLast<T extends { name: string }>(
+  rows: T[],
+  read: (row: T) => OptionalSortValue,
+  params: URLSearchParams,
+): T[] {
+  const sign = params.get(ApiUrlParamsUtil.sortingDirection) === SortingDirectionUtil.DESC ? -1 : 1;
+  const byName = (row: T, other: T) => row.name.localeCompare(other.name);
+  const byValue = (row: T, other: T) => sign * compare(read(row), read(other)) || byName(row, other);
+  // `filter` already copies, so sorting these never touches the caller's rows.
+  const withValue = rows.filter((row) => read(row) !== null).sort(byValue);
+  const withoutValue = rows.filter((row) => read(row) === null).sort(byName);
+
+  return [...withValue, ...withoutValue];
+}
+
 // The paging step alone, for a handler that has to order its rows itself (grouped rows, a fixed last group).
 export function pageMockList<T>(params: URLSearchParams, rows: T[]): ResponseWithPaginationUtil<T> {
   const page = Number(params.get(ApiUrlParamsUtil.page) ?? DEFAULT_PAGE);

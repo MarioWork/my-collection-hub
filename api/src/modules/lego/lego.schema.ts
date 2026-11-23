@@ -10,17 +10,17 @@ import {
 } from '../entries/entries.type.ts';
 
 // The set number as printed on the box: "75192", "10294-1". Text, so a suffix or a leading zero stays as typed.
-export const SET_NUMBER_MAX_LENGTH = 20;
+const SET_NUMBER_MAX_LENGTH = 20;
 
 // The first LEGO bricks and a far future; the migration's `lego_details_year_chk` holds the same range.
-export const LEGO_YEAR_MIN = 1949;
-export const LEGO_YEAR_MAX = 2100;
+const LEGO_YEAR_MIN = 1949;
+const LEGO_YEAR_MAX = 2100;
 
 // Far above the biggest set ever sold; a typo guard, not a rule.
-export const PIECE_COUNT_MAX = 100_000;
+const PIECE_COUNT_MAX = 100_000;
 
 // How the Lego catalogue sorts: the shared two, plus its own.
-export const LEGO_SORT_FIELDS = ['NAME', 'CREATION_DATE', 'SET_NUMBER', 'YEAR'] as const;
+const LEGO_SORT_FIELDS = ['NAME', 'CREATION_DATE', 'SET_NUMBER', 'YEAR'] as const;
 export type LegoSortField = (typeof LEGO_SORT_FIELDS)[number];
 
 export const LegoSetParamsSchema = z.object({

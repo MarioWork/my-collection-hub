@@ -71,6 +71,18 @@ export type MockMediaTitleRow = {
   createdAt: string;
   updatedAt: string;
 };
+// A Lego set is an entry of the Lego section; only the name is required. Its category is its theme.
+export type MockLegoSetRow = {
+  id: number;
+  section: Section;
+  name: string;
+  categoryId: number | null;
+  setNumber: string | null;
+  pieceCount: number | null;
+  year: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
 // What every section's entry has, read from a funko or a statue row (mockEntries.ts).
 export type MockEntryRow = {
   id: number;
@@ -124,6 +136,7 @@ export type MockStore = {
   scales: MockManagedValueRow[];
   mediaTitles: MockMediaTitleRow[];
   platforms: MockManagedValueRow[];
+  legoSets: MockLegoSetRow[];
   images: MockImageRow[];
   items: MockItemRow[];
 };
