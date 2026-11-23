@@ -1,6 +1,6 @@
 # MyCollectionHub
 
-A tracker for one person's collections (MyCollectionHub), split into sections: Funko Pops first, then statues, books,
+A tracker for one person's collections, split into sections: Funko Pops first, then statues, books,
 media and Lego. What exists in each, which lists it is in, and where each copy is stored.
 
 ## Language

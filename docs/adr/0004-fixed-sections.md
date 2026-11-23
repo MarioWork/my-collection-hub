@@ -18,7 +18,8 @@ How the data is shaped:
 - **Managed lists live on each section's Configurations page.** Makers, scales, authors, platforms, series and
   categories are edited there, per section. Deleting a value that entries still use is refused (409, in words), as
   deleting a used series or category already is.
-- **No barcode scanner** in any section, the existing Funko one included. Entry is by hand.
+- **No barcode scanner** in any section, the existing Funko one included. Entry is by hand. The Funko scanner (and
+  the "scan-first add" in CLAUDE.md) stays until the ticket that removes it.
 - The global Home becomes an overview (a card per section, recent adds, search across everything) with no Add of its
   own; adding happens inside a section.
 
