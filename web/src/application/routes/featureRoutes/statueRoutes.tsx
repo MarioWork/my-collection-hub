@@ -1,6 +1,7 @@
-import { redirect, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '../routesUtils';
+import { catalogueIndexRoute } from './redirectRoutes';
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 const { catalogue } = STATUES_PATHS;
@@ -8,7 +9,7 @@ const { catalogue } = STATUES_PATHS;
 // The Statues section's own pages: Add, the catalogue and each statue's page. Its home is the catalogue. The pages
 // every section shares (collections, items, tags, Configurations) come from sectionRoutes.tsx.
 export const statueRoutes: RouteObject[] = [
-  { index: true, loader: () => redirect(catalogue.BASE) },
+  catalogueIndexRoute,
   { path: STATUES_PATHS.ADD, lazy: () => import('@pages/StatueAdd/StatueAdd.route') },
   { path: catalogue.BASE, lazy: () => import('@pages/StatueList/StatueList.route') },
   {

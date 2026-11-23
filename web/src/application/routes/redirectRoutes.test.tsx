@@ -1,6 +1,7 @@
 import { renderRoutes, waitFor } from '@test-utils';
 import routes from '.';
-import { FUNKO_ROUTES_PATHS, FUNKO_SECTION_PATHS } from './routesUtils';
+import { SectionUtil } from '@app-types/utility';
+import { FUNKO_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from './routesUtils';
 
 const FUNKO_CONFIGURATIONS = FUNKO_SECTION_PATHS.configurations.BASE;
 
@@ -30,3 +31,12 @@ it.each([
 ])('sends the old address %s to %s in the Funko section', async (oldAddress, newAddress) => {
   expect(await landingPathOf(oldAddress)).toBe(newAddress);
 });
+
+it.each([SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.BOOKS, SectionUtil.LEGO])(
+  'opens the %s section on its catalogue',
+  async (section) => {
+    const paths = sectionRoutesPaths(section);
+
+    expect(await landingPathOf(paths.HOME)).toBe(paths.catalogue.BASE);
+  },
+);
