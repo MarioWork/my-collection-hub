@@ -2,7 +2,6 @@ import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
-import { signedInUser } from '../../../plugins/auth.plugin.ts';
 import {
   FunkoImageListResponseSchema,
   FunkoImageParamsSchema,
@@ -53,7 +52,7 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (request, reply) => {
       const buffers = await readUploadedFiles(request);
-      const images = await addImages(signedInUser(request), request.params.funkoId, buffers);
+      const images = await addImages(request.params.funkoId, buffers);
 
       return reply.code(201).send(images);
     },
@@ -78,7 +77,7 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const image = await addImageFromUrl(signedInUser(request), request.params.funkoId, request.body.url);
+      const image = await addImageFromUrl(request.params.funkoId, request.body.url);
 
       return reply.code(201).send(image);
     },
@@ -100,7 +99,7 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
     },
-    async (request) => reorderImages(signedInUser(request), request.params.funkoId, request.body),
+    async (request) => reorderImages(request.params.funkoId, request.body),
   );
 
   app.post(
@@ -119,7 +118,7 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
     },
-    async (request) => rotateImage(signedInUser(request), request.params.funkoId, request.params.imageId, request.body),
+    async (request) => rotateImage(request.params.funkoId, request.params.imageId, request.body),
   );
 
   app.delete(
@@ -133,7 +132,7 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      await deleteImage(signedInUser(request), request.params.funkoId, request.params.imageId);
+      await deleteImage(request.params.funkoId, request.params.imageId);
 
       return reply.code(204).send();
     },

@@ -1,6 +1,5 @@
 // The schemas the auth jobs share: the passkey shapes a browser sends, a display name, and the signed-in answer.
 import { z } from 'zod';
-import { USER_ROLES } from './auth.type.ts';
 
 const NAME_MAX_LENGTH = 60;
 export const PASSWORD_MAX_LENGTH = 256;
@@ -54,15 +53,10 @@ export const AuthenticationResponseSchema = z.object({
   }),
 });
 
-// `username` is null until the user sets a password. `mustChangePassword`: signed in with a temporary password, which
-// must be replaced before anything else. `isReadOnly`: an admin limited this user to looking (every write but their
-// own password, passkeys and signing out answers 403 READ_ONLY).
+// `username` is null until the user sets a password.
 export const AuthUserSchema = z.object({
   name: z.string(),
   username: z.string().nullable(),
-  role: z.enum(USER_ROLES),
-  isReadOnly: z.boolean(),
-  mustChangePassword: z.boolean(),
 });
 
 export const SignedInResponseSchema = z.object({ user: AuthUserSchema }).meta({ id: 'SignedIn' });

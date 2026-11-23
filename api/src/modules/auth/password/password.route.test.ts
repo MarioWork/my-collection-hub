@@ -76,7 +76,7 @@ describe('PUT /auth/password', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
-      user: { name: 'Tester', username: USERNAME, role: 'ADMIN', isReadOnly: false, mustChangePassword: false },
+      user: { name: 'Tester', username: USERNAME },
     });
     const user = await prisma.user.findFirstOrThrow({ select: { username: true, passwordHash: true } });
     expect(user.username).toBe(USERNAME);
@@ -85,7 +85,7 @@ describe('PUT /auth/password', () => {
     const status = await api.inject({ method: 'GET', url: `${URL}/status` });
     expect(status.json()).toEqual({
       state: 'signedIn',
-      user: { name: 'Tester', username: USERNAME, role: 'ADMIN', isReadOnly: false, mustChangePassword: false },
+      user: { name: 'Tester', username: USERNAME },
     });
   });
 
@@ -125,15 +125,6 @@ describe('PUT /auth/password', () => {
     expect(response.json()).toMatchObject({ code: 'REAUTH_REQUIRED' });
   });
 
-  it('returns 409 when another user already has the username', async () => {
-    const api = await signIn(app);
-    await prisma.user.create({ data: { name: 'Other', webauthnUserId: 'b3RoZXI', username: USERNAME } });
-
-    const response = await setPassword(api, { username: USERNAME, password: PASSWORD });
-
-    expect(response.statusCode).toBe(409);
-  });
-
   it('ends the other password sessions and keeps this one and the passkey ones when the password changes', async () => {
     const api = await ownerWithPassword();
     const passwordSession = tokenOf(
@@ -168,7 +159,7 @@ describe('POST /auth/login/password', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
-      user: { name: 'Tester', username: USERNAME, role: 'ADMIN', isReadOnly: false, mustChangePassword: false },
+      user: { name: 'Tester', username: USERNAME },
     });
     const newToken = tokenOf(response.headers['set-cookie']);
     expect((await getTags(newToken)).statusCode).toBe(200);

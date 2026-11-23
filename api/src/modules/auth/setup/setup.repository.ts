@@ -2,7 +2,7 @@ import type { Prisma } from '../../../generated/prisma/client.ts';
 import { ID_SELECT, prisma } from '../../../lib/prisma.ts';
 import { countUsersWhoCanSignIn, USER_SELECT, type NewSession, type UserRow } from '../auth.repository.ts';
 
-type NewUser = Pick<Prisma.UserUncheckedCreateInput, 'name' | 'role' | 'webauthnUserId'>;
+type NewUser = Pick<Prisma.UserUncheckedCreateInput, 'name' | 'webauthnUserId'>;
 
 type NewPasskey = Omit<Prisma.PasskeyUncheckedCreateInput, 'id' | 'createdAt' | 'updatedAt' | 'sessions' | 'userId'>;
 
@@ -22,7 +22,7 @@ export const setupRepository = {
     await prisma.$transaction([
       prisma.session.deleteMany(),
       prisma.passkey.deleteMany(),
-      prisma.user.updateMany({ data: { username: null, passwordHash: null, temporaryPasswordExpiresAt: null } }),
+      prisma.user.updateMany({ data: { username: null, passwordHash: null } }),
       prisma.authChallenge.deleteMany(),
       prisma.setupCode.deleteMany(),
     ]);
@@ -42,9 +42,8 @@ export const setupRepository = {
   },
 
   // First run, all or nothing: the user, their first passkey and session appear together and the setup code goes.
-  // After yarn auth:reset the first user is still there, with their collections: setup gives them back a way in
-  // (the new passkey's user handle, the name typed now) instead of making a second user. A brand-new user gets
-  // their "Owned" and "Wishlist" from the database trigger.
+  // After yarn auth:reset the user row is still there: setup gives it back a way in (the new passkey's user handle,
+  // the name typed now) instead of making a second user.
   // Returns undefined when someone else finished setup first (the count is checked inside the transaction).
   completeSetup: (setup: CompletedSetup): Promise<UserRow | undefined> =>
     prisma.$transaction(async (tx) => {

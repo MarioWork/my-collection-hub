@@ -1,6 +1,6 @@
-// What the funkos jobs share: a funko's row, the user's own collections it is in, and who has it (never whose).
+// What the funkos jobs share: a funko's row and the collections it is in.
 import type { Prisma } from '../../generated/prisma/client.ts';
-import { ID_SELECT, prisma } from '../../lib/prisma.ts';
+import { prisma } from '../../lib/prisma.ts';
 import type { FunkoRow } from './funkos.type.ts';
 
 export const FUNKO_SELECT = {
@@ -15,8 +15,6 @@ export const FUNKO_SELECT = {
   category: { select: { name: true } },
   seriesId: true,
   series: { select: { name: true } },
-  status: true,
-  submittedById: true,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.FunkoSelect;
@@ -27,20 +25,6 @@ const FUNKO_COLLECTION_SELECT = {
 } as const satisfies Prisma.CollectionItemSelect;
 
 export type CollectionSummaryRow = { funkoId: number; id: number; name: string };
-
-// The client a query runs on: the shared one, or a transaction's.
-type QueryClient = Pick<typeof prisma, 'user'>;
-
-// Users with the funko in at least one of their collections.
-function holdsFunko(funkoId: number): Prisma.UserWhereInput {
-  return { collections: { some: { items: { some: { funkoId } } } } };
-}
-
-export async function findHolderIdsIn(client: QueryClient, funkoId: number): Promise<number[]> {
-  const holders = await client.user.findMany({ where: holdsFunko(funkoId), select: ID_SELECT, orderBy: { id: 'asc' } });
-
-  return holders.map((holder) => holder.id);
-}
 
 export function toRow({
   category,
@@ -72,23 +56,16 @@ export function groupByFunkoId<Row extends { funkoId: number }>(rows: Row[]): Ma
 export const funkosRepository = {
   findById: (id: number): Promise<FunkoRow | undefined> => findRow({ id }),
 
-  // Which of the user's own collections each funko is in; other users' collections never show.
-  collectionsByFunkoIds: async (userId: number, funkoIds: number[]): Promise<Map<number, CollectionSummaryRow[]>> => {
+  // Which collections each funko is in.
+  collectionsByFunkoIds: async (funkoIds: number[]): Promise<Map<number, CollectionSummaryRow[]>> => {
     if (funkoIds.length === 0) return new Map();
 
     const items = await prisma.collectionItem.findMany({
-      where: { funkoId: { in: funkoIds }, collection: { userId } },
+      where: { funkoId: { in: funkoIds } },
       select: FUNKO_COLLECTION_SELECT,
       orderBy: { collection: { name: 'asc' } },
     });
 
     return groupByFunkoId(items.map(({ funkoId, collection }) => ({ funkoId, ...collection })));
   },
-
-  // Every user with the funko in a collection, for the delete guard: a funko in anyone's collection is protected.
-  // Only ids: who they are is never told, only how many.
-  findHolderIds: (funkoId: number): Promise<number[]> => findHolderIdsIn(prisma, funkoId),
-
-  // How many users have the funko in a collection, for an admin about to delete it.
-  countHolders: (funkoId: number): Promise<number> => prisma.user.count({ where: holdsFunko(funkoId) }),
 };

@@ -1,7 +1,6 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../lib/errorHandler.ts';
-import { signedInUserId } from '../../plugins/auth.plugin.ts';
 import {
   EXPORT_LIST_KINDS,
   ExportFunkosQuerySchema,
@@ -50,12 +49,12 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: 'Everything as one JSON download: the catalogue and your own collections',
+        summary: 'Everything as one JSON download: the catalogue and the collections',
         response: { 200: ExportResponseSchema },
       },
     },
-    async (request, reply) => {
-      const data = await getExport(signedInUserId(request));
+    async (_request, reply) => {
+      const data = await getExport();
 
       return reply.header('content-disposition', attachment(JSON_FILE_NAME)).send(data);
     },
@@ -71,8 +70,8 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: z.string() },
       },
     },
-    async (request, reply) => {
-      const csv = await getItemsCsv(signedInUserId(request));
+    async (_request, reply) => {
+      const csv = await getItemsCsv();
 
       return reply.type(CSV_CONTENT_TYPE).header('content-disposition', attachment(CSV_FILE_NAME)).send(csv);
     },
@@ -90,7 +89,7 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const { fileName, content } = await getFunkosCsv(signedInUserId(request), request.query);
+      const { fileName, content } = await getFunkosCsv(request.query);
 
       return reply.type(CSV_CONTENT_TYPE).header('content-disposition', attachment(fileName)).send(content);
     },
@@ -107,7 +106,7 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const { fileName, content } = await getFunkosJson(signedInUserId(request), request.query);
+      const { fileName, content } = await getFunkosJson(request.query);
 
       return reply.header('content-disposition', attachment(fileName)).send(content);
     },
@@ -126,7 +125,7 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const { fileName, content } = await getFunkosSpreadsheet(signedInUserId(request), request.query);
+      const { fileName, content } = await getFunkosSpreadsheet(request.query);
 
       return reply.type(XLSX_CONTENT_TYPE).header('content-disposition', attachment(fileName)).send(content);
     },
@@ -146,7 +145,7 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
       async (request, reply) => {
-        const { fileName, content } = await getListCsv(signedInUserId(request), kind, request.query);
+        const { fileName, content } = await getListCsv(kind, request.query);
 
         return reply.type(CSV_CONTENT_TYPE).header('content-disposition', attachment(fileName)).send(content);
       },
@@ -163,7 +162,7 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
       async (request, reply) => {
-        const { fileName, content } = await getListJson(signedInUserId(request), kind, request.query);
+        const { fileName, content } = await getListJson(kind, request.query);
 
         return reply.header('content-disposition', attachment(fileName)).send(content);
       },
@@ -181,7 +180,7 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
       async (request, reply) => {
-        const { fileName, content } = await getListSpreadsheet(signedInUserId(request), kind, request.query);
+        const { fileName, content } = await getListSpreadsheet(kind, request.query);
 
         return reply.type(XLSX_CONTENT_TYPE).header('content-disposition', attachment(fileName)).send(content);
       },
@@ -192,7 +191,6 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
     '/images.csv',
     {
-      config: { isAdminOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Every stored image as CSV: its funko, file, size and links',
@@ -210,7 +208,6 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
     '/images.json',
     {
-      config: { isAdminOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Every stored image as JSON: its funko, file, size and links',
@@ -227,7 +224,6 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
     '/images.xlsx',
     {
-      config: { isAdminOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Every stored image as a spreadsheet: its funko, file, size and links',

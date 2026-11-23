@@ -7,8 +7,6 @@ import {
   createItem,
   createSeries,
   createTag,
-  createUser,
-  deleteUser,
   makeImage,
   type SignedInClient,
   signIn,
@@ -25,8 +23,6 @@ type FunkoBody = { id: number; name: string; number: string; matchedOn?: string[
 type ListBody = { data: FunkoBody[]; totalResultNumber: number; currentPage: number };
 type SeriesSummary = { id: number; name: string } | null;
 type FunkoWithSeriesBody = FunkoBody & { series: SeriesSummary };
-type Uploader = { id: number; name: string } | null;
-type FunkoImagesBody = { images: { uploadedBy: Uploader }[] };
 
 let app: App;
 let api: SignedInClient;
@@ -332,27 +328,6 @@ describe('GET /funkos/:funkoId', () => {
     expect(body.images).toHaveLength(1);
     expect(body.primaryImage?.smallUrl).toMatch(/\.sm\.webp$/);
     expect(body.category.name).toBe('Pop! Marvel');
-  });
-
-  it('names the uploader of each image, and null for one whose uploader was deleted, when the funko is read', async () => {
-    const uploader = await createUser('Mario', 'ADMIN');
-    const uploaderApi = await signIn(app, { userId: uploader.id });
-    const funko = await createFunko();
-    const upload = async (client: SignedInClient, width: number) =>
-      client.inject({
-        method: 'POST',
-        url: `${URL}/${funko.id}/images`,
-        payload: toFormData([{ buffer: await makeImage({ width, height: 64 }) }]),
-      });
-    await upload(uploaderApi, 64);
-    const leaver = await createUser('Leia', 'ADMIN');
-    await upload(await signIn(app, { userId: leaver.id }), 65);
-    await deleteUser(leaver.id);
-
-    const response = await api.inject({ method: 'GET', url: `${URL}/${funko.id}` });
-
-    const body = response.json<FunkoImagesBody>();
-    expect(body.images.map((image) => image.uploadedBy)).toEqual([{ id: uploader.id, name: 'Mario' }, null]);
   });
 
   it('includes the series when the funko has one', async () => {

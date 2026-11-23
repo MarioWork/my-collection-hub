@@ -1,0 +1,178 @@
+# My Funko Collection
+
+A self-hosted Funko Pop tracker for one person, run with Docker Compose on a LAN-only home server. One user signs in
+with a passkey or a username and password.
+The global React/Node conventions apply; this file holds only what is specific to this repo.
+
+## Layout
+
+- `api/` — Fastify 5 + zod 4 + Prisma 7 on PostgreSQL 18, built from `node-fastify-template`. Follow the
+  `node-ts-core` and `node-ts-api` skills (§6 is Prisma). Endpoints and env are documented in `api/README.md`.
+- `web/` — React 19 + Vite 8 + Tailwind 4 + shadcn/ui (Base UI) app from `react-project-template`. Follow the
+  always-on React core and the `react-ts-*`, `ts-api-services` and `shadcn` skills. Pages, flows and scripts are in
+  `web/README.md`.
+- `compose.yaml` — the deployment: Caddy (`web/`) on 80/443 with a local CA, proxying `/api` and `/uploads` to the
+  api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
+  `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
+- UI decisions to keep: image-first grid, scan-first add, filters as a drawer, toast + Undo for undoable writes.
+  The All items grid has its own card (collection tag, ⋯ and ×N on the photo; number + name, series, chase,
+  exclusive under it; no price, tags or notes); a collection's grid keeps the item card with the copy's facts.
+
+## Vocabulary
+
+The domain words (funko, category, series, variant, collection, item, tag...) are defined in `docs/GLOSSARY.md`.
+Use them as written there, in code and in chat. "Variant" means a funko version (chase, glow), never a photo size.
+
+## Product rules
+
+- No external Funko APIs at runtime. Entry is manual; photos are the user's own. Do not propose catalog lookups.
+- Images are stored on disk under `data/uploads/funkos/<id>/`: the user uploads one photo, the server makes three
+  WebP sizes (2000 / 1200 / 480 px) plus a blur placeholder. Keep them sharp; never shrink below these sizes.
+- One search endpoint: `GET /funkos?q=` searches every field, named params narrow one field. No separate `/search`.
+- One user (`docs/adr/0003-single-user.md`): the catalogue, collections, items and tags are the app's, with no owner
+  column and no ownership checks. No roles, read-only users, submissions, review, merge, notifications, admin-made
+  users or temporary passwords; do not bring them back without asking. The `users` table exists only so passkeys and
+  sessions have something to point at; setup refuses once a user can sign in.
+- `DELETE /funkos/:id` answers 409 `IN_COLLECTIONS` (naming the collections) while the funko is in one;
+  `?force=true` removes it from them first. The web's `FunkoDeleteDialog` offers that as a checkbox.
+- Deleting a tag only removes the label from items. Deleting a collection removes its items, never the funkos.
+- "Owned" (the default) and "Wishlist" are reference data inserted by the init migration, not the seed or app code.
+  Names are unique; one default (a partial index). The tests' `resetTestDb()` puts them back after truncating.
+  `yarn auth:reset` keeps the user row; the next setup gives it a new passkey.
+- Sign-in is a passkey or a username + password (`docs/adr/0002-passwords-next-to-passkeys.md`, `api/README.md`
+  "Sign-in"). Passwords: 15+ characters, the built-in list `api/assets/common-passwords.txt` refused, argon2id via
+  Node's `crypto.argon2` (`api/src/lib/passwordHash.ts`), rate limited, never a lockout. Every API
+  route and `/uploads` file needs a session unless it sets `config: { isPublic: true }`; keep that list tiny, and
+  add new public routes to `PUBLIC_ROUTES` in `auth.route.test.ts`. Sessions are server-side rows (SHA-256 of an
+  HttpOnly cookie token), never JWTs or localStorage. No TOTP, email or "auth off" switch, not even in dev.
+- A recent sign-in (10 minutes, `assertRecentSignIn`) guards passkey and password changes. "Confirm it's you"
+  renews it with a passkey (`POST /auth/login/verify`) or the user's password (`POST /auth/recent-sign-in`, no
+  username); both replace the session. Web side: `withRecentSignIn` + `useConfirmIdentityStep`, the password option
+  only once the user has a username. The word is "recent sign-in" (`docs/GLOSSARY.md`).
+- Deliberate exceptions to the Node skills for auth (decided 2026-10-23): the check is a global `onRequest` hook in
+  `auth.plugin.ts` with server-side cookie sessions, not `@fastify/jwt` + `preHandler: [app.authenticate]`
+  (node-ts-api §9); random 256-bit tokens (session, setup code) are stored as plain SHA-256, not argon2 (they can't
+  be brute-forced and must be looked up by hash); the WebAuthn routes keep the spec's two steps in their URLs
+  (`/auth/login/options` + `/auth/login/verify`) instead of noun-only URLs.
+- Also kept as they are (decided 2026-10-23): `POST /auth/logout`, `POST /auth/logout-everywhere` and
+  `GET /suggest` keep their verb URLs.
+- Passkeys are bound to the host name in `APP_ORIGIN` (`x-app-address` in `compose.yaml`): never an IP address, and
+  changing it orphans every passkey (`yarn auth:reset` then makes new ones).
+- Every funko has a series (issue #40); the barcode stays optional (and unique). `funkos.series_id` is NOT NULL with
+  `ON DELETE RESTRICT`: `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 in words while any funko
+  uses it (caught by SQLSTATE with `isRestrictViolation()`; the mock handlers say the same). No made-up "Unknown"
+  series. Create and update never leave a funko without one; the web forms, yup schemas and mock handlers refuse it
+  too.
+- Barcodes are stored and looked up in the 13-digit EAN form: a 12-digit UPC-A gets a leading zero on both sides
+  (`api/src/lib/barcode.ts`, `web/src/common/utils/barcodeUtils.ts`). Keep them in step.
+
+## Git workflow
+
+- `main` is protected by GitHub rulesets: no direct push, no force push, every change lands through a pull request.
+- New branches must be `feature/<id>-<slug>` or `issue/<id>-<slug>` (other names are refused on push), where `<id>`
+  is the GitHub issue it adds or fixes. Open the issue first (`gh issue create`) when there is none.
+- The PR body says `Closes #<id>`. Merge with "Rebase and merge" (`gh pr merge --rebase`) when possible, for a
+  linear history; `--squash` only when a rebase is refused. So keep PR branches linear: when one conflicts with
+  `main`, `git rebase github/main` and force-push the branch (only `main` blocks force push), never merge `main` in.
+  The branch is deleted on merge.
+- The remote is named `github`, not `origin`.
+
+## Commands
+
+Inside `api/`:
+
+```
+yarn dev            # applies pending migrations, then http://localhost:3000, OpenAPI at /docs
+yarn test           # Vitest: a copy of a migrated template db + temp uploads folder per test file
+yarn typecheck && yarn lint && yarn test   # the definition of green
+yarn db:migrate     # prisma migrate dev: apply, or --name=<change> after a schema edit (commit prisma/)
+yarn db:seed        # example data with placeholder images; with nobody set up, user mario / funko-dev-password-123
+yarn images:prune   # delete image files no row references
+yarn auth:reset     # locked out: remove every passkey, password and session (the user row stays), print a new setup link
+```
+
+Inside `web/`:
+
+```
+yarn dev                         # http://localhost:5173/home, real API on :3000 (VITE_USE_MOCKS=true for MSW mocks)
+yarn dev:mocks                   # MSW mocks, signed in as Mario; dev:signed-out, dev:setup, dev:big
+yarn tsc -b && yarn lint && yarn test && yarn test-e2e   # the definition of green (e2e starts its own dev server on 5199, desktop + phone)
+yarn build                       # also fails when dist/ holds anything dev-only (scripts/checkProductionBundle.ts)
+yarn dlx shadcn@latest add <component>                   # vendors into src/common/components/ui/ (root tsconfig holds the paths)
+```
+
+## Gotchas
+
+- Yarn 4.18 has a package age gate: the newest point releases are refused ("quarantined"). Pick an older range.
+- Yarn 4 never runs `pre*` / `post*` script hooks: write the step into the script itself. The web's `dev` and
+  `build` start with `yarn wasm:copy` (the scanner's wasm into `public/wasm/`), and `build` ends with
+  `scripts/checkProductionBundle.ts` (fails if `dist/` lacks the wasm or holds dev-only code).
+- No `.then()` chains, no `process.env` outside `config/env.ts` (the test exceptions are commented in
+  `src/setupTests.ts` and `src/testGlobalSetup.ts`), no cross-module `.repository.ts` imports: go through the
+  other module's service.
+- `yarn test` in `api/` needs Postgres on `localhost:5432` with a `funko` role that may create databases
+  (`api/README.md`, "Run"). It does not start at login (Mario's choice, 2026-10-31): `yarn postgres:start` /
+  `yarn postgres:stop`. Each test file gets its own copy of a migrated template database.
+- Prisma (decided 2026-10-31): the generated client (`src/generated/prisma`, git-ignored) is imported by
+  repositories, `lib/prisma.ts`, `lib/databaseErrors.ts`, the `Prisma.sql` helpers in `lib/likePatterns.ts` and
+  `lib/sqlFragments.ts`, and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
+  list (numeric `number` sort, relevance) and collection totals (price × quantity). DB errors map by Postgres
+  SQLSTATE (`lib/databaseErrors.ts`), not Prisma code. Ids are capped at 2^31 − 1 (`lib/ids.ts`). Prisma's
+  `contains` does not escape `%`/`_`: always use `containsText()`. Check constraints, the one-default
+  partial index and the default collections live by hand in the migration SQL (Prisma ignores them, so
+  `migrate dev` never drops them).
+  In production, migrations run in their own one-shot `migrate` container before the api (`compose.yaml`), never at
+  app start. In dev, `yarn dev` runs `prisma migrate deploy` + `prisma generate` first (never makes or resets one).
+  Prisma refuses `migrate reset` from an AI agent: ask Mario, or have him run it.
+- `src/lib/imageStorage.ts` is the only file that imports `sharp` or touches the uploads folder.
+- Modules are split by job, always, not by size (issue #51, decided 2026-11-01; this repo only, not the skills): one
+  folder per job under `src/modules/<module>/`, holding that job's route, service, repository, schema, types,
+  helpers and tests, each named `<job>.<kind>.ts` (`funkos/removal/removal.service.ts`, `removal.schema.ts`,
+  `removal.route.test.ts`; a second test or helper adds a word: `signIn.recentSignIn.route.test.ts`).
+  The module root keeps `<module>.route.ts`, which only registers its jobs' routes, plus what two or more of its jobs
+  share, named `<module>.<kind>.ts` (`funkos.repository.ts` for the shared row reads, `auth.service.ts`), the types
+  other modules read (`<module>.type.ts`) and tests that cross its jobs (`auth.route.test.ts`). A module's plain
+  create/read/update/delete job is `basics/`. A module with one job stays flat (`categories`, `series`, `tags`,
+  `images`, `export`, `stats`, `suggest`, `health`). Another module is reached through its service (or
+  `.type.ts`), never its `.repository.ts`; a module's own repository may query any table with Prisma. Only the auth
+  jobs take the `AuthSession` (a recent sign-in, the token); no other service knows who is signed in.
+- Run the `node-ts-audit` skill on `api/` and `react-ts-audit` on `web/` before calling a change done.
+
+## Web specifics
+
+- `src/common/components/ui/**` is vendored shadcn code: kebab-case files, several named exports, lint overrides.
+  The one exception to "file name = default export". Wrap it in team-named components; never restyle it in place.
+- Colours are semantic tokens only (`bg-background`, `text-primary`, `ring-ring`), defined in `src/index.css` from
+  two ramps: warm grey (stone) for everything, one teal accent from the logo for buttons, links, focus and selection.
+  No `dark:` colour overrides, no hex in a component.
+- The hand cursor and a muted hover background on every clickable control come from one rule in `src/index.css`
+  (base layer; unlayered for the vendored menu/select/combobox items, which set `cursor-default`). A control's own
+  `cursor-*` / `bg-*` / `hover:bg-*` utility wins; never add `cursor-pointer` per component.
+- Every write is a React Router action through `useFetcher`; `fetcher.submit` returns a promise, so `void` it.
+- The signed-in user lives in React Router middleware (decided 2026-10-31 by Mario): the shell route's
+  `signedInUserMiddleware` (`src/application/routes/`) asks `/auth/status` once, keeps it until sign-out, a 401 or a
+  password save, and puts it in the router `context`. Loaders and actions read `context.get(signedInUserContext)`;
+  components use `useSignedInUser`. Never call `getStatus()` again.
+- Two reads call a service outside a loader, on purpose (kept 2026-10-23): the scanner's barcode lookup in
+  `pages/Add/hooks/useAddFlow.ts` (reads `error.response` to tell "not found" from a failure) and the type-ahead in
+  `common/hookUtils/useSuggestions.ts` (an effect, debounced). Do not add a third without asking.
+  Forms use `useFormCompat` (`'use no memo'`) with `<Field>` + `<Controller>` + `yupResolver`.
+- List state (q, filters, sort, page) lives in the URL through `useListParams` / `useItemListParams`; the loader
+  reads it and the mocks filter, sort and page the same way.
+- Things that come and go glide (View Transitions; `index.css` sets the timing, reduced motion turns them off):
+  rows the server adds or removes are wrapped in React's `<ViewTransition default={LIST_ITEM_TRANSITION_CLASS}>`;
+  a local state change runs through `withViewTransition` (`@utils/viewTransitionUtils`). Never React Router's
+  `viewTransition` option on `setSearchParams` or a fetcher (deprecated, and it aborts React's); search keystrokes
+  use `flushSync` so typing never animates.
+- The React Compiler lint forbids setState in an effect: derive state during render (the previous-prop pattern) or
+  move the write into the event handler.
+- `VITE_BASE_API_URL` is always `/api` (same origin): Vite proxies it in dev, Caddy in production. Image URLs from
+  the API are `/uploads/...` and need no rewriting.
+- `LinkButton` keeps `role="link"` (Base UI would announce a button); the desktop `<main>` is shadcn's
+  `SidebarInset`, so the content wrapper is a `div`.
+- Mock mode: `src/mocks/mockStore.ts` is an in-memory copy of the API seed; `resetMockStore()` runs after each
+  Vitest test and before each Playwright test. Handlers read and write that store, so mocks behave like a database;
+  there are no per-handler `create*MockModel` factories (decided 2026-10-23, overriding the mocks skill here).
+  `yarn dev:big` adds 300 generated funkos (`VITE_MOCK_EXTRA_FUNKOS`), never in tests.
+- The "Development mode" banner on the sign-in page exists only under `import.meta.env.DEV`; `yarn build` ends with
+  `scripts/checkProductionBundle.ts` (Yarn 4 runs no `pre`/`post` hooks), which fails any build that still holds it.

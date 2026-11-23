@@ -2,7 +2,6 @@ import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
 import { SignedInResponseSchema } from '../auth.schema.ts';
 import {
-  OWN_ACCOUNT_CONFIG,
   PASSWORD_RATE_LIMIT,
   PUBLIC_CEREMONY_CONFIG,
   TAGS,
@@ -86,14 +85,13 @@ export const signInRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
-  // "Confirm it's you" with the signed-in user's password, next to a passkey sign-in (/login/verify). Open to a
-  // temporary-password session and a read-only user too: replacing their password or changing their passkeys
-  // more than 10 minutes after signing in needs it.
+  // "Confirm it's you" with the signed-in user's password, next to a passkey sign-in (/login/verify): changing the
+  // password or the passkeys more than 10 minutes after signing in needs it.
   // The sign-in's limit, counted on its own (rate-limit keeps one count per route); it needs a session anyway.
   app.post(
     '/recent-sign-in',
     {
-      config: { rateLimit: PASSWORD_RATE_LIMIT, ...OWN_ACCOUNT_CONFIG },
+      config: { rateLimit: PASSWORD_RATE_LIMIT },
       schema: {
         tags: TAGS,
         summary: "Confirm it's you with your password: a fresh session replaces this one (renews the recent sign-in)",

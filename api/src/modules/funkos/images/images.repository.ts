@@ -4,7 +4,6 @@ import { ID_SELECT, prisma } from '../../../lib/prisma.ts';
 const IMAGE_SELECT = {
   id: true,
   funkoId: true,
-  uploadedById: true,
   fileKey: true,
   width: true,
   height: true,
@@ -14,16 +13,10 @@ const IMAGE_SELECT = {
   position: true,
   createdAt: true,
   updatedAt: true,
-  // Who uploaded it; null once that user was deleted (a removed user).
-  uploadedBy: { select: { id: true, name: true } },
 } as const satisfies Prisma.FunkoImageSelect;
 
 const FILE_KEY_SELECT = { fileKey: true } as const;
 
-// Where the parent funko stands and who sent it in: what the 404 / 403 checks need.
-const FUNKO_ACCESS_SELECT = { status: true, submittedById: true } as const satisfies Prisma.FunkoSelect;
-
-// Every column, plus the uploader's id and name.
 export type FunkoImageRow = Prisma.FunkoImageGetPayload<{ select: typeof IMAGE_SELECT }>;
 
 export type NewFunkoImage = Omit<Prisma.FunkoImageUncheckedCreateInput, 'id' | 'createdAt' | 'updatedAt'>;
@@ -39,15 +32,8 @@ const POSITION_ORDER = [
 ] as const satisfies Prisma.FunkoImageOrderByWithRelationInput[];
 
 export const funkoImagesRepository = {
-  // Where the parent funko stands and who sent it in, for the 404 / 403 checks, read here so this sub-resource
-  // never imports the parent's service back. Undefined when there is no such funko.
-  findFunkoAccess: async (funkoId: number) =>
-    (await prisma.funko.findUnique({ where: { id: funkoId }, select: FUNKO_ACCESS_SELECT })) ?? undefined,
-
-  // An admin changed the parent submission's images: its sender is told (written here for the same reason).
-  markFunkoChangedByAdmin: async (funkoId: number): Promise<void> => {
-    await prisma.funko.updateMany({ where: { id: funkoId }, data: { changedByAdminAt: new Date() } });
-  },
+  // Whether the parent funko is there, read here so this sub-resource never imports the parent's service back.
+  funkoExists: async (funkoId: number): Promise<boolean> => (await prisma.funko.count({ where: { id: funkoId } })) > 0,
 
   listByFunko: (funkoId: number): Promise<FunkoImageRow[]> =>
     prisma.funkoImage.findMany({ where: { funkoId }, select: IMAGE_SELECT, orderBy: [...POSITION_ORDER] }),

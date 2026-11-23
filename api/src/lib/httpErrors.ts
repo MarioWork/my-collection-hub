@@ -28,14 +28,10 @@ export class ConflictError extends HttpError {
   }
 }
 
-// Something other users still hold, such as a funko in their collections: `userCount` says how many users, never
-// who.
-export class HeldByUsersError extends HttpError {
-  readonly userCount: number;
-
-  constructor(message: string, userCount: number) {
+// Something still in use, such as a funko in collections: deleting it needs `force`.
+export class InCollectionsError extends HttpError {
+  constructor(message: string) {
     super(message, { code: 'IN_COLLECTIONS', statusCode: 409 });
-    this.userCount = userCount;
   }
 }
 

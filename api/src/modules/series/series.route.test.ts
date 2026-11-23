@@ -1,6 +1,6 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { createFunko, createSeries, createUser, type SignedInClient, signIn } from '../../testFixtures.ts';
+import { createFunko, createSeries, type SignedInClient, signIn } from '../../testFixtures.ts';
 
 const URL = '/series';
 const MISSING_ID = 999;
@@ -69,16 +69,6 @@ describe('GET /series/:seriesId', () => {
     expect(response.json()).toMatchObject({ id: created.id, name: 'The Mandalorian', funkoCount: 0 });
   });
 
-  it('returns the series when a member asks for it', async () => {
-    // The catalogue is shared: members read it, only admins change it.
-    const created = await createSeries('The Mandalorian');
-    const member = await signIn(app, { role: 'MEMBER' });
-
-    const response = await member.inject({ method: 'GET', url: `${URL}/${created.id}` });
-
-    expect(response.statusCode).toBe(200);
-  });
-
   it('returns 400 when the id is not a positive integer', async () => {
     const response = await api.inject({ method: 'GET', url: `${URL}/${INVALID_ID}` });
 
@@ -100,27 +90,6 @@ describe('POST /series', () => {
 
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ name: 'Daredevil: Born Again', funkoCount: 0 });
-  });
-
-  it('creates a waiting series only that member sees when a member sends it', async () => {
-    const member = await signIn(app, { role: 'MEMBER' });
-
-    const response = await member.inject({ method: 'POST', url: URL, payload: { name: 'Loki' } });
-
-    expect(response.statusCode).toBe(201);
-    expect(response.json()).toMatchObject({ name: 'Loki', status: 'WAITING' });
-    const adminList = await api.inject({ method: 'GET', url: URL });
-    expect(adminList.json<{ totalResultNumber: number }>().totalResultNumber).toBe(0);
-  });
-
-  it('returns 409 with the existing id when a member types a name the catalogue has', async () => {
-    const existing = await createSeries('Loki');
-    const member = await signIn(app, { role: 'MEMBER' });
-
-    const response = await member.inject({ method: 'POST', url: URL, payload: { name: 'Loki' } });
-
-    expect(response.statusCode).toBe(409);
-    expect(response.json()).toMatchObject({ code: 'CONFLICT', existingId: existing.id });
   });
 
   it('returns 400 when the name is empty', async () => {
@@ -204,16 +173,6 @@ describe('DELETE /series/:seriesId', () => {
     });
     const funkoResponse = await api.inject({ method: 'GET', url: `/funkos/${funko.id}` });
     expect(funkoResponse.json()).toMatchObject({ id: funko.id, series: { id: created.id } });
-  });
-
-  it('returns 409 when only a submission uses it', async () => {
-    const member = await createUser();
-    const created = await createSeries();
-    await createFunko({ seriesId: created.id, status: 'WAITING', submittedById: member.id });
-
-    const response = await api.inject({ method: 'DELETE', url: `${URL}/${created.id}` });
-
-    expect(response.statusCode).toBe(409);
   });
 
   it('returns 400 when the id is not a positive integer', async () => {

@@ -7,7 +7,7 @@ const SESSION_SELECT = {
   userId: true,
   signedInAt: true,
   lastSeenAt: true,
-  user: { select: { name: true, username: true, role: true, isReadOnly: true, temporaryPasswordExpiresAt: true } },
+  user: { select: { name: true, username: true } },
 } as const satisfies Prisma.SessionSelect;
 
 async function findSession(tokenHash: string) {
@@ -21,9 +21,6 @@ async function findSession(tokenHash: string) {
     ...times,
     userName: user.name,
     username: user.username,
-    userRole: user.role,
-    isReadOnly: user.isReadOnly,
-    mustChangePassword: user.temporaryPasswordExpiresAt !== null,
   };
 }
 

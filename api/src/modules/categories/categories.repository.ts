@@ -1,49 +1,37 @@
-import { catalogueOf, scopeFilter, type SubmitterScope } from '../../lib/catalogueVisibility.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { toOrderDirection, toSkipTake } from '../../lib/pagination.ts';
-import { deletedIdOrUndefined, ID_SELECT, prisma, reloadIfUpdated } from '../../lib/prisma.ts';
-import type { CategorySortField, ListCategoriesQuery, UpdateCategory } from './categories.schema.ts';
+import { deletedIdOrUndefined, prisma, reloadIfUpdated } from '../../lib/prisma.ts';
+import type { CreateCategory, CategorySortField, ListCategoriesQuery, UpdateCategory } from './categories.schema.ts';
 
-// The funko count comes along, so a category with no funkos still lists with 0. It counts only the funkos `userId`
-// sees: another member's waiting submission never shows, not even as a number.
-function categorySelect(userId: number) {
-  return {
-    id: true,
-    name: true,
-    status: true,
-    submittedById: true,
-    createdAt: true,
-    updatedAt: true,
-    _count: { select: { funkos: { where: catalogueOf(userId) } } },
-  } as const satisfies Prisma.CategorySelect;
-}
-
-// Where the row stands and who typed it in: what the visibility and usability checks need.
-const ACCESS_SELECT = { status: true, submittedById: true } as const satisfies Prisma.CategorySelect;
+// The funko count comes along, so a category with no funkos still lists with 0.
+const CATEGORY_SELECT = {
+  id: true,
+  name: true,
+  createdAt: true,
+  updatedAt: true,
+  _count: { select: { funkos: true } },
+} as const satisfies Prisma.CategorySelect;
 
 const SORT_FIELD_MAP: Record<CategorySortField, keyof Prisma.CategoryOrderByWithRelationInput> = {
   NAME: 'name',
   CREATION_DATE: 'createdAt',
 };
 
-type SelectedCategory = Prisma.CategoryGetPayload<{ select: ReturnType<typeof categorySelect> }>;
+type SelectedCategory = Prisma.CategoryGetPayload<{ select: typeof CATEGORY_SELECT }>;
 
 export type CategoryRow = Omit<SelectedCategory, '_count'> & { funkoCount: number };
-
-export type NewCategory = Pick<Prisma.CategoryUncheckedCreateInput, 'name' | 'status' | 'submittedById'>;
 
 function toRow({ _count, ...category }: SelectedCategory): CategoryRow {
   return { ...category, funkoCount: _count.funkos };
 }
 
-function buildListFilter(userId: number, { name }: ListCategoriesQuery): Prisma.CategoryWhereInput {
-  return { AND: [catalogueOf(userId), name ? { name: containsText(name) } : {}] };
+function buildListFilter({ name }: ListCategoriesQuery): Prisma.CategoryWhereInput {
+  return name ? { name: containsText(name) } : {};
 }
 
-// `userId` only decides which funkos the count includes; who may see the row is the service's call.
-async function findById(userId: number, id: number): Promise<CategoryRow | undefined> {
-  const category = await prisma.category.findUnique({ where: { id }, select: categorySelect(userId) });
+async function findById(id: number): Promise<CategoryRow | undefined> {
+  const category = await prisma.category.findUnique({ where: { id }, select: CATEGORY_SELECT });
 
   return category ? toRow(category) : undefined;
 }
@@ -51,21 +39,17 @@ async function findById(userId: number, id: number): Promise<CategoryRow | undef
 export const categoriesRepository = {
   findById,
 
-  findAccess: async (id: number) =>
-    (await prisma.category.findUnique({ where: { id }, select: ACCESS_SELECT })) ?? undefined,
+  exists: async (id: number): Promise<boolean> => (await prisma.category.count({ where: { id } })) > 0,
 
-  findIdByName: async (name: string, scope: SubmitterScope) =>
-    (await prisma.category.findFirst({ where: { name, ...scopeFilter(scope) }, select: ID_SELECT })) ?? undefined,
-
-  list: async (userId: number, query: ListCategoriesQuery) => {
-    const where = buildListFilter(userId, query);
+  list: async (query: ListCategoriesQuery) => {
+    const where = buildListFilter(query);
     const direction = toOrderDirection(query.direction);
     const sortField = SORT_FIELD_MAP[query.sorting_fields];
 
     const [rows, totalResultNumber] = await prisma.$transaction([
       prisma.category.findMany({
         where,
-        select: categorySelect(userId),
+        select: CATEGORY_SELECT,
         orderBy: [{ [sortField]: direction }, { id: 'asc' }],
         ...toSkipTake(query),
       }),
@@ -75,13 +59,13 @@ export const categoriesRepository = {
     return { data: rows.map(toRow), totalResultNumber };
   },
 
-  create: async (userId: number, data: NewCategory): Promise<CategoryRow> =>
-    toRow(await prisma.category.create({ data, select: categorySelect(userId) })),
+  create: async (data: CreateCategory): Promise<CategoryRow> =>
+    toRow(await prisma.category.create({ data, select: CATEGORY_SELECT })),
 
-  update: async (userId: number, id: number, data: UpdateCategory): Promise<CategoryRow | undefined> => {
+  update: async (id: number, data: UpdateCategory): Promise<CategoryRow | undefined> => {
     const write = await prisma.category.updateMany({ where: { id }, data });
 
-    return reloadIfUpdated(write, () => findById(userId, id));
+    return reloadIfUpdated(write, () => findById(id));
   },
 
   delete: async (id: number): Promise<{ id: number } | undefined> => {

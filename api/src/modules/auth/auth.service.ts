@@ -14,7 +14,7 @@ import { logger } from '../../lib/logger.ts';
 import { createSecureToken, hashSecureToken } from '../../lib/secureToken.ts';
 import { authRepository, type AuthChallengePurpose, type PasskeyRow } from './auth.repository.ts';
 import type { AuthenticationResponse, RegistrationResponse, SignedInResponse } from './auth.schema.ts';
-import type { AuthSession, UserRole } from './auth.type.ts';
+import type { AuthSession } from './auth.type.ts';
 
 export const log = logger.child({ module: 'auth' });
 
@@ -51,9 +51,6 @@ export type NewSessionToken = { token: string; result: SignedInResponse };
 type SignedInUserFields = {
   name: string;
   username: string | null;
-  role: UserRole;
-  isReadOnly: boolean;
-  temporaryPasswordExpiresAt: Date | null;
 };
 
 function toWebAuthnCredential(row: PasskeyRow): WebAuthnCredential {
@@ -73,13 +70,7 @@ export function newSessionRow(now: Date) {
 
 export function toSignedInResponse(user: SignedInUserFields): SignedInResponse {
   return {
-    user: {
-      name: user.name,
-      username: user.username,
-      role: user.role,
-      isReadOnly: user.isReadOnly,
-      mustChangePassword: user.temporaryPasswordExpiresAt !== null,
-    },
+    user: { name: user.name, username: user.username },
   };
 }
 
@@ -88,8 +79,8 @@ export function createWebauthnUserId(): string {
   return randomBytes(WEBAUTHN_USER_ID_BYTES).toString('base64url');
 }
 
-// A stolen, still-open session must not be able to swap the owner's passkeys or password, or create a user:
-// these need a sign-in from the last few minutes. Otherwise a thief could add their own way in and keep coming back.
+// A stolen, still-open session must not be able to swap the owner's passkeys or password: these need a sign-in from
+// the last few minutes. Otherwise a thief could add their own way in and keep coming back.
 export function assertRecentSignIn(session: AuthSession): void {
   const isRecentSignIn = Date.now() - session.signedInAt.getTime() <= RECENT_SIGN_IN_MS;
 
