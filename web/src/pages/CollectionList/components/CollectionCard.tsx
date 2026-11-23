@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useFetcher } from 'react-router';
 import type { CollectionApiModel } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil, CollectionLayoutUtil } from '@app-types/utility';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import CollectionSummaryCard from '@components/CollectionSummaryCard';
 import ConfirmDialog from '@components/ConfirmDialog';
 import IconButton from '@components/IconButton';
@@ -11,6 +10,7 @@ import { DropdownMenu, DropdownMenuTrigger } from '@components/ui/dropdown-menu'
 import { useActionToast } from '@hooks/useActionToast';
 import CollectionMenu from './CollectionMenu';
 import CollectionTableRow from './CollectionTableRow';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
   collection: CollectionApiModel;
@@ -22,15 +22,17 @@ const NO_NOTES = 'No notes';
 // One collection, as a card or a table row (same actions either way): name, default badge, counts, total and the ⋯
 // menu (edit, make default, export, delete); the whole card links to the collection's items.
 function CollectionCard({ collection, layout }: Props) {
+  const sectionPaths = useSectionPaths();
+
   const fetcher = useFetcher<JSONResponseUtil>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const id = String(collection.id);
   const isBusy = fetcher.state !== 'idle';
 
   const makeDefault = () =>
-    void fetcher.submit(null, { method: HttpVerbsUtil.POST, action: COLLECTION_ROUTES_PATHS.setDefault(id) });
+    void fetcher.submit(null, { method: HttpVerbsUtil.POST, action: sectionPaths.collections.setDefault(id) });
   const remove = () =>
-    void fetcher.submit(null, { method: HttpVerbsUtil.DELETE, action: COLLECTION_ROUTES_PATHS.delete(id) });
+    void fetcher.submit(null, { method: HttpVerbsUtil.DELETE, action: sectionPaths.collections.delete(id) });
 
   const menu = (
     <DropdownMenu>

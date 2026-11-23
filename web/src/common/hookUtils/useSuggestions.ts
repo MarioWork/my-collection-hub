@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { SuggestApiModel } from '@app-types/models';
 import { useDebounce } from '@hooks/useDebounce';
 import suggestService from '@services/suggestService/suggestService';
+import { LIVE_SECTIONS } from '@utils/sectionUtils';
 
 type Answer = {
   query: string;
@@ -11,7 +12,7 @@ type Answer = {
 const MIN_QUERY_LENGTH = 1;
 const NO_ANSWER: Answer = { query: '', suggestions: null };
 
-// Type-ahead over /suggest for the search tab, the palette and the funko picker. A read outside a loader on
+// Type-ahead over /suggest, across every live section, for the search tab and the palette. A read outside a loader on
 // purpose: it follows keystrokes, not the URL. Loading is derived: the answer on hand is for an older query.
 export function useSuggestions(query: string) {
   const debounced = useDebounce(query).trim();
@@ -29,7 +30,7 @@ export function useSuggestions(query: string) {
       let suggestions: SuggestApiModel | null = null;
 
       try {
-        suggestions = await suggestService.getSuggestions(debounced);
+        suggestions = await suggestService.getSuggestions(debounced, LIVE_SECTIONS);
       } catch {
         suggestions = null;
       }

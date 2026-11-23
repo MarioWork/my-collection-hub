@@ -2,7 +2,7 @@ import { Package } from 'lucide-react';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { FunkoApiModel } from '@app-types/models';
 import type { LoaderDataUtil } from '@app-types/utility';
-import { ADD_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import AddFab from '@components/AddFab';
 import LinkButton from '@components/LinkButton';
 import InfiniteListFooter from '@components/InfiniteListFooter';
@@ -32,7 +32,7 @@ function funkosPageOf(loaderData: unknown) {
 
 function DesktopActions() {
   return (
-    <LinkButton to={ADD_ROUTES_PATHS.BASE} aria-label="New funko">
+    <LinkButton to={FUNKO_SECTION_PATHS.ADD} aria-label="New funko">
       <Package data-icon="inline-start" aria-hidden="true" />
       New
     </LinkButton>
@@ -94,7 +94,7 @@ function FunkoList() {
           onLoadMore={funkos.loadMore}
         />
       </div>
-      <AddFab />
+      <AddFab to={FUNKO_SECTION_PATHS.ADD} label="Add funko" />
     </div>
   );
 }

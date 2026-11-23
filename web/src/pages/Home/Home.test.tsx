@@ -1,6 +1,5 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
-import { SectionUtil } from '@app-types/utility';
-import { BASE_ROUTES_PATHS, SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 
 // The mock seed's Funko section: 20 funkos in a collection, and what was paid for those in Owned.
 const FUNKO_COUNT_IN_COLLECTIONS = 20;
@@ -22,10 +21,7 @@ it('shows one card per live section, with its count and value, linking to the se
 
   const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
 
-  expect(within(funkoCard).getByRole('link', { name: 'Funko' })).toHaveAttribute(
-    'href',
-    SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO),
-  );
+  expect(within(funkoCard).getByRole('link', { name: 'Funko' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
   expect(funkoCard).toHaveTextContent(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
   expect(funkoCard).toHaveTextContent(/Value.*€/);
 });

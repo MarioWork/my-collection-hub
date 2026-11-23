@@ -1,7 +1,7 @@
 import { useFetcher } from 'react-router';
 import type { CollectionApiModel } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import InlineAlert from '@components/InlineAlert';
 import { Field, FieldDescription, FieldLabel } from '@components/ui/field';
 import { useActionToast } from '@hooks/useActionToast';
@@ -23,7 +23,10 @@ function DefaultCollectionSection({ collections }: Props) {
   const failure = fetcher.data?.success === false ? fetcher.data.error : undefined;
 
   const makeDefault = (collectionId: string) =>
-    void fetcher.submit(null, { method: HttpVerbsUtil.POST, action: COLLECTION_ROUTES_PATHS.setDefault(collectionId) });
+    void fetcher.submit(null, {
+      method: HttpVerbsUtil.POST,
+      action: FUNKO_SECTION_PATHS.collections.setDefault(collectionId),
+    });
 
   useActionToast(fetcher, { successMessage: 'Default collection changed' });
 

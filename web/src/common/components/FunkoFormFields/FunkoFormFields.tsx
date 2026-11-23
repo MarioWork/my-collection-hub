@@ -2,11 +2,11 @@ import { Book, Library } from 'lucide-react';
 import { Controller, type Control } from 'react-hook-form';
 import { useLoaderData } from 'react-router';
 import type { CategoryApiModel, SeriesApiModel } from '@app-types/models';
-import { CATEGORY_ROUTES_PATHS, SERIES_ROUTES_PATHS } from '@application/routes/routesUtils';
-import { FUNKO_TYPE_LABELS, FunkoTypeUtil } from '@app-types/utility';
+import { FUNKO_TYPE_LABELS, FunkoTypeUtil, ManagedListUtil } from '@app-types/utility';
 import { Field, FieldGroup, FieldLabel } from '@components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
 import { Switch } from '@components/ui/switch';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 import FunkoReferenceField from './components/FunkoReferenceField';
 import FunkoTextField from './components/FunkoTextField';
 import type { FunkoFormValues } from './funkoFormUtils';
@@ -25,6 +25,7 @@ type SeriesOptions = {
 // The fields of a funko, for the add flow and the edit sheet. Controller + Field: errors are linked to inputs.
 function FunkoFormFields({ control, categories, idPrefix }: Props) {
   const { series } = useLoaderData<SeriesOptions>();
+  const { configurations } = useSectionPaths();
   const id = (name: string) => `${idPrefix}-${name}`;
 
   return (
@@ -66,7 +67,7 @@ function FunkoFormFields({ control, categories, idPrefix }: Props) {
         rows={categories}
         noun="category"
         icon={Book}
-        createPath={CATEGORY_ROUTES_PATHS.BASE}
+        createPath={configurations.list(ManagedListUtil.CATEGORIES)}
       />
       <FunkoReferenceField
         control={control}
@@ -78,7 +79,7 @@ function FunkoFormFields({ control, categories, idPrefix }: Props) {
         rows={series}
         noun="series"
         icon={Library}
-        createPath={SERIES_ROUTES_PATHS.BASE}
+        createPath={configurations.list(ManagedListUtil.SERIES)}
       />
       <Controller
         control={control}

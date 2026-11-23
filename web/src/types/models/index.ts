@@ -22,3 +22,5 @@ export type { AuthStatusApiModel } from './authStatusApiModel.type';
 export type { AuthSessionApiModel } from './authSessionApiModel.type';
 export type { PasskeyApiModel, PasskeyId } from './passkeyApiModel.type';
 export type { PasskeyListApiModel } from './passkeyListApiModel.type';
+export type { SectionNamedApiModel } from './sectionNamedApiModel.type';
+export type { ManagedValueApiModel } from './managedValueApiModel.type';

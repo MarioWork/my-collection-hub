@@ -1,9 +1,9 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
-import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
+import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 
 it('shows every collection with its counts and marks the default one', async () => {
-  renderRoutes(funkoSectionRoutes, { initialEntries: [COLLECTION_ROUTES_PATHS.BASE] });
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
 
   await screen.findByRole('link', { name: 'Owned' });
 
@@ -18,7 +18,7 @@ it('shows every collection with its counts and marks the default one', async () 
 });
 
 it('exports the collection’s funkos from the Export submenu of its actions', async () => {
-  renderRoutes(funkoSectionRoutes, { initialEntries: [COLLECTION_ROUTES_PATHS.BASE] });
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
 
   await userEvent.click(await screen.findByRole('button', { name: 'Actions for Owned' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Export' }));
@@ -30,7 +30,7 @@ it('exports the collection’s funkos from the Export submenu of its actions', a
 });
 
 it('opens the edit dialog over the list, without leaving it, from a collection’s actions', async () => {
-  renderRoutes(funkoSectionRoutes, { initialEntries: [COLLECTION_ROUTES_PATHS.BASE] });
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
 
   await userEvent.click(await screen.findByRole('button', { name: 'Actions for Wishlist' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));

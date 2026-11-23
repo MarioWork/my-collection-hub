@@ -1,17 +1,17 @@
 import { http, HttpResponse } from 'msw/http';
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
-import { ADD_ROUTES_PATHS, IMAGE_ROUTES_PATHS, SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
+import { IMAGE_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
 import { funkosInOwnCollectionsPath } from '@utils/funkoLinkUtils';
 
 // The mock seed has 30 funkos in the catalogue, 20 of them in a collection, with two images each.
 const OWN_FUNKO_COUNT = 20;
 const OWN_IMAGE_COUNT = 40;
-const FUNKO_HOME_PATH = SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO);
+const FUNKO_HOME_PATH = FUNKO_SECTION_PATHS.HOME;
 
-const renderFunkoHome = () => renderRoutes(funkoSectionRoutes, { initialEntries: [FUNKO_HOME_PATH] });
+const renderFunkoHome = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_HOME_PATH] });
 
 it('shows the stats of the Funko collections, the recent funkos and every collection', async () => {
   renderFunkoHome();
@@ -57,7 +57,7 @@ it('links the Funkos tile to the funkos in the collections, the Images tile to I
 
   expect(within(overview).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', funkosInOwnCollectionsPath());
   expect(within(overview).getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
-  expect(screen.getByRole('link', { name: 'Add funko' })).toHaveAttribute('href', ADD_ROUTES_PATHS.BASE);
+  expect(screen.getByRole('link', { name: 'Add funko' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.ADD);
 });
 
 it('searches the Funko catalogue from its search box', async () => {
