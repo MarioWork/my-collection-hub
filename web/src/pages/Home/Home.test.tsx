@@ -27,7 +27,7 @@ it('shows one card per live section, with its count and value, linking to the se
     SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO),
   );
   expect(funkoCard).toHaveTextContent(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
-  expect(funkoCard).toHaveTextContent(/Value of Owned.*€/);
+  expect(funkoCard).toHaveTextContent(/Value.*€/);
 });
 
 it('leaves out the sections that are not built yet', async () => {

@@ -3,7 +3,7 @@ import { DEFAULT_FIRST_PAGE, SortingDirectionUtil } from '@app-types/utility';
 import { sectionContext } from '@application/routes/sectionMiddleware';
 import funkoService, { FunkoApiSortingFields } from '@services/funkoService/funkoService';
 import statsService from '@services/statsService/statsService';
-import { RECENT_FUNKOS_PAGE_SIZE } from './funkoHomeUtils';
+import { RECENT_FUNKOS_PAGE_SIZE } from '@utils/funkoUtils';
 
 // The section's totals (asked for by name) and its newest funkos.
 export async function loader({ context }: LoaderFunctionArgs) {

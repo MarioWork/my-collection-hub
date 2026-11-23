@@ -9,9 +9,9 @@ type Props = {
 
 // One section in the sidebar: its name, its pages, then the lists it manages. Collapsed to icons, the name hides and
 // a line keeps the sections apart.
-function SidebarSectionGroup({ sectionNavigation: { label, pages, managePages } }: Props) {
+function SidebarSectionGroup({ sectionNavigation: { section, label, pages, managePages } }: Props) {
   const { pathname } = useLocation();
-  const headingId = `sidebar-section-${label.toLowerCase()}`;
+  const headingId = `sidebar-section-${section}`;
 
   return (
     <>

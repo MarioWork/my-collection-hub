@@ -4,6 +4,7 @@ import type { CollectionStatsApiModel } from '@app-types/models';
 import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { Badge } from '@components/ui/badge';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@components/ui/card';
+import { CARD_HOVER_CLASS } from '@utils/cardUtils';
 import { cn } from '@utils/classNameUtils';
 import { formatCents } from '@utils/moneyUtils';
 
@@ -19,14 +20,10 @@ type Props = {
   className?: string;
 };
 
-// The app's card hover (primary outline, no lift, no background change), shown for keyboard focus too.
-const HOVER_CLASS =
-  'relative h-full transition-shadow duration-200 focus-within:ring-2 focus-within:ring-primary hover:ring-2 hover:ring-primary';
-
 // One collection as a card: its name links the whole card to its items, then the counts and the total.
 function CollectionSummaryCard({ collection, description, menu, isCompact = false, className }: Props) {
   return (
-    <Card size={isCompact ? 'sm' : 'default'} className={cn(HOVER_CLASS, className)}>
+    <Card size={isCompact ? 'sm' : 'default'} className={cn(CARD_HOVER_CLASS, className)}>
       <CardHeader>
         <CardTitle>
           <Link
