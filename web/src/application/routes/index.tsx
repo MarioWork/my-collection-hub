@@ -6,7 +6,7 @@ import { signedInUserMiddleware } from './signedInUserMiddleware';
 import { authRoutes, securityRoutes } from './featureRoutes/authRoutes';
 import { liveSectionRoutes } from './featureRoutes/sectionRoutes';
 import { imageRoutes } from './featureRoutes/imageRoutes';
-import { legacyRoutes } from './featureRoutes/legacyRoutes';
+import { legacyRoutes } from './featureRoutes/redirectRoutes';
 import { APP_SHELL_ROUTE_ID, BASE_ROUTES_PATHS, defaultRedirectRoute } from './routesUtils';
 
 const routes: RouteObject[] = [

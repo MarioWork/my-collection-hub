@@ -9,7 +9,7 @@ import { funkoRoutes } from './funkoRoutes';
 import { statueRoutes } from './statueRoutes';
 import { mediaRoutes } from './mediaRoutes';
 import { bookRoutes } from './bookRoutes';
-import { legoRoutes } from './legoRoutes';
+import { legoSetRoutes } from './legoSetRoutes';
 import { itemRoutes } from './itemRoutes';
 import { tagRoutes } from './tagRoutes';
 
@@ -19,7 +19,7 @@ const SECTION_OWN_ROUTES: Record<LiveSectionUtil, RouteObject[]> = {
   [SectionUtil.STATUES]: statueRoutes,
   [SectionUtil.MEDIA]: mediaRoutes,
   [SectionUtil.BOOKS]: bookRoutes,
-  [SectionUtil.LEGO]: legoRoutes,
+  [SectionUtil.LEGO]: legoSetRoutes,
 };
 
 // One section's route: its own pages plus the ones every section shares (collections, items, tags, Configurations),

@@ -1,6 +1,7 @@
-import { redirect, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '../routesUtils';
+import { catalogueIndexRoute } from './redirectRoutes';
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 const { catalogue } = BOOKS_PATHS;
@@ -8,7 +9,7 @@ const { catalogue } = BOOKS_PATHS;
 // The Books section's own pages: Add, the catalogue and each book's page. Its home is the catalogue. The pages
 // every section shares (collections, items, tags, Configurations) come from sectionRoutes.tsx.
 export const bookRoutes: RouteObject[] = [
-  { index: true, loader: () => redirect(catalogue.BASE) },
+  catalogueIndexRoute,
   { path: BOOKS_PATHS.ADD, lazy: () => import('@pages/BookAdd/BookAdd.route') },
   { path: catalogue.BASE, lazy: () => import('@pages/BookList/BookList.route') },
   {
