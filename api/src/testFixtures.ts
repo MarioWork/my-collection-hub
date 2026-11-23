@@ -2,7 +2,6 @@
 import type { InjectOptions, LightMyRequestResponse } from 'fastify';
 import { randomBytes } from 'node:crypto';
 import type { App } from './app.ts';
-import { normaliseBarcode } from './lib/barcode.ts';
 import { generateImage, type GeneratedImageOptions } from './lib/imageStorage.ts';
 import type { SignInMethod } from './generated/prisma/client.ts';
 import { prisma } from './lib/prisma.ts';
@@ -35,7 +34,6 @@ type FunkoOverrides = {
   type?: FunkoType;
   isChase?: boolean;
   exclusive?: string;
-  barcode?: string | null;
 };
 
 export async function createFunko(
@@ -57,8 +55,6 @@ export async function createFunko(
           type: overrides.type ?? 'POP',
           isChase: overrides.isChase ?? false,
           exclusive: overrides.exclusive ?? '',
-          // Stored the way the service stores it, so lookups by either barcode form find the row.
-          barcode: overrides.barcode ? normaliseBarcode(overrides.barcode) : null,
         },
       },
     },

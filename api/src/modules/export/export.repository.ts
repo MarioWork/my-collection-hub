@@ -11,7 +11,7 @@ const FUNKO_SELECT = {
   name: true,
   categoryId: true,
   funkoDetails: {
-    select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true, barcode: true },
+    select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true },
   },
   createdAt: true,
   updatedAt: true,

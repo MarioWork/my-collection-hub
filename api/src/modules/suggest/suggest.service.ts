@@ -18,7 +18,6 @@ function toSummary(funko: FunkoResponse): FunkoSummary {
     type: funko.type,
     isChase: funko.isChase,
     exclusive: funko.exclusive,
-    barcode: funko.barcode,
     category: funko.category,
     series: funko.series,
     primaryImage: funko.primaryImage,

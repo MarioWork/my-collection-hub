@@ -2,7 +2,6 @@ import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
 import { FunkoParamsSchema } from '../funkos.schema.ts';
 import {
-  BarcodeParamsSchema,
   CreateFunkoSchema,
   FunkoDetailResponseSchema,
   FunkoListResponseSchema,
@@ -10,7 +9,7 @@ import {
   ListFunkosQuerySchema,
   UpdateFunkoSchema,
 } from './basics.schema.ts';
-import { addFunko, getFunko, getFunkoByBarcode, getFunkos, updateFunko } from './basics.service.ts';
+import { addFunko, getFunko, getFunkos, updateFunko } from './basics.service.ts';
 
 const TAGS = ['funkos'];
 
@@ -27,19 +26,6 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request) => getFunkos(request.query),
-  );
-
-  app.get(
-    '/by-barcode/:barcode',
-    {
-      schema: {
-        tags: TAGS,
-        summary: 'Find a funko by the barcode on its box',
-        params: BarcodeParamsSchema,
-        response: { 200: FunkoResponseSchema, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
-      },
-    },
-    async (request) => getFunkoByBarcode(request.params.barcode),
   );
 
   app.get(
