@@ -1,11 +1,12 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
+import { FUNKO_SECTION } from '../funkos/funkos.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
 
 // The export covers the Funko section: its entries with their details, and the images and items of those entries.
 const FUNKO_ENTRY_WHERE = {
-  section: 'FUNKO',
+  section: FUNKO_SECTION,
   funkoDetails: { isNot: null },
 } as const satisfies Prisma.EntryWhereInput;
 

@@ -6,7 +6,7 @@ import { logger } from '../src/lib/logger.ts';
 import { hashPassword } from '../src/lib/passwordHash.ts';
 import { prisma } from '../src/lib/prisma.ts';
 import type { ItemCondition } from '../src/modules/collections/collections.type.ts';
-import type { FunkoType } from '../src/modules/funkos/funkos.type.ts';
+import { FUNKO_SECTION, type FunkoType } from '../src/modules/funkos/funkos.type.ts';
 
 type SeedFunko = {
   name: string;
@@ -295,7 +295,7 @@ const seriesIds = new Map(seriesRows.map((row) => [row.name, row.id]));
 // A funko: an entry of the Funko section and its details, with its category and series looked up by name.
 function funkoEntryOf(funko: SeedFunko) {
   return {
-    section: 'FUNKO',
+    section: FUNKO_SECTION,
     name: funko.name,
     categoryId: idFor(categoryIds, 'category', funko.category),
     funkoDetails: {
