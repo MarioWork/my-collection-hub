@@ -274,7 +274,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     const response = await api.inject({ method: 'GET', url: '/export/categories.csv' });
 
     expect(response.statusCode).toBe(200);
-    expect(response.headers['content-disposition']).toBe('attachment; filename="my-funko-collection-categories.csv"');
+    expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-categories.csv"');
     expect(csvLines(response.body)).toEqual([
       'id,name,funko_count',
       expect.stringMatching(/^\d+,Empty line,0$/),
@@ -290,7 +290,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     const response = await api.inject({ method: 'GET', url: '/export/tags.csv', query: { includeFunkos: 'true' } });
 
     expect(response.headers['content-disposition']).toBe(
-      'attachment; filename="my-funko-collection-tags-with-funkos.csv"',
+      'attachment; filename="my-collection-hub-tags-with-funkos.csv"',
     );
     const lines = csvLines(response.body);
     expect(lines).toHaveLength(3);
@@ -337,7 +337,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toBe(
-      'attachment; filename="my-funko-collection-series-with-funkos.xlsx"',
+      'attachment; filename="my-collection-hub-series-with-funkos.xlsx"',
     );
     expect(readXlsxFile(response.rawPayload, 'xl/worksheets/sheet2.xml')).toBeUndefined();
     const sheet = readXlsxFile(response.rawPayload, 'xl/worksheets/sheet1.xml') ?? '';
@@ -475,7 +475,7 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
     const response = await api.inject({ method: 'GET', url: '/export/images.json' });
 
     expect(response.statusCode).toBe(200);
-    expect(response.headers['content-disposition']).toBe('attachment; filename="my-funko-collection-images.json"');
+    expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-images.json"');
     const body = response.json<{ images: { funkoId: number; funkoName: string; isMain: boolean; url: string }[] }>();
     expect(body.images).toHaveLength(1);
     expect(body.images[0]).toMatchObject({ funkoId: funko.id, funkoName: 'Spider-Man, "Classic"', isMain: true });
@@ -503,6 +503,6 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
     const response = await api.inject({ method: 'GET', url: '/export/images.xlsx' });
 
     expect(response.statusCode).toBe(200);
-    expect(response.headers['content-disposition']).toBe('attachment; filename="my-funko-collection-images.xlsx"');
+    expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-images.xlsx"');
   });
 });

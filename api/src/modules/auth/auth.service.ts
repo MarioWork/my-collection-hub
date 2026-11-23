@@ -33,7 +33,7 @@ const RECENT_SIGN_IN_MS = 10 * MINUTE_MS;
 export const CEREMONY_TIMEOUT_MS = 2 * MINUTE_MS;
 const CHALLENGE_TTL_MS = 5 * MINUTE_MS;
 
-const RP_NAME = 'My Funko Collection';
+const RP_NAME = 'MyCollectionHub';
 const WEBAUTHN_USER_ID_BYTES = 32;
 
 export const APP_ORIGIN = new URL(env.APP_ORIGIN).origin;

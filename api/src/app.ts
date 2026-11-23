@@ -77,7 +77,7 @@ export async function buildApp() {
   await app.register(helmet);
   await app.register(rateLimit, { max: RATE_LIMIT_MAX, timeWindow: RATE_LIMIT_WINDOW });
   await app.register(swagger, {
-    openapi: { info: { title: 'My Funko Collection API', version: '1.0.0' } },
+    openapi: { info: { title: 'MyCollectionHub API', version: '1.0.0' } },
     // `transform` converts each route's zod schemas; `transformObject` lifts every schema with `.meta({ id })` into
     // components/schemas so the document has one `Funko`, one `ErrorResponse`, and so on.
     transform: jsonSchemaTransform,

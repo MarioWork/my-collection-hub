@@ -1,4 +1,4 @@
-# My Funko Collection — API
+# MyCollectionHub — API
 
 Fastify 5 + zod 4 + Prisma 7 on PostgreSQL, Node 26, TypeScript. Stores the catalog, the collections and their items,
 the tags, and the uploaded photos (three WebP sizes each). Built from `node-fastify-template`.

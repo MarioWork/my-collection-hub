@@ -21,7 +21,7 @@ describe('getExportJsonUrl', () => {
     const response = await download(exportService.getExportJsonUrl());
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('content-disposition')).toBe('attachment; filename="my-funko-collection.json"');
+    expect(response.headers.get('content-disposition')).toBe('attachment; filename="my-collection-hub.json"');
   });
 });
 
@@ -80,7 +80,7 @@ describe('getListExportUrl', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-disposition')).toBe(
-      `attachment; filename="my-funko-collection-tags${suffix}.csv"`,
+      `attachment; filename="my-collection-hub-tags${suffix}.csv"`,
     );
   });
 });
@@ -93,7 +93,7 @@ describe('getImagesExportUrl', () => {
 
       expect(response.status).toBe(200);
       expect(response.headers.get('content-disposition')).toBe(
-        `attachment; filename="my-funko-collection-images.${format}"`,
+        `attachment; filename="my-collection-hub-images.${format}"`,
       );
     },
   );

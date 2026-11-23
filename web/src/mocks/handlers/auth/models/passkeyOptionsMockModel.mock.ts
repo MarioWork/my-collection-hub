@@ -6,7 +6,7 @@ import type {
 // Base64url of fixed strings, so the options are deterministic: "funko-mock-challenge" and "mario-user-id".
 const MOCK_CHALLENGE = 'ZnVua28tbW9jay1jaGFsbGVuZ2U';
 const MOCK_USER_ID = 'bWFyaW8tdXNlci1pZA';
-const RELYING_PARTY_NAME = 'My Funko Collection';
+const RELYING_PARTY_NAME = 'MyCollectionHub';
 const CEREMONY_TIMEOUT_MS = 60_000;
 // ES256 and RS256, what every authenticator supports.
 const ES256 = -7;

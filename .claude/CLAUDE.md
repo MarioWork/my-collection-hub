@@ -1,4 +1,4 @@
-# My Funko Collection
+# MyCollectionHub
 
 A self-hosted Funko Pop tracker for one person, run with Docker Compose on a LAN-only home server. One user signs in
 with a passkey or a username and password.

@@ -29,9 +29,9 @@ import type {
 } from './export.schema.ts';
 import { toImagesSpreadsheet, toListSpreadsheet, toSpreadsheet, type SheetImage } from './export.spreadsheet.ts';
 
-const LIST_FILE_PREFIX = 'my-funko-collection';
+const LIST_FILE_PREFIX = 'my-collection-hub';
 const WITH_FUNKOS_SUFFIX = '-with-funkos';
-const IMAGES_FILE_BASE = 'my-funko-collection-images';
+const IMAGES_FILE_BASE = 'my-collection-hub-images';
 
 export type ExportFile<Content> = { fileName: string; content: Content };
 
