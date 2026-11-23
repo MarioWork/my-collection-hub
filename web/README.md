@@ -161,7 +161,7 @@ changes.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
    (`mocks/handlers/<entry>/`, copy `statue/`; the list handler filters with `filterEntries` from
-   `mocks/mockEntryFilters.ts`), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), and its block in the export mock.
+   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), and its block in the export mock.
 6. **Tests**: page tests (list, add, detail + edit, delete), a Configurations block for its lists (the refused delete
    included), the Home and sidebar tests' live-section lists (`Home.test.tsx`, `AppSidebar.test.tsx`,
    `home.e2e.test.ts`), and an e2e file with its page object (`e2e/pages/StatuesPage.page.ts`).
@@ -181,6 +181,10 @@ redirect to their Funko pages, query kept (`featureRoutes/legacyRoutes.tsx`).
 | `/media/catalogue`, `/media/catalogue/:id`     | Titles: search, filters (category, collection, tag, type, format, platform), sort (name, date added, year), pages; detail with photos, collections, Edit, Delete        |
 | `/media/add`                                   | Add a title: name (required), category, type, format, platform, year, its collections; saving opens its page                                                            |
 | `/media/configurations`                        | Its managed lists: categories and platforms (a value in use cannot be deleted)                                                                                          |
+| `/lego`                                        | The Lego section: its home is its catalogue                                                                                                                             |
+| `/lego/catalogue`, `/lego/catalogue/:id`       | Lego sets: search, filters (theme, collection, tag), sort (name, date added, set number, year), pages; detail with photos, collections, Edit, Delete                    |
+| `/lego/add`                                    | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                            |
+| `/lego/configurations`                         | Its one managed list: themes (its categories; a theme in use cannot be deleted)                                                                                         |
 | `/funko/catalogue`, `/funko/catalogue/:id`     | The catalogue: grid or table, search + filters + sort, detail with gallery                                                                                              |
 | `/funko/add`                                   | Add page: images, details, a card per collection (own copy)                                                                                                             |
 | `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                          |

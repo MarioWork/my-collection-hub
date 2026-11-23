@@ -56,6 +56,17 @@ function mediaSection() {
   };
 }
 
+// The Lego section's block of the full backup, like the API's.
+function legoSection() {
+  return {
+    categories: inSection(mockStore.categories, SectionUtil.LEGO).map(named),
+    sets: mockStore.legoSets.map(({ section: _section, ...legoSet }) => ({ ...legoSet, images: imagesOf(legoSet.id) })),
+    collections: inSection(mockStore.collections, SectionUtil.LEGO),
+    tags: inSection(mockStore.tags, SectionUtil.LEGO),
+    items: itemsIn(SectionUtil.LEGO),
+  };
+}
+
 export default (baseUrl: string) => [
   http.get(`${baseUrl}/export`, async () => {
     await delay(MOCK_DELAY);
@@ -70,6 +81,7 @@ export default (baseUrl: string) => [
         items: itemsIn(SectionUtil.FUNKO),
         statues: statuesSection(),
         media: mediaSection(),
+        lego: legoSection(),
       },
       { headers: { 'content-disposition': attachment(FULL_EXPORT_FILE_NAME) } },
     );

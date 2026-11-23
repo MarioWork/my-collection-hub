@@ -13,6 +13,7 @@ import { tagMockHandlers } from './tag';
 import { managedValueMockHandlers } from './managedValue';
 import { statueMockHandlers } from './statue';
 import { mediaMockHandlers } from './media';
+import { legoSetMockHandlers } from './legoSet';
 
 // Long enough to show loading states in local dev, short enough not to slow the tests.
 const MOCK_DELAY = 200;
@@ -27,6 +28,7 @@ export const getHandlers = (baseUrl: string) => [
   ...funkoMockHandlers(baseUrl),
   ...statueMockHandlers(baseUrl),
   ...mediaMockHandlers(baseUrl),
+  ...legoSetMockHandlers(baseUrl),
   ...managedValueMockHandlers(baseUrl),
   ...entryImageMockHandlers(baseUrl),
   ...collectionMockHandlers(baseUrl),

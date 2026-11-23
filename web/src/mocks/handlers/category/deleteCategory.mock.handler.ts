@@ -4,7 +4,7 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { conflict, noContent, notFound } from '@mocks/mockResponses';
 import { entryRows } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
-import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
+import { SECTION_CATEGORY_NOUNS, SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 
 export default (baseUrl: string) => [
   http.delete(`${baseUrl}/categories/:categoryId`, async ({ params }) => {
@@ -19,8 +19,10 @@ export default (baseUrl: string) => [
     const isInUse = entryRows().some((entry) => String(entry.categoryId) === params.categoryId);
 
     if (category && isInUse) {
+      const noun = SECTION_CATEGORY_NOUNS[category.section];
+
       return conflict(
-        `${SECTION_ENTRY_LABELS[category.section]} still use this category. Move them to another category first`,
+        `${SECTION_ENTRY_LABELS[category.section]} still use this ${noun}. Move them to another ${noun} first`,
       );
     }
 

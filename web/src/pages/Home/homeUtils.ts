@@ -1,5 +1,6 @@
 import { DEFAULT_FIRST_PAGE, SectionUtil, SortingDirectionUtil, type LiveSectionUtil } from '@app-types/utility';
 import { getRecentFunkos } from '@api/recentFunkos';
+import legoSetService, { LegoSetApiSortingFields } from '@services/legoSetService/legoSetService';
 import mediaService, { MediaApiSortingFields } from '@services/mediaService/mediaService';
 import statueService, { StatueApiSortingFields } from '@services/statueService/statueService';
 import type { RecentAdd } from './types';
@@ -45,11 +46,27 @@ async function recentMediaAdds(): Promise<RecentAdd[]> {
   }));
 }
 
+async function recentLegoSetAdds(): Promise<RecentAdd[]> {
+  const response = await legoSetService.getLegoSets({
+    pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_ADDS_PAGE_SIZE },
+    sortingField: LegoSetApiSortingFields.CREATION_DATE,
+    direction: SortingDirectionUtil.DESC,
+  });
+
+  return response.data.map((legoSet) => ({
+    section: SectionUtil.LEGO,
+    id: legoSet.id,
+    createdAt: legoSet.createdAt,
+    item: legoSet,
+  }));
+}
+
 // Each live section's newest entries, from its own list endpoint. A new section adds its reader here.
 export const SECTION_RECENT_ADDS: Record<LiveSectionUtil, () => Promise<RecentAdd[]>> = {
   [SectionUtil.FUNKO]: recentFunkoAdds,
   [SectionUtil.STATUES]: recentStatueAdds,
   [SectionUtil.MEDIA]: recentMediaAdds,
+  [SectionUtil.LEGO]: recentLegoSetAdds,
 };
 
 // Every section's newest together, newest first, cut to what the page shows.
