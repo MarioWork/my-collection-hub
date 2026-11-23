@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { IdParamSchema } from '../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../lib/pagination.ts';
 import { ContainsQuerySchema } from '../../lib/queryParams.ts';
+import { SectionSchema, SectionWithDefaultSchema } from '../../lib/sections.ts';
 
 export const TAG_NAME_MAX_LENGTH = 100;
 export const TAG_NOTES_MAX_LENGTH = 500;
@@ -14,13 +15,16 @@ export const TagParamsSchema = z.object({
 });
 
 export const CreateTagSchema = z.strictObject({
+  section: SectionWithDefaultSchema,
   name: z.string().trim().min(1).max(TAG_NAME_MAX_LENGTH),
   notes: z.string().trim().max(TAG_NOTES_MAX_LENGTH).nullable().optional(),
 });
 
-export const UpdateTagSchema = CreateTagSchema.partial();
+// The section is fixed at creation: a tag never moves to another section.
+export const UpdateTagSchema = CreateTagSchema.omit({ section: true }).partial();
 
 export const ListTagsQuerySchema = PaginationQuerySchema.extend({
+  section: SectionWithDefaultSchema,
   sorting_fields: z.enum(TAG_SORT_FIELDS).default('NAME'),
   name: ContainsQuerySchema,
 });
@@ -28,6 +32,7 @@ export const ListTagsQuerySchema = PaginationQuerySchema.extend({
 export const TagResponseSchema = z
   .object({
     id: z.number().int(),
+    section: SectionSchema,
     name: z.string(),
     notes: z.string().nullable(),
     itemCount: z.number().int(),

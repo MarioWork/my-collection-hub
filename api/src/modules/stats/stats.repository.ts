@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
+import type { Section } from '../../lib/sections.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 
 type CollectionTotalsRow = {
@@ -24,11 +25,11 @@ const CATEGORY_TOTALS_SELECT = {
 } as const satisfies Prisma.CategorySelect;
 
 export const statsRepository = {
-  counts: async () => {
+  counts: async (section: Section) => {
     const [funkoCount, categoryCount, tagCount, imageTotals] = await prisma.$transaction([
       prisma.entry.count({ where: IN_A_COLLECTION }),
       prisma.category.count({ where: { entries: { some: IN_A_COLLECTION } } }),
-      prisma.tag.count(),
+      prisma.tag.count({ where: { section } }),
       prisma.entryImage.aggregate({
         where: { entry: IN_A_COLLECTION },
         _count: { _all: true },
@@ -46,7 +47,7 @@ export const statsRepository = {
   },
 
   // Raw: Prisma's aggregates cannot sum price × quantity. Postgres returns count/sum as bigint, hence `::int`.
-  perCollection: () =>
+  perCollection: (section: Section) =>
     prisma.$queryRaw<CollectionTotalsRow[]>`
       select
         c.id,
@@ -57,6 +58,7 @@ export const statsRepository = {
         coalesce(sum(coalesce(i.purchase_price_cents, 0) * i.quantity), 0)::int as "totalSpentCents"
       from collections c
       left join collection_items i on i.collection_id = c.id
+      where c.section = ${section}::section
       group by c.id
       order by c.name`,
 

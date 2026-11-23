@@ -1,18 +1,19 @@
 import { clearUploads } from './lib/imageStorage.ts';
 import { env } from './config/env.ts';
 import { prisma } from './lib/prisma.ts';
+import { SECTIONS } from './lib/sections.ts';
 import { TEMPLATE_DATABASE, TEST_DATABASE_PREFIX, databaseName } from './testDatabases.ts';
 
 const MIGRATION_LOG_TABLE = '_prisma_migrations';
 
 type TableNameRow = { tablename: string };
 
-// The reference collections the init migration inserts (keep in step with it), put back after every reset, as a
-// fresh database has them.
-const REFERENCE_COLLECTIONS = [
-  { name: 'Owned', notes: 'Everything on the shelves and in the boxes', isDefault: true },
-  { name: 'Wishlist', notes: 'Next buys', isDefault: false },
-];
+// The reference collections the migrations insert, an "Owned" (the default) and a "Wishlist" in every section (keep
+// in step with them), put back after every reset, as a fresh database has them.
+const REFERENCE_COLLECTIONS = SECTIONS.flatMap((section) => [
+  { section, name: 'Owned', notes: 'Everything on the shelves and in the boxes', isDefault: true },
+  { section, name: 'Wishlist', notes: 'Next buys', isDefault: false },
+]);
 
 // Every table of the schema but Prisma's own migration log, read from Postgres so a new model is never missed.
 async function appTables(): Promise<string[]> {
@@ -30,7 +31,8 @@ function assertTestDatabase(): void {
   if (!isTestCopy) throw new Error(`Test database helpers only run on a ${TEST_DATABASE_PREFIX}* copy, got ${name}`);
 }
 
-// Empties every table and this test file's uploads folder, then puts back "Owned" and "Wishlist". Ids keep counting
+// Empties every table and this test file's uploads folder, then puts back every section's "Owned" and
+// "Wishlist". Ids keep counting
 // up, as they would in production.
 export async function resetTestDb(): Promise<void> {
   assertTestDatabase();

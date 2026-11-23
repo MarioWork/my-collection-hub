@@ -1,18 +1,22 @@
 import { containsText } from '../../lib/likePatterns.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { toOrderDirection, toSkipTake } from '../../lib/pagination.ts';
-import { deletedIdOrUndefined, ID_SELECT, prisma, reloadIfUpdated } from '../../lib/prisma.ts';
+import { deletedIdOrUndefined, prisma, reloadIfUpdated } from '../../lib/prisma.ts';
+import type { Section } from '../../lib/sections.ts';
 import type { TagSortField, CreateTag, ListTagsQuery, UpdateTag } from './tags.schema.ts';
 
 // itemCount = how many collection items carry the tag; an unused tag still lists with 0.
 const TAG_SELECT = {
   id: true,
+  section: true,
   name: true,
   notes: true,
   createdAt: true,
   updatedAt: true,
   _count: { select: { itemTags: true } },
 } as const satisfies Prisma.TagSelect;
+
+const TAG_SECTION_SELECT = { id: true, section: true } as const satisfies Prisma.TagSelect;
 
 const SORT_FIELD_MAP: Record<TagSortField, keyof Prisma.TagOrderByWithRelationInput> = {
   NAME: 'name',
@@ -27,8 +31,8 @@ function toRow({ _count, ...tag }: SelectedTag): TagRow {
   return { ...tag, itemCount: _count.itemTags };
 }
 
-function buildListFilter({ name }: ListTagsQuery): Prisma.TagWhereInput {
-  return name ? { name: containsText(name) } : {};
+function buildListFilter({ section, name }: ListTagsQuery): Prisma.TagWhereInput {
+  return name ? { section, name: containsText(name) } : { section };
 }
 
 async function findById(id: number): Promise<TagRow | undefined> {
@@ -72,10 +76,10 @@ export const tagsRepository = {
     return deletedIdOrUndefined(id, write);
   },
 
-  // Which of these ids are tags.
-  existingIds: async (ids: number[]): Promise<Set<number>> => {
-    const rows = await prisma.tag.findMany({ where: { id: { in: ids } }, select: ID_SELECT });
+  // Which of these ids are tags, with the section each one is in.
+  sectionsByIds: async (ids: number[]): Promise<Map<number, Section>> => {
+    const rows = await prisma.tag.findMany({ where: { id: { in: ids } }, select: TAG_SECTION_SELECT });
 
-    return new Set(rows.map((row) => row.id));
+    return new Map(rows.map((row) => [row.id, row.section]));
   },
 };

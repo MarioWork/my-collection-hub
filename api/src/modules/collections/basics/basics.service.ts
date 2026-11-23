@@ -14,6 +14,7 @@ const ENTITY = 'Collection';
 function toResponse(row: CollectionRow): CollectionResponse {
   return {
     id: row.id,
+    section: row.section,
     name: row.name,
     notes: row.notes,
     isDefault: row.isDefault,
@@ -57,7 +58,7 @@ export async function updateCollection(id: number, data: UpdateCollection): Prom
 
   if (isUnsettingDefault) throw new ConflictError('Set another collection as default instead of unsetting this one');
 
-  const row = await basicsRepository.update(id, data);
+  const row = await basicsRepository.update(id, current.section, data);
 
   if (!row) throw new NotFoundError(ENTITY, id);
 

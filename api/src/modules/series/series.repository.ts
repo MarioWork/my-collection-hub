@@ -2,11 +2,13 @@ import { containsText } from '../../lib/likePatterns.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { toOrderDirection, toSkipTake } from '../../lib/pagination.ts';
 import { deletedIdOrUndefined, prisma, reloadIfUpdated } from '../../lib/prisma.ts';
+import type { Section } from '../../lib/sections.ts';
 import type { CreateSeries, SeriesSortField, ListSeriesQuery, UpdateSeries } from './series.schema.ts';
 
 // The funko count comes along, so a series with no funkos still lists with 0.
 const SERIES_SELECT = {
   id: true,
+  section: true,
   name: true,
   createdAt: true,
   updatedAt: true,
@@ -26,8 +28,8 @@ function toRow({ _count, ...series }: SelectedSeries): SeriesRow {
   return { ...series, funkoCount: _count.funkoDetails };
 }
 
-function buildListFilter({ name }: ListSeriesQuery): Prisma.SeriesWhereInput {
-  return name ? { name: containsText(name) } : {};
+function buildListFilter({ section, name }: ListSeriesQuery): Prisma.SeriesWhereInput {
+  return name ? { section, name: containsText(name) } : { section };
 }
 
 async function findById(id: number): Promise<SeriesRow | undefined> {
@@ -39,7 +41,8 @@ async function findById(id: number): Promise<SeriesRow | undefined> {
 export const seriesRepository = {
   findById,
 
-  exists: async (id: number): Promise<boolean> => (await prisma.series.count({ where: { id } })) > 0,
+  existsInSection: async (id: number, section: Section): Promise<boolean> =>
+    (await prisma.series.count({ where: { id, section } })) > 0,
 
   list: async (query: ListSeriesQuery) => {
     const where = buildListFilter(query);

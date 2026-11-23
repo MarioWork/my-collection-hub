@@ -1,5 +1,6 @@
 import { isRestrictViolation } from '../../lib/databaseErrors.ts';
 import { ConflictError, NotFoundError } from '../../lib/httpErrors.ts';
+import type { Section } from '../../lib/sections.ts';
 import { categoriesRepository, type CategoryRow } from './categories.repository.ts';
 import type {
   CategoryListResponse,
@@ -15,6 +16,7 @@ const IN_USE_MESSAGE = 'Funkos still use this category. Move them to another cat
 function toResponse(row: CategoryRow): CategoryResponse {
   return {
     id: row.id,
+    section: row.section,
     name: row.name,
     funkoCount: row.funkoCount,
     createdAt: row.createdAt.toISOString(),
@@ -36,7 +38,7 @@ export async function getCategory(id: number): Promise<CategoryResponse> {
   return toResponse(row);
 }
 
-// A name already taken fails the unique index, which the error handler answers as a 409.
+// A name already taken in that section fails the unique index, which the error handler answers as a 409.
 export async function addCategory(data: CreateCategory): Promise<CategoryResponse> {
   const row = await categoriesRepository.create(data);
 
@@ -69,7 +71,7 @@ async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> 
   }
 }
 
-// For funkos: whether a funko may point at this category.
-export async function categoryExists(id: number): Promise<boolean> {
-  return categoriesRepository.exists(id);
+// For funkos: whether an entry of that section may point at this category (it exists and is in that section).
+export async function categoryExists(id: number, section: Section): Promise<boolean> {
+  return categoriesRepository.existsInSection(id, section);
 }
