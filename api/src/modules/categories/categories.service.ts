@@ -1,6 +1,6 @@
 import { isRestrictViolation } from '../../lib/databaseErrors.ts';
 import { ConflictError, NotFoundError } from '../../lib/httpErrors.ts';
-import { SECTION_ENTRY_PLURALS, type Section } from '../../lib/sections.ts';
+import { SECTION_CATEGORY_NOUNS, SECTION_ENTRY_PLURALS, type Section } from '../../lib/sections.ts';
 import { categoriesRepository, type CategoryRow } from './categories.repository.ts';
 import type {
   CategoryListResponse,
@@ -60,9 +60,12 @@ export async function deleteCategory(id: number): Promise<void> {
   if (!deleted) throw new NotFoundError(ENTITY, id);
 }
 
-// "Funkos still use this category. Move them to another category first", in the category's own section's words.
+// "Funkos still use this category. Move them to another category first", in the category's own section's words
+// ("Sets still use this theme..." for Lego).
 function inUseMessage(section: Section): string {
-  return `${SECTION_ENTRY_PLURALS[section]} still use this category. Move them to another category first`;
+  const noun = SECTION_CATEGORY_NOUNS[section];
+
+  return `${SECTION_ENTRY_PLURALS[section]} still use this ${noun}. Move them to another ${noun} first`;
 }
 
 async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> {

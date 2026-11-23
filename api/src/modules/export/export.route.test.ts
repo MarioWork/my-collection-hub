@@ -5,6 +5,7 @@ import {
   createCollection,
   createFunko,
   createItem,
+  createLegoSet,
   createMaker,
   createStatue,
   createMediaTitle,
@@ -115,6 +116,26 @@ describe('GET /export', () => {
       expect.objectContaining({ id: zelda.id, name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 }),
     ]);
     expect(body.media.items).toEqual([expect.objectContaining({ entryId: zelda.id })]);
+  });
+
+  it('carries the Lego section in its own block', async () => {
+    const starWars = await createCategory('Star Wars', 'LEGO');
+    const owned = await createCollection({ name: 'Owned', section: 'LEGO' });
+    const falcon = await createLegoSet({ name: 'Millennium Falcon', categoryId: starWars.id, setNumber: '75192' });
+    await createItem(owned.id, falcon.id);
+
+    const response = await api.inject({ method: 'GET', url: '/export' });
+
+    const body = response.json<{
+      lego: {
+        categories: { id: number; name: string }[];
+        sets: { id: number; setNumber: string | null }[];
+        items: { entryId: number }[];
+      };
+    }>();
+    expect(body.lego.categories).toEqual([{ id: starWars.id, name: 'Star Wars' }]);
+    expect(body.lego.sets).toEqual([expect.objectContaining({ id: falcon.id, setNumber: '75192', pieceCount: null })]);
+    expect(body.lego.items).toEqual([expect.objectContaining({ entryId: falcon.id })]);
   });
 });
 

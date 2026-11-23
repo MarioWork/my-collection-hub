@@ -99,6 +99,27 @@ const ExportMediaSectionSchema = z.object({
   items: z.array(ExportEntryItemSchema),
 });
 
+const ExportLegoSetSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  categoryId: z.number().int().nullable(),
+  setNumber: z.string().nullable(),
+  pieceCount: z.number().int().nullable(),
+  year: z.number().int().nullable(),
+  images: z.array(ExportImageSchema),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+// The Lego section, in the full backup: its themes (categories), sets, collections, tags and items.
+const ExportLegoSectionSchema = z.object({
+  categories: z.array(ExportNamedSchema),
+  sets: z.array(ExportLegoSetSchema),
+  collections: z.array(ExportCollectionSchema),
+  tags: z.array(ExportTagSchema),
+  items: z.array(ExportEntryItemSchema),
+});
+
 export const ExportResponseSchema = z
   .object({
     exportedAt: z.iso.datetime(),
@@ -111,6 +132,7 @@ export const ExportResponseSchema = z
     // Every other built section has a block of its own.
     statues: ExportStatuesSectionSchema,
     media: ExportMediaSectionSchema,
+    lego: ExportLegoSectionSchema,
   })
   .meta({ id: 'Export' });
 
@@ -207,6 +229,7 @@ export type ExportFunko = z.infer<typeof ExportFunkoSchema>;
 export type ExportItem = z.infer<typeof ExportItemSchema>;
 export type ExportStatuesSection = z.infer<typeof ExportStatuesSectionSchema>;
 export type ExportMediaSection = z.infer<typeof ExportMediaSectionSchema>;
+export type ExportLegoSection = z.infer<typeof ExportLegoSectionSchema>;
 
 // One stored image as the image export lists it: no file, only what it is and links to it.
 const ImageExportSchema = z.object({
