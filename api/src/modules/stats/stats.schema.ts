@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import { SectionWithDefaultSchema } from '../../lib/sections.ts';
+
+// `?section=` picks whose totals; absent means Funko.
+export const StatsQuerySchema = z.object({
+  section: SectionWithDefaultSchema,
+});
 
 const CollectionStatsSchema = z.object({
   id: z.number().int(),

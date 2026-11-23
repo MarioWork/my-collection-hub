@@ -1,7 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type { Section } from '../../lib/sections.ts';
-import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 
 type CollectionTotalsRow = {
   id: number;
@@ -14,24 +13,20 @@ type CollectionTotalsRow = {
 
 type CategoryTotalsRow = { id: number; name: string; funkoCount: number };
 
-// The home page counts the collections and the funkos (Funko entries) in them, not the whole catalogue.
-const IN_A_COLLECTION: Prisma.EntryWhereInput = { ...FUNKO_ENTRY_WHERE, collectionItems: { some: {} } };
-
-// A category with how many funkos in a collection it holds.
-const CATEGORY_TOTALS_SELECT = {
-  id: true,
-  name: true,
-  _count: { select: { entries: { where: IN_A_COLLECTION } } },
-} as const satisfies Prisma.CategorySelect;
+// A section's home counts its collections and the entries in them, not the whole catalogue.
+function inACollection(section: Section): Prisma.EntryWhereInput {
+  return { section, collectionItems: { some: {} } };
+}
 
 export const statsRepository = {
   counts: async (section: Section) => {
+    const inSectionCollection = inACollection(section);
     const [funkoCount, categoryCount, tagCount, imageTotals] = await prisma.$transaction([
-      prisma.entry.count({ where: IN_A_COLLECTION }),
-      prisma.category.count({ where: { entries: { some: IN_A_COLLECTION } } }),
+      prisma.entry.count({ where: inSectionCollection }),
+      prisma.category.count({ where: { section, entries: { some: inSectionCollection } } }),
       prisma.tag.count({ where: { section } }),
       prisma.entryImage.aggregate({
-        where: { entry: IN_A_COLLECTION },
+        where: { entry: inSectionCollection },
         _count: { _all: true },
         _sum: { sizeBytes: true },
       }),
@@ -62,11 +57,12 @@ export const statsRepository = {
       group by c.id
       order by c.name`,
 
-  // Only the categories with a funko in a collection, each with how many it holds.
-  perCategory: async (): Promise<CategoryTotalsRow[]> => {
+  // Only the section's categories with an entry in a collection, each with how many it holds.
+  perCategory: async (section: Section): Promise<CategoryTotalsRow[]> => {
+    const inSectionCollection = inACollection(section);
     const categories = await prisma.category.findMany({
-      where: { entries: { some: IN_A_COLLECTION } },
-      select: CATEGORY_TOTALS_SELECT,
+      where: { section, entries: { some: inSectionCollection } },
+      select: { id: true, name: true, _count: { select: { entries: { where: inSectionCollection } } } },
       orderBy: { name: 'asc' },
     });
 
