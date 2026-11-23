@@ -12,14 +12,14 @@ import { HAS_ENTRY_OPTIONS, IMAGE_SORT_FIELDS } from '../imageListUtils';
 const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
   {
     value: ImageViewUtil.FUNKOS,
-    label: 'Group by funko',
-    description: 'A row per funko, with its totals',
+    label: 'Group by entry',
+    description: 'A row per entry, with its totals',
     icon: ListTree,
   },
   { value: ImageViewUtil.IMAGES, label: 'All images', description: 'Every image as its own row', icon: List },
 ];
 
-// Search, sort, the one filter (being used or not) and the view (every image, or grouped by funko); then the
+// Search, sort, the one filter (being used or not) and the view (every image, or grouped by entry); then the
 // applied filter as a chip.
 function ImageListToolbar() {
   const { data, query, hasEntry, chips, setQuery, setHasEntry, setView, setSort, clearFilters } = useImageListParams();
@@ -31,7 +31,7 @@ function ImageListToolbar() {
           value={query}
           onChange={setQuery}
           label="Search images"
-          placeholder="Search funko or file name…"
+          placeholder="Search entry or file name…"
           className="min-w-56 flex-1"
         />
         <SortSelect
@@ -43,7 +43,7 @@ function ImageListToolbar() {
         <FilterPanel activeCount={chips.length} resultCount={data.total}>
           <SelectFilter
             id="filter-has-funko"
-            label="Funko"
+            label="Entry"
             anyLabel="Any"
             value={hasEntry}
             options={HAS_ENTRY_OPTIONS}

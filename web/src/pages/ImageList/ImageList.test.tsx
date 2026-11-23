@@ -13,7 +13,7 @@ afterEach(() => {
 it('opens grouped by funko when no view was saved', async () => {
   renderPage();
 
-  expect(await screen.findByRole('button', { name: 'View: Group by funko' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'View: Group by entry' })).toBeVisible();
 });
 
 it('opens in the view saved on this device when the URL names none', async () => {
@@ -26,7 +26,7 @@ it('opens in the view saved on this device when the URL names none', async () =>
 it('saves a view picked on the page as this device’s default', async () => {
   renderPage();
 
-  await userEvent.click(await screen.findByRole('button', { name: 'View: Group by funko' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'View: Group by entry' }));
   await userEvent.click(await screen.findByRole('menuitemradio', { name: /All images/ }));
 
   expect(window.localStorage.getItem(IMAGE_VIEW_STORAGE_KEY)).toBe(ImageViewUtil.IMAGES);

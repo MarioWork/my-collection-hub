@@ -79,7 +79,7 @@ function ImageGroupTable({ groups, onOpen, isLoadingMore = false }: Props) {
 
   return (
     <Table>
-      <ImageTableHead firstLabel="Funko" />
+      <ImageTableHead firstLabel="Entry" />
       <TableBody>
         {groups.map((group) => {
           const isExpanded = expandedKeys.has(group.key);
