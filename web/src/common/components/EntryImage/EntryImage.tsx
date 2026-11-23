@@ -11,7 +11,7 @@ type Props = {
   alt: string;
   // The CSS width the image will occupy, so the browser picks the right size for the screen density.
   sizes: string;
-  // Grid tiles crop to 3:4; the detail page shows the whole photo.
+  // Grid tiles crop to 3:4; the detail page shows the whole image.
   fit?: ImageFit;
   isPriority?: boolean;
   className?: string;

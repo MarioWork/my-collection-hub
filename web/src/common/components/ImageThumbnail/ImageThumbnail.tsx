@@ -4,19 +4,19 @@ import { cn } from '@utils/classNameUtils';
 
 type Props = {
   image: EntryImageApiModel;
-  // The button's name: "Show photo 2 of 3", "Open photo 1 of 3 (main photo)".
+  // The button's name: "Show image 2 of 3", "Open image 1 of 3 (main image)".
   label: string;
-  // Ringed: the photo shown in the big frame (funko page) or the main photo (edit).
+  // Ringed: the image shown in the big frame (funko page) or the main image (edit).
   isHighlighted: boolean;
-  // Set where the thumbnails pick the photo on show, so assistive tech hears which one is picked.
+  // Set where the thumbnails pick the image on show, so assistive tech hears which one is picked.
   isPressed?: boolean;
   onClick: () => void;
 };
 
 const THUMB_SIZES = '96px';
 
-// One small photo in a strip.
-function PhotoThumbnail({ image, label, isHighlighted, isPressed, onClick }: Props) {
+// One small image in a strip.
+function ImageThumbnail({ image, label, isHighlighted, isPressed, onClick }: Props) {
   return (
     <button
       type="button"
@@ -33,4 +33,4 @@ function PhotoThumbnail({ image, label, isHighlighted, isPressed, onClick }: Pro
   );
 }
 
-export default PhotoThumbnail;
+export default ImageThumbnail;

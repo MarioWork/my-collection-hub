@@ -32,7 +32,7 @@ it('edits the format and year and clears the type', async () => {
   const year = within(dialog).getByRole('textbox', { name: 'Year' });
 
   await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Format' }), 'CD');
-  await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Type' }), 'No type');
+  await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Media type' }), 'No media type');
   await userEvent.clear(year);
   await userEvent.type(year, '1987');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));

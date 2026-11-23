@@ -8,7 +8,7 @@ type Props = {
   value: string;
   hint?: string;
   icon?: LucideIcon;
-  // Where the number leads (the catalog, a collection). The whole tile becomes the link.
+  // Where the number leads (the catalogue, a collection). The whole tile becomes the link.
   to?: string;
 };
 

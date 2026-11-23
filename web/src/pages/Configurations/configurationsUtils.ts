@@ -1,11 +1,5 @@
 import type { ManagedValueApiModel } from '@app-types/models';
-import {
-  ExportFunkosScopeUtil,
-  ExportListKindUtil,
-  ManagedListUtil,
-  SectionUtil,
-  type LiveSectionUtil,
-} from '@app-types/utility';
+import { ExportFunkosScopeUtil, ExportListKindUtil, ManagedListUtil, SectionUtil } from '@app-types/utility';
 import type { ManageRow } from '@components/ManageList';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
@@ -94,7 +88,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
 type SectionCopyOverrides = Partial<Record<ManagedListUtil, Partial<ManagedListCopy>>>;
 
 // A shared list worded for one section. Outside Funko the export menus are left out: they export funkos.
-const SECTION_COPY_OVERRIDES: Partial<Record<LiveSectionUtil, SectionCopyOverrides>> = {
+const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>> = {
   [SectionUtil.STATUES]: {
     [ManagedListUtil.CATEGORIES]: {
       description: 'A grouping of statues, like Marvel or DC. A category statues still use cannot be deleted.',
@@ -152,12 +146,12 @@ const SECTION_COPY_OVERRIDES: Partial<Record<LiveSectionUtil, SectionCopyOverrid
 };
 
 // What the page says about one list in one section.
-export function managedListCopy(section: LiveSectionUtil, kind: ManagedListUtil): ManagedListCopy {
+export function managedListCopy(section: SectionUtil, kind: ManagedListUtil): ManagedListCopy {
   return { ...MANAGED_LIST_COPY[kind], ...SECTION_COPY_OVERRIDES[section]?.[kind] };
 }
 
 // One value as a row: a value still in use cannot be deleted, and has nothing to export until it is used.
-export function toManagedRow(value: ManagedValueApiModel, copy: ManagedListCopy, section: LiveSectionUtil): ManageRow {
+export function toManagedRow(value: ManagedValueApiModel, copy: ManagedListCopy, section: SectionUtil): ManageRow {
   const isInUse = value.entryCount > 0;
   const entryWord = SECTION_ENTRY_LABELS[section].toLowerCase();
   const entryNoun = SECTION_ENTRY_NOUNS[section];

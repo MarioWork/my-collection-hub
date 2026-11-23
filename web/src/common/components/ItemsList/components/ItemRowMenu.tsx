@@ -8,12 +8,12 @@ import ItemRowMenuContent from './ItemRowMenuContent';
 
 type Props = {
   item: CollectionItemApiModel;
-  // Over a grid card's photo: a filled, smaller trigger so it stays visible on any picture.
-  isOnPhoto?: boolean;
+  // Over a grid card's image: a filled, smaller trigger so it stays visible on any picture.
+  isOnImage?: boolean;
 };
 
 // Edit (sheet), move (submenu of the other collections), remove (undo toast, no dialog).
-function ItemRowMenu({ item, isOnPhoto = false }: Props) {
+function ItemRowMenu({ item, isOnImage = false }: Props) {
   const { busyItemId } = useItemsListContext();
   const isBusy = busyItemId === item.id;
 
@@ -23,8 +23,8 @@ function ItemRowMenu({ item, isOnPhoto = false }: Props) {
         render={
           <IconButton
             aria-label={`Actions for ${item.entry.name}`}
-            variant={isOnPhoto ? 'secondary' : 'ghost'}
-            size={isOnPhoto ? 'sm' : 'md'}
+            variant={isOnImage ? 'secondary' : 'ghost'}
+            size={isOnImage ? 'sm' : 'md'}
             disabled={isBusy}
             disabledReason={DISABLED_REASONS.WORKING}
           />

@@ -1,12 +1,12 @@
 import type { ComponentProps, FormEvent, ReactNode } from 'react';
 import type { ApiError } from '@app-types/models';
 import CancelButton from '@components/CancelButton';
-import EntryPhotoManager from '@components/EntryPhotoManager';
+import EntryImageManager from '@components/EntryImageManager';
 import FormPanel from '@components/FormPanel';
-import SaveFailureAlert from '@components/SaveFailureAlert';
 import SubmitButton from '@components/SubmitButton';
+import EntryEditForm from './components/EntryEditForm';
 
-type EditedEntry = ComponentProps<typeof EntryPhotoManager>['entry'];
+type EditedEntry = ComponentProps<typeof EntryImageManager>['entry'];
 
 type Props = {
   entry: EditedEntry;
@@ -39,11 +39,8 @@ function EntryEditPanel({ entry, formId, fields, failure, isSubmitting, onSubmit
       }
     >
       <div className="flex flex-col gap-6">
-        <form id={formId} onSubmit={onSubmit} noValidate>
-          {fields}
-          <SaveFailureAlert failure={failure} className="mt-4" />
-        </form>
-        <EntryPhotoManager entry={entry} />
+        <EntryEditForm formId={formId} fields={fields} failure={failure} onSubmit={onSubmit} />
+        <EntryImageManager entry={entry} />
       </div>
     </FormPanel>
   );

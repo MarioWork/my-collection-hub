@@ -19,7 +19,7 @@ type BodyProps = {
 
 const FILE_EXTENSION = /\.webp$/;
 
-// The picture itself, its facts on one line, and what you can do with it: open its funko, download it.
+// The picture itself, its facts on one line, and what you can do with it: open its entry, download it.
 function PreviewBody({ image }: BodyProps) {
   const pictureUrl = image.mediumUrl ?? image.url;
   const facts = [imageDimensions(image), formatBytes(image.sizeBytes)].join(' · ');

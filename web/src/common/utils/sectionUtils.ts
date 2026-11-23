@@ -1,9 +1,9 @@
 import { mixed } from 'yup';
-import { ManagedListUtil, SectionUtil, type LiveSectionUtil } from '@app-types/utility';
+import { ManagedListUtil, SectionUtil } from '@app-types/utility';
 
 // The sections with pages of their own, in their order on screen: the one list the routes, the navigation, the Home
 // cards, the global search and the recent adds are built from.
-export const LIVE_SECTIONS: readonly LiveSectionUtil[] = [
+export const LIVE_SECTIONS: readonly SectionUtil[] = [
   SectionUtil.FUNKO,
   SectionUtil.STATUES,
   SectionUtil.MEDIA,
@@ -49,7 +49,7 @@ export const SECTION_CATEGORY_NOUNS: Record<SectionUtil, string> = {
 };
 
 // The managed lists on each live section's Configurations page, in order.
-export const SECTION_MANAGED_LISTS: Record<LiveSectionUtil, ManagedListUtil[]> = {
+export const SECTION_MANAGED_LISTS: Record<SectionUtil, ManagedListUtil[]> = {
   [SectionUtil.FUNKO]: [ManagedListUtil.CATEGORIES, ManagedListUtil.SERIES],
   [SectionUtil.STATUES]: [ManagedListUtil.CATEGORIES, ManagedListUtil.MAKERS, ManagedListUtil.SCALES],
   [SectionUtil.MEDIA]: [ManagedListUtil.CATEGORIES, ManagedListUtil.PLATFORMS],
@@ -58,7 +58,7 @@ export const SECTION_MANAGED_LISTS: Record<LiveSectionUtil, ManagedListUtil[]> =
 };
 
 // A list name from the URL that this section really has; anything else is not one of its lists.
-export function managedListOf(section: LiveSectionUtil, value: string | undefined): ManagedListUtil | undefined {
+export function managedListOf(section: SectionUtil, value: string | undefined): ManagedListUtil | undefined {
   return SECTION_MANAGED_LISTS[section].find((list) => list === value);
 }
 

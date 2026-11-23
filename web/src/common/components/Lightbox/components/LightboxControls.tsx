@@ -10,7 +10,7 @@ type Props = {
   onNext: () => void;
 };
 
-// Light buttons on the dark photo backdrop.
+// Light buttons on the dark image backdrop.
 const ON_MEDIA_BUTTON_CLASS = 'text-media-foreground hover:bg-media-foreground/10 hover:text-media-foreground';
 
 // The X, and the arrows with the "2 / 5" counter when there is more than one image.

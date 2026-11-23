@@ -3,9 +3,9 @@ import { expect, test } from '../fixtures/app.fixture';
 import { AddPage } from '../pages/AddPage.page';
 import { FunkoDetailPage } from '../pages/FunkoDetailPage.page';
 
-const PHOTOS = ['front.png', 'back.png'].map((file) => path.join(import.meta.dirname, '../fixtures/photos', file));
+const IMAGES = ['front.png', 'back.png'].map((file) => path.join(import.meta.dirname, '../fixtures/photos', file));
 
-test('adds a funko by hand with two photos into two collections, each with its own details, in one save', async ({
+test('adds a funko by hand with two images into two collections, each with its own details, in one save', async ({
   page,
 }) => {
   const add = new AddPage(page);
@@ -13,9 +13,9 @@ test('adds a funko by hand with two photos into two collections, each with its o
 
   await add.goto();
   await add.fillDetails({ name: 'Test Pop', number: '999', categoryName: 'Pop! Games', seriesName: 'Super Mario' });
-  await add.choosePhotos(PHOTOS);
+  await add.chooseImages(IMAGES);
 
-  await expect(add.photosToUpload()).toHaveCount(PHOTOS.length);
+  await expect(add.imagesToUpload()).toHaveCount(IMAGES.length);
   await expect(add.pickedCollections()).toHaveText([/^Owned/]);
 
   await add.pickCollection('Wishlist');
@@ -39,7 +39,7 @@ test('"Add another" opens an empty form that keeps the collections picked last t
 
   await add.goto();
   await add.fillDetails({ name: 'First Pop', number: '1', categoryName: 'Pop! Games', seriesName: 'Super Mario' });
-  await add.choosePhotos(PHOTOS.slice(0, 1));
+  await add.chooseImages(IMAGES.slice(0, 1));
   await add.dropLastCollection();
   await add.pickCollection('Wishlist');
   await add.save();

@@ -28,10 +28,10 @@ function MediaFormFields({ control, idPrefix, options }: Props) {
       <OptionalSelectField
         control={control}
         name="type"
-        label="Type"
+        label="Media type"
         idPrefix={idPrefix}
         options={MEDIA_TYPE_OPTIONS}
-        noneLabel="No type"
+        noneLabel="No media type"
       />
       <OptionalSelectField
         control={control}

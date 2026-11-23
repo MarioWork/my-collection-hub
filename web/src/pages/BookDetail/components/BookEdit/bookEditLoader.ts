@@ -4,7 +4,7 @@ import { sectionContext } from '@application/routes/sectionMiddleware';
 import { ManagedValueApiLists } from '@services/managedValueService/managedValueService';
 import bookService from '@services/bookService/bookService';
 
-// The book with its photos, and what its dropdowns offer.
+// The book with its images, and what its dropdowns offer.
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
 

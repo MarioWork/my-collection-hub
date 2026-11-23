@@ -9,8 +9,8 @@ import ItemRowMenu from './ItemRowMenu';
 
 const THUMB_SIZES = '40px';
 
-const photoColumn = itemColumnHelper.display({
-  id: 'photo',
+const imageColumn = itemColumnHelper.display({
+  id: 'image',
   header: () => <span className="sr-only">Image</span>,
   cell: ({ row }) => (
     <EntryImage
@@ -76,7 +76,7 @@ const actionsColumn = itemColumnHelper.display({
 
 // The collection column only where the list spans several collections (/items); the number only for Funko.
 export function buildItemTableColumns(hasCollectionColumn: boolean, hasNumberColumn: boolean) {
-  const leading = hasCollectionColumn ? [photoColumn, nameColumn, collectionColumn] : [photoColumn, nameColumn];
+  const leading = hasCollectionColumn ? [imageColumn, nameColumn, collectionColumn] : [imageColumn, nameColumn];
   const numbered = hasNumberColumn ? [numberColumn] : [];
 
   return itemColumnHelper.columns([

@@ -40,7 +40,7 @@ it('narrows to one type with its filter in the filters panel', async () => {
 
   await screen.findByRole('list', { name: 'Titles' });
   await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'Game');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Media type' }), 'Game');
 
   await waitFor(async () => expect(await shownNames()).toEqual([expect.stringContaining(ZELDA)]));
 });

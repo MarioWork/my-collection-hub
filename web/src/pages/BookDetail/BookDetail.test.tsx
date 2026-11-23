@@ -32,7 +32,7 @@ it('edits the author and clears the format', async () => {
   const dialog = await screen.findByRole('dialog', { name: 'Edit Dune' });
 
   await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Author' }), 'Terry Pratchett');
-  await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Format' }), 'No format');
+  await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Book format' }), 'No book format');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Dune' })).not.toBeInTheDocument());

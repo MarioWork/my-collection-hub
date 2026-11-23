@@ -1,7 +1,7 @@
 import FunkoFigureArt from '@components/FunkoFigureArt';
 import { Skeleton } from '@components/ui/skeleton';
 
-// A funko card still on its way: the app's dashed Pop! figure where the photo will be, two bars for the name and
+// A funko card still on its way: the app's dashed Pop! figure where the image will be, two bars for the name and
 // number, all softly pulsing. Decorative: the list's footer says in words that more is loading.
 function FunkoCardSkeleton() {
   return (

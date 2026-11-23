@@ -14,7 +14,7 @@ type Props = {
 
 const THUMB_SIZES = '40px';
 
-// One other section's hits (Statues, Books...): photo, name and category, each opening its own page. Nothing at all
+// One other section's hits (Statues, Books...): image, name and category, each opening its own page. Nothing at all
 // when the section has none.
 function EntryGroup({ section, entries, onPick }: Props) {
   const heading = SECTION_ENTRY_LABELS[section];

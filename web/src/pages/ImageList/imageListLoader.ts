@@ -14,7 +14,7 @@ const SORT_FIELDS = Object.values(ImageApiSortingFields);
 const SEARCH_FIELDS = Object.values(ImageApiSearchFields);
 
 // Reads the list state from the URL (view, search, filter, sort, page) and loads that page: of images, or of
-// funko groups when the list is grouped by funko.
+// entry groups when the list is grouped by entry.
 export async function loader({ request }: LoaderFunctionArgs) {
   const searchParams = new URL(request.url).searchParams;
   const sortParam = searchParams.get(ApiUrlParamsUtil.sorting_fields) ?? '';
@@ -38,7 +38,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     : [await imageService.getImages(fields), null];
 
   return {
-    view: isGrouped ? ImageViewUtil.FUNKOS : ImageViewUtil.IMAGES,
+    view: isGrouped ? ImageViewUtil.ENTRIES : ImageViewUtil.IMAGES,
     imagesResponse,
     groupsResponse,
     total: (imagesResponse ?? groupsResponse).totalResultNumber,

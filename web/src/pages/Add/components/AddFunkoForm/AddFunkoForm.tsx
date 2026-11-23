@@ -13,12 +13,12 @@ import FunkoFormFields, {
 import { useFormCompat } from '@hooks/useFormCompat';
 import type { loader } from '../../addLoader';
 import AddCollectionsSection from './components/AddCollectionsSection';
-import AddPhotosSection from './components/AddPhotosSection';
+import AddImagesSection from './components/AddImagesSection';
 import AddSaveBar from './components/AddSaveBar';
 import FormSection from './components/FormSection';
 import { useCollectionCards } from './hooks/useCollectionCards';
 import { useItemForms } from './hooks/useItemForms';
-import { usePendingPhotos } from './hooks/usePendingPhotos';
+import { usePendingImages } from './hooks/usePendingImages';
 import type { AddFunkoSubmission } from './types';
 
 type Props = {
@@ -52,12 +52,12 @@ function AddFunkoForm({
     defaultValues: getInitialFunkoValues(initialValues),
     resolver: yupResolver(funkoFormSchema),
   });
-  const pendingPhotos = usePendingPhotos();
+  const pendingImages = usePendingImages();
   const itemForms = useItemForms();
   const { collectionIds, openIds, changeCollections, toggle, open } = useCollectionCards(initialCollectionIds);
-  // Shown once Save was pressed, and gone as soon as a photo is picked.
+  // Shown once Save was pressed, and gone as soon as an image is picked.
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
-  const isMissingPhotos = hasTriedSubmit && pendingPhotos.photos.length === 0;
+  const isMissingImages = hasTriedSubmit && pendingImages.images.length === 0;
   const collectionNames = collections
     .filter((collection) => collectionIds.includes(collection.id))
     .map((collection) => collection.name);
@@ -70,11 +70,11 @@ function AddFunkoForm({
     const items = await itemForms.readItems(collectionIds);
 
     await handleSubmit((values) => {
-      const hasPhotos = pendingPhotos.photos.length > 0;
+      const hasImages = pendingImages.images.length > 0;
 
-      if (items === null || !hasPhotos) return;
+      if (items === null || !hasImages) return;
 
-      onSubmit({ funko: toFunkoPayload(values), items, photos: pendingPhotos.photos });
+      onSubmit({ funko: toFunkoPayload(values), items, images: pendingImages.images });
     })();
   };
 
@@ -86,7 +86,7 @@ function AddFunkoForm({
       className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-6"
     >
       <div className="flex flex-col gap-4">
-        <AddPhotosSection pendingPhotos={pendingPhotos} isSubmitting={isSubmitting} isMissingPhotos={isMissingPhotos} />
+        <AddImagesSection pendingImages={pendingImages} isSubmitting={isSubmitting} isMissingImages={isMissingImages} />
         <FormSection id={DETAILS_SECTION_ID} icon={BookOpen} title="Details" description="As printed on the box.">
           <FunkoFormFields control={control} categories={categories} idPrefix={FORM_ID} />
         </FormSection>
@@ -105,7 +105,7 @@ function AddFunkoForm({
       </div>
       <AddSaveBar
         formId={FORM_ID}
-        mainPhoto={pendingPhotos.photos[0]}
+        mainImage={pendingImages.images[0]}
         collectionNames={collectionNames}
         isSubmitting={isSubmitting}
         errorMessage={errorMessage}

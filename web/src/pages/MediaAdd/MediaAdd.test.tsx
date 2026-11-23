@@ -12,7 +12,7 @@ it('adds a game with its type, format, platform and year, files it in Owned and 
   renderAdd();
 
   await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Astro Bot');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'Game');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Media type' }), 'Game');
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Format' }), 'Game disc');
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Platform' }), 'PlayStation 5');
   await userEvent.type(screen.getByRole('textbox', { name: 'Year' }), '2024');

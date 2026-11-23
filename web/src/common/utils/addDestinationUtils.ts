@@ -6,10 +6,10 @@ export const ADD_COLLECTION_STORAGE_KEY = 'add.collectionId';
 export const ADD_TAGS_STORAGE_KEY = 'add.tagIds';
 export const ADD_CATEGORY_STORAGE_KEY = 'add.categoryId';
 
-// Stored in place of collection ids when new funkos should only be registered in the catalog.
+// Stored in place of collection ids when new funkos should only be registered in the catalogue.
 export const CATALOG_ONLY_VALUE = 'none';
 
-// An empty `collectionIds` means "just the catalog": the funko is created, no item is filed anywhere.
+// An empty `collectionIds` means "just the catalogue": the funko is created, no item is filed anywhere.
 export type AddDestination = {
   collectionIds: CollectionId[];
   tagIds: TagId[];

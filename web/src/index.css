@@ -185,11 +185,11 @@
   --accent-soft-foreground: var(--color-teal-800);
   --selected: var(--color-teal-50);
   --selected-foreground: var(--color-teal-800);
-  /* Photo surfaces (the full-screen viewer): black in both themes, so a photo looks the
+  /* Image surfaces (the full-screen viewer): black in both themes, so an image looks the
      same whatever the theme, with white controls on it. */
   --media: #000000;
   --media-foreground: #ffffff;
-  /* The hairline around a photo: none on light surfaces. */
+  /* The hairline around an image: none on light surfaces. */
   --image-ring: transparent;
   --destructive: #c62828;
   --destructive-foreground: #ffffff;
@@ -351,12 +351,12 @@
     animation-timing-function: var(--ease-standard);
   }
 }
-/* Things that come and go glide instead of jumping. The Add page: a photo made main glides to the front while the
-   others shift over (PendingPhotoList); photos and collection cards added or removed make room or close the gap,
+/* Things that come and go glide instead of jumping. The Add page: an image made main glides to the front while the
+   others shift over (PendingImageList); images and collection cards added or removed make room or close the gap,
    and the sections around them follow. Lists: rows the server adds or removes (LIST_ITEM_TRANSITION_CLASS), and
    filter chips (FilterChips). */
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(*.pending-photo),
+  ::view-transition-group(*.pending-image),
   ::view-transition-group(*.add-form),
   ::view-transition-group(*.list-item),
   ::view-transition-group(*.filter-chip) {
@@ -381,8 +381,8 @@
 }
 
 /* Anything clickable gets a hand and a hover colour, so it reads as clickable. Tailwind 4 resets buttons to the
-   default arrow, so controls get the hand in the base layer, where a control's own cursor-* utility (zoom-in on a
-   photo, resize on the sidebar rail) still wins. The vendored menu, select and combobox items set cursor-default,
+   default arrow, so controls get the hand in the base layer, where a control's own cursor-* utility (zoom-in on an
+   image, resize on the sidebar rail) still wins. The vendored menu, select and combobox items set cursor-default,
    so their hand is unlayered: it beats that utility without editing src/common/components/ui. Disabled controls keep
    their not-allowed cursor (the aria-disabled rule above). The hover colour is a muted background in the base layer,
    so a control's own bg-* or hover:bg-* utility (buttons, chips, cards, the menus' highlight) always wins and only a

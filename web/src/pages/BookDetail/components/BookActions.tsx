@@ -12,7 +12,7 @@ type Props = {
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 
-// Edit (its fields and photos, over this page) and Delete (a confirm dialog).
+// Edit (its fields and images, over this page) and Delete (a confirm dialog).
 function BookActions({ bookId, bookName, onDelete }: Props) {
   return (
     <>

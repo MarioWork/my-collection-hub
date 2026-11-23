@@ -1,35 +1,35 @@
 import { Camera, ImagePlus } from 'lucide-react';
 import { useRef, type ChangeEvent, type ReactNode } from 'react';
-import { CAMERA_ACCEPT, LIBRARY_ACCEPT, MAX_PHOTOS_PER_BATCH, type PendingPhoto } from '@utils/pendingPhotoUtils';
-import PendingPhotoList from './components/PendingPhotoList';
+import { CAMERA_ACCEPT, LIBRARY_ACCEPT, MAX_IMAGES_PER_BATCH, type PendingImage } from '@utils/pendingImageUtils';
+import PendingImageList from './components/PendingImageList';
 import PickButton from './components/PickButton';
 import { DISABLED_REASONS, reasonWhen } from '@utils/disabledReasonUtils';
 
-const FULL_BATCH_REASON = `${MAX_PHOTOS_PER_BATCH} images is the most at once. Remove one to add another.`;
+const FULL_BATCH_REASON = `${MAX_IMAGES_PER_BATCH} images is the most at once. Remove one to add another.`;
 
 type Props = {
-  photos: PendingPhoto[];
+  images: PendingImage[];
   isDisabled: boolean;
   onAdd: (files: File[]) => void;
-  onRemove: (photo: PendingPhoto) => void;
-  // Set when the order matters (a new funko): the first photo is the main one, and any other can be made main.
-  onMakeMain?: (photo: PendingPhoto) => Promise<void>;
-  // When the caller needs a photo and has none: the id of the message to link to the pick button.
+  onRemove: (image: PendingImage) => void;
+  // Set when the order matters (a new funko): the first image is the main one, and any other can be made main.
+  onMakeMain?: (image: PendingImage) => Promise<void>;
+  // When the caller needs an image and has none: the id of the message to link to the pick button.
   errorId?: string;
   // Rendered after the pick buttons, e.g. an Upload button.
   children?: ReactNode;
 };
 
-// Pick from the library (several) or take one photo, and see previews. Holds no photos itself: the caller decides
+// Pick from the library (several) or take one image, and see previews. Holds no images itself: the caller decides
 // when they are sent.
-function PhotoPicker({ photos, isDisabled, onAdd, onRemove, onMakeMain, errorId, children }: Props) {
+function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId, children }: Props) {
   const libraryInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
-  const canAddMore = photos.length < MAX_PHOTOS_PER_BATCH;
+  const canAddMore = images.length < MAX_IMAGES_PER_BATCH;
   const pickDisabledReason = isDisabled ? DISABLED_REASONS.UPLOADING : reasonWhen(!canAddMore, FULL_BATCH_REASON);
 
   const addFiles = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []).slice(0, MAX_PHOTOS_PER_BATCH - photos.length);
+    const files = Array.from(event.target.files ?? []).slice(0, MAX_IMAGES_PER_BATCH - images.length);
 
     onAdd(files);
     // iOS replaces input.files each time; clearing lets the same picker add again.
@@ -78,9 +78,9 @@ function PhotoPicker({ photos, isDisabled, onAdd, onRemove, onMakeMain, errorId,
         />
         {children}
       </div>
-      <PendingPhotoList photos={photos} isDisabled={isDisabled} onRemove={onRemove} onMakeMain={onMakeMain} />
+      <PendingImageList images={images} isDisabled={isDisabled} onRemove={onRemove} onMakeMain={onMakeMain} />
     </div>
   );
 }
 
-export default PhotoPicker;
+export default ImagePicker;

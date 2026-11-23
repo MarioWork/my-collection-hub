@@ -9,7 +9,7 @@ import { COMPLETE_SIZE_COUNT, imageDimensions, imageTitle } from '../imageListUt
 
 type Props = {
   image: ImageListEntryApiModel;
-  // Inside an open funko group: indented, and named by its file since the group already names the funko.
+  // Inside an open entry group: indented, and named by its file since the group already names the entry.
   isNested?: boolean;
   onOpen: (image: ImageListEntryApiModel) => void;
 };
@@ -18,7 +18,7 @@ type BadgesProps = {
   image: ImageListEntryApiModel;
 };
 
-// What is worth a second look, in words (never colour alone): the funko's main image, a file no funko uses,
+// What is worth a second look, in words (never colour alone): the entry's main image, a file no entry uses,
 // stored sizes gone missing.
 function ImageBadges({ image }: BadgesProps) {
   const isMissingSizes = image.sizeCount < COMPLETE_SIZE_COUNT;

@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router';
-import { SectionUtil, type LiveSectionUtil, type SectionRouteHandleUtil } from '@app-types/utility';
+import { SectionUtil, type SectionRouteHandleUtil } from '@app-types/utility';
 import { LIVE_SECTIONS } from '@utils/sectionUtils';
 import { sectionRoutesPaths } from '../routesUtils';
 import { sectionMiddleware } from '../sectionMiddleware';
@@ -14,7 +14,7 @@ import { itemRoutes } from './itemRoutes';
 import { tagRoutes } from './tagRoutes';
 
 // Each live section's own pages: its home (the index route), Add, its catalogue and its entries' pages.
-const SECTION_OWN_ROUTES: Record<LiveSectionUtil, RouteObject[]> = {
+const SECTION_OWN_ROUTES: Record<SectionUtil, RouteObject[]> = {
   [SectionUtil.FUNKO]: funkoRoutes,
   [SectionUtil.STATUES]: statueRoutes,
   [SectionUtil.MEDIA]: mediaRoutes,
@@ -25,7 +25,7 @@ const SECTION_OWN_ROUTES: Record<LiveSectionUtil, RouteObject[]> = {
 // One section's route: its own pages plus the ones every section shares (collections, items, tags, Configurations),
 // all under its segment. The middleware tells every loader and action below that they work on this section, so each
 // asks the API for it by name; the handle tells the components (useSection).
-export function sectionRoutes(section: LiveSectionUtil): RouteObject {
+export function sectionRoutes(section: SectionUtil): RouteObject {
   const paths = sectionRoutesPaths(section);
   const handle: SectionRouteHandleUtil = { section };
 
