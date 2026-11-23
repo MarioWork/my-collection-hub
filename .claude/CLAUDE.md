@@ -37,8 +37,14 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 - `DELETE /funkos/:id` answers 409 `IN_COLLECTIONS` (naming the collections) while the funko is in one;
   `?force=true` removes it from them first. The web's `FunkoDeleteDialog` offers that as a checkbox.
 - Deleting a tag only removes the label from items. Deleting a collection removes its items, never the funkos.
-- "Owned" (the default) and "Wishlist" are reference data inserted by the init migration, not the seed or app code.
-  Names are unique; one default (a partial index). The tests' `resetTestDb()` puts them back after truncating.
+- Five fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
+  `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
+  categories, series and tags each belong to one; their list and create endpoints take `section` and answer Funko
+  when it is absent. An item only goes in a collection of its entry's section, a tag only on an item of the same
+  section; a funko's category and series are Funko ones. The section never changes after create.
+- Every section's "Owned" (its default) and "Wishlist" are reference data inserted by the migrations, not the seed
+  or app code. Names are unique per section; one default per section (a partial index). The tests' `resetTestDb()`
+  puts all ten back after truncating.
   `yarn auth:reset` keeps the user row; the next setup gives it a new passkey.
 - Sign-in is a passkey or a username + password (`docs/adr/0002-passwords-next-to-passkeys.md`, `api/README.md`
   "Sign-in"). Passwords: 15+ characters, the built-in list `api/assets/common-passwords.txt` refused, argon2id via

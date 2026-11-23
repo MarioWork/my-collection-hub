@@ -1,0 +1,37 @@
+# Five fixed sections, defined in code
+
+Decided 2026-11-23 (issues #58 and #59). The app grows from a Funko tracker into MyCollectionHub: one person's
+collections of Funko Pops, statues, books, media (films, games, music) and Lego. Each of these is a **section**, and
+there are exactly five, defined in code (a Postgres enum and one constant on each side). The user cannot add, rename or
+remove one; a new section is a code change with its own migration.
+
+How the data is shaped:
+
+- **Entries: shared fields plus one details table per section.** Every catalogue thing is an entry, in one shared
+  `entries` table with what all sections have (section, name, category, photos). What only one section has (a funko's
+  number, series, chase and exclusive; a book's author; a statue's maker and scale) lives in that section's details
+  table. Funko keeps its required fields (series, number); in the new sections only the name is required.
+- **Collections, categories, series and tags are per section.** Names are unique within a section, not app-wide (Funko
+  and Statues can both have "Marvel"). Every section has its own "Owned" (its default) and "Wishlist", inserted by
+  migration. An item only goes in a collection of its entry's section, and a tag only on an item of the same section.
+  Items (the user's copies) stay as they are.
+- **Managed lists live on each section's Configurations page.** Makers, scales, authors, platforms, series and
+  categories are edited there, per section. Deleting a value that entries still use is refused (409, in words), as
+  deleting a used series or category already is.
+- **No barcode scanner** in any section, the existing Funko one included. Entry is by hand.
+- The global Home becomes an overview (a card per section, recent adds, search across everything) with no Add of its
+  own; adding happens inside a section.
+
+The API names a section with `section` (`FUNKO`, `STATUES`, `BOOKS`, `MEDIA`, `LEGO`) on list and create requests and
+answers Funko when it is absent, so the existing Funko screens kept working while the rest was built.
+
+## Considered Options
+
+- **Sections the user creates (a `sections` table)**: rejected. Each section has its own fields, forms and lists, so a
+  new one needs code anyway; a table would only add rows the code must already know about.
+- **One table per section with every field repeated**: rejected. Search, recent adds and photos work on every entry the
+  same way, and would have to be written five times.
+- **One wide table, or a JSON column, for the per-section fields**: rejected. It loses the database's own checks
+  (required fields, foreign keys to makers, series and authors) that the details tables keep.
+- **App-wide collections, categories and tags**: rejected. "Owned" for books and "Owned" for funkos are different
+  shelves, and a Funko category means nothing to a book.
