@@ -2,12 +2,8 @@ import type { Control } from 'react-hook-form';
 import OptionalSelectField from '@components/OptionalSelectField';
 import TextField from '@components/TextField';
 import { FieldGroup } from '@components/ui/field';
-import {
-  MEDIA_FORMAT_OPTIONS,
-  MEDIA_TYPE_OPTIONS,
-  type MediaTitleFormOptions,
-  type MediaTitleFormValues,
-} from './mediaFormUtils';
+import { MEDIA_FORMAT_OPTIONS, MEDIA_TYPE_OPTIONS } from '@utils/mediaUtils';
+import type { MediaTitleFormOptions, MediaTitleFormValues } from './mediaFormUtils';
 
 type Props = {
   control: Control<MediaTitleFormValues>;

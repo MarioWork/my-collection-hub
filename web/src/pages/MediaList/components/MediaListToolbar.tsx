@@ -1,11 +1,12 @@
 import { useLoaderData } from 'react-router';
-import type { NamedApiModel } from '@app-types/models';
-import { MEDIA_FORMAT_LABELS, MEDIA_TYPE_LABELS, type LoaderDataUtil } from '@app-types/utility';
+import type { LoaderDataUtil } from '@app-types/utility';
 import FilterPanel from '@components/FilterPanel';
+import type { OptionalSelectOption } from '@components/OptionalSelectField';
 import SearchInput from '@components/SearchInput';
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
 import { MediaApiSearchFields } from '@services/mediaService/mediaService';
+import { MEDIA_FORMAT_OPTIONS, MEDIA_TYPE_OPTIONS } from '@utils/mediaUtils';
 import { useMediaListParams } from '../hooks/useMediaListParams';
 import type { loader } from '../mediaListLoader';
 import { MEDIA_FILTER_FIELDS, MEDIA_SORT_FIELDS } from '../mediaListUtils';
@@ -23,17 +24,10 @@ const FILTER_COPY: Record<MediaFilterField, FilterCopy> = {
   [MediaApiSearchFields.PLATFORM_ID]: { label: 'Platform', anyLabel: 'Any platform' },
 };
 
-function toOptions(rows: NamedApiModel[]): FilterOption[] {
+// A managed list's values or a fixed set's choices, as the filter's options.
+function toOptions(rows: OptionalSelectOption[]): FilterOption[] {
   return rows.map((row) => ({ value: String(row.id), label: row.name }));
 }
-
-// A fixed set's choices, in its order, each shown by its label.
-function toFixedOptions(labels: Record<string, string>): FilterOption[] {
-  return Object.entries(labels).map(([value, label]) => ({ value, label }));
-}
-
-const TYPE_OPTIONS = toFixedOptions(MEDIA_TYPE_LABELS);
-const FORMAT_OPTIONS = toFixedOptions(MEDIA_FORMAT_LABELS);
 
 // The search box, the sort, and the filters drawer with a dropdown per filter (category, collection, tag, type,
 // format, platform), like the Funko list.
@@ -45,8 +39,8 @@ function MediaListToolbar() {
     [MediaApiSearchFields.CATEGORY_ID]: toOptions(options.categories),
     [MediaApiSearchFields.COLLECTION_ID]: toOptions(options.collections),
     [MediaApiSearchFields.TAG_ID]: toOptions(options.tags),
-    [MediaApiSearchFields.TYPE]: TYPE_OPTIONS,
-    [MediaApiSearchFields.FORMAT]: FORMAT_OPTIONS,
+    [MediaApiSearchFields.TYPE]: toOptions(MEDIA_TYPE_OPTIONS),
+    [MediaApiSearchFields.FORMAT]: toOptions(MEDIA_FORMAT_OPTIONS),
     [MediaApiSearchFields.PLATFORM_ID]: toOptions(options.platforms),
   };
 

@@ -14,7 +14,6 @@ import { MEDIA_FORMATS, MEDIA_TYPES, MEDIA_YEAR_MAX, MEDIA_YEAR_MIN } from './me
 
 // The shared sorts, plus the release year (titles with no year last).
 export const MEDIA_SORT_FIELDS = [...ENTRY_SORT_FIELDS, 'YEAR'] as const;
-export type MediaSortField = (typeof MEDIA_SORT_FIELDS)[number];
 
 export const MediaTitleParamsSchema = z.object({
   titleId: IdParamSchema,
