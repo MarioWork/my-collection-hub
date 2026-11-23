@@ -18,7 +18,7 @@ export class NotFoundError extends HttpError {
   }
 }
 
-// `existingId` points the client at the record that already holds the value (a duplicate funko).
+// `existingId` points the client at the record that already holds the value (a duplicate record).
 export class ConflictError extends HttpError {
   readonly existingId: number | undefined;
 
