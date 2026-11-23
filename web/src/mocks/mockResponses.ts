@@ -174,13 +174,16 @@ export function refuseTags(tagIds: number[], section: SectionUtil): Response | u
   return undefined;
 }
 
-// The 400 the API answers when a funko would go in a collection of another section; undefined for a Funko one.
-export function refuseNonFunkoCollection(collection: MockCollectionRow): Response | undefined {
-  const isFunkoCollection = collection.section === SectionUtil.FUNKO;
+// The 400 the API answers when an item's collection is in another section than its entry; undefined when they match.
+export function refuseCollectionOfOtherSection(
+  collection: MockCollectionRow,
+  entry: MockFunkoRow,
+): Response | undefined {
+  const isSameSection = collection.section === entry.section;
 
-  if (isFunkoCollection) return undefined;
+  if (isSameSection) return undefined;
 
-  return badRequest(`Collection ${collection.id} is in another section than the funko`);
+  return badRequest(`Collection ${collection.id} is in another section than the entry`);
 }
 
 export function conflict(message: string, existingId?: number): Response {

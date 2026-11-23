@@ -1,4 +1,4 @@
-import { FUNKO_SECTION } from '../funkos/funkos.type.ts';
+import { FUNKO_SECTION } from '../../lib/sections.ts';
 import { statsRepository } from './stats.repository.ts';
 import type { StatsResponse } from './stats.schema.ts';
 

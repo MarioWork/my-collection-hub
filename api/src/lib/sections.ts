@@ -5,8 +5,11 @@ import { z } from 'zod';
 export const SECTIONS = ['FUNKO', 'STATUES', 'BOOKS', 'MEDIA', 'LEGO'] as const;
 export type Section = (typeof SECTIONS)[number];
 
+// The section every funko's entry belongs to.
+export const FUNKO_SECTION = 'FUNKO' satisfies Section;
+
 // What a list or create request means when it names no section: the web app still speaks only Funko.
-export const DEFAULT_SECTION: Section = 'FUNKO';
+export const DEFAULT_SECTION: Section = FUNKO_SECTION;
 
 export const SectionSchema = z.enum(SECTIONS);
 

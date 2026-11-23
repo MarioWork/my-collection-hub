@@ -3,7 +3,7 @@
 import { env } from '../../config/env.ts';
 import { NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl } from '../../lib/imageStorage.ts';
-import { FUNKO_SECTION } from '../funkos/funkos.type.ts';
+import { FUNKO_SECTION } from '../../lib/sections.ts';
 import { exportRepository } from './export.repository.ts';
 import type { ExportFunkosQuery, ExportListKind, ExportScopeKind, FunkoExportLine } from './export.schema.ts';
 

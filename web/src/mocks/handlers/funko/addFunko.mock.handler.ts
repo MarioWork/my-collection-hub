@@ -1,3 +1,4 @@
+import { SectionUtil } from '@app-types/utility';
 import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
@@ -19,6 +20,7 @@ export default (baseUrl: string) => [
 
     const row: MockFunkoRow = {
       id: nextId(mockStore.funkos),
+      section: SectionUtil.FUNKO,
       name: body.name,
       number: body.number,
       type: body.type,
