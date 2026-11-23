@@ -19,7 +19,8 @@
       "@components/*": ["./src/common/components/*"],
       "@hooks/*": ["./src/common/hookUtils/*"],
       "@mocks/*": ["./src/mocks/*"],
-      "@test-utils": ["./src/testUtils.tsx"]
+      "@test-utils": ["./src/testUtils/index.tsx"],
+      "@test-utils/*": ["./src/testUtils/*"]
     }
   }
 }

@@ -54,6 +54,11 @@ export function isAllowedValue(value: unknown, allowed: readonly unknown[]): boo
   return isUnset(value) || allowed.includes(value);
 }
 
+// Whether a body sends only fields the section's schema knows: the API's schemas are strict, so any other is a 400.
+export function hasOnlyFields(body: object, fields: readonly string[]): boolean {
+  return Object.keys(body).every((field) => fields.includes(field));
+}
+
 // The API's 400 when a body points at a managed value (a category, maker, author...) that is not one of the section's;
 // undefined when every id it sends is.
 export function referenceRefusal<Body extends object>(

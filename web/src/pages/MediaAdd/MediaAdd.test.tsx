@@ -2,7 +2,7 @@ import { screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
-import { renderSectionPage } from '@pages/sectionPageTestUtils';
+import { renderSectionPage } from '@test-utils/sectionPage';
 
 const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 

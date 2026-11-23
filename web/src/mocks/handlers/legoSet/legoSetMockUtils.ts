@@ -1,5 +1,5 @@
 import { SectionUtil } from '@app-types/utility';
-import { isWholeNumberIn, referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
+import { hasOnlyFields, isWholeNumberIn, referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
 import { badRequest, conflict, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { UpdateLegoSet } from '@services/legoSetService/legoSetService.type';
@@ -10,6 +10,9 @@ import {
   PIECE_COUNT_MIN,
   SET_NUMBER_MAX_LENGTH,
 } from '@utils/legoSetUtils';
+
+// The fields a set body may send (api/src/modules/lego/lego.schema.ts).
+const LEGO_SET_FIELDS = ['name', 'categoryId', 'setNumber', 'pieceCount', 'year'] as const;
 
 // Lego's managed list is its categories, called themes.
 const LEGO_REFERENCE_CHECKS: MockReferenceChecks<UpdateLegoSet> = {
@@ -27,10 +30,11 @@ function isSetNumberAccepted(setNumber: unknown): boolean {
   return length > 0 && length <= SET_NUMBER_MAX_LENGTH;
 }
 
-// The API's 400s for a set body: a set number, pieces or year its schema refuses (validation), or a category (theme)
+// The API's 400s for a set body: a field it does not know, a set number, pieces or year its schema refuses (validation), or a category (theme)
 // that is not one of the Lego section's.
 export function legoSetRefusal(body: UpdateLegoSet): Response | undefined {
   const isValid =
+    hasOnlyFields(body, LEGO_SET_FIELDS) &&
     isSetNumberAccepted(body.setNumber) &&
     isWholeNumberIn(body.pieceCount, PIECE_COUNT_MIN, PIECE_COUNT_MAX) &&
     isWholeNumberIn(body.year, LEGO_YEAR_MIN, LEGO_YEAR_MAX);

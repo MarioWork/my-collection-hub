@@ -8,7 +8,7 @@ import {
   renderSectionPage,
   shownCardTexts,
   sortParams,
-} from '@pages/sectionPageTestUtils';
+} from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.MEDIA;
 const ZELDA = 'The Legend of Zelda: Tears of the Kingdom';

@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { axiosActions } from '@api/axiosActions';
-import { FORCE_PARAM, FORCE_VALUE } from '@api/forceDeleteParams';
 import type { MediaTitleApiModel, MediaTitleDetailApiModel, MediaTitleId } from '@app-types/models';
 import {
   ApiUrlParamsUtil,
+  FORCE_DELETE_VALUE,
   HttpVerbsUtil,
   SortingDirectionUtil,
   type JSONResponseUtil,
@@ -54,7 +54,7 @@ export default {
     axiosActions({
       url: `${BASE_MEDIA_URL}/${id}`,
       method: HttpVerbsUtil.DELETE,
-      params: force ? { [FORCE_PARAM]: FORCE_VALUE } : undefined,
+      params: force ? { [ApiUrlParamsUtil.force]: FORCE_DELETE_VALUE } : undefined,
     }),
 };
 

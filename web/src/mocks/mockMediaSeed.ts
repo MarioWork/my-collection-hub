@@ -2,7 +2,7 @@
 import { MediaFormatUtil, MediaTypeUtil, SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockMediaTitleRow } from './mockStore.type';
-import { idOfName, mockDate } from './mockStoreUtils';
+import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Sci-fi', 'Adventure'];
 const PLATFORM_NAMES = ['PlayStation 5', 'Switch'];
@@ -71,19 +71,9 @@ type MediaSeed = {
   items: MockItemRow[];
 };
 
-function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
-  return names.map((name, index) => ({
-    id: firstId + index,
-    section: SectionUtil.MEDIA,
-    name,
-    createdAt: mockDate(index),
-    updatedAt: mockDate(index),
-  }));
-}
-
 export function createMediaSeed(start: MediaSeedStart): MediaSeed {
-  const categories: MockCategoryRow[] = valueRows(CATEGORY_NAMES, start.categoryId);
-  const platforms = valueRows(PLATFORM_NAMES, 1);
+  const categories: MockCategoryRow[] = sectionValueRows(SectionUtil.MEDIA, CATEGORY_NAMES, start.categoryId);
+  const platforms = sectionValueRows(SectionUtil.MEDIA, PLATFORM_NAMES, 1);
   const mediaTitles: MockMediaTitleRow[] = SEED_TITLES.map((seed, index) => ({
     id: start.entryId + index,
     section: SectionUtil.MEDIA,

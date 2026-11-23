@@ -2,7 +2,7 @@ import { screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
-import { renderSectionPage, seedEntryId } from '@pages/sectionPageTestUtils';
+import { renderSectionPage, seedEntryId } from '@test-utils/sectionPage';
 
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 

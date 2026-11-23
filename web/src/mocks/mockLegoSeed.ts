@@ -2,7 +2,7 @@
 import { SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import type { MockCategoryRow, MockItemRow, MockLegoSetRow } from './mockStore.type';
-import { idOfName, mockDate } from './mockStoreUtils';
+import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
 
 const THEME_NAMES = ['Star Wars', 'Icons', 'Botanicals'];
 
@@ -39,16 +39,6 @@ type LegoSeed = {
   items: MockItemRow[];
 };
 
-function themeRows(firstId: number): MockCategoryRow[] {
-  return THEME_NAMES.map((name, index) => ({
-    id: firstId + index,
-    section: SectionUtil.LEGO,
-    name,
-    createdAt: mockDate(index),
-    updatedAt: mockDate(index),
-  }));
-}
-
 function ownedItem(legoSet: MockLegoSetRow, id: number, collectionId: number): MockItemRow {
   return {
     id,
@@ -67,7 +57,7 @@ function ownedItem(legoSet: MockLegoSetRow, id: number, collectionId: number): M
 }
 
 export function createLegoSeed(start: LegoSeedStart): LegoSeed {
-  const categories = themeRows(start.categoryId);
+  const categories = sectionValueRows(SectionUtil.LEGO, THEME_NAMES, start.categoryId);
   const legoSets: MockLegoSetRow[] = SEED_LEGO_SETS.map((seed, index) => ({
     id: start.entryId + index,
     section: SectionUtil.LEGO,

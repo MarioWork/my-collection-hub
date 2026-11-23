@@ -2,7 +2,7 @@
 import { SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockStatueRow } from './mockStore.type';
-import { idOfName, mockDate } from './mockStoreUtils';
+import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Marvel', 'DC'];
 const MAKER_NAMES = ['Sideshow', 'Prime 1 Studio', 'Iron Studios'];
@@ -34,20 +34,10 @@ type StatuesSeed = {
   items: MockItemRow[];
 };
 
-function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
-  return names.map((name, index) => ({
-    id: firstId + index,
-    section: SectionUtil.STATUES,
-    name,
-    createdAt: mockDate(index),
-    updatedAt: mockDate(index),
-  }));
-}
-
 export function createStatuesSeed(start: StatuesSeedStart): StatuesSeed {
-  const categories: MockCategoryRow[] = valueRows(CATEGORY_NAMES, start.categoryId);
-  const makers = valueRows(MAKER_NAMES, 1);
-  const scales = valueRows(SCALE_NAMES, 1);
+  const categories: MockCategoryRow[] = sectionValueRows(SectionUtil.STATUES, CATEGORY_NAMES, start.categoryId);
+  const makers = sectionValueRows(SectionUtil.STATUES, MAKER_NAMES, 1);
+  const scales = sectionValueRows(SectionUtil.STATUES, SCALE_NAMES, 1);
   const statues: MockStatueRow[] = SEED_STATUES.map((seed, index) => ({
     id: start.entryId + index,
     section: SectionUtil.STATUES,

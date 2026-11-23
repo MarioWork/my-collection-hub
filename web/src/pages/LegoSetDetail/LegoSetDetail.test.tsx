@@ -1,7 +1,7 @@
 import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
-import { renderEntryDetail, seedRow } from '@pages/sectionPageTestUtils';
+import { renderEntryDetail, rowNamed } from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.LEGO;
 
@@ -32,7 +32,7 @@ it('edits the pieces and clears the year', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Bonsai Tree' })).not.toBeInTheDocument());
-  expect(seedRow(mockStore.legoSets, 'Bonsai Tree')).toMatchObject({
+  expect(rowNamed(mockStore.legoSets, 'Bonsai Tree')).toMatchObject({
     pieceCount: 880,
     year: null,
   });
@@ -52,7 +52,7 @@ it('keeps the edit open and says so when the set number belongs to another set',
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   expect(await within(dialog).findByText('Another set already has the set number 75192')).toBeVisible();
-  expect(seedRow(mockStore.legoSets, 'Bonsai Tree')).toMatchObject({ setNumber: '10281' });
+  expect(rowNamed(mockStore.legoSets, 'Bonsai Tree')).toMatchObject({ setNumber: '10281' });
 });
 
 it('adds the set to its Wishlist with the heart toggle', async () => {

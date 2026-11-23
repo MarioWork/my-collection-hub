@@ -9,7 +9,7 @@ import { mockStore } from '@mocks/mockStore';
 import type { MockStatueRow } from '@mocks/mockStore.type';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { CreateStatue } from '@services/statueService/statueService.type';
-import { statueReferenceRefusal } from './statueMockUtils';
+import { statueRefusal } from './statueMockUtils';
 
 // Only the name is required; a category, maker or scale must be a Statues one (400 otherwise), like the API.
 export default (baseUrl: string) => [
@@ -21,7 +21,7 @@ export default (baseUrl: string) => [
 
     if (name === undefined) return badRequest(VALIDATION_MESSAGE);
 
-    const refusal = statueReferenceRefusal(body);
+    const refusal = statueRefusal(body);
 
     if (refusal) return refusal;
 

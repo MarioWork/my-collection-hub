@@ -1,6 +1,6 @@
 // Small helpers every mock handler shares: the env, ids and a clock.
 import { SectionUtil } from '@app-types/utility';
-import type { MockNamedRow, MockRowWithId, MockSectionRow } from './mockStore.type';
+import type { MockManagedValueRow, MockNamedRow, MockRowWithId, MockSectionRow } from './mockStore.type';
 
 // The query param a list request names its section with.
 export const SECTION_QUERY_PARAM = 'section';
@@ -28,6 +28,17 @@ export function mockDate(index: number): string {
 // The seeds' lookup of a row they made by its name (a category, maker, author...); null when it names none.
 export function idOfName(rows: MockNamedRow[], name: string | null | undefined): number | null {
   return rows.find((row) => row.name === name)?.id ?? null;
+}
+
+// A seed's managed-list rows (categories, makers, authors...) of one section, numbered from `firstId`.
+export function sectionValueRows(section: SectionUtil, names: string[], firstId: number): MockManagedValueRow[] {
+  return names.map((name, index) => ({
+    id: firstId + index,
+    section,
+    name,
+    createdAt: mockDate(index),
+    updatedAt: mockDate(index),
+  }));
 }
 
 export function nextId(rows: MockRowWithId[]): number {
