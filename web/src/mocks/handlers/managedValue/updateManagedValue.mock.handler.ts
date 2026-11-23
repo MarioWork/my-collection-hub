@@ -10,7 +10,7 @@ import {
   VALIDATION_MESSAGE,
 } from '@mocks/mockResponses';
 import { nowIso } from '@mocks/mockStoreUtils';
-import { isNameTaken, MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS, validManagedValueName } from './managedValueMockUtils';
+import { isNameTaken, MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS, updatedManagedValueName } from './managedValueMockUtils';
 
 // The one field a rename may send: the API's schema is strict, so anything else (a section) is a 400.
 const RENAME_FIELD = 'name';
@@ -33,7 +33,7 @@ export default (baseUrl: string) =>
       if (!row) return notFound(list.entity, String(params.valueId));
 
       const body = (await request.json()) as Record<string, unknown>;
-      const name = body.name === undefined ? row.name : validManagedValueName(body.name);
+      const name = updatedManagedValueName(body.name, row.name);
 
       if (name === undefined || !isRenameOnly(body)) return badRequest(VALIDATION_MESSAGE);
       if (isNameTaken(list, row.section, name, row.id)) return conflict(DUPLICATE_CONFLICT_MESSAGE);

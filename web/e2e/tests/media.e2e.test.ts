@@ -3,6 +3,9 @@ import { SectionUtil } from '@app-types/utility';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
+// How many entries the mock seed holds in the section.
+const SEED_TITLE_COUNT = 4;
+
 test('adds a game with its type, format, platform and year, then edits it', async ({ page }) => {
   const media = new SectionPage(page, SectionUtil.MEDIA);
 
@@ -27,7 +30,7 @@ test('filters the catalogue by format and opens a title', async ({ page }) => {
   const media = new SectionPage(page, SectionUtil.MEDIA);
 
   await media.gotoCatalogue();
-  await expect(media.grid.getByRole('link')).toHaveCount(4);
+  await expect(media.grid.getByRole('link')).toHaveCount(SEED_TITLE_COUNT);
 
   await media.filterBy('Format', 'Vinyl');
 

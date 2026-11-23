@@ -5,7 +5,7 @@ import { conflict, noContent, notFound } from '@mocks/mockResponses';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 import { MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS } from './managedValueMockUtils';
 
-// DELETE /makers/:valueId (and /scales, /platforms, /authors):a value entries use is refused in words, as the API does.
+// DELETE /makers/:valueId (and /scales, /platforms, /authors): a value entries use is refused in words, as the API does.
 export default (baseUrl: string) =>
   MANAGED_LIST_KEYS.map((key) => {
     const list = MOCK_MANAGED_LISTS[key];

@@ -29,8 +29,8 @@ export function sortParams(field: string, direction: SortingDirectionUtil): Cata
   return { [ApiUrlParamsUtil.sorting_fields]: field, [ApiUrlParamsUtil.sortingDirection]: direction };
 }
 
-// The text of each card in the section's catalogue grid, in order: the name and the facts under it.
-export async function shownEntryNames(section: SectionUtil): Promise<string[]> {
+// The text of each card in the section's catalogue grid, in order: the entry's name and the facts under it.
+export async function shownCardTexts(section: SectionUtil): Promise<string[]> {
   const grid = await screen.findByRole('list', { name: SECTION_ENTRY_LABELS[section] });
 
   return within(grid)
@@ -40,7 +40,7 @@ export async function shownEntryNames(section: SectionUtil): Promise<string[]> {
 
 // Waits for the catalogue's grid, opens its filters panel and picks one option in a filter.
 export async function filterCatalogueBy(section: SectionUtil, label: string, option: string): Promise<void> {
-  await shownEntryNames(section);
+  await shownCardTexts(section);
   await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
   await userEvent.selectOptions(screen.getByRole('combobox', { name: label }), option);
 }

@@ -9,7 +9,7 @@ import {
   findDuplicate,
   findFunko,
   missingSeriesRefusal,
-  referenceRefusal,
+  funkoReferenceRefusal,
 } from './funkoMockUtils';
 
 export default (baseUrl: string) => [
@@ -27,7 +27,7 @@ export default (baseUrl: string) => [
     if (missingSeries) return missingSeries;
 
     const next = { ...row, ...body };
-    const refusal = referenceRefusal(next);
+    const refusal = funkoReferenceRefusal(next);
 
     if (refusal) return refusal;
 

@@ -6,7 +6,7 @@ import {
   catalogueUrl,
   filterCatalogueBy,
   renderSectionPage,
-  shownEntryNames,
+  shownCardTexts,
   sortParams,
 } from '@pages/sectionPageTestUtils';
 
@@ -14,15 +14,18 @@ const SECTION = SectionUtil.LEGO;
 // The seed's set with no set number and no year.
 const BARE_SET = 'Loose Bricks';
 
+// How many entries the mock seed holds in the section.
+const SEED_SET_COUNT = 4;
+
 const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
 
 it('lists the seeded sets by name, each with its set number and year', async () => {
   renderList();
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Sets' })).toBeVisible();
-  const names = await shownEntryNames(SECTION);
+  const names = await shownCardTexts(SECTION);
 
-  expect(names).toHaveLength(4);
+  expect(names).toHaveLength(SEED_SET_COUNT);
   expect(names[0]).toContain('Bonsai Tree');
   expect(names[2]).toContain('75192 · 2017');
 });
@@ -38,19 +41,19 @@ it('narrows to one theme with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Theme', 'Icons');
 
-  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Titanic')]));
+  await waitFor(async () => expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Titanic')]));
 });
 
 it('searches by set number', async () => {
   renderList(catalogueUrl(SECTION, { [LegoSetApiSearchFields.QUERY]: '10294' }));
 
-  expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Titanic')]);
+  expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Titanic')]);
 });
 
 it('sorts by set number, the set with none last', async () => {
   renderList(catalogueUrl(SECTION, sortParams(LegoSetApiSortingFields.SET_NUMBER, SortingDirectionUtil.DESC)));
 
-  expect(await shownEntryNames(SECTION)).toEqual([
+  expect(await shownCardTexts(SECTION)).toEqual([
     expect.stringContaining('Millennium Falcon'),
     expect.stringContaining('Titanic'),
     expect.stringContaining('Bonsai Tree'),
@@ -61,7 +64,7 @@ it('sorts by set number, the set with none last', async () => {
 it('sorts by year, oldest first, the set with none last', async () => {
   renderList(catalogueUrl(SECTION, sortParams(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.ASC)));
 
-  expect(await shownEntryNames(SECTION)).toEqual([
+  expect(await shownCardTexts(SECTION)).toEqual([
     expect.stringContaining('Millennium Falcon'),
     expect.stringContaining('Bonsai Tree'),
     expect.stringContaining('Titanic'),
@@ -72,7 +75,7 @@ it('sorts by year, oldest first, the set with none last', async () => {
 it('sorts by year, newest first, the set with none still last', async () => {
   renderList(catalogueUrl(SECTION, sortParams(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.DESC)));
 
-  expect(await shownEntryNames(SECTION)).toEqual([
+  expect(await shownCardTexts(SECTION)).toEqual([
     expect.stringContaining('Bonsai Tree'),
     expect.stringContaining('Titanic'),
     expect.stringContaining('Millennium Falcon'),
@@ -87,5 +90,5 @@ it('says so and offers to clear the filters when nothing matches', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-  expect(await shownEntryNames(SECTION)).toHaveLength(4);
+  expect(await shownCardTexts(SECTION)).toHaveLength(SEED_SET_COUNT);
 });
