@@ -148,6 +148,10 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
 
 ## Web specifics
 
+- Sections: `LIVE_SECTIONS` in `@utils/sectionUtils` is the one list of live sections; adding one means adding it there
+  plus its entries in the section maps (the compiler asks). Section pages read their section from
+  `context.get(sectionContext)` (loaders/actions) and `useSection()` / `useSectionPaths()` (components); links use
+  `sectionRoutesPaths(section)`, never a literal path.
 - `src/common/components/ui/**` is vendored shadcn code: kebab-case files, several named exports, lint overrides.
   The one exception to "file name = default export". Wrap it in team-named components; never restyle it in place.
 - Colours are semantic tokens only (`bg-background`, `text-primary`, `ring-ring`), defined in `src/index.css` from
