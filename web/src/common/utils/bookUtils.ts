@@ -1,9 +1,7 @@
 import { mixed, number, string } from 'yup';
+import type { BookApiModel } from '@app-types/models';
 import { BOOK_FORMAT_LABELS, BookFormatUtil } from '@app-types/utility';
 import { fixedSetOptions } from './fixedSetUtils';
-
-// The API's cap on every entry's name.
-const BOOK_NAME_MAX_LENGTH = 150;
 
 // How many books a catalogue page holds.
 export const BOOK_PAGE_SIZE = '24';
@@ -31,7 +29,8 @@ export function isIsbnOrEmpty(value: string): boolean {
   return normalized.length === 0 || ISBN_PATTERN.test(normalized);
 }
 
-type BookSeriesFacts = { series: { name: string } | null; volumeNumber: number | null };
+// The facts a book's series line is made of.
+type BookSeriesFacts = Pick<BookApiModel, 'series' | 'volumeNumber'>;
 
 // The series and the volume as one short line: "Discworld, vol. 1", "Discworld", "Vol. 3", or nothing.
 export function bookSeriesLine({ series, volumeNumber }: BookSeriesFacts): string | undefined {
@@ -44,13 +43,13 @@ export function bookSeriesLine({ series, volumeNumber }: BookSeriesFacts): strin
   return undefined;
 }
 
-export const bookNameSchema = string()
-  .trim()
-  .required('Name is required')
-  .max(BOOK_NAME_MAX_LENGTH, `Name must be at most ${BOOK_NAME_MAX_LENGTH} characters`);
+// The facts a book's card shows under its name.
+type BookCardFacts = Pick<BookApiModel, 'author' | 'series' | 'volumeNumber'>;
 
-// A category, author or series: optional, null when left empty.
-export const bookOptionalIdSchema = number().integer().positive().nullable().defined();
+// What a book's card shows under its name: its author and its series line ("Terry Pratchett · Discworld, vol. 1").
+export function bookCardDetails({ author, series, volumeNumber }: BookCardFacts): (string | null)[] {
+  return [author?.name ?? null, bookSeriesLine({ series, volumeNumber }) ?? null];
+}
 
 // Optional; typed with or without hyphens, sent without them. Empty is null.
 export const bookIsbnSchema = string()
@@ -70,15 +69,6 @@ export const bookFormatSchema = mixed<BookFormatUtil>().oneOf(Object.values(Book
 
 // What the form and the request say about a volume number the API would refuse.
 export const BOOK_VOLUME_MESSAGE = 'A volume number is a whole number, 1 or more';
-
-const WHOLE_NUMBER_PATTERN = /^\d+$/;
-
-// For a typed field: empty (no volume), or a whole number of 1 or more.
-export function isVolumeNumberOrEmpty(value: string): boolean {
-  const trimmed = value.trim();
-
-  return trimmed.length === 0 || (WHOLE_NUMBER_PATTERN.test(trimmed) && Number(trimmed) > 0);
-}
 
 export const bookVolumeNumberSchema = number()
   .integer(BOOK_VOLUME_MESSAGE)

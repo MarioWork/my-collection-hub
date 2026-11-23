@@ -2,27 +2,23 @@ import { object, string, type InferType } from 'yup';
 import type { BookApiModel, NamedApiModel } from '@app-types/models';
 import { BookFormatUtil } from '@app-types/utility';
 import type { CreateBook } from '@services/bookService/bookService.type';
-import {
-  BOOK_VOLUME_MESSAGE,
-  bookNameSchema,
-  ISBN_MESSAGE,
-  isIsbnOrEmpty,
-  isVolumeNumberOrEmpty,
-  normalizeIsbn,
-} from '@utils/bookUtils';
+import { BOOK_VOLUME_MESSAGE, ISBN_MESSAGE, isIsbnOrEmpty, normalizeIsbn } from '@utils/bookUtils';
+import { entryNameSchema } from '@utils/entryUtils';
 import { fixedOrNull } from '@utils/fixedSetUtils';
+import { NONE, numberOrNull, numberText, optionalWholeNumberText, textOrNull } from '@utils/formValueUtils';
 
-const NONE = '';
+// The first volume of a series.
+const VOLUME_NUMBER_MIN = 1;
 
 // The picks are select values: the id (or the format) as a string, '' for none. ISBN and volume are typed text.
 export const bookFormSchema = object({
-  name: bookNameSchema,
+  name: entryNameSchema,
   categoryId: string().defined(),
   authorId: string().defined(),
   seriesId: string().defined(),
   isbn: string().defined().test('isbn', ISBN_MESSAGE, isIsbnOrEmpty),
   format: string().defined(),
-  volumeNumber: string().defined().test('volume-number', BOOK_VOLUME_MESSAGE, isVolumeNumberOrEmpty),
+  volumeNumber: optionalWholeNumberText(BOOK_VOLUME_MESSAGE, VOLUME_NUMBER_MIN),
 });
 
 export type BookFormValues = InferType<typeof bookFormSchema>;
@@ -34,38 +30,27 @@ export type BookFormOptions = {
   series: NamedApiModel[];
 };
 
-function idOrNull(value: string): number | null {
-  return value === NONE ? null : Number(value);
-}
-
-function idValue(row: NamedApiModel | null): string {
-  return row ? String(row.id) : NONE;
-}
-
 // Empty for Add, the book's own values for Edit.
 export function getInitialBookValues(book: BookApiModel | null): BookFormValues {
   return {
     name: book?.name ?? '',
-    categoryId: idValue(book?.category ?? null),
-    authorId: idValue(book?.author ?? null),
-    seriesId: idValue(book?.series ?? null),
+    categoryId: numberText(book?.category?.id),
+    authorId: numberText(book?.author?.id),
+    seriesId: numberText(book?.series?.id),
     isbn: book?.isbn ?? NONE,
     format: book?.format ?? NONE,
-    volumeNumber: book?.volumeNumber ? String(book.volumeNumber) : NONE,
+    volumeNumber: numberText(book?.volumeNumber),
   };
 }
 
 export function toBookPayload(values: BookFormValues): CreateBook {
-  const isbn = normalizeIsbn(values.isbn);
-  const volumeNumber = values.volumeNumber.trim();
-
   return {
     name: values.name.trim(),
-    categoryId: idOrNull(values.categoryId),
-    authorId: idOrNull(values.authorId),
-    seriesId: idOrNull(values.seriesId),
-    isbn: isbn === NONE ? null : isbn,
+    categoryId: numberOrNull(values.categoryId),
+    authorId: numberOrNull(values.authorId),
+    seriesId: numberOrNull(values.seriesId),
+    isbn: textOrNull(normalizeIsbn(values.isbn)),
     format: fixedOrNull(values.format, BookFormatUtil),
-    volumeNumber: volumeNumber === NONE ? null : Number(volumeNumber),
+    volumeNumber: numberOrNull(values.volumeNumber),
   };
 }

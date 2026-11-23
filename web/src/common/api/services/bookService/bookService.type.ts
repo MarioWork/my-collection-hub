@@ -2,17 +2,16 @@ import { object, type InferType } from 'yup';
 import {
   bookFormatSchema,
   bookIsbnSchema,
-  bookNameSchema,
-  bookOptionalIdSchema,
   bookVolumeNumberSchema,
 } from '@utils/bookUtils';
+import { entryNameSchema, optionalIdSchema } from '@utils/entryUtils';
 
 // Only the name is required; the others are null when left empty (a patch clears them with null).
 export const CreateBookSchema = object({
-  name: bookNameSchema,
-  categoryId: bookOptionalIdSchema,
-  authorId: bookOptionalIdSchema,
-  seriesId: bookOptionalIdSchema,
+  name: entryNameSchema,
+  categoryId: optionalIdSchema,
+  authorId: optionalIdSchema,
+  seriesId: optionalIdSchema,
   isbn: bookIsbnSchema,
   format: bookFormatSchema,
   volumeNumber: bookVolumeNumberSchema,

@@ -1,16 +1,15 @@
 import { object, type InferType } from 'yup';
 import {
-  legoSetNameSchema,
-  legoThemeIdSchema,
   legoYearSchema,
   pieceCountSchema,
   setNumberSchema,
 } from '@utils/legoSetUtils';
+import { entryNameSchema, optionalIdSchema } from '@utils/entryUtils';
 
 // Only the name is required; the others are null when left empty (a patch clears them with null).
 export const CreateLegoSetSchema = object({
-  name: legoSetNameSchema,
-  categoryId: legoThemeIdSchema,
+  name: entryNameSchema,
+  categoryId: optionalIdSchema,
   setNumber: setNumberSchema,
   pieceCount: pieceCountSchema,
   year: legoYearSchema,

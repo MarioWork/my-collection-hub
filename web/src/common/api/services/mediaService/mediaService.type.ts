@@ -1,19 +1,18 @@
 import { object, type InferType } from 'yup';
 import {
   mediaFormatSchema,
-  mediaOptionalIdSchema,
-  mediaTitleNameSchema,
   mediaTypeSchema,
   mediaYearSchema,
 } from '@utils/mediaUtils';
+import { entryNameSchema, optionalIdSchema } from '@utils/entryUtils';
 
 // Only the name is required; the others are null when left empty (a patch clears them with null).
 export const CreateMediaTitleSchema = object({
-  name: mediaTitleNameSchema,
-  categoryId: mediaOptionalIdSchema,
+  name: entryNameSchema,
+  categoryId: optionalIdSchema,
   type: mediaTypeSchema,
   format: mediaFormatSchema,
-  platformId: mediaOptionalIdSchema,
+  platformId: optionalIdSchema,
   year: mediaYearSchema,
 });
 

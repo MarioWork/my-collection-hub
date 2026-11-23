@@ -2,7 +2,6 @@ import { number, string } from 'yup';
 import type { LegoSetApiModel } from '@app-types/models';
 
 // The API's caps (api/src/modules/lego/lego.schema.ts).
-const LEGO_SET_NAME_MAX_LENGTH = 150;
 const SET_NUMBER_MAX_LENGTH = 20;
 export const PIECE_COUNT_MIN = 1;
 export const PIECE_COUNT_MAX = 100_000;
@@ -11,14 +10,6 @@ export const LEGO_YEAR_MAX = 2100;
 
 // How many sets a catalogue page holds.
 export const LEGO_SET_PAGE_SIZE = '24';
-
-export const legoSetNameSchema = string()
-  .trim()
-  .required('Name is required')
-  .max(LEGO_SET_NAME_MAX_LENGTH, `Name must be at most ${LEGO_SET_NAME_MAX_LENGTH} characters`);
-
-// The theme (a category): optional, null when left empty.
-export const legoThemeIdSchema = number().integer().positive().nullable().defined();
 
 // The set number as typed, the form's field and the payload's.
 export const setNumberTextSchema = string()
