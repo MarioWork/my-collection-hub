@@ -2,8 +2,8 @@ import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/http
 import { sizeUrl } from '../../../lib/imageStorage.ts';
 import { logger } from '../../../lib/logger.ts';
 import type { Section } from '../../../lib/sections.ts';
-import { categoryExists } from '../../categories/categories.service.ts';
-import { seriesExists } from '../../series/series.service.ts';
+import { categoryExistsInSection } from '../../categories/categories.service.ts';
+import { seriesExistsInSection } from '../../series/series.service.ts';
 import { funkosRepository, type CollectionSummaryRow } from '../funkos.repository.ts';
 import {
   FUNKO_SECTION,
@@ -38,8 +38,8 @@ const EMPTY_EXTRAS: FunkoExtras = { primaryImage: undefined, collections: [] };
 // input error: 400.
 type ReferenceCheck = { label: string; exists: (id: number, section: Section) => Promise<boolean> };
 
-const CATEGORY_CHECK: ReferenceCheck = { label: 'Category', exists: categoryExists };
-const SERIES_CHECK: ReferenceCheck = { label: 'Series', exists: seriesExists };
+const CATEGORY_CHECK: ReferenceCheck = { label: 'Category', exists: categoryExistsInSection };
+const SERIES_CHECK: ReferenceCheck = { label: 'Series', exists: seriesExistsInSection };
 
 function toPrimaryImage(row: PrimaryImageRow | undefined): PrimaryImageSummary | null {
   if (!row) return null;

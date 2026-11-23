@@ -32,8 +32,7 @@ function assertTestDatabase(): void {
 }
 
 // Empties every table and this test file's uploads folder, then puts back every section's "Owned" and
-// "Wishlist". Ids keep counting
-// up, as they would in production.
+// "Wishlist". Ids keep counting up, as they would in production.
 export async function resetTestDb(): Promise<void> {
   assertTestDatabase();
   const tables = await appTables();

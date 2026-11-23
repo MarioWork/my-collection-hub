@@ -60,7 +60,7 @@ const SERIES_NAMES = [
 // "Owned" (the default) and "Wishlist" come from the init migration: the seed keeps them.
 const REFERENCE_COLLECTION_NAMES = ['Owned', 'Wishlist'];
 // The example data is all Funko; the other sections start with only their own Owned and Wishlist.
-const SEED_SECTION = 'FUNKO';
+const SEED_SECTION = FUNKO_SECTION;
 const WEBAUTHN_USER_ID_BYTES = 32;
 const TAG_NAMES = ['Box 1', 'Box 2', 'Display shelf'];
 // The one seeded user signs in with this password until they add a passkey. 22 characters and not on the common list.
