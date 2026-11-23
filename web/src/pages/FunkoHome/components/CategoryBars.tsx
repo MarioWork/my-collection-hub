@@ -11,8 +11,8 @@ const HEADING_ID = 'categories-heading';
 function CategoryBars({ categories }: Props) {
   if (categories.length === 0) return null;
 
-  const sorted = [...categories].sort((left, right) => right.funkoCount - left.funkoCount);
-  const maxCount = Math.max(...sorted.map((category) => category.funkoCount), 1);
+  const sorted = [...categories].sort((left, right) => right.entryCount - left.entryCount);
+  const maxCount = Math.max(...sorted.map((category) => category.entryCount), 1);
 
   return (
     <section aria-labelledby={HEADING_ID} className="flex flex-col gap-3 rounded-xl border bg-card p-4">

@@ -32,23 +32,23 @@ describe('GET /series', () => {
     const response = await api.inject({ method: 'GET', url: URL });
 
     expect(response.statusCode).toBe(200);
-    const body = response.json<{ data: { name: string; funkoCount: number }[]; totalResultNumber: number }>();
-    expect(body.data.map((oneSeries) => [oneSeries.name, oneSeries.funkoCount])).toEqual([
+    const body = response.json<{ data: { name: string; entryCount: number }[]; totalResultNumber: number }>();
+    expect(body.data.map((oneSeries) => [oneSeries.name, oneSeries.entryCount])).toEqual([
       ['Daredevil: Born Again', 0],
       ['Stranger Things', 2],
     ]);
     expect(body.totalResultNumber).toBe(2);
   });
 
-  it('counts the books of a Books series', async () => {
+  it('counts the books when the series is a Books one', async () => {
     const discworld = await createSeries('Discworld', 'BOOKS');
     await createBook({ seriesId: discworld.id });
     await createBook({ seriesId: discworld.id });
 
     const response = await api.inject({ method: 'GET', url: URL, query: { section: 'BOOKS' } });
 
-    const body = response.json<{ data: { name: string; funkoCount: number }[] }>();
-    expect(body.data.map((oneSeries) => [oneSeries.name, oneSeries.funkoCount])).toEqual([['Discworld', 2]]);
+    const body = response.json<{ data: { name: string; entryCount: number }[] }>();
+    expect(body.data.map((oneSeries) => [oneSeries.name, oneSeries.entryCount])).toEqual([['Discworld', 2]]);
   });
 
   it('keeps the matching series when name is a fragment in another case', async () => {
@@ -93,7 +93,7 @@ describe('GET /series/:seriesId', () => {
     const response = await api.inject({ method: 'GET', url: `${URL}/${created.id}` });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toMatchObject({ id: created.id, name: 'The Mandalorian', funkoCount: 0 });
+    expect(response.json()).toMatchObject({ id: created.id, name: 'The Mandalorian', entryCount: 0 });
   });
 
   it('returns 400 when the id is not a positive integer', async () => {
@@ -116,7 +116,7 @@ describe('POST /series', () => {
     const response = await api.inject({ method: 'POST', url: URL, payload: { name: '  Daredevil: Born Again  ' } });
 
     expect(response.statusCode).toBe(201);
-    expect(response.json()).toMatchObject({ name: 'Daredevil: Born Again', funkoCount: 0 });
+    expect(response.json()).toMatchObject({ name: 'Daredevil: Born Again', entryCount: 0 });
   });
 
   it('returns 400 when the name is empty', async () => {

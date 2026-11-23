@@ -1,6 +1,6 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { copyFunkoFile, listFunkoFolder } from '../../lib/imageStorage.ts';
+import { copyEntryFile, listEntryFolder } from '../../lib/imageStorage.ts';
 import { createFunko, makeImage, type SignedInClient, signIn, toFormData } from '../../testFixtures.ts';
 
 const URL = '/images';
@@ -66,10 +66,10 @@ async function seedImages() {
 
 // A copy of the funko's first full-size file under a name no row uses: a loose file.
 async function copyFirstLargeFile(funkoId: number): Promise<void> {
-  const files = await listFunkoFolder(funkoId);
+  const files = await listEntryFolder(funkoId);
   const [large] = files.filter((file) => !file.includes('.md.') && !file.includes('.sm.'));
 
-  await copyFunkoFile(funkoId, large ?? '', LOOSE_FILE_NAME);
+  await copyEntryFile(funkoId, large ?? '', LOOSE_FILE_NAME);
 }
 
 describe('GET /images', () => {
@@ -89,11 +89,11 @@ describe('GET /images', () => {
     expect(mains.sort()).toEqual(['Eleven', 'Groot']);
   });
 
-  it('keeps only the loose files or only the rows when hasFunko is false or true', async () => {
+  it('keeps only the loose files or only the rows when hasEntry is false or true', async () => {
     await seedImages();
 
-    const loose = await api.inject({ method: 'GET', url: URL, query: { hasFunko: 'false' } });
-    const linked = await api.inject({ method: 'GET', url: URL, query: { hasFunko: 'true' } });
+    const loose = await api.inject({ method: 'GET', url: URL, query: { hasEntry: 'false' } });
+    const linked = await api.inject({ method: 'GET', url: URL, query: { hasEntry: 'true' } });
 
     expect(loose.json<ListBody>().data.map((entry) => entry.fileName)).toEqual([LOOSE_FILE_NAME]);
     expect(linked.json<ListBody>().totalResultNumber).toBe(3);
@@ -153,10 +153,10 @@ describe('GET /images/groups', () => {
     expect(eleven?.sizeBytes).toBe(eleven?.images.reduce((total, image) => total + image.sizeBytes, 0));
   });
 
-  it('filters and searches before grouping when q and hasFunko are set', async () => {
+  it('filters and searches before grouping when q and hasEntry are set', async () => {
     await seedImages();
 
-    const response = await api.inject({ method: 'GET', url: `${URL}/groups`, query: { q: 'groot', hasFunko: 'true' } });
+    const response = await api.inject({ method: 'GET', url: `${URL}/groups`, query: { q: 'groot', hasEntry: 'true' } });
 
     expect(response.json<GroupListBody>().data.map((group) => group.entry?.name)).toEqual(['Groot']);
   });

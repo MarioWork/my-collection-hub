@@ -24,7 +24,7 @@ export default (baseUrl: string) => [
     );
 
     return HttpResponse.json({
-      funkoCount: ownFunkos.length,
+      entryCount: ownFunkos.length,
       categoryCount: ownCategories.length,
       tagCount: inSection(mockStore.tags, section).length,
       imageCount: ownImages.length,
@@ -41,7 +41,7 @@ export default (baseUrl: string) => [
         .map((category) => ({
           id: category.id,
           name: category.name,
-          funkoCount: ownFunkos.filter((funko) => funko.categoryId === category.id).length,
+          entryCount: ownFunkos.filter((funko) => funko.categoryId === category.id).length,
         })),
     });
   }),

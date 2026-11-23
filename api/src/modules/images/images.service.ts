@@ -48,28 +48,28 @@ function storageKey(folder: string | number, fileKey: string): string {
   return `${folder}/${fileKey}`;
 }
 
-// The funko's main image is its first by position (then by id), as on the funko's page.
+// An entry's main image is its first by position (then by id), as on the entry's page.
 function mainImageIds(rows: LinkedImageRow[]): Set<number> {
-  const firstByFunko = new Map<number, LinkedImageRow>();
+  const firstByEntry = new Map<number, LinkedImageRow>();
 
   for (const row of rows) {
-    const current = firstByFunko.get(row.funkoId);
+    const current = firstByEntry.get(row.entryId);
     const isEarlier =
       !current || row.position < current.position || (row.position === current.position && row.id < current.id);
 
-    if (isEarlier) firstByFunko.set(row.funkoId, row);
+    if (isEarlier) firstByEntry.set(row.entryId, row);
   }
 
-  return new Set([...firstByFunko.values()].map((row) => row.id));
+  return new Set([...firstByEntry.values()].map((row) => row.id));
 }
 
 function toLinkedEntry(row: LinkedImageRow, files: StoredImageFiles | undefined, mainIds: Set<number>): ImageListEntry {
-  const folder = String(row.funkoId);
+  const folder = String(row.entryId);
 
   return {
     key: storageKey(folder, row.fileKey),
     id: row.id,
-    entry: { id: row.funkoId, section: row.entrySection, name: row.funkoName, number: row.funkoNumber },
+    entry: { id: row.entryId, section: row.entrySection, name: row.entryName, number: row.entryNumber },
     fileName: sizeFileName(row.fileKey, 'large'),
     width: row.width,
     height: row.height,
@@ -113,25 +113,25 @@ async function toLooseEntry(files: StoredImageFiles): Promise<ImageListEntry> {
 }
 
 function matchesQuery(entry: ImageListEntry, query: ListImagesQuery): boolean {
-  const isFunkoMatch = query.hasFunko === undefined || (entry.entry !== null) === query.hasFunko;
+  const isEntryMatch = query.hasEntry === undefined || (entry.entry !== null) === query.hasEntry;
   const words = query.q?.toLowerCase();
   const isTextMatch =
     !words ||
     entry.fileName.toLowerCase().includes(words) ||
     (entry.entry?.name.toLowerCase().includes(words) ?? false);
 
-  return isFunkoMatch && isTextMatch;
+  return isEntryMatch && isTextMatch;
 }
 
-// Every image the app holds: the rows (each with its funko) and the loose files on disk no row points at, filtered
+// Every image the app holds: the rows (each with its entry) and the loose files on disk no row points at, filtered
 // and sorted here, together, since the two come from different places.
 async function collectEntries(query: ListImagesQuery): Promise<ImageListEntry[]> {
   const [rows, storedFiles] = await Promise.all([imagesRepository.listLinked(), listStoredImageFiles()]);
   const filesByKey = new Map(storedFiles.map((files) => [storageKey(files.folder, files.fileKey), files]));
   const mainIds = mainImageIds(rows);
-  const linkedKeys = new Set(rows.map((row) => storedFileKey(row.funkoId, row.fileKey)));
+  const linkedKeys = new Set(rows.map((row) => storedFileKey(row.entryId, row.fileKey)));
 
-  const linked = rows.map((row) => toLinkedEntry(row, filesByKey.get(storageKey(row.funkoId, row.fileKey)), mainIds));
+  const linked = rows.map((row) => toLinkedEntry(row, filesByKey.get(storageKey(row.entryId, row.fileKey)), mainIds));
   const looseFiles = storedFiles.filter((files) => !linkedKeys.has(storageKey(files.folder, files.fileKey)));
   const loose = await Promise.all(looseFiles.map(toLooseEntry));
 
@@ -147,7 +147,7 @@ function directionFactorOf(query: ListImagesQuery): number {
   return query.direction === 'DESC' ? -1 : 1;
 }
 
-// Every image (rows and loose files), by funko name, for the export: no paging, no filter.
+// Every image (rows and loose files), by entry name, for the export: no paging, no filter.
 export async function getAllImages(): Promise<ImageListEntry[]> {
   return collectEntries({ ...EVERY_IMAGE_QUERY });
 }
@@ -159,7 +159,7 @@ export async function getImages(query: ListImagesQuery): Promise<ImageListRespon
   return { data: matching.slice(skip, skip + take), totalResultNumber: matching.length, currentPage: query.page };
 }
 
-// One funko's images (or all the loose files) with their totals. Its images keep the list's order.
+// One entry's images (or all the loose files) with their totals. Its images keep the list's order.
 function toGroup(groupKey: string, images: ImageListEntry[]): ImageGroup {
   const [first] = images;
   const newest = images.reduce((latest, image) => (image.createdAt > latest ? image.createdAt : latest), '');
@@ -174,7 +174,7 @@ function toGroup(groupKey: string, images: ImageListEntry[]): ImageGroup {
   };
 }
 
-// The same images, one group per funko, sorted by the group's total (size), newest image (date) or funko name.
+// The same images, one group per entry, sorted by the group's total (size), newest image (date) or entry name.
 // The loose files form one group of their own, always last. Groups are what is paged.
 export async function getImageGroups(query: ListImagesQuery): Promise<ImageGroupListResponse> {
   const matching = await collectEntries(query);
@@ -187,12 +187,12 @@ export async function getImageGroups(query: ListImagesQuery): Promise<ImageGroup
   }
 
   const groups = [...byGroup.entries()].map(([groupKey, images]) => toGroup(groupKey, images));
-  const funkoGroups = groups.filter((group) => group.entry !== null);
+  const entryGroups = groups.filter((group) => group.entry !== null);
   const looseGroups = groups.filter((group) => group.entry === null);
   const compare = GROUP_COMPARATORS[query.sorting_fields];
   const directionFactor = directionFactorOf(query);
-  funkoGroups.sort((first, second) => compare(first, second) * directionFactor || first.key.localeCompare(second.key));
-  const ordered = [...funkoGroups, ...looseGroups];
+  entryGroups.sort((first, second) => compare(first, second) * directionFactor || first.key.localeCompare(second.key));
+  const ordered = [...entryGroups, ...looseGroups];
   const { skip, take } = toSkipTake(query);
 
   return { data: ordered.slice(skip, skip + take), totalResultNumber: ordered.length, currentPage: query.page };
@@ -201,7 +201,7 @@ export async function getImageGroups(query: ListImagesQuery): Promise<ImageGroup
 // Deletes the image files on disk that no row points at (and folders left empty). Returns how many files went.
 export async function deleteOrphanImageFiles(): Promise<number> {
   const rows = await imagesRepository.listLinked();
-  const knownKeys = new Set(rows.map((row) => storedFileKey(row.funkoId, row.fileKey)));
+  const knownKeys = new Set(rows.map((row) => storedFileKey(row.entryId, row.fileKey)));
 
   return pruneOrphanFiles(knownKeys);
 }

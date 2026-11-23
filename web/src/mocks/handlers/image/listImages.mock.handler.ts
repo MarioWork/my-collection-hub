@@ -19,7 +19,7 @@ export default (baseUrl: string) => [
         paginateMockList(request, entries, {
           filters: {
             [ImageApiSearchFields.QUERY]: (entry) => `${entry.entry?.name ?? ''} ${entry.fileName}`,
-            [ImageApiSearchFields.HAS_FUNKO]: (entry) => entry.entry !== null,
+            [ImageApiSearchFields.HAS_ENTRY]: (entry) => entry.entry !== null,
           },
           sorts: {
             [ImageApiSortingFields.CREATION_DATE]: (entry) => entry.createdAt,

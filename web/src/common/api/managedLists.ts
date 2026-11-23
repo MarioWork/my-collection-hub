@@ -20,11 +20,11 @@ type ManagedListApi = {
   remove: (valueId: number) => Promise<JSONResponseUtil>;
 };
 
-type CountedValue = { id: number; name: string; funkoCount: number };
+type CountedValue = { id: number; name: string; entryCount: number };
 
-// Categories and series count their entries as `funkoCount` (from before sections).
-function toManagedValue({ id, name, funkoCount }: CountedValue): ManagedValueApiModel {
-  return { id, name, entryCount: funkoCount };
+// A category or series as a managed value: its id, name and entry count, without the rest of its fields.
+function toManagedValue({ id, name, entryCount }: CountedValue): ManagedValueApiModel {
+  return { id, name, entryCount };
 }
 
 // The lists the API serves through its one managed-list module (/makers, /scales): the same calls, a different path.

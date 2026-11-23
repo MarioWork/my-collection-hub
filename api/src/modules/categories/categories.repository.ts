@@ -5,7 +5,7 @@ import { deletedIdOrUndefined, prisma, reloadIfUpdated } from '../../lib/prisma.
 import type { Section } from '../../lib/sections.ts';
 import type { CreateCategory, CategorySortField, ListCategoriesQuery, UpdateCategory } from './categories.schema.ts';
 
-// The funko count comes along, so a category with no funkos still lists with 0.
+// The count of entries using it comes along, so a category nobody uses still lists with 0.
 const CATEGORY_SELECT = {
   id: true,
   section: true,
@@ -22,10 +22,10 @@ const SORT_FIELD_MAP: Record<CategorySortField, keyof Prisma.CategoryOrderByWith
 
 type SelectedCategory = Prisma.CategoryGetPayload<{ select: typeof CATEGORY_SELECT }>;
 
-export type CategoryRow = Omit<SelectedCategory, '_count'> & { funkoCount: number };
+export type CategoryRow = Omit<SelectedCategory, '_count'> & { entryCount: number };
 
 function toRow({ _count, ...category }: SelectedCategory): CategoryRow {
-  return { ...category, funkoCount: _count.entries };
+  return { ...category, entryCount: _count.entries };
 }
 
 function buildListFilter({ section, name }: ListCategoriesQuery): Prisma.CategoryWhereInput {

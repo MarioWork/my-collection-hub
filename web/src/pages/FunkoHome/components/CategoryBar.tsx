@@ -24,10 +24,10 @@ function CategoryBar({ category, maxCount }: Props) {
       <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div
           className="h-full rounded-full bg-primary"
-          style={{ width: `${(category.funkoCount / maxCount) * PERCENT}%` }}
+          style={{ width: `${(category.entryCount / maxCount) * PERCENT}%` }}
         />
       </div>
-      <span className="text-muted-foreground tabular-nums">{category.funkoCount}</span>
+      <span className="text-muted-foreground tabular-nums">{category.entryCount}</span>
     </li>
   );
 }

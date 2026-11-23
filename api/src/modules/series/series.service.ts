@@ -17,7 +17,7 @@ function toResponse(row: SeriesRow): SeriesResponse {
     id: row.id,
     section: row.section,
     name: row.name,
-    funkoCount: row.funkoCount,
+    entryCount: row.entryCount,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -52,8 +52,7 @@ export async function updateSeries(id: number, data: UpdateSeries): Promise<Seri
   return toResponse(row);
 }
 
-// Every funko has a series, so one that entries use is refused by the database (`onDelete: Restrict`), answered here
-// in words.
+// A series any entry uses (a funko, a book) is refused by the database (`onDelete: Restrict`), answered here in words.
 export async function deleteSeries(id: number): Promise<void> {
   const deleted = await deleteOrExplain(id);
 
@@ -79,7 +78,8 @@ async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> 
   }
 }
 
-// For funkos: whether an entry of that section may point at this series (it exists and is in that section).
+// For the section modules: whether an entry of that section may point at this series (it exists and is in that
+// section).
 export async function seriesExistsInSection(id: number, section: Section): Promise<boolean> {
   return seriesRepository.existsInSection(id, section);
 }

@@ -1,7 +1,7 @@
 // Deleting a funko (issue #13): the plain cases.
 import { buildApp, type App } from '../../../app.ts';
 import { resetTestDb } from '../../../testDb.ts';
-import { funkoFolderExists } from '../../../lib/imageStorage.ts';
+import { entryFolderExists } from '../../../lib/imageStorage.ts';
 import {
   createCategory,
   createCollection,
@@ -109,7 +109,7 @@ describe('DELETE /funkos/:funkoId', () => {
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${thanosChase.id}` });
 
     expect(response.statusCode).toBe(204);
-    expect(await funkoFolderExists(thanosChase.id)).toBe(false);
+    expect(await entryFolderExists(thanosChase.id)).toBe(false);
   });
 
   it('returns 404 when it does not exist', async () => {

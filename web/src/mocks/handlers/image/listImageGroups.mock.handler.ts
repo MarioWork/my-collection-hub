@@ -19,11 +19,11 @@ const GROUP_COMPARATORS: Record<string, GroupComparator> = {
 
 function matchesParams(entry: ImageListEntryApiModel, params: URLSearchParams): boolean {
   const query = params.get(ImageApiSearchFields.QUERY)?.toLowerCase();
-  const hasFunko = params.get(ImageApiSearchFields.HAS_FUNKO);
+  const hasEntry = params.get(ImageApiSearchFields.HAS_ENTRY);
   const isTextMatch = !query || `${entry.entry?.name ?? ''} ${entry.fileName}`.toLowerCase().includes(query);
-  const isFunkoMatch = !hasFunko || String(entry.entry !== null) === hasFunko;
+  const isEntryMatch = !hasEntry || String(entry.entry !== null) === hasEntry;
 
-  return isTextMatch && isFunkoMatch;
+  return isTextMatch && isEntryMatch;
 }
 
 function toGroup(key: string, images: ImageListEntryApiModel[]): ImageGroupApiModel {
