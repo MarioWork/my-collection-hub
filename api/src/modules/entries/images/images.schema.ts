@@ -1,15 +1,15 @@
 import { z } from 'zod';
 import { IdParamSchema, IdSchema } from '../../../lib/ids.ts';
-import { FunkoImageResponseSchema } from './images.type.ts';
+import { EntryImageResponseSchema } from '../entries.type.ts';
 
 export const ROTATION_DEGREES = [90, 180, 270] as const;
 
-// Mounted under /funkos/:funkoId/images.
-export const FunkoImagesParamsSchema = z.object({
-  funkoId: IdParamSchema,
+// Mounted under /entries/:entryId/images.
+export const EntryImagesParamsSchema = z.object({
+  entryId: IdParamSchema,
 });
 
-export const FunkoImageParamsSchema = FunkoImagesParamsSchema.extend({
+export const EntryImageParamsSchema = EntryImagesParamsSchema.extend({
   imageId: IdParamSchema,
 });
 
@@ -25,7 +25,7 @@ export const RotateImageSchema = z.strictObject({
   degrees: z.literal(ROTATION_DEGREES),
 });
 
-export const FunkoImageListResponseSchema = z.array(FunkoImageResponseSchema);
+export const EntryImageListResponseSchema = z.array(EntryImageResponseSchema);
 
 export type ReorderImages = z.infer<typeof ReorderImagesSchema>;
 export type RotateImage = z.infer<typeof RotateImageSchema>;

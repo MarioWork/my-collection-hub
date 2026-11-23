@@ -39,8 +39,8 @@ beforeEach(async () => {
   api = await signIn(app);
 });
 
-function imagesUrl(funkoId: number): string {
-  return `/funkos/${funkoId}/images`;
+function imagesUrl(entryId: number): string {
+  return `/entries/${entryId}/images`;
 }
 
 async function upload(funkoId: number, buffers: Buffer[]) {
@@ -57,7 +57,7 @@ async function dimensionsOf(url: string): Promise<{ width: number; height: numbe
   return { width, height };
 }
 
-describe('POST /funkos/:funkoId/images', () => {
+describe('POST /entries/:entryId/images', () => {
   it('stores three capped WebP sizes and a tiny placeholder when a large photo is uploaded', async () => {
     const funko = await createFunko();
 
@@ -172,7 +172,7 @@ describe('GET /uploads/:path', () => {
   });
 });
 
-describe('POST /funkos/:funkoId/images/from-url', () => {
+describe('POST /entries/:entryId/images/from-url', () => {
   it('returns 400 when the URL points at the local machine', async () => {
     const funko = await createFunko();
 
@@ -209,7 +209,7 @@ describe('POST /funkos/:funkoId/images/from-url', () => {
   });
 });
 
-describe('PATCH /funkos/:funkoId/images/order', () => {
+describe('PATCH /entries/:entryId/images/order', () => {
   it('makes the first listed image the primary one when the list names every image', async () => {
     const funko = await createFunko();
     const [first, second] = (
@@ -252,7 +252,7 @@ describe('PATCH /funkos/:funkoId/images/order', () => {
   });
 });
 
-describe('POST /funkos/:funkoId/images/:imageId/rotate', () => {
+describe('POST /entries/:entryId/images/:imageId/rotate', () => {
   it('rotates the image, gives it new URLs and removes the old files when the angle is supported', async () => {
     const funko = await createFunko();
     const [image] = (await upload(funko.id, [await makeImage({ width: 300, height: 200 })])).json<ImageBody[]>();
@@ -297,7 +297,7 @@ describe('POST /funkos/:funkoId/images/:imageId/rotate', () => {
   });
 });
 
-describe('DELETE /funkos/:funkoId/images/:imageId', () => {
+describe('DELETE /entries/:entryId/images/:imageId', () => {
   it('removes the row and the three files and keeps the folder when the image exists', async () => {
     const funko = await createFunko();
     const [image] = (await upload(funko.id, [await makeImage()])).json<ImageBody[]>();

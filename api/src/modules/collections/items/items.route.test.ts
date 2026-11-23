@@ -6,6 +6,7 @@ import {
   createFunko,
   createItem,
   createSeries,
+  createStatue,
   createTag,
   type SignedInClient,
   signIn,
@@ -232,7 +233,7 @@ describe('POST /collections/:collectionId/items', () => {
       method: 'POST',
       url: itemsUrl(owned.id),
       payload: {
-        funkoId: spiderMan.id,
+        entryId: spiderMan.id,
         quantity: 2,
         condition: 'MINT_IN_BOX',
         purchasePriceCents: 1499,
@@ -259,7 +260,7 @@ describe('POST /collections/:collectionId/items', () => {
     const response = await api.inject({
       method: 'POST',
       url: itemsUrl(owned.id),
-      payload: { funkoId: spiderMan.id, purchasePriceCents: PRICE_PAST_INTEGER_RANGE },
+      payload: { entryId: spiderMan.id, purchasePriceCents: PRICE_PAST_INTEGER_RANGE },
     });
 
     expect(response.statusCode).toBe(400);
@@ -270,7 +271,7 @@ describe('POST /collections/:collectionId/items', () => {
     const { owned, spiderMan } = await seed();
     const existing = await createItem(owned.id, spiderMan.id);
 
-    const response = await api.inject({ method: 'POST', url: itemsUrl(owned.id), payload: { funkoId: spiderMan.id } });
+    const response = await api.inject({ method: 'POST', url: itemsUrl(owned.id), payload: { entryId: spiderMan.id } });
 
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({ code: 'CONFLICT', existingId: existing.id });
@@ -282,12 +283,12 @@ describe('POST /collections/:collectionId/items', () => {
     const zeroQuantity = await api.inject({
       method: 'POST',
       url: itemsUrl(owned.id),
-      payload: { funkoId: spiderMan.id, quantity: 0 },
+      payload: { entryId: spiderMan.id, quantity: 0 },
     });
     const badDate = await api.inject({
       method: 'POST',
       url: itemsUrl(owned.id),
-      payload: { funkoId: spiderMan.id, purchasedAt: '02/03/2024' },
+      payload: { entryId: spiderMan.id, purchasedAt: '02/03/2024' },
     });
 
     expect(zeroQuantity.statusCode).toBe(400);
@@ -300,7 +301,7 @@ describe('POST /collections/:collectionId/items', () => {
     const response = await api.inject({
       method: 'POST',
       url: itemsUrl(owned.id),
-      payload: { funkoId: spiderMan.id, tagIds: [MISSING_ID] },
+      payload: { entryId: spiderMan.id, tagIds: [MISSING_ID] },
     });
 
     expect(response.statusCode).toBe(404);
@@ -310,7 +311,7 @@ describe('POST /collections/:collectionId/items', () => {
   it('returns 404 when the funko does not exist', async () => {
     const { owned } = await seed();
 
-    const response = await api.inject({ method: 'POST', url: itemsUrl(owned.id), payload: { funkoId: MISSING_ID } });
+    const response = await api.inject({ method: 'POST', url: itemsUrl(owned.id), payload: { entryId: MISSING_ID } });
 
     expect(response.statusCode).toBe(404);
   });
@@ -321,7 +322,7 @@ describe('POST /collections/:collectionId/items', () => {
     const response = await api.inject({
       method: 'POST',
       url: itemsUrl(MISSING_ID),
-      payload: { funkoId: spiderMan.id },
+      payload: { entryId: spiderMan.id },
     });
 
     expect(response.statusCode).toBe(404);
@@ -334,7 +335,7 @@ describe('POST /collections/:collectionId/items', () => {
     const response = await api.inject({
       method: 'POST',
       url: itemsUrl(statuesOwned.id),
-      payload: { funkoId: spiderMan.id },
+      payload: { entryId: spiderMan.id },
     });
 
     expect(response.statusCode).toBe(400);
@@ -350,7 +351,7 @@ describe('POST /collections/:collectionId/items', () => {
     const response = await api.inject({
       method: 'POST',
       url: itemsUrl(owned.id),
-      payload: { funkoId: spiderMan.id, tagIds: [legoTag.id] },
+      payload: { entryId: spiderMan.id, tagIds: [legoTag.id] },
     });
 
     expect(response.statusCode).toBe(400);
@@ -385,7 +386,7 @@ describe('PATCH /collections/:collectionId/items/:itemId', () => {
     const response = await api.inject({
       method: 'PATCH',
       url: `${itemsUrl(owned.id)}/${item.id}`,
-      payload: { funkoId: vader.id },
+      payload: { entryId: vader.id },
     });
 
     expect(response.statusCode).toBe(400);
@@ -522,5 +523,46 @@ describe('DELETE /collections/:collectionId/items/:itemId', () => {
     const response = await api.inject({ method: 'DELETE', url: `${itemsUrl(owned.id)}/${item.id}` });
 
     expect(response.statusCode).toBe(404);
+  });
+});
+
+describe('items of a statue', () => {
+  it('adds a statue to a Statues collection, with the entry summary and no funko facts', async () => {
+    const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
+    const groot = await createStatue({ name: 'Groot' });
+
+    const response = await api.inject({ method: 'POST', url: itemsUrl(owned.id), payload: { entryId: groot.id } });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json<{ entry: { name: string; section: string }; funko: null }>()).toMatchObject({
+      entry: { name: 'Groot', section: 'STATUES' },
+      funko: null,
+    });
+  });
+
+  it('returns 400 when the collection is a Funko one', async () => {
+    const funkoOwned = await createCollection({ name: 'Owned' });
+    const groot = await createStatue();
+
+    const response = await api.inject({ method: 'POST', url: itemsUrl(funkoOwned.id), payload: { entryId: groot.id } });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  it('lists one section across its collections with GET /items?section=', async () => {
+    const statuesOwned = await createCollection({ name: 'Owned', section: 'STATUES' });
+    const funkoOwned = await createCollection({ name: 'Owned' });
+    const groot = await createStatue({ name: 'Groot' });
+    const vader = await createFunko({ name: 'Darth Vader' });
+    await createItem(statuesOwned.id, groot.id);
+    await createItem(funkoOwned.id, vader.id);
+
+    const statues = await api.inject({ method: 'GET', url: '/items', query: { section: 'STATUES' } });
+    const funkos = await api.inject({ method: 'GET', url: '/items' });
+
+    const names = (response: typeof statues) =>
+      response.json<{ data: { entry: { name: string } }[] }>().data.map((item) => item.entry.name);
+    expect(names(statues)).toEqual(['Groot']);
+    expect(names(funkos)).toEqual(['Darth Vader']);
   });
 });

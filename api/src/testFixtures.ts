@@ -6,7 +6,7 @@ import { generateImage, type GeneratedImageOptions } from './lib/imageStorage.ts
 import type { SignInMethod } from './generated/prisma/client.ts';
 import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
-import { DEFAULT_SECTION, FUNKO_SECTION, type Section } from './lib/sections.ts';
+import { DEFAULT_SECTION, FUNKO_SECTION, STATUES_SECTION, type Section } from './lib/sections.ts';
 import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
 import type { FunkoType } from './modules/funkos/funkos.type.ts';
@@ -68,7 +68,7 @@ export async function createFunko(
     select: { id: true, name: true, categoryId: true },
   });
 
-  return { ...entry, seriesId };
+  return { ...entry, categoryId, seriesId };
 }
 
 // An entry of a section other than Funko: no funko details, so the funko routes must not see it.
@@ -77,6 +77,30 @@ export async function createOtherSectionEntry(name = nextName('Entry')): Promise
 
   return prisma.entry.create({
     data: { section: 'BOOKS', name, categoryId: category.id },
+    select: { id: true, name: true },
+  });
+}
+
+// A maker or a scale of the Statues section (the managed lists' tables).
+export async function createMaker(name = nextName('Maker')): Promise<{ id: number; name: string }> {
+  return prisma.maker.create({ data: { section: STATUES_SECTION, name }, select: { id: true, name: true } });
+}
+
+export async function createScale(name = nextName('Scale')): Promise<{ id: number; name: string }> {
+  return prisma.scale.create({ data: { section: STATUES_SECTION, name }, select: { id: true, name: true } });
+}
+
+type StatueOverrides = { name?: string; categoryId?: number | null; makerId?: number | null; scaleId?: number | null };
+
+// A Statues-section entry with its details row. Only the name is required.
+export async function createStatue(overrides: StatueOverrides = {}): Promise<{ id: number; name: string }> {
+  return prisma.entry.create({
+    data: {
+      section: STATUES_SECTION,
+      name: overrides.name ?? nextName('Statue'),
+      categoryId: overrides.categoryId ?? null,
+      statueDetails: { create: { makerId: overrides.makerId ?? null, scaleId: overrides.scaleId ?? null } },
+    },
     select: { id: true, name: true },
   });
 }

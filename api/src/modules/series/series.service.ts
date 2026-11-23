@@ -1,6 +1,6 @@
 import { isRestrictViolation } from '../../lib/databaseErrors.ts';
 import { ConflictError, NotFoundError } from '../../lib/httpErrors.ts';
-import type { Section } from '../../lib/sections.ts';
+import { SECTION_ENTRY_PLURALS, type Section } from '../../lib/sections.ts';
 import { seriesRepository, type SeriesRow } from './series.repository.ts';
 import type {
   CreateSeries,
@@ -11,7 +11,6 @@ import type {
 } from './series.schema.ts';
 
 const ENTITY = 'Series';
-const IN_USE_MESSAGE = 'Funkos still use this series. Move them to another series first';
 
 function toResponse(row: SeriesRow): SeriesResponse {
   return {
@@ -53,7 +52,7 @@ export async function updateSeries(id: number, data: UpdateSeries): Promise<Seri
   return toResponse(row);
 }
 
-// Every funko has a series, so one that funkos use is refused by the database (`onDelete: Restrict`), answered here
+// Every funko has a series, so one that entries use is refused by the database (`onDelete: Restrict`), answered here
 // in words.
 export async function deleteSeries(id: number): Promise<void> {
   const deleted = await deleteOrExplain(id);
@@ -61,11 +60,20 @@ export async function deleteSeries(id: number): Promise<void> {
   if (!deleted) throw new NotFoundError(ENTITY, id);
 }
 
+// "Funkos still use this series. Move them to another series first", in the series's own section's words.
+function inUseMessage(section: Section): string {
+  return `${SECTION_ENTRY_PLURALS[section]} still use this series. Move them to another series first`;
+}
+
 async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> {
+  const current = await seriesRepository.findById(id);
+
+  if (!current) return undefined;
+
   try {
     return await seriesRepository.delete(id);
   } catch (error: unknown) {
-    if (isRestrictViolation(error)) throw new ConflictError(IN_USE_MESSAGE);
+    if (isRestrictViolation(error)) throw new ConflictError(inUseMessage(current.section));
 
     throw error;
   }

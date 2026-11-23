@@ -3,17 +3,17 @@ import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
 import {
-  FunkoImageListResponseSchema,
-  FunkoImageParamsSchema,
-  FunkoImagesParamsSchema,
+  EntryImageListResponseSchema,
+  EntryImageParamsSchema,
+  EntryImagesParamsSchema,
   ImageFromUrlSchema,
   ReorderImagesSchema,
   RotateImageSchema,
 } from './images.schema.ts';
-import { FunkoImageResponseSchema } from './images.type.ts';
+import { EntryImageResponseSchema } from '../entries.type.ts';
 import { addImageFromUrl, addImages, deleteImage, reorderImages, rotateImage } from './images.service.ts';
 
-const TAGS = ['funko images'];
+const TAGS = ['entry images'];
 const FILE_FIELD = 'file';
 
 // Drains every file part of the multipart body into memory. Multipart's own limits bound size and count.
@@ -30,7 +30,7 @@ async function readUploadedFiles(request: FastifyRequest): Promise<Buffer[]> {
   return buffers;
 }
 
-export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
+export const entryImagesRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/',
     {
@@ -39,9 +39,9 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: TAGS,
         summary: 'Upload one or more photos (multipart, field "file")',
         consumes: ['multipart/form-data'],
-        params: FunkoImagesParamsSchema,
+        params: EntryImagesParamsSchema,
         response: {
-          201: FunkoImageListResponseSchema,
+          201: EntryImageListResponseSchema,
           400: ErrorResponseSchema,
           403: ErrorResponseSchema,
           404: ErrorResponseSchema,
@@ -52,7 +52,7 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (request, reply) => {
       const buffers = await readUploadedFiles(request);
-      const images = await addImages(request.params.funkoId, buffers);
+      const images = await addImages(request.params.entryId, buffers);
 
       return reply.code(201).send(images);
     },
@@ -64,10 +64,10 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: TAGS,
         summary: 'Download an image from a public URL and store it',
-        params: FunkoImagesParamsSchema,
+        params: EntryImagesParamsSchema,
         body: ImageFromUrlSchema,
         response: {
-          201: FunkoImageResponseSchema,
+          201: EntryImageResponseSchema,
           400: ErrorResponseSchema,
           403: ErrorResponseSchema,
           404: ErrorResponseSchema,
@@ -77,7 +77,7 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const image = await addImageFromUrl(request.params.funkoId, request.body.url);
+      const image = await addImageFromUrl(request.params.entryId, request.body.url);
 
       return reply.code(201).send(image);
     },
@@ -89,17 +89,17 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: TAGS,
         summary: 'Reorder the images (first is the primary)',
-        params: FunkoImagesParamsSchema,
+        params: EntryImagesParamsSchema,
         body: ReorderImagesSchema,
         response: {
-          200: FunkoImageListResponseSchema,
+          200: EntryImageListResponseSchema,
           400: ErrorResponseSchema,
           403: ErrorResponseSchema,
           404: ErrorResponseSchema,
         },
       },
     },
-    async (request) => reorderImages(request.params.funkoId, request.body),
+    async (request) => reorderImages(request.params.entryId, request.body),
   );
 
   app.post(
@@ -108,17 +108,17 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: TAGS,
         summary: 'Rotate an image clockwise; it gets new URLs',
-        params: FunkoImageParamsSchema,
+        params: EntryImageParamsSchema,
         body: RotateImageSchema,
         response: {
-          200: FunkoImageResponseSchema,
+          200: EntryImageResponseSchema,
           400: ErrorResponseSchema,
           403: ErrorResponseSchema,
           404: ErrorResponseSchema,
         },
       },
     },
-    async (request) => rotateImage(request.params.funkoId, request.params.imageId, request.body),
+    async (request) => rotateImage(request.params.entryId, request.params.imageId, request.body),
   );
 
   app.delete(
@@ -127,12 +127,12 @@ export const funkoImagesRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: TAGS,
         summary: 'Delete an image',
-        params: FunkoImageParamsSchema,
+        params: EntryImageParamsSchema,
         response: { 204: z.undefined(), 400: ErrorResponseSchema, 403: ErrorResponseSchema, 404: ErrorResponseSchema },
       },
     },
     async (request, reply) => {
-      await deleteImage(request.params.funkoId, request.params.imageId);
+      await deleteImage(request.params.entryId, request.params.imageId);
 
       return reply.code(204).send();
     },

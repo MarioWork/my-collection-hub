@@ -5,9 +5,16 @@ import { getCollections } from '../collections/basics/basics.service.ts';
 import type { FunkoResponse, FunkoSummary } from '../funkos/funkos.type.ts';
 import { FUNKO_SECTION, type Section } from '../../lib/sections.ts';
 import { getFunkos } from '../funkos/basics/basics.service.ts';
+import { searchEntries } from '../entries/entries.service.ts';
 import { getSeriesList } from '../series/series.service.ts';
 import { getTags } from '../tags/tags.service.ts';
-import { SUGGEST_FUNKO_LIMIT, SUGGEST_OTHER_LIMIT, type SuggestQuery, type SuggestResponse } from './suggest.schema.ts';
+import {
+  SUGGEST_ENTRY_LIMIT,
+  SUGGEST_FUNKO_LIMIT,
+  SUGGEST_OTHER_LIMIT,
+  type SuggestQuery,
+  type SuggestResponse,
+} from './suggest.schema.ts';
 
 // The first few by name, in one section.
 const NAME_SORT = {
@@ -31,7 +38,7 @@ function toSummary(funko: FunkoResponse): FunkoSummary {
   };
 }
 
-type NamedSuggestions = Omit<SuggestResponse, 'funkos'>;
+type NamedSuggestions = Omit<SuggestResponse, 'funkos' | 'entries'>;
 
 // A category, series, collection or tag row as the other modules list it.
 type NamedRow = { id: number; name: string };
@@ -56,7 +63,7 @@ async function namedSuggestionsIn(section: Section, q: string): Promise<NamedSug
   };
 }
 
-// Only Funko has entries with their own search (`GET /funkos?q=`); the other sections add their names only.
+// Funko has its own search (`GET /funkos?q=`, every field); the other sections' entries match by name and category.
 async function funkoSuggestions(sections: Section[], q: string): Promise<FunkoSummary[]> {
   if (!sections.includes(FUNKO_SECTION)) return [];
 
@@ -67,13 +74,16 @@ async function funkoSuggestions(sections: Section[], q: string): Promise<FunkoSu
 
 // Each requested section's matches, in the order the sections were asked for.
 export async function getSuggestions({ q, section: sections }: SuggestQuery): Promise<SuggestResponse> {
-  const [funkos, perSection] = await Promise.all([
+  const otherSections = sections.filter((section) => section !== FUNKO_SECTION);
+  const [funkos, entries, perSection] = await Promise.all([
     funkoSuggestions(sections, q),
+    searchEntries(otherSections, q, SUGGEST_ENTRY_LIMIT),
     Promise.all(sections.map((section) => namedSuggestionsIn(section, q))),
   ]);
 
   return {
     funkos,
+    entries,
     categories: perSection.flatMap((named) => named.categories),
     series: perSection.flatMap((named) => named.series),
     collections: perSection.flatMap((named) => named.collections),

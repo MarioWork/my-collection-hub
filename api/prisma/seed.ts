@@ -7,7 +7,7 @@ import { hashPassword } from '../src/lib/passwordHash.ts';
 import { prisma } from '../src/lib/prisma.ts';
 import type { ItemCondition } from '../src/modules/collections/collections.type.ts';
 import type { FunkoType } from '../src/modules/funkos/funkos.type.ts';
-import { FUNKO_SECTION } from '../src/lib/sections.ts';
+import { FUNKO_SECTION, STATUES_SECTION } from '../src/lib/sections.ts';
 
 type SeedFunko = {
   name: string;
@@ -372,6 +372,71 @@ for (const item of ITEMS) {
   });
 }
 
+// The Statues section: its own category, makers and scales, a few statues, and one of them in its Owned. Mirrors the
+// statues in web/src/mocks/mockSeed.ts.
+const STATUE_CATEGORY_NAMES = ['Marvel', 'DC'];
+const MAKER_NAMES = ['Sideshow', 'Prime 1 Studio', 'Iron Studios'];
+const SCALE_NAMES = ['1:4', '1:6', '1:10'];
+
+type SeedStatue = { name: string; category?: string; maker?: string; scale?: string; isOwned?: boolean };
+
+const STATUES: SeedStatue[] = [
+  { name: 'Iron Man Mark III', category: 'Marvel', maker: 'Sideshow', scale: '1:4', isOwned: true },
+  { name: 'Batman Hush', category: 'DC', maker: 'Prime 1 Studio', scale: '1:4' },
+  { name: 'Groot', category: 'Marvel', maker: 'Iron Studios', scale: '1:10' },
+];
+
+async function namedRowsIn(create: () => Promise<{ id: number; name: string }[]>): Promise<Map<string, number>> {
+  const rows = await create();
+
+  return new Map(rows.map((row) => [row.name, row.id]));
+}
+
+const statueCategoryIds = await namedRowsIn(() =>
+  prisma.category.createManyAndReturn({
+    data: STATUE_CATEGORY_NAMES.map((name) => ({ section: STATUES_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const makerIds = await namedRowsIn(() =>
+  prisma.maker.createManyAndReturn({
+    data: MAKER_NAMES.map((name) => ({ section: STATUES_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const scaleIds = await namedRowsIn(() =>
+  prisma.scale.createManyAndReturn({
+    data: SCALE_NAMES.map((name) => ({ section: STATUES_SECTION, name })),
+    select: NAME_SELECT,
+  }),
+);
+const statuesOwned = await prisma.collection.findFirst({
+  where: { section: STATUES_SECTION, isDefault: true },
+  select: NAME_SELECT,
+});
+
+if (!statuesOwned) throw new Error('The Statues "Owned" collection is missing: run yarn db:migrate first');
+
+for (const statue of STATUES) {
+  const created = await prisma.entry.create({
+    data: {
+      section: STATUES_SECTION,
+      name: statue.name,
+      categoryId: statue.category ? idFor(statueCategoryIds, 'statue category', statue.category) : null,
+      statueDetails: {
+        create: {
+          makerId: statue.maker ? idFor(makerIds, 'maker', statue.maker) : null,
+          scaleId: statue.scale ? idFor(scaleIds, 'scale', statue.scale) : null,
+        },
+      },
+    },
+    select: NAME_SELECT,
+  });
+
+  if (statue.isOwned)
+    await prisma.collectionItem.create({ data: { collectionId: statuesOwned.id, entryId: created.id } });
+}
+
 // Solid-colour placeholders through the real pipeline, so dev lists have thumbnails of the right shape.
 function seedImage(hue: number): Promise<Buffer> {
   return generateImage({
@@ -402,6 +467,7 @@ logger.info(
     tags: tagRows.length,
     items: ITEMS.length,
     images: imageCount,
+    statues: STATUES.length,
   },
   'seeded',
 );

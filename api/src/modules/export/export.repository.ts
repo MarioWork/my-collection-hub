@@ -1,6 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
-import type { Section } from '../../lib/sections.ts';
+import { STATUES_SECTION, type Section } from '../../lib/sections.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
@@ -52,6 +52,21 @@ const ITEM_TAG_SELECT = { collectionItemId: true, tagId: true } as const satisfi
 
 const BY_ID = { id: 'asc' } as const;
 
+// The Statues section's entries (the full backup carries every built section, each in its own block).
+const STATUE_ENTRY_WHERE = {
+  section: STATUES_SECTION,
+  statueDetails: { isNot: null },
+} as const satisfies Prisma.EntryWhereInput;
+
+const STATUE_SELECT = {
+  id: true,
+  name: true,
+  categoryId: true,
+  statueDetails: { select: { makerId: true, scaleId: true } },
+  createdAt: true,
+  updatedAt: true,
+} as const satisfies Prisma.EntrySelect;
+
 // Explicit columns, ordered by id so two exports of the same data are byte-identical. The lists are one section's.
 export const exportRepository = {
   categories: (section: Section) =>
@@ -63,7 +78,10 @@ export const exportRepository = {
   funkos: async () => {
     const entries = await prisma.entry.findMany({ where: FUNKO_ENTRY_WHERE, select: FUNKO_SELECT, orderBy: BY_ID });
 
-    return entries.flatMap(({ funkoDetails, ...entry }) => (funkoDetails ? [{ ...entry, ...funkoDetails }] : []));
+    // A funko always has a category (a check in the database); the guard only narrows the type.
+    return entries.flatMap(({ funkoDetails, categoryId, ...entry }) =>
+      funkoDetails && categoryId !== null ? [{ ...entry, categoryId, ...funkoDetails }] : [],
+    );
   },
 
   images: async () => {
@@ -90,6 +108,31 @@ export const exportRepository = {
 
     return items.map(({ entryId, ...item }) => ({ ...item, funkoId: entryId }));
   },
+
+  makers: (section: Section) => prisma.maker.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
+
+  scales: (section: Section) => prisma.scale.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
+
+  // One flat row per statue: the entry's columns and its details'.
+  statues: async () => {
+    const entries = await prisma.entry.findMany({ where: STATUE_ENTRY_WHERE, select: STATUE_SELECT, orderBy: BY_ID });
+
+    return entries.map(({ statueDetails, ...entry }) => ({
+      ...entry,
+      makerId: statueDetails?.makerId ?? null,
+      scaleId: statueDetails?.scaleId ?? null,
+    }));
+  },
+
+  statueImages: () =>
+    prisma.entryImage.findMany({
+      where: { entry: STATUE_ENTRY_WHERE },
+      select: IMAGE_SELECT,
+      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
+    }),
+
+  statueItems: () =>
+    prisma.collectionItem.findMany({ where: { entry: STATUE_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   itemTags: async () => {
     const rows = await prisma.collectionItemTag.findMany({

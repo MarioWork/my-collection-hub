@@ -32,13 +32,14 @@ export type CollectionSummaryRow = { funkoId: number; id: number; name: string }
 
 type SelectedFunko = Prisma.EntryGetPayload<{ select: typeof FUNKO_SELECT }>;
 
-// Undefined for an entry with no funko details, which FUNKO_ENTRY_WHERE already leaves out.
-export function toRow({ category, funkoDetails, ...entry }: SelectedFunko): FunkoRow | undefined {
-  if (!funkoDetails) return undefined;
+// Undefined for an entry with no funko details or no category, which FUNKO_ENTRY_WHERE (and a check in the database)
+// already leave out.
+export function toRow({ category, categoryId, funkoDetails, ...entry }: SelectedFunko): FunkoRow | undefined {
+  if (!funkoDetails || !category || categoryId === null) return undefined;
 
   const { series, ...details } = funkoDetails;
 
-  return { ...entry, ...details, categoryName: category.name, seriesName: series.name };
+  return { ...entry, ...details, categoryId, categoryName: category.name, seriesName: series.name };
 }
 
 export function toRows(entries: SelectedFunko[]): FunkoRow[] {

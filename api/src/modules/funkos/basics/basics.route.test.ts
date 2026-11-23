@@ -146,7 +146,7 @@ describe('GET /funkos', () => {
     const { vader } = await seedCatalog();
     await api.inject({
       method: 'POST',
-      url: `${URL}/${vader.id}/images`,
+      url: `/entries/${vader.id}/images`,
       payload: toFormData([{ buffer: await makeImage() }]),
     });
 
@@ -297,7 +297,7 @@ describe('GET /funkos/:funkoId', () => {
     const { spiderMan } = await seedCatalog();
     await api.inject({
       method: 'POST',
-      url: `${URL}/${spiderMan.id}/images`,
+      url: `/entries/${spiderMan.id}/images`,
       payload: toFormData([{ buffer: await makeImage() }]),
     });
 

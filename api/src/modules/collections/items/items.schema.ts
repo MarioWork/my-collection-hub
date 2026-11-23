@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { IdParamSchema, IdSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
 import { ContainsQuerySchema, IdListQuerySchema, IsoDateSchema } from '../../../lib/queryParams.ts';
+import { SectionWithDefaultSchema } from '../../../lib/sections.ts';
+import { EntrySummarySchema } from '../../entries/entries.type.ts';
 import { FunkoSummarySchema } from '../../funkos/funkos.type.ts';
 import { ITEM_CONDITIONS, MAX_QUANTITY, MAX_TAGS_PER_ITEM } from '../collections.type.ts';
 
@@ -34,7 +36,8 @@ export const CollectionItemParamsSchema = CollectionItemsParamsSchema.extend({
 const TagIdsSchema = z.array(IdSchema).max(MAX_TAGS_PER_ITEM);
 
 export const CreateCollectionItemSchema = z.strictObject({
-  funkoId: IdSchema,
+  // The entry it is a copy of, of the collection's section.
+  entryId: IdSchema,
   quantity: z.number().int().min(1).max(MAX_QUANTITY).optional(),
   condition: z.enum(ITEM_CONDITIONS).nullable().optional(),
   purchasePriceCents: z.number().int().min(0).max(MAX_PRICE_CENTS).nullable().optional(),
@@ -44,8 +47,8 @@ export const CreateCollectionItemSchema = z.strictObject({
   tagIds: TagIdsSchema.optional(),
 });
 
-// A patch never changes the funko: delete the item and add another, or move it to a different collection.
-export const UpdateCollectionItemSchema = CreateCollectionItemSchema.omit({ funkoId: true }).partial();
+// A patch never changes the entry: delete the item and add another, or move it to a different collection.
+export const UpdateCollectionItemSchema = CreateCollectionItemSchema.omit({ entryId: true }).partial();
 
 export const MoveCollectionItemSchema = z.strictObject({
   toCollectionId: IdSchema,
@@ -54,7 +57,7 @@ export const MoveCollectionItemSchema = z.strictObject({
 export const ListCollectionItemsQuerySchema = PaginationQuerySchema.extend({
   sorting_fields: z.enum(ITEM_SORT_FIELDS).default('CREATION_DATE'),
   name: ContainsQuerySchema,
-  funkoId: IdListQuerySchema.optional(),
+  entryId: IdListQuerySchema.optional(),
   tagId: IdListQuerySchema.optional(),
   categoryId: IdListQuerySchema.optional(),
   seriesId: IdListQuerySchema.optional(),
@@ -63,16 +66,24 @@ export const ListCollectionItemsQuerySchema = PaginationQuerySchema.extend({
   purchasedTo: IsoDateSchema.optional(),
 });
 
-// The cross-collection list (`GET /items`) adds the collection filter the scoped list takes from the path.
+// The cross-collection list (`GET /items`) adds the collection filter the scoped list takes from the path, and lists
+// one section's items (Funko when absent).
 export const ListAllItemsQuerySchema = ListCollectionItemsQuerySchema.extend({
+  section: SectionWithDefaultSchema,
   collectionId: IdListQuerySchema.optional(),
 });
+
+// What the repository filters by: a collection's own list has no section (the collection decides it).
+export type ItemListFilters = Omit<ListAllItemsQuery, 'section'> & { section?: ListAllItemsQuery['section'] };
 
 export const CollectionItemResponseSchema = z
   .object({
     id: z.number().int(),
     collection: z.object({ id: z.number().int(), name: z.string() }),
-    funko: FunkoSummarySchema,
+    // What every section's entry has.
+    entry: EntrySummarySchema,
+    // The funko's own facts, for an item of the Funko section; null for any other.
+    funko: FunkoSummarySchema.nullable(),
     quantity: z.number().int(),
     condition: z.enum(ITEM_CONDITIONS).nullable(),
     purchasePriceCents: z.number().int().nullable(),

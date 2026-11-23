@@ -5,6 +5,7 @@ import {
   createCollection,
   createFunko,
   createSeries,
+  createStatue,
   createTag,
   type SignedInClient,
   signIn,
@@ -111,5 +112,22 @@ describe('GET /suggest', () => {
     const response = await api.inject({ method: 'GET', url: '/suggest' });
 
     expect(response.statusCode).toBe(400);
+  });
+});
+
+describe('GET /suggest across sections', () => {
+  it('returns the matching statues as entries when Statues is asked for', async () => {
+    await createStatue({ name: 'Iron Man Mark III' });
+    await createFunko({ name: 'Iron Man' });
+
+    const both = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'iron', section: 'FUNKO,STATUES' } });
+    const funkoOnly = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'iron' } });
+
+    type Body = { funkos: { name: string }[]; entries: { name: string; section: string }[] };
+    expect(both.json<Body>().entries).toEqual([
+      expect.objectContaining({ name: 'Iron Man Mark III', section: 'STATUES' }),
+    ]);
+    expect(both.json<Body>().funkos.map((funko) => funko.name)).toEqual(['Iron Man']);
+    expect(funkoOnly.json<Body>().entries).toEqual([]);
   });
 });

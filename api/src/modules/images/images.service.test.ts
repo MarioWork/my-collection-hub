@@ -34,7 +34,7 @@ beforeEach(async () => {
 async function uploadImage(funkoId: number): Promise<void> {
   await api.inject({
     method: 'POST',
-    url: `/funkos/${funkoId}/images`,
+    url: `/entries/${funkoId}/images`,
     payload: toFormData([{ buffer: await makeImage({ width: 64 }) }]),
   });
 }

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import type { FunkoResponseSchema } from './basics/basics.schema.ts';
 import { FUNKO_SECTION } from '../../lib/sections.ts';
+import { PrimaryImageSchema } from '../entries/entries.type.ts';
 
 // Which entries are funkos: the Funko section's, each with its details row (always there for a funko).
 export const FUNKO_ENTRY_WHERE = {
@@ -28,16 +29,6 @@ export const FUNKO_TYPES = [
   'OTHER',
 ] as const;
 export type FunkoType = (typeof FUNKO_TYPES)[number];
-
-export const PrimaryImageSchema = z
-  .object({
-    smallUrl: z.string(),
-    mediumUrl: z.string(),
-    placeholder: z.string(),
-    width: z.number().int(),
-    height: z.number().int(),
-  })
-  .meta({ id: 'PrimaryImage' });
 
 export const FunkoSummarySchema = z
   .object({
@@ -72,6 +63,5 @@ export type FunkoRow = {
 // The natural key the duplicate guard checks. It spans `entries` and `funko_details`, so no index enforces it.
 export type FunkoIdentity = Pick<FunkoRow, 'categoryId' | 'number' | 'name' | 'isChase' | 'exclusive'>;
 
-export type PrimaryImageSummary = z.infer<typeof PrimaryImageSchema>;
 export type FunkoSummary = z.infer<typeof FunkoSummarySchema>;
 export type FunkoResponse = z.infer<typeof FunkoResponseSchema>;
