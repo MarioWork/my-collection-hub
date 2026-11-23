@@ -11,7 +11,7 @@ const LINKED_IMAGE_SELECT = {
   placeholder: true,
   position: true,
   createdAt: true,
-  entry: { select: { name: true, funkoDetails: { select: { number: true } } } },
+  entry: { select: { section: true, name: true, funkoDetails: { select: { number: true } } } },
 } as const satisfies Prisma.EntryImageSelect;
 
 // A funko's number; an entry with no funko details (none yet) has none.
@@ -29,6 +29,7 @@ export const imagesRepository = {
     return images.map(({ entry, entryId, ...image }) => ({
       ...image,
       funkoId: entryId,
+      funkoSection: entry.section,
       funkoName: entry.name,
       funkoNumber: entry.funkoDetails?.number ?? NO_NUMBER,
     }));
