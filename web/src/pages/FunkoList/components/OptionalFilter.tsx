@@ -1,6 +1,6 @@
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import { FALSE_VALUE } from '@utils/listParamsUtils';
-import type { FunkoFilterField, FunkoFilterUpdates } from '../hooks/useFunkoListParams';
+import type { FunkoFilterField, FunkoFilterUpdates } from '../funkoListUtils';
 
 type Props = {
   id: string;

@@ -1,5 +1,6 @@
 import { number, string } from 'yup';
 import type { LegoSetApiModel } from '@app-types/models';
+import type { CardDetailsUtil } from '@app-types/utility';
 
 // The API's caps (api/src/modules/lego/lego.schema.ts).
 const SET_NUMBER_MAX_LENGTH = 20;
@@ -37,6 +38,6 @@ export const legoYearSchema = number()
 type LegoSetCardFacts = Pick<LegoSetApiModel, 'setNumber' | 'year'>;
 
 // What a set's card shows under its name: its set number and its year, whichever it has.
-export function legoSetCardDetails({ setNumber, year }: LegoSetCardFacts): (string | null)[] {
+export function legoSetCardDetails({ setNumber, year }: LegoSetCardFacts): CardDetailsUtil {
   return [setNumber, year === null ? null : String(year)];
 }
