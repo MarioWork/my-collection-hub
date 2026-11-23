@@ -13,14 +13,14 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - **Fresh start.** Keep one empty database too, for the first-run and empty states.
 - **Devices.** Test on each of these:
 
-  | Device              | Browser          | Why                                       |
-  | ------------------- | ---------------- | ----------------------------------------- |
-  | iPhone              | Safari           | The main way in: scanning, one-handed use |
-  | Android phone       | Chrome           | The other camera stack                    |
-  | Tablet (portrait)   | Safari or Chrome | The in-between layout                     |
-  | Laptop              | Chrome, Firefox  | Desktop layout, keyboard, scrollbars      |
-  | Mac                 | Safari           | WebKit on desktop                         |
-  | Installed app (PWA) | Home-screen icon | No browser bar, its own window            |
+  | Device              | Browser          | Why                                  |
+  | ------------------- | ---------------- | ------------------------------------ |
+  | iPhone              | Safari           | The main way in: one-handed use      |
+  | Android phone       | Chrome           | The other phone stack                |
+  | Tablet (portrait)   | Safari or Chrome | The in-between layout                |
+  | Laptop              | Chrome, Firefox  | Desktop layout, keyboard, scrollbars |
+  | Mac                 | Safari           | WebKit on desktop                    |
+  | Installed app (PWA) | Home-screen icon | No browser bar, its own window       |
 
 - **Settings to vary.** Light and dark mode, _Reduce motion_ on and off, text size larger (200% zoom on desktop,
   the largest Dynamic Type on iPhone), and a slow network (browser dev tools, "Slow 4G").
@@ -28,7 +28,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 ## 1. First run and the basics
 
 - [ ] On an empty database, Owned and Wishlist already exist, and Owned is the default.
-- [ ] Home on an empty database shows friendly empty states, each with a next step (add, scan).
+- [ ] Home on an empty database shows friendly empty states, each with a next step (add).
 - [ ] The browser tab shows the logo face favicon; _Add to Home Screen_ uses the face icon.
 - [ ] The first load shows the logo and a spinner (only if it is slow), never a blank page.
 - [ ] Opening the bare address goes straight to Home.
@@ -90,13 +90,13 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] Each linked tile opens the matching page (the Images tile opens the Images page).
 - [ ] Recently added shows the newest funkos; each opens its page.
 - [ ] Collections overview and the category bars match the real counts; their links open the filtered lists.
-- [ ] **Scan** opens the scanner page.
+- [ ] **Add funko** opens the add page.
 
 ## 4. Funkos list
 
 - [ ] The header shows "N in your catalog", or "N matching" while searching or filtering.
 - [ ] **Search** narrows as you type (after a short pause); Enter searches at once; ✕ clears it.
-- [ ] Search finds by name, box number (with or without #), barcode, category, series, tag and collection name.
+- [ ] Search finds by name, box number (with or without #), category, series, tag and collection name.
 - [ ] **Sort field:** Name, Number, Date added, Category, Series. Each starts in its natural order (newest first for
       dates). While searching, Best match appears and is the default.
 - [ ] **Sort direction:** the arrow button flips the order, the arrow turns over smoothly, and its tooltip says the
@@ -123,12 +123,12 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] A new search, filter or sort starts again from the top.
 - [ ] Open a funko far down, go Back: the same funkos are loaded and the scroll position is restored.
 - [ ] No results shows an empty state with a way to clear the search and filters.
-- [ ] **New** opens the add page; **Scan** opens the scanner.
+- [ ] **New** opens the add page.
 
 ## 5. A funko's page
 
 - [ ] The title, number, category and series show; the series links to the list filtered by it.
-- [ ] Details (type, variant, barcode, date added) are right.
+- [ ] Details (type, variant, date added) are right.
 - [ ] **Gallery:** the main image shows first and fits without stretching; thumbnails swap the big image with a
       fade; the selected thumbnail is marked.
 - [ ] Clicking the big image opens the full-size viewer: arrows, keyboard arrows, swipe on touch, Escape and ✕ close.
@@ -152,19 +152,10 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## 6. Adding a funko
 
-### Scanning (needs HTTPS or localhost, and a real phone)
-
-- [ ] The first scan asks for camera permission; refusing shows how to allow it and a way to type the code.
-- [ ] A box's barcode is read within a couple of seconds; a glossy or curved box still works.
-- [ ] A 12-digit UPC and the same code as 13-digit EAN find the same funko.
-- [ ] **Already in the catalog:** the found card shows it, lets you pick collections, and **+1** adds a copy.
-- [ ] The scanner and the form are pages of their own on every screen (no dialog), with the Funkos icon by the
-      title.
-- [ ] **Not in the catalog:** the form opens with the barcode filled in.
-- [ ] _Add without a barcode_ switches to the empty form.
-
 ### The form
 
+- [ ] The Add page opens straight on the form, a page of its own on every screen (no dialog, no camera step), with
+      the Funkos icon by the title.
 - [ ] Three sections, each with its icon: **Images** first, then **Details** (open book), then **Collections**.
 - [ ] Name, number, type, category and at least one image are required; each missing one says so under its field.
 - [ ] Saving without an image says "Add at least one image".
@@ -184,10 +175,10 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       mistake (a price like "lots") opens on Save, with the error under the field.
 - [ ] **Save column:** beside the form on desktop it stays in view and shows the first photo (or the placeholder),
       "Saving to Catalog, Owned, …" and Save. On phones Save sticks above the bottom bar.
-- [ ] The same funko twice, or a barcode already used, is refused with an **Open it** link to the existing one.
+- [ ] The same funko twice is refused with an **Open it** link to the existing one.
 - [ ] All or nothing: if the images or a collection fail to save (stop the server mid-save), nothing is left
       half-saved and the form says why.
-- [ ] After Save: the saved card shows the funko, where it went, and _Add another_ / _Scan another_. Each
+- [ ] After Save: the saved card shows the funko, where it went, and _Add another_. Each
       collection's item has the details typed in its card (check its page).
 - [ ] _Add another_ opens a fresh form at the top, remembering the collections, tags and last category.
 - [ ] The default collections and tags for new funkos follow _Settings → Adding to_.
@@ -246,8 +237,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] **⌘K / Ctrl+K** opens the search box from any page; Escape closes it.
 - [ ] Results appear as you type, grouped: Funkos, Categories, Series, Collections, Tags.
 - [ ] Each result opens the right page or filtered list; _All results_ opens the catalog search.
-- [ ] The Search tab (phones) works the same, with a scan shortcut.
-- [ ] No match shows "Try another word, a number or a barcode" with the not-found figure.
+- [ ] The Search tab (phones) works the same.
+- [ ] No match shows "Try another word or a number" with the not-found figure.
 
 ## 12. Settings
 
@@ -318,7 +309,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 - [ ] The demo banner shows on every page and says changes reset on reload.
 - [ ] Opening a deep link (a funko's address) directly, and refreshing on it, both work.
-- [ ] Icons, favicon and the scanner load from the sub-folder; nothing points at the site root.
+- [ ] Icons and favicon load from the sub-folder; nothing points at the site root.
 - [ ] Adding, editing and deleting work, and a reload brings the original data back.
 
 ## 19. Exports
@@ -335,4 +326,3 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] With **Include their funkos**, each entry is a row that folds open (the + in the margin, also in
       LibreOffice) to show its funkos underneath.
 - [ ] Downloads work in the demo too.
-

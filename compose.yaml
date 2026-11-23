@@ -17,7 +17,7 @@ services:
       - '443:443'
     environment:
       # A name needs a DNS/hosts entry on each device. Not an IP address: passkeys refuse those.
-      # HTTPS is required for the camera scanner and for passkeys.
+      # HTTPS is required for passkeys.
       SITE_ADDRESS: *app-address
     volumes:
       # Caddy's local CA lives here. Keep it, or every device has to trust a new certificate after a rebuild.

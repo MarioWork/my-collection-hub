@@ -69,7 +69,7 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `categories`           | A Funko line as printed on the box: "Pop! Marvel", "Pop! Star Wars" (name unique)               |
 | `series`               | The show, film or game a figure comes from: "Daredevil: Born Again" (name unique)               |
 | `entries`              | One catalogue thing of a section (all `FUNKO` for now): section, name, category                 |
-| `funko_details`        | What only a funko has, keyed by its entry: number, type, series, chase / exclusive, barcode?    |
+| `funko_details`        | What only a funko has, keyed by its entry: number, type, series, chase / exclusive             |
 | `entry_images`         | A photo of an entry: position, byte size, three WebP sizes + blur placeholder, upload time      |
 | `collections`          | A list (name unique): "Owned" (the one default), "Wishlist"                                     |
 | `collection_items`     | One entry in one collection: quantity, condition, price, currency, date, notes                  |
@@ -84,9 +84,6 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 Value sets: funko `type` is one of `POP`, `POP_DELUXE`, `POP_RIDES`, `POP_MOMENT`, `POP_TOWN`, `POP_ALBUM`,
 `POP_JUMBO`, `POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is `MINT_IN_BOX`,
 `BOX_DAMAGED`, `OUT_OF_BOX` or null. The init migration inserts "Owned" (the default) and "Wishlist".
-
-Barcodes are stored and looked up in the 13-digit EAN form: a 12-digit UPC-A gets a leading zero
-(`src/lib/barcode.ts`), so a scanned code matches a typed one.
 
 ## Sign-in
 
@@ -150,9 +147,8 @@ Text filters are case-insensitive "contains"; id filters take a comma-separated 
 | `PATCH /series/:id`                                                |                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `DELETE /series/:id`                                               | 409 in words while funkos still use it: every funko has a series                                                                                                                                                                                                                                                                                                                                                  |
 | `GET /funkos`                                                      | List and search: `q` searches every field; named params narrow one (below)                                                                                                                                                                                                                                                                                                                                        |
-| `GET /funkos/by-barcode/:barcode`                                  | For a phone scanner                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET /funkos/:id`                                                  | With all its images                                                                                                                                                                                                                                                                                                                                                                                               |
-| `POST /funkos`                                                     | 409 with `existingId` when the same funko or barcode already exists                                                                                                                                                                                                                                                                                                                                               |
+| `POST /funkos`                                                     | 409 with `existingId` when the same funko already exists                                                                                                                                                                                                                                                                                                                                                          |
 | `PATCH /funkos/:id`                                                | Partial update; the same 409 rules                                                                                                                                                                                                                                                                                                                                                                                |
 | `DELETE /funkos/:id`                                               | 409 `IN_COLLECTIONS` while it sits in a collection, naming them; `?force=true` removes it from them and deletes it with its images                                                                                                                                                                                                                                                                                |
 | `POST /funkos/:id/images`                                          | Multipart, field `file` (several allowed); makes the three sizes                                                                                                                                                                                                                                                                                                                                                  |
@@ -185,13 +181,13 @@ Text filters are case-insensitive "contains"; id filters take a comma-separated 
 | `GET /export/images.{csv,json,xlsx}`                               | Every stored image: its funko, file, size, upload date and absolute links to the three sizes (never the files)                                                                                                                                                                                                                                                                                                    |
 | `GET /uploads/...`                                                 | The image files (immutable, cached for a year)                                                                                                                                                                                                                                                                                                                                                                    |
 
-`GET /funkos` filters: `q`, `name`, `number`, `barcode`, `exclusive`, `type`, `isChase`, `categoryId`, `category`,
+`GET /funkos` filters: `q`, `name`, `number`, `exclusive`, `type`, `isChase`, `categoryId`, `category`,
 `seriesId`, `series`, `tagId`, `tag`, `collectionId`, `collection`, `notInCollectionId`, `hasCollections`, `hasTags`, `hasImages`; sort
 `RELEVANCE` (default with `q`), `NAME`, `NUMBER`, `CREATION_DATE`, `CATEGORY`, `SERIES`. Each hit carries `category`,
 `series`, `matchedOn` (which fields the search
 hit, `SERIES` among them), `collections` (where it sits: id and name) and `primaryImage`. A funko body takes an
 required `seriesId` (every funko has a series: left out or null answers 400 on a `POST`, null answers 400 on a
-`PATCH`, which may only move it to another series; a missing series answers 400). `barcode` stays optional.
+`PATCH`, which may only move it to another series; a missing series answers 400).
 
 Item list filters: `name`, `funkoId`, `tagId`, `categoryId`, `seriesId`, `condition`, `purchasedFrom`, `purchasedTo`; sort
 `NAME`, `NUMBER`, `CREATION_DATE`, `UPDATE_DATE`, `PURCHASE_DATE`, `PURCHASE_PRICE` (default `CREATION_DATE`).
@@ -231,7 +227,7 @@ src/
   cli/                    one-off scripts (images:prune, auth:reset)
   generated/prisma/       the Prisma client (generated, git-ignored)
   lib/                    Prisma client, database errors, LIKE patterns and SQL fragments, error handler,
-                          pagination, ids, query params, image storage, remote fetch, barcode, password hashing
+                          pagination, ids, query params, image storage, remote fetch, password hashing
   modules/<module>/       <module>.route.ts registers the jobs; shared pieces and cross-job tests beside it
     <job>/                <job>.route.ts, .schema.ts, .service.ts, .repository.ts, .route.test.ts (CLAUDE.md)
   plugins/                prisma, auth (the sign-in check) and uploads (multipart in, static files out)
