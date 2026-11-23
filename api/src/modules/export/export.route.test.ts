@@ -81,10 +81,10 @@ describe('GET /export/items.csv', () => {
     expect(response.headers['content-type']).toBe('text/csv; charset=utf-8');
     const [header, line] = response.body.split('\r\n');
     expect(header).toBe(
-      'collection,funko_id,name,number,category,series,type,is_chase,exclusive,barcode,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
+      'collection,funko_id,name,number,category,series,type,is_chase,exclusive,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
     );
     expect(line).toBe(
-      `Owned,${funko.id},"Spider-Man, ""Classic""",03,Pop! Marvel,Homecoming,POP,false,,,1,,14.99,EUR,2024-03-02,Box 3,,`,
+      `Owned,${funko.id},"Spider-Man, ""Classic""",03,Pop! Marvel,Homecoming,POP,false,,1,,14.99,EUR,2024-03-02,Box 3,,`,
     );
   });
 

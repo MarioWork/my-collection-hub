@@ -47,7 +47,6 @@ const ListedFunkoRowSchema = z.object({
   type: z.enum(FUNKO_TYPES),
   isChase: z.boolean(),
   exclusive: z.string(),
-  barcode: z.string().nullable(),
   categoryId: z.number(),
   categoryName: z.string(),
   seriesId: z.number(),
@@ -123,7 +122,6 @@ function wordConditions(word: string): FieldConditions {
     ID: isNumeric ? Prisma.sql`f.id = ${Number(word)}` : undefined,
     NAME: ilikeContains(Prisma.sql`f.name`, word),
     NUMBER: numberWord.length > 0 ? ilikeContains(Prisma.sql`f.number`, numberWord) : undefined,
-    BARCODE: ilikeContains(Prisma.sql`f.barcode`, word),
     EXCLUSIVE: ilikeContains(Prisma.sql`f.exclusive`, word),
     CATEGORY: categoryNameMatches(word),
     SERIES: seriesNameMatches(word),
@@ -192,7 +190,6 @@ function buildListFilter(query: ListFunkosQuery): Prisma.Sql {
     ...wordFilters,
     query.name ? ilikeContains(Prisma.sql`f.name`, query.name) : undefined,
     query.number ? Prisma.sql`f.number = ${query.number.replace(LEADING_HASH, '')}` : undefined,
-    query.barcode ? Prisma.sql`f.barcode = ${query.barcode}` : undefined,
     query.exclusive ? ilikeContains(Prisma.sql`f.exclusive`, query.exclusive) : undefined,
     query.type ? Prisma.sql`f.type = ${query.type}::funko_type` : undefined,
     query.isChase === undefined ? undefined : Prisma.sql`f.is_chase = ${query.isChase}`,
@@ -249,14 +246,6 @@ export const basicsRepository = {
     return toRows(funkos);
   },
 
-  findByBarcode: (barcode: string): Promise<FunkoRow | undefined> => findRow({ funkoDetails: { is: { barcode } } }),
-
-  findIdByBarcode: async (barcode: string) =>
-    (await prisma.entry.findFirst({
-      where: { section: FUNKO_SECTION, funkoDetails: { is: { barcode } } },
-      select: ID_SELECT,
-    })) ?? undefined,
-
   findIdByIdentity: async ({ categoryId, name, number, isChase, exclusive }: FunkoIdentity) =>
     (await prisma.entry.findFirst({
       where: { section: FUNKO_SECTION, categoryId, name, funkoDetails: { is: { number, isChase, exclusive } } },
@@ -276,7 +265,6 @@ export const basicsRepository = {
           f.type::text as type,
           f.is_chase as "isChase",
           f.exclusive,
-          f.barcode,
           f.category_id as "categoryId",
           c.name as "categoryName",
           f.series_id as "seriesId",

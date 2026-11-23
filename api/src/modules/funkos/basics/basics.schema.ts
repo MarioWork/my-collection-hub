@@ -8,8 +8,6 @@ import { FunkoImageResponseSchema } from '../images/images.type.ts';
 export const FUNKO_NAME_MAX_LENGTH = 150;
 export const FUNKO_NUMBER_MAX_LENGTH = 20;
 export const FUNKO_EXCLUSIVE_MAX_LENGTH = 100;
-export const BARCODE_MIN_LENGTH = 8;
-export const BARCODE_MAX_LENGTH = 14;
 export const SEARCH_QUERY_MAX_LENGTH = 200;
 
 export const FUNKO_SORT_FIELDS = ['RELEVANCE', 'NAME', 'NUMBER', 'CREATION_DATE', 'CATEGORY', 'SERIES'] as const;
@@ -19,7 +17,6 @@ export const FUNKO_MATCH_FIELDS = [
   'ID',
   'NAME',
   'NUMBER',
-  'BARCODE',
   'EXCLUSIVE',
   'CATEGORY',
   'SERIES',
@@ -27,12 +24,6 @@ export const FUNKO_MATCH_FIELDS = [
   'COLLECTION',
 ] as const;
 export type FunkoMatchField = (typeof FUNKO_MATCH_FIELDS)[number];
-
-const BARCODE_PATTERN = /^\d+$/;
-
-export const BarcodeParamsSchema = z.object({
-  barcode: z.string().trim().min(BARCODE_MIN_LENGTH).max(BARCODE_MAX_LENGTH).regex(BARCODE_PATTERN),
-});
 
 export const CreateFunkoSchema = z.strictObject({
   name: z.string().trim().min(1).max(FUNKO_NAME_MAX_LENGTH),
@@ -43,14 +34,6 @@ export const CreateFunkoSchema = z.strictObject({
   seriesId: IdSchema,
   isChase: z.boolean().optional(),
   exclusive: z.string().trim().max(FUNKO_EXCLUSIVE_MAX_LENGTH).optional(),
-  barcode: z
-    .string()
-    .trim()
-    .min(BARCODE_MIN_LENGTH)
-    .max(BARCODE_MAX_LENGTH)
-    .regex(BARCODE_PATTERN)
-    .nullable()
-    .optional(),
 });
 
 export const UpdateFunkoSchema = CreateFunkoSchema.partial();
@@ -61,7 +44,6 @@ export const ListFunkosQuerySchema = PaginationQuerySchema.extend({
   q: z.string().trim().max(SEARCH_QUERY_MAX_LENGTH).optional(),
   name: ContainsQuerySchema,
   number: z.string().trim().min(1).max(FUNKO_NUMBER_MAX_LENGTH).optional(),
-  barcode: z.string().trim().min(1).max(BARCODE_MAX_LENGTH).optional(),
   exclusive: ContainsQuerySchema,
   type: z.enum(FUNKO_TYPES).optional(),
   isChase: BooleanQuerySchema.optional(),

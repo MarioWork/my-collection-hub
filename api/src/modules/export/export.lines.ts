@@ -170,7 +170,6 @@ export function toExportLine(funko: FunkoRow, item: ItemRow | null, lookups: Loo
     type: funko.type,
     isChase: funko.isChase,
     exclusive: funko.exclusive,
-    barcode: funko.barcode,
     imageUrls: imageUrlsOf(funko.id, lookups),
   };
 
