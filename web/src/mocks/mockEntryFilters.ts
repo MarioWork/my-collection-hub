@@ -18,6 +18,12 @@ export type MockEntryFilterFields = {
   tagId: string;
 };
 
+// A details column against a list filter (`format=VINYL,CD`, `platformId=1,2`): every row passes when the request
+// does not send it, and a row with no value never matches one.
+export function isOneOf(value: string | number | null, wanted: (string | number)[] | undefined): boolean {
+  return !wanted || (value !== null && wanted.includes(value));
+}
+
 // The name of the row with that id, '' when there is none.
 export function nameOf(rows: MockNamedRow[], id: number | null): string {
   return rows.find((row) => row.id === id)?.name ?? '';

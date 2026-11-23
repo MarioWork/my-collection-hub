@@ -1,41 +1,50 @@
 import { SectionUtil } from '@app-types/utility';
-import { badRequest, conflict } from '@mocks/mockResponses';
+import { isWholeNumberIn, referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
+import { badRequest, conflict, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { UpdateLegoSet } from '@services/legoSetService/legoSetService.type';
-import { LEGO_YEAR_MAX, LEGO_YEAR_MIN, PIECE_COUNT_MAX, PIECE_COUNT_MIN } from '@utils/legoSetUtils';
+import {
+  LEGO_YEAR_MAX,
+  LEGO_YEAR_MIN,
+  PIECE_COUNT_MAX,
+  PIECE_COUNT_MIN,
+  SET_NUMBER_MAX_LENGTH,
+} from '@utils/legoSetUtils';
 
-// What the API calls a set in its 404 ("Set 9 not found") and in its 409 words ("The set is in ...").
-export const LEGO_SET_ENTITY = 'Set';
-export const LEGO_SET_NOUN = 'set';
+// Lego's managed list is its categories, called themes.
+const LEGO_REFERENCE_CHECKS: MockReferenceChecks<UpdateLegoSet> = {
+  categoryId: { label: 'Category', rows: () => mockStore.categories },
+};
 
-// The API's words for a body its schema refuses.
-export const VALIDATION_MESSAGE = 'Request validation failed';
+// A set number as the API's schema takes it: left out, null, or 1 to 20 characters once trimmed (blank is refused,
+// not read as none).
+function isSetNumberAccepted(setNumber: unknown): boolean {
+  if (setNumber === undefined || setNumber === null) return true;
+  if (typeof setNumber !== 'string') return false;
 
-// The part of a body the API checks beyond its name: the theme (a category), the pieces and the year.
-type LegoSetChecked = Pick<UpdateLegoSet, 'categoryId' | 'pieceCount' | 'year'>;
+  const length = setNumber.trim().length;
 
-function isWholeNumberIn(value: number | null | undefined, min: number, max: number): boolean {
-  if (value === undefined || value === null) return true;
-
-  return Number.isInteger(value) && value >= min && value <= max;
+  return length > 0 && length <= SET_NUMBER_MAX_LENGTH;
 }
 
-// The API's 400s for a set body: pieces or a year out of range (validation), or a category (theme) that is not one of
-// the Lego section's.
-export function legoSetRefusal({ categoryId, pieceCount, year }: LegoSetChecked): Response | undefined {
-  const isPieceCountValid = isWholeNumberIn(pieceCount, PIECE_COUNT_MIN, PIECE_COUNT_MAX);
-  const isYearValid = isWholeNumberIn(year, LEGO_YEAR_MIN, LEGO_YEAR_MAX);
+// The API's 400s for a set body: a set number, pieces or year its schema refuses (validation), or a category (theme)
+// that is not one of the Lego section's.
+export function legoSetRefusal(body: UpdateLegoSet): Response | undefined {
+  const isValid =
+    isSetNumberAccepted(body.setNumber) &&
+    isWholeNumberIn(body.pieceCount, PIECE_COUNT_MIN, PIECE_COUNT_MAX) &&
+    isWholeNumberIn(body.year, LEGO_YEAR_MIN, LEGO_YEAR_MAX);
 
-  if (!isPieceCountValid || !isYearValid) return badRequest(VALIDATION_MESSAGE);
+  if (!isValid) return badRequest(VALIDATION_MESSAGE);
 
-  const isSet = categoryId !== undefined && categoryId !== null;
-  const exists = mockStore.categories.some(
-    (category) => category.id === categoryId && category.section === SectionUtil.LEGO,
-  );
+  return referenceRefusal(SectionUtil.LEGO, body, LEGO_REFERENCE_CHECKS);
+}
 
-  if (isSet && !exists) return badRequest(`Category ${categoryId} does not exist in the set's section (Lego)`);
+// The body with its set number trimmed, as the API's schema stores it.
+export function withTrimmedSetNumber<Body extends UpdateLegoSet>(body: Body): Body {
+  if (typeof body.setNumber !== 'string') return body;
 
-  return undefined;
+  return { ...body, setNumber: body.setNumber.trim() };
 }
 
 // The API's 409 when another set already has the set number; `ownId` is the set being updated.

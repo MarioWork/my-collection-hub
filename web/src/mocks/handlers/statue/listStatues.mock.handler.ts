@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import type { StatueApiModel } from '@app-types/models';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { filterEntries, nameOf, type MockEntryFilterFields } from '@mocks/mockEntryFilters';
+import { filterEntries, isOneOf, nameOf, type MockEntryFilterFields } from '@mocks/mockEntryFilters';
 import { idList, paginateMockList } from '@mocks/mockListUtils';
 import { toStatueModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
@@ -27,8 +27,8 @@ function filterStatues(params: URLSearchParams): MockStatueRow[] {
   const scaleIds = idList(params.get(StatueApiSearchFields.SCALE_ID));
 
   return filterEntries(mockStore.statues, params, SHARED_FILTER_FIELDS, statueNames)
-    .filter((statue) => !makerIds || (statue.makerId !== null && makerIds.includes(statue.makerId)))
-    .filter((statue) => !scaleIds || (statue.scaleId !== null && scaleIds.includes(statue.scaleId)));
+    .filter((statue) => isOneOf(statue.makerId, makerIds))
+    .filter((statue) => isOneOf(statue.scaleId, scaleIds));
 }
 
 export default (baseUrl: string) => [

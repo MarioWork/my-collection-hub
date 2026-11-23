@@ -21,7 +21,7 @@ function itemsIn(section: SectionUtil) {
   return mockStore.items.filter((item) => collectionIds.has(item.collectionId));
 }
 
-// An entry's photos, as the backup lists them.
+// An entry's images, as the backup lists them.
 function imagesOf(entryId: number) {
   return mockStore.images
     .filter((image) => image.entryId === entryId)

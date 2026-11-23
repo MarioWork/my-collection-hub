@@ -1,0 +1,92 @@
+import { SectionUtil } from '@app-types/utility';
+import { StatueApiSearchFields } from '@services/statueService/statueService';
+import { filterEntries, isOneOf, nameOf, type MockEntryFilterFields } from './mockEntryFilters';
+import { mockStore } from './mockStore';
+import type { MockStatueRow } from './mockStore.type';
+import { nextId, nowIso } from './mockStoreUtils';
+
+const FIELDS: MockEntryFilterFields = {
+  query: StatueApiSearchFields.QUERY,
+  categoryId: StatueApiSearchFields.CATEGORY_ID,
+  collectionId: StatueApiSearchFields.COLLECTION_ID,
+  tagId: StatueApiSearchFields.TAG_ID,
+};
+
+// What a word may hit in a statue besides the shared fields, as the Statues list handler reads it.
+const makerName = (statue: MockStatueRow) => [nameOf(mockStore.makers, statue.makerId)];
+
+function namesFor(params: Record<string, string>, matchesWord?: (statue: MockStatueRow, word: string) => boolean) {
+  return filterEntries(mockStore.statues, new URLSearchParams(params), FIELDS, makerName, matchesWord).map(
+    (statue) => statue.name,
+  );
+}
+
+function idOf(rows: { id: number; name: string; section: SectionUtil }[], name: string): number {
+  const row = rows.find((candidate) => candidate.name === name && candidate.section === SectionUtil.STATUES);
+
+  if (!row) throw new Error(`The seed's Statues "${name}" is missing`);
+
+  return row.id;
+}
+
+function stamps() {
+  const now = nowIso();
+
+  return { createdAt: now, updatedAt: now };
+}
+
+describe('filterEntries', () => {
+  it('keeps every entry when the request sends no filter', () => {
+    expect(namesFor({})).toHaveLength(mockStore.statues.length);
+  });
+
+  it('matches every search word, each against the name, category, own names or collection', () => {
+    expect(namesFor({ [FIELDS.query]: 'marvel sideshow' })).toEqual(['Iron Man Mark III']);
+    expect(namesFor({ [FIELDS.query]: 'OWNED' })).toEqual(['Iron Man Mark III']);
+    expect(namesFor({ [FIELDS.query]: 'marvel nothing-like-this' })).toEqual([]);
+  });
+
+  it('lets a word hit some other way when the section says so', () => {
+    const isGrootCode = (statue: MockStatueRow, word: string) => word === 'g-1' && statue.name === 'Groot';
+
+    expect(namesFor({ [FIELDS.query]: 'g-1' }, isGrootCode)).toEqual(['Groot']);
+  });
+
+  it('narrows to any of the category ids sent', () => {
+    const marvelId = idOf(mockStore.categories, 'Marvel');
+
+    expect(namesFor({ [FIELDS.categoryId]: String(marvelId) })).toEqual(['Iron Man Mark III', 'Groot']);
+  });
+
+  it('narrows to the entries with an item in any of the collections sent', () => {
+    const ownedId = idOf(mockStore.collections, 'Owned');
+
+    expect(namesFor({ [FIELDS.collectionId]: `${ownedId},999` })).toEqual(['Iron Man Mark III']);
+  });
+
+  it('narrows to the entries with an item carrying any of the tags sent', () => {
+    const tagId = nextId(mockStore.tags);
+    const ironMan = mockStore.statues.find((statue) => statue.name === 'Iron Man Mark III');
+    const ironManItem = mockStore.items.find((item) => item.entryId === ironMan?.id);
+
+    if (!ironManItem) throw new Error('The seed’s Iron Man item is missing');
+
+    mockStore.tags.push({ id: tagId, section: SectionUtil.STATUES, name: 'Signed', notes: null, ...stamps() });
+    ironManItem.tagIds = [tagId];
+
+    expect(namesFor({ [FIELDS.tagId]: String(tagId) })).toEqual(['Iron Man Mark III']);
+    expect(namesFor({ [FIELDS.query]: 'signed' })).toEqual(['Iron Man Mark III']);
+  });
+});
+
+describe('isOneOf', () => {
+  it('passes every value when the request sends no list', () => {
+    expect(isOneOf(null, undefined)).toBe(true);
+  });
+
+  it('passes a value in the list, and never an empty one', () => {
+    expect(isOneOf('VINYL', ['CD', 'VINYL'])).toBe(true);
+    expect(isOneOf('DVD', ['CD', 'VINYL'])).toBe(false);
+    expect(isOneOf(null, ['CD'])).toBe(false);
+  });
+});

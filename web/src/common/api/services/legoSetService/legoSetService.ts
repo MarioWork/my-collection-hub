@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { axiosActions } from '@api/axiosActions';
+import { FORCE_PARAM, FORCE_VALUE } from '@api/forceDeleteParams';
 import type { LegoSetApiModel, LegoSetDetailApiModel, LegoSetId } from '@app-types/models';
 import {
   ApiUrlParamsUtil,
@@ -12,8 +13,6 @@ import {
 import type { CreateLegoSet, DeleteLegoSetOptions, UpdateLegoSet } from './legoSetService.type';
 
 const BASE_LEGO_URL = '/lego';
-const FORCE_PARAM = 'force';
-const FORCE_VALUE = 'true';
 
 export default {
   // `q` searches name, theme, set number, collection and tag; the ids narrow one field each.

@@ -108,7 +108,7 @@ export type MockEntryRow = {
 };
 // One value of a managed list (a maker, a scale): its section and name, unique within it.
 export type MockManagedValueRow = { id: number; section: Section; name: string; createdAt: string; updatedAt: string };
-// A photo of an entry of any section.
+// An image of an entry of any section.
 export type MockImageRow = EntryImageApiModel & { entryId: number };
 export type MockItemRow = {
   id: number;

@@ -2,8 +2,9 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { validEntryName } from '@mocks/mockEntryBodies';
 import { nextEntryId } from '@mocks/mockEntries';
-import { badRequest, created, toMediaTitleModel } from '@mocks/mockResponses';
+import { badRequest, created, toMediaTitleModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockMediaTitleRow } from '@mocks/mockStore.type';
 import { nowIso } from '@mocks/mockStoreUtils';
@@ -16,9 +17,9 @@ export default (baseUrl: string) => [
     await delay(MOCK_DELAY);
 
     const body = (await request.json()) as Partial<CreateMediaTitle>;
-    const name = body.name?.trim() ?? '';
+    const name = validEntryName(body.name);
 
-    if (name.length === 0) return badRequest('Request validation failed');
+    if (name === undefined) return badRequest(VALIDATION_MESSAGE);
 
     const refusal = mediaTitleRefusal(body);
 

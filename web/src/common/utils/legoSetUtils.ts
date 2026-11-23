@@ -3,7 +3,7 @@ import type { LegoSetApiModel } from '@app-types/models';
 import type { CardDetailsUtil } from '@app-types/utility';
 
 // The API's caps (api/src/modules/lego/lego.schema.ts).
-const SET_NUMBER_MAX_LENGTH = 20;
+export const SET_NUMBER_MAX_LENGTH = 20;
 export const PIECE_COUNT_MIN = 1;
 export const PIECE_COUNT_MAX = 100_000;
 export const LEGO_YEAR_MIN = 1949;
