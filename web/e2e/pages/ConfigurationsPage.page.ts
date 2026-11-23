@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { SectionUtil } from '@app-types/utility';
-import { SECTION_ROUTES_PATHS } from '../../src/application/routes/routesUtils';
+import { SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 
 // A section's Configurations page: its managed lists (for Funko, categories and series), each a titled region.
 export class ConfigurationsPage {

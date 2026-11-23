@@ -1,5 +1,5 @@
 import { expect, test } from '../fixtures/app.fixture';
-import { LEGACY_ROUTES_PATHS } from '../../src/application/routes/routesUtils';
+import { LEGACY_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 
 test('the Funko Configurations page lists the categories and series, and adds a series', async ({ page }) => {
