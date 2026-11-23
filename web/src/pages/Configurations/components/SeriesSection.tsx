@@ -1,11 +1,13 @@
-import { useLoaderData } from 'react-router';
 import type { SeriesApiModel } from '@app-types/models';
-import { ExportFunkosScopeUtil, ExportListKindUtil, type LoaderDataUtil } from '@app-types/utility';
+import { ExportFunkosScopeUtil, ExportListKindUtil } from '@app-types/utility';
 import { SERIES_ROUTES_PATHS } from '@application/routes/routesUtils';
 import type { ManageRow } from '@components/ManageList';
-import ManageListPage from '@components/ManageListPage';
 import { PAGE_ICONS } from '@utils/navigationUtils';
-import type { loader } from './seriesListLoader';
+import ManageListSection from './ManageListSection';
+
+type Props = {
+  series: SeriesApiModel[];
+};
 
 // The row's meta line for one that nothing uses yet.
 const NOT_USED_META = 'Not used yet';
@@ -27,19 +29,16 @@ function toRow(series: SeriesApiModel): ManageRow {
   };
 }
 
-function SeriesList() {
-  const { series } = useLoaderData<LoaderDataUtil<typeof loader>>();
-
+function SeriesSection({ series }: Props) {
   return (
-    <ManageListPage
+    <ManageListSection
       icon={PAGE_ICONS.SERIES}
       title="Series"
-      description="The show, film or game a funko comes from, like Daredevil: Born Again. Every funko has one, so a series with funkos in it cannot be deleted."
+      description="The show, film or game a funko comes from, like Daredevil: Born Again. A series with funkos in it cannot be deleted."
       noun="series"
       pluralNoun="series"
       exportKind={ExportListKindUtil.SERIES}
       rows={series.map(toRow)}
-      hasNotes={false}
       rowPath={SERIES_ROUTES_PATHS.update}
       addPath={SERIES_ROUTES_PATHS.ADD}
       emptyTitle="No series yet"
@@ -48,4 +47,4 @@ function SeriesList() {
   );
 }
 
-export default SeriesList;
+export default SeriesSection;

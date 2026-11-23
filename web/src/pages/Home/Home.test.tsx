@@ -1,30 +1,63 @@
-import { renderRoutes, screen, within } from '@test-utils';
-import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS } from '@application/routes/routesUtils';
-import { funkosInOwnCollectionsPath } from '@utils/funkoLinkUtils';
+import { renderRoutes, screen, userEvent, within } from '@test-utils';
+import { SectionUtil } from '@app-types/utility';
+import { BASE_ROUTES_PATHS, SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 
-// The mock seed has 30 funkos in the catalogue, 20 of them in a collection, with two images each.
-const OWN_FUNKO_COUNT = 20;
-const OWN_IMAGE_COUNT = 40;
+// The mock seed's Funko section: 20 funkos in a collection, and what was paid for those in Owned.
+const FUNKO_COUNT_IN_COLLECTIONS = 20;
 
-const routes = [{ path: BASE_ROUTES_PATHS.HOME, lazy: () => import('./Home.route') }];
+const routes = [
+  { path: BASE_ROUTES_PATHS.HOME, lazy: () => import('./Home.route') },
+  { path: BASE_ROUTES_PATHS.SEARCH, lazy: () => import('@pages/Search/Search.route') },
+];
 
-it('shows the stats of the user’s own collections, the recent funkos and every collection', async () => {
-  renderRoutes(routes, { initialEntries: [BASE_ROUTES_PATHS.HOME] });
+const renderHome = () => renderRoutes(routes, { initialEntries: [BASE_ROUTES_PATHS.HOME] });
 
-  const overview = await screen.findByRole('region', { name: 'Overview' });
+it('shows one card per live section, with its count and value, linking to the section’s home', async () => {
+  renderHome();
 
-  expect(overview).toHaveTextContent(`Funkos${OWN_FUNKO_COUNT}`);
-  expect(overview).toHaveTextContent(`Images${OWN_IMAGE_COUNT}`);
-  expect(screen.getByRole('heading', { name: 'Recently added' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Owned' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Wishlist' })).toBeVisible();
+  const sections = await screen.findByRole('region', { name: 'Sections' });
+  const cards = within(sections).getAllByRole('article');
+
+  expect(cards).toHaveLength(1);
+
+  const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
+
+  expect(within(funkoCard).getByRole('link', { name: 'Funko' })).toHaveAttribute(
+    'href',
+    SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO),
+  );
+  expect(funkoCard).toHaveTextContent(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
+  expect(funkoCard).toHaveTextContent(/Value of Owned.*€/);
 });
 
-it('links the Funkos tile to the funkos in the user’s collections and the Images tile to the Images page', async () => {
-  renderRoutes(routes, { initialEntries: [BASE_ROUTES_PATHS.HOME] });
+it('leaves out the sections that are not built yet', async () => {
+  renderHome();
 
-  const overview = await screen.findByRole('region', { name: 'Overview' });
+  const sections = await screen.findByRole('region', { name: 'Sections' });
 
-  expect(within(overview).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', funkosInOwnCollectionsPath());
-  expect(within(overview).getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
+  for (const name of ['Statues', 'Books', 'Media', 'Lego']) {
+    expect(within(sections).queryByRole('article', { name })).not.toBeInTheDocument();
+  }
+});
+
+it('shows the recent adds and has no Add button', async () => {
+  renderHome();
+
+  expect(await screen.findByRole('heading', { name: 'Recently added' })).toBeVisible();
+  expect(screen.queryByRole('link', { name: /^Add/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();
+});
+
+it('searches every section from its search box, opening the Search page with the query', async () => {
+  renderHome();
+
+  const search = await screen.findByRole('search', { name: 'Search every section' });
+
+  await userEvent.type(within(search).getByRole('textbox', { name: 'Search every section' }), 'Vecna{Enter}');
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Search' })).toBeVisible();
+  expect(screen.getByRole('textbox', { name: /Search funkos/ })).toHaveValue('Vecna');
+  const funkoResults = await screen.findByRole('region', { name: 'Funkos' });
+
+  expect(await within(funkoResults).findByRole('link', { name: /^Vecna/ })).toBeVisible();
 });

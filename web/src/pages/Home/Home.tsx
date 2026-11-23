@@ -1,36 +1,30 @@
 import { useLoaderData } from 'react-router';
-import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { LoaderDataUtil } from '@app-types/utility';
+import { BASE_ROUTES_PATHS, SEARCH_PAGE_PARAMS } from '@application/routes/routesUtils';
 import PageHeader from '@components/PageHeader';
-import { useMobileChildPage } from '@hooks/useMobileChildPage';
-import CategoryBars from './components/CategoryBars';
-import CollectionsOverview from './components/CollectionsOverview';
-import QuickActions from './components/QuickActions';
-import RecentFunkos from './components/RecentFunkos';
-import StatsGrid from './components/StatsGrid';
+import RecentFunkos from '@components/RecentFunkos';
+import SearchForm from '@components/SearchForm';
+import { PAGE_ICONS } from '@utils/navigationUtils';
+import SectionCards from './components/SectionCards';
 import type { loader } from './homeLoader';
 
+// The overview of everything collected: a search across every section, a card per section, and the newest entries.
+// No Add here: adding happens inside a section.
 function Home() {
-  const childPage = useMobileChildPage();
-  const { stats, recentFunkos } = useLoaderData<LoaderDataUtil<typeof loader>>();
-
-  // On phones the Add flow opened from here is its own page.
-  if (childPage) return childPage;
+  const { sectionTotals, recentFunkos } = useLoaderData<LoaderDataUtil<typeof loader>>();
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        icon={PAGE_ICONS.HOME}
-        title="Home"
-        description="Your collection at a glance."
-        actions={<QuickActions />}
-      />
-      <StatsGrid stats={stats} />
+      <PageHeader icon={PAGE_ICONS.HOME} title="Home" description="Everything you collect, at a glance.">
+        <SearchForm
+          action={BASE_ROUTES_PATHS.SEARCH}
+          paramName={SEARCH_PAGE_PARAMS.QUERY}
+          label="Search every section"
+          placeholder="Name, number, series, box…"
+        />
+      </PageHeader>
+      <SectionCards sectionTotals={sectionTotals} />
       <RecentFunkos funkos={recentFunkos} />
-      <div className="grid gap-6 @3xl:grid-cols-2">
-        <CollectionsOverview collections={stats.collections} />
-        <CategoryBars categories={stats.byCategory} />
-      </div>
     </div>
   );
 }

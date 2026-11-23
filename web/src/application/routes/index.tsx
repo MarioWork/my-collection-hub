@@ -3,15 +3,10 @@ import AppLoading from '@application/layout/AppLoading';
 import RouteError from '@pages/Error/RouteError';
 import { authMiddleware } from './authMiddleware';
 import { signedInUserMiddleware } from './signedInUserMiddleware';
-import { addRoutes } from './featureRoutes/addRoutes';
 import { authRoutes, securityRoutes } from './featureRoutes/authRoutes';
-import { categoryRoutes } from './featureRoutes/categoryRoutes';
-import { collectionRoutes } from './featureRoutes/collectionRoutes';
-import { funkoRoutes } from './featureRoutes/funkoRoutes';
+import { funkoSectionRoutes } from './featureRoutes/funkoSectionRoutes';
 import { imageRoutes } from './featureRoutes/imageRoutes';
-import { itemRoutes } from './featureRoutes/itemRoutes';
-import { seriesRoutes } from './featureRoutes/seriesRoutes';
-import { tagRoutes } from './featureRoutes/tagRoutes';
+import { legacyRoutes } from './featureRoutes/legacyRoutes';
 import { APP_SHELL_ROUTE_ID, BASE_ROUTES_PATHS, defaultRedirectRoute } from './routesUtils';
 
 const routes: RouteObject[] = [
@@ -24,6 +19,8 @@ const routes: RouteObject[] = [
     middleware: [authMiddleware],
     children: [
       ...authRoutes,
+      // Old addresses redirect before the shell checks the session; the page they land on checks it.
+      ...legacyRoutes,
       {
         // Every app page needs a signed-in user: the middleware checks once, sends anyone else to the first run or
         // the login page, and puts the user in the router context for every loader and action below.
@@ -47,13 +44,7 @@ const routes: RouteObject[] = [
             path: BASE_ROUTES_PATHS.SETTINGS,
             lazy: () => import('@pages/Settings/Settings.route'),
           },
-          ...funkoRoutes,
-          ...addRoutes,
-          ...collectionRoutes,
-          ...itemRoutes,
-          ...categoryRoutes,
-          ...seriesRoutes,
-          ...tagRoutes,
+          ...funkoSectionRoutes,
           ...imageRoutes,
           ...securityRoutes,
         ],

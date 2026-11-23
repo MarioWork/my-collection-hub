@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { SortingDirectionUtil } from '@app-types/utility';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { TEST_BASE_API_URL, server } from '@mocks/server';
 import collectionService, { CollectionApiSearchFields, CollectionApiSortingFields } from './collectionService';
 
@@ -7,7 +7,7 @@ const OWNED_COLLECTION_ID = 1;
 const WISHLIST_COLLECTION_ID = 2;
 
 describe('getCollections', () => {
-  it('sends the page, sort and name filter under their wire names', async () => {
+  it('sends the section, page, sort and name filter under their wire names', async () => {
     let receivedQuery = new URLSearchParams();
     server.use(
       http.get(`${TEST_BASE_API_URL}/collections`, ({ request }) => {
@@ -18,6 +18,7 @@ describe('getCollections', () => {
     );
 
     await collectionService.getCollections({
+      section: SectionUtil.FUNKO,
       pagination: { page: '2', size: '20' },
       sortingField: CollectionApiSortingFields.CREATION_DATE,
       direction: SortingDirectionUtil.DESC,
@@ -25,6 +26,7 @@ describe('getCollections', () => {
     });
 
     expect(Object.fromEntries(receivedQuery)).toEqual({
+      section: 'FUNKO',
       page: '2',
       size: '20',
       sorting_fields: 'CREATION_DATE',
@@ -34,7 +36,10 @@ describe('getCollections', () => {
   });
 
   it('returns the seeded collections with item counts and money spent', async () => {
-    const response = await collectionService.getCollections({ pagination: { page: '1', size: '10' } });
+    const response = await collectionService.getCollections({
+      section: SectionUtil.FUNKO,
+      pagination: { page: '1', size: '10' },
+    });
 
     expect(
       response.data.map(({ name, isDefault, itemCount, totalQuantity, totalSpentCents }) => [
@@ -53,7 +58,12 @@ describe('getCollections', () => {
 
 describe('addCollection', () => {
   it('returns the new, empty collection', async () => {
-    const result = await collectionService.addCollection({ name: 'Trades', notes: 'To swap', isDefault: false });
+    const result = await collectionService.addCollection({
+      section: SectionUtil.FUNKO,
+      name: 'Trades',
+      notes: 'To swap',
+      isDefault: false,
+    });
 
     expect(result).toMatchObject({
       success: true,
@@ -62,7 +72,12 @@ describe('addCollection', () => {
   });
 
   it('returns the 409 envelope for a taken name', async () => {
-    const result = await collectionService.addCollection({ name: 'Wishlist', notes: null, isDefault: false });
+    const result = await collectionService.addCollection({
+      section: SectionUtil.FUNKO,
+      name: 'Wishlist',
+      notes: null,
+      isDefault: false,
+    });
 
     expect(result).toMatchObject({ success: false, error: { statusCode: 409 } });
   });
@@ -87,7 +102,10 @@ describe('updateCollection', () => {
 describe('deleteCollection', () => {
   it('deletes a collection that is not the default', async () => {
     const result = await collectionService.deleteCollection(WISHLIST_COLLECTION_ID);
-    const remaining = await collectionService.getCollections({ pagination: { page: '1', size: '10' } });
+    const remaining = await collectionService.getCollections({
+      section: SectionUtil.FUNKO,
+      pagination: { page: '1', size: '10' },
+    });
 
     expect(result.success).toBe(true);
     expect(remaining.data.map((collection) => collection.name)).toEqual(['Owned']);

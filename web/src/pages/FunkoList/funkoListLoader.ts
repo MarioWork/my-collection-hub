@@ -1,5 +1,6 @@
 import { isNextPageRequest } from '@utils/infiniteListUtils';
 import { getAllCategories, getAllCollections, getAllSeries, getAllTags } from '@api/optionLists';
+import { sectionContext } from '@application/routes/sectionMiddleware';
 import type { LoaderFunctionArgs } from 'react-router';
 import { ApiUrlParamsUtil, DEFAULT_FIRST_PAGE, SortingDirectionUtil } from '@app-types/utility';
 import funkoService, {
@@ -33,7 +34,8 @@ function resolveSort(sortParam: string, directionParam: string, hasQuery: boolea
 }
 
 // Reads the list state from the URL and loads the page plus the options the filter panel offers.
-export async function loader({ request }: LoaderFunctionArgs) {
+export async function loader({ context, request }: LoaderFunctionArgs) {
+  const section = context.get(sectionContext);
   const searchParams = new URL(request.url).searchParams;
   const searchFields = readSearchFields(searchParams, SEARCH_FIELDS);
   const sort = resolveSort(
@@ -55,10 +57,10 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const noOptions = Promise.resolve([]);
   const [funkosResponse, categories, series, collections, tags] = await Promise.all([
     funkoService.getFunkos(fields),
-    isNextPage ? noOptions : getAllCategories(),
-    isNextPage ? noOptions : getAllSeries(),
-    isNextPage ? noOptions : getAllCollections(),
-    isNextPage ? noOptions : getAllTags(),
+    isNextPage ? noOptions : getAllCategories(section),
+    isNextPage ? noOptions : getAllSeries(section),
+    isNextPage ? noOptions : getAllCollections(section),
+    isNextPage ? noOptions : getAllTags(section),
   ]);
 
   return {

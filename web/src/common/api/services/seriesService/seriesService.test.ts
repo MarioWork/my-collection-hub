@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { SortingDirectionUtil } from '@app-types/utility';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { TEST_BASE_API_URL, server } from '@mocks/server';
 import seriesService, { SeriesApiSearchFields, SeriesApiSortingFields } from './seriesService';
 
@@ -8,7 +8,7 @@ const UNKNOWN_SERIES_ID = 999;
 const SEEDED_SERIES_COUNT = 25;
 
 describe('getSeriesList', () => {
-  it('sends the page, sort and name filter under their wire names', async () => {
+  it('sends the section, page, sort and name filter under their wire names', async () => {
     let receivedQuery = new URLSearchParams();
     server.use(
       http.get(`${TEST_BASE_API_URL}/series`, ({ request }) => {
@@ -19,6 +19,7 @@ describe('getSeriesList', () => {
     );
 
     await seriesService.getSeriesList({
+      section: SectionUtil.FUNKO,
       pagination: { page: '1', size: '10' },
       sortingField: SeriesApiSortingFields.NAME,
       direction: SortingDirectionUtil.ASC,
@@ -26,6 +27,7 @@ describe('getSeriesList', () => {
     });
 
     expect(Object.fromEntries(receivedQuery)).toEqual({
+      section: 'FUNKO',
       page: '1',
       size: '10',
       sorting_fields: 'NAME',
@@ -35,7 +37,10 @@ describe('getSeriesList', () => {
   });
 
   it('returns the seeded series with their funko counts', async () => {
-    const response = await seriesService.getSeriesList({ pagination: { page: '1', size: '10' } });
+    const response = await seriesService.getSeriesList({
+      section: SectionUtil.FUNKO,
+      pagination: { page: '1', size: '10' },
+    });
 
     expect(response.totalResultNumber).toBe(SEEDED_SERIES_COUNT);
     expect(response.data.find((series) => series.name === 'Stranger Things')?.funkoCount).toBe(4);
@@ -44,13 +49,13 @@ describe('getSeriesList', () => {
 
 describe('addSeries', () => {
   it('returns the new series with no funkos', async () => {
-    const result = await seriesService.addSeries({ name: 'Andor' });
+    const result = await seriesService.addSeries({ section: SectionUtil.FUNKO, name: 'Andor' });
 
     expect(result).toMatchObject({ success: true, data: { name: 'Andor', funkoCount: 0 } });
   });
 
   it('returns the 409 envelope for a taken name', async () => {
-    const result = await seriesService.addSeries({ name: 'Stranger Things' });
+    const result = await seriesService.addSeries({ section: SectionUtil.FUNKO, name: 'Stranger Things' });
 
     expect(result).toMatchObject({ success: false, error: { statusCode: 409 } });
   });
@@ -81,7 +86,7 @@ describe('deleteSeries', () => {
   });
 
   it('deletes a series no funko uses', async () => {
-    const created = await seriesService.addSeries({ name: 'Andor' });
+    const created = await seriesService.addSeries({ section: SectionUtil.FUNKO, name: 'Andor' });
 
     const result = await seriesService.deleteSeries(created.data?.id ?? UNKNOWN_SERIES_ID);
 
@@ -90,7 +95,11 @@ describe('deleteSeries', () => {
 
   it('returns the 409 envelope and keeps the series when funkos still use it', async () => {
     const result = await seriesService.deleteSeries(STRANGER_THINGS_SERIES_ID);
-    const remaining = await seriesService.getSeriesList({ pagination: { page: '1', size: '10' }, name: 'Stranger' });
+    const remaining = await seriesService.getSeriesList({
+      section: SectionUtil.FUNKO,
+      pagination: { page: '1', size: '10' },
+      name: 'Stranger',
+    });
 
     expect(result).toMatchObject({ success: false, error: { statusCode: 409 } });
     expect(remaining.data.map((series) => series.name)).toContain('Stranger Things');

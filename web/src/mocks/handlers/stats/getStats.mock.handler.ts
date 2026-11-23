@@ -5,27 +5,31 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { toCollectionModel } from '@mocks/mockResponses';
 import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
-import { inSection } from '@mocks/mockStoreUtils';
+import { inSection, requestedSection } from '@mocks/mockStoreUtils';
 
-// Like the API: the Funko collections, and the funkos in them (with their categories and images), not the whole catalogue.
+// Like the API: the `?section=` collections (Funko when absent), and the entries in them (with their categories and
+// images), not the whole catalogue. The mock store's entries are all funkos, so another section has none yet.
 export default (baseUrl: string) => [
-  http.get(`${baseUrl}/stats`, async (): Promise<HttpResponse<StatsApiModel>> => {
+  http.get(`${baseUrl}/stats`, async ({ request }): Promise<HttpResponse<StatsApiModel>> => {
     await delay(MOCK_DELAY);
 
-    const ownFunkoIds = new Set(mockStore.items.map((item) => item.funkoId));
-    const ownFunkos = mockStore.funkos.filter((funko) => ownFunkoIds.has(funko.id));
+    const section = requestedSection(request);
+    const sectionFunkos = section === SectionUtil.FUNKO ? mockStore.funkos : [];
+    const collectedFunkoIds = new Set(mockStore.items.map((item) => item.funkoId));
+    const ownFunkos = sectionFunkos.filter((funko) => collectedFunkoIds.has(funko.id));
+    const ownFunkoIds = new Set(ownFunkos.map((funko) => funko.id));
     const ownImages = mockStore.images.filter((image) => ownFunkoIds.has(image.funkoId));
-    const ownCategories = mockStore.categories.filter((category) =>
+    const ownCategories = inSection(mockStore.categories, section).filter((category) =>
       ownFunkos.some((funko) => funko.categoryId === category.id),
     );
 
     return HttpResponse.json({
       funkoCount: ownFunkos.length,
       categoryCount: ownCategories.length,
-      tagCount: inSection(mockStore.tags, SectionUtil.FUNKO).length,
+      tagCount: inSection(mockStore.tags, section).length,
       imageCount: ownImages.length,
       imageBytes: ownImages.reduce((sum, image) => sum + image.sizeBytes, 0),
-      collections: inSection(mockStore.collections, SectionUtil.FUNKO)
+      collections: inSection(mockStore.collections, section)
         .sort((first, second) => first.name.localeCompare(second.name))
         .map((row) => {
           const { id, name, isDefault, itemCount, totalQuantity, totalSpentCents } = toCollectionModel(row);

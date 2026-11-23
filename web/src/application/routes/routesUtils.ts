@@ -1,3 +1,5 @@
+import { SectionUtil } from '@app-types/utility';
+
 // Every route path in one place. Route files, navigation and `navigate()` calls import these, never a literal.
 export const BASE_ROUTES_PATHS = {
   ROOT: '/',
@@ -6,72 +8,111 @@ export const BASE_ROUTES_PATHS = {
   SETTINGS: '/settings',
 };
 
+// Search params of the Search page: the query it opens with (the global Home's search box sends it).
+export const SEARCH_PAGE_PARAMS = {
+  QUERY: 'q',
+} as const;
+
+// Each section's pages live under its own segment: /funko, /funko/collections, /funko/configurations...
+const SECTION_SEGMENTS: Record<SectionUtil, string> = {
+  [SectionUtil.FUNKO]: '/funko',
+  [SectionUtil.STATUES]: '/statues',
+  [SectionUtil.BOOKS]: '/books',
+  [SectionUtil.MEDIA]: '/media',
+  [SectionUtil.LEGO]: '/lego',
+};
+
+export const SECTION_ROUTES_PATHS = {
+  // The section's own home: its totals, recent adds, search and Add.
+  home: (section: SectionUtil) => SECTION_SEGMENTS[section],
+  // The section's managed lists (for Funko: categories and series).
+  configurations: (section: SectionUtil) => `${SECTION_SEGMENTS[section]}/configurations`,
+};
+
+// Only Funko is built so far: the pages below are the Funko section's.
+const FUNKO_SECTION_PATH = SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO);
+const FUNKO_CONFIGURATIONS_PATH = SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO);
+
+// The Funko catalogue and each funko's page.
+const FUNKOS_PATH = `${FUNKO_SECTION_PATH}/catalogue`;
+
 export const FUNKO_ROUTES_PATHS = {
-  BASE: '/funkos',
-  detail: (funkoId?: string) => (funkoId ? `/funkos/${funkoId}` : '/funkos/:funkoId'),
-  edit: (funkoId?: string) => (funkoId ? `/funkos/${funkoId}/edit` : '/funkos/:funkoId/edit'),
+  BASE: FUNKOS_PATH,
+  detail: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}`,
+  edit: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/edit`,
   // One of its collection items, edited in place over the funko's page (the same sheet as on the collection page).
   editItem: (funkoId?: string, collectionId?: string, itemId?: string) =>
     funkoId && collectionId && itemId
-      ? `/funkos/${funkoId}/collections/${collectionId}/items/${itemId}/edit`
-      : '/funkos/:funkoId/collections/:collectionId/items/:itemId/edit',
-  delete: (funkoId?: string) => (funkoId ? `/funkos/${funkoId}/delete` : '/funkos/:funkoId/delete'),
-  images: (funkoId?: string) => (funkoId ? `/funkos/${funkoId}/images` : '/funkos/:funkoId/images'),
-  membership: (funkoId?: string) => (funkoId ? `/funkos/${funkoId}/membership` : '/funkos/:funkoId/membership'),
+      ? `${FUNKOS_PATH}/${funkoId}/collections/${collectionId}/items/${itemId}/edit`
+      : `${FUNKOS_PATH}/:funkoId/collections/:collectionId/items/:itemId/edit`,
+  delete: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/delete`,
+  images: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/images`,
+  membership: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/membership`,
   image: (funkoId?: string, imageId?: string) =>
-    funkoId && imageId ? `/funkos/${funkoId}/images/${imageId}` : '/funkos/:funkoId/images/:imageId',
+    funkoId && imageId ? `${FUNKOS_PATH}/${funkoId}/images/${imageId}` : `${FUNKOS_PATH}/:funkoId/images/:imageId`,
 };
 
 export const ADD_ROUTES_PATHS = {
-  BASE: '/add',
+  BASE: `${FUNKO_SECTION_PATH}/add`,
 };
 
+const COLLECTIONS_PATH = `${FUNKO_SECTION_PATH}/collections`;
+
 export const COLLECTION_ROUTES_PATHS = {
-  BASE: '/collections',
+  BASE: COLLECTIONS_PATH,
   ADD: 'add',
-  detail: (collectionId?: string) => (collectionId ? `/collections/${collectionId}` : '/collections/:collectionId'),
+  detail: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}`,
   // From the collection's own page: the dialog opens over it.
-  edit: (collectionId?: string) =>
-    collectionId ? `/collections/${collectionId}/edit` : '/collections/:collectionId/edit',
+  edit: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/edit`,
   // From the list: the dialog opens over the list. The static "edit" segment outranks the detail page's
   // `:collectionId`, so this never lands on a collection's page.
-  editInList: (collectionId?: string) =>
-    collectionId ? `/collections/edit/${collectionId}` : '/collections/edit/:collectionId',
-  delete: (collectionId?: string) =>
-    collectionId ? `/collections/${collectionId}/delete` : '/collections/:collectionId/delete',
-  setDefault: (collectionId?: string) =>
-    collectionId ? `/collections/${collectionId}/default` : '/collections/:collectionId/default',
+  editInList: (collectionId?: string) => `${COLLECTIONS_PATH}/edit/${collectionId ?? ':collectionId'}`,
+  delete: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/delete`,
+  setDefault: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/default`,
   // Action only: the Undo of a removed item.
-  restoreItem: (collectionId?: string) =>
-    collectionId ? `/collections/${collectionId}/items/restore` : '/collections/:collectionId/items/restore',
+  restoreItem: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/items/restore`,
   editItem: (collectionId?: string, itemId?: string) =>
     collectionId && itemId
-      ? `/collections/${collectionId}/items/${itemId}/edit`
-      : '/collections/:collectionId/items/:itemId/edit',
+      ? `${COLLECTIONS_PATH}/${collectionId}/items/${itemId}/edit`
+      : `${COLLECTIONS_PATH}/:collectionId/items/:itemId/edit`,
   moveItem: (collectionId?: string, itemId?: string) =>
     collectionId && itemId
-      ? `/collections/${collectionId}/items/${itemId}/move`
-      : '/collections/:collectionId/items/:itemId/move',
+      ? `${COLLECTIONS_PATH}/${collectionId}/items/${itemId}/move`
+      : `${COLLECTIONS_PATH}/:collectionId/items/:itemId/move`,
   deleteItem: (collectionId?: string, itemId?: string) =>
     collectionId && itemId
-      ? `/collections/${collectionId}/items/${itemId}/delete`
-      : '/collections/:collectionId/items/:itemId/delete',
+      ? `${COLLECTIONS_PATH}/${collectionId}/items/${itemId}/delete`
+      : `${COLLECTIONS_PATH}/:collectionId/items/:itemId/delete`,
 };
 
 export const ITEM_ROUTES_PATHS = {
-  BASE: '/items',
+  BASE: `${FUNKO_SECTION_PATH}/items`,
 };
+
+// Categories and series are edited on the section's Configurations page. Their list paths only hold the create
+// action (the New forms and the pickers that create inline post there); a visit shows the Configurations page.
+const CATEGORIES_PATH = `${FUNKO_CONFIGURATIONS_PATH}/categories`;
 
 export const CATEGORY_ROUTES_PATHS = {
-  BASE: '/categories',
-  ADD: 'add',
-  update: (categoryId?: string) => (categoryId ? `/categories/${categoryId}` : '/categories/:categoryId'),
+  BASE: CATEGORIES_PATH,
+  ADD: `${CATEGORIES_PATH}/add`,
+  update: (categoryId?: string) => `${CATEGORIES_PATH}/${categoryId ?? ':categoryId'}`,
 };
 
+const SERIES_PATH = `${FUNKO_CONFIGURATIONS_PATH}/series`;
+
 export const SERIES_ROUTES_PATHS = {
-  BASE: '/series',
+  BASE: SERIES_PATH,
+  ADD: `${SERIES_PATH}/add`,
+  update: (seriesId?: string) => `${SERIES_PATH}/${seriesId ?? ':seriesId'}`,
+};
+
+const TAGS_PATH = `${FUNKO_SECTION_PATH}/tags`;
+
+export const TAG_ROUTES_PATHS = {
+  BASE: TAGS_PATH,
   ADD: 'add',
-  update: (seriesId?: string) => (seriesId ? `/series/${seriesId}` : '/series/:seriesId'),
+  update: (tagId?: string) => `${TAGS_PATH}/${tagId ?? ':tagId'}`,
 };
 
 // Every stored image.
@@ -79,10 +120,16 @@ export const IMAGE_ROUTES_PATHS = {
   BASE: '/images',
 };
 
-export const TAG_ROUTES_PATHS = {
-  BASE: '/tags',
-  ADD: 'add',
-  update: (tagId?: string) => (tagId ? `/tags/${tagId}` : '/tags/:tagId'),
+// The addresses from before sections. Bookmarks and old links still work: each redirects to its Funko page,
+// keeping the rest of the path and the query.
+export const LEGACY_ROUTES_PATHS = {
+  FUNKOS: '/funkos',
+  ADD: '/add',
+  COLLECTIONS: '/collections',
+  ITEMS: '/items',
+  CATEGORIES: '/categories',
+  SERIES: '/series',
+  TAGS: '/tags',
 };
 
 // Sign-in and first run render outside the app shell; the rest are action-only routes behind Settings → Security.
