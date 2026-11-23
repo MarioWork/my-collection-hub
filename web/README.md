@@ -110,19 +110,29 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 
 ## Pages
 
-| Path                                | What                                                                                                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/home`                             | Your stats (the funkos in your collections), recent funkos, your collections, by category, quick actions                                                               |
-| `/funkos`, `/funkos/:id`            | The catalog: grid or table, search + filters + sort, detail with gallery                                                                                               |
-| `/add`                              | Add page: images, details, a card per collection (own copy)                                                                                                            |
-| `/collections`, `/collections/:id`  | Your lists and their items (table on desktop, cards on phones)                                                                                                         |
-| `/items`                            | Every item across collections (filter by tag to find a box); its grid cards show the collection as a tag on the photo, then number + name, series, chase and exclusive |
-| `/search`                           | The phone's search tab; on desktop press ⌘K / Ctrl+K anywhere                                                                                                          |
-| `/categories`, `/tags`, `/settings` | Manage pages, theme, default collection, "Adding to" defaults, exports                                                                                                 |
-| `/images`                           | Every stored image, loose files included, and when it was uploaded                                                                                                     |
-| `/settings` → Security              | Passkeys (add, remove), sign out, sign out everywhere                                                                                                                  |
-| `/login`                            | Sign in with a passkey (outside the app shell); `?redirectTo=` returns                                                                                                 |
-| `/setup?code=...`                   | First run: your name and the first passkey, from the link in the log                                                                                                   |
+The app is split into sections (`docs/adr/0004-fixed-sections.md`). Only Funko is built; the other four are not shown
+anywhere yet. A section's pages sit under its segment (`/funko/...`); the section route's middleware
+(`application/routes/sectionMiddleware.ts`) puts the section in the router context, and every loader and action below
+it passes `context.get(sectionContext)` to the API by name. The old addresses (`/funkos/...`, `/collections/...`,
+`/items`, `/add`, `/tags/...`, `/categories`, `/series`) redirect to their Funko pages, query kept
+(`featureRoutes/legacyRoutes.tsx`).
+
+| Path                                           | What                                                                                                                                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/home`                                        | The overview: a card per live section (count in its collections, value of its default collection), recent adds, a search across every section (opens `/search`). No Add |
+| `/funko`                                       | The Funko section's home: its stats, a catalogue search, recent funkos, its collections, by category, Add funko                                                         |
+| `/funko/catalogue`, `/funko/catalogue/:id`     | The catalogue: grid or table, search + filters + sort, detail with gallery                                                                                              |
+| `/funko/add`                                   | Add page: images, details, a card per collection (own copy)                                                                                                             |
+| `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                          |
+| `/funko/items`                                 | Every item across collections (filter by tag to find a box); its grid cards show the collection as a tag on the photo, then number + name, series, chase and exclusive  |
+| `/funko/tags`                                  | The section's tags (storage boxes)                                                                                                                                      |
+| `/funko/configurations`                        | The section's managed lists: categories and series, each with New, rename, delete (refused while in use) and Export                                                     |
+| `/search`                                      | Every section at once; the phone's search tab; on desktop press ⌘K / Ctrl+K anywhere                                                                                    |
+| `/settings`                                    | Theme, default collection, "Adding to" defaults, exports                                                                                                                |
+| `/images`                                      | Every stored image, loose files included, and when it was uploaded                                                                                                      |
+| `/settings` → Security                         | Passkeys (add, remove), sign out, sign out everywhere                                                                                                                   |
+| `/login`                                       | Sign in with a passkey (outside the app shell); `?redirectTo=` returns                                                                                                  |
+| `/setup?code=...`                              | First run: your name and the first passkey, from the link in the log                                                                                                    |
 
 ## How data flows
 

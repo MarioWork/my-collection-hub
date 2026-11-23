@@ -1,4 +1,5 @@
 import { AuthStateUtil } from '@app-types/utility';
+import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { MOCK_SETUP_CODE } from '@mocks/mockAuth';
 import { expect, test } from '../fixtures/app.fixture';
 import { AuthPage } from '../pages/AuthPage.page';
@@ -27,8 +28,8 @@ test('first run, sign out, and sign back in with the passkey', async ({ page, vi
   // A signed-out visit to a page goes through the login page and comes back to it.
   await new FunkoListPage(page).goto();
   await expect(auth.loginHeading).toBeVisible();
-  await expect(page).toHaveURL(/\/login\?redirectTo=%2Ffunkos$/);
+  await expect(page).toHaveURL(new RegExp(`/login\\?redirectTo=${encodeURIComponent(FUNKO_ROUTES_PATHS.BASE)}$`));
   await auth.signInWithPasskey();
-  await expect(page).toHaveURL(/\/funkos$/);
+  await expect(page).toHaveURL(new RegExp(`${FUNKO_ROUTES_PATHS.BASE}$`));
   await expect(page.getByRole('heading', { level: 1, name: 'Funkos' })).toBeVisible();
 });

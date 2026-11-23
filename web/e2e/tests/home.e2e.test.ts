@@ -1,12 +1,39 @@
 import { expect, test } from '../fixtures/app.fixture';
-import { AppShellPage } from '../pages/AppShellPage.page';
+import { HomePage } from '../pages/HomePage.page';
 
-// The mock seed's funkos that sit in one of the user's collections (the catalogue has 30).
-const OWN_FUNKO_COUNT = '20';
+// The mock seed's funkos that sit in one of the Funko collections (the catalogue has 30).
+const FUNKO_COUNT_IN_COLLECTIONS = '20';
 
-test('home counts the funkos in the user’s own collections from the stats endpoint', async ({ page }) => {
-  await new AppShellPage(page).goto();
+test('home shows a card per live section with its count from the stats endpoint, and no Add', async ({ page }) => {
+  const home = new HomePage(page);
 
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Overview' })).toContainText(`Funkos${OWN_FUNKO_COUNT}`);
+  await home.goto();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(home.sections.getByRole('article')).toHaveCount(1);
+  await expect(home.sectionCard('Funko')).toContainText(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
+  await expect(home.sectionCard('Funko')).toContainText(/Value of Owned/);
+  await expect(page.getByRole('heading', { name: 'Recently added' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: /^Add/ })).toHaveCount(0);
+});
+
+test('home searches every section and opens the Search page with the results', async ({ page }) => {
+  const home = new HomePage(page);
+
+  await home.goto();
+  await home.searchEverySection('Vecna');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Search' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Funkos' }).getByRole('link', { name: /^Vecna/ })).toBeVisible();
+});
+
+test('a section card opens the section’s own home, with its totals and Add', async ({ page }) => {
+  const home = new HomePage(page);
+
+  await home.goto();
+  await home.openSection('Funko');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Funko' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Overview' })).toContainText(`Funkos${FUNKO_COUNT_IN_COLLECTIONS}`);
+  await expect(page.getByRole('link', { name: 'Add funko' })).toBeVisible();
 });
