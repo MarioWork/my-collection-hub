@@ -4,6 +4,9 @@
 import { z } from 'zod';
 import type { FunkoResponseSchema } from './basics/basics.schema.ts';
 
+// The section a funko's entry belongs to (the `Section` enum in prisma/schema.prisma).
+export const FUNKO_SECTION = 'FUNKO';
+
 // Matches the `FunkoType` enum in prisma/schema.prisma; the repositories fail to compile if the two drift apart.
 export const FUNKO_TYPES = [
   'POP',
