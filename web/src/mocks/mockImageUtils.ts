@@ -17,7 +17,7 @@ function svgDataUri(label: string, hue: number, px: number): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-// Deterministic picture stand-ins for mock mode: a coloured box with the entry's name, in the API's three sizes.
+// Deterministic image stand-ins for mock mode: a coloured box with the entry's name, in the API's three sizes.
 export function createMockImageUrls(label: string, seed: number) {
   const hue = (seed * HUE_STEP) % HUE_MAX;
 

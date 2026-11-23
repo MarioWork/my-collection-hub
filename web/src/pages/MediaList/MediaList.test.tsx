@@ -6,7 +6,7 @@ import {
   catalogueUrl,
   filterCatalogueBy,
   renderSectionPage,
-  shownEntryNames,
+  shownCardTexts,
   sortParams,
 } from '@pages/sectionPageTestUtils';
 
@@ -15,15 +15,18 @@ const ZELDA = 'The Legend of Zelda: Tears of the Kingdom';
 // The seed's title with no year.
 const NO_YEAR_TITLE = 'Spirited Away';
 
+// How many entries the mock seed holds in the section.
+const SEED_TITLE_COUNT = 4;
+
 const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
 
 it('lists the seeded titles by name, each with its year and format', async () => {
   renderList();
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Titles' })).toBeVisible();
-  const names = await shownEntryNames(SECTION);
+  const names = await shownCardTexts(SECTION);
 
-  expect(names).toHaveLength(4);
+  expect(names).toHaveLength(SEED_TITLE_COUNT);
   expect(names[0]).toContain('Abbey Road');
   expect(names[1]).toContain('Alien');
   expect(names[1]).toContain('1979 · 4K');
@@ -40,7 +43,7 @@ it('narrows to one type with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Media type', 'Game');
 
-  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining(ZELDA)]));
+  await waitFor(async () => expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining(ZELDA)]));
 });
 
 it('narrows to one format with its filter in the filters panel', async () => {
@@ -48,7 +51,7 @@ it('narrows to one format with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Format', 'Vinyl');
 
-  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Abbey Road')]));
+  await waitFor(async () => expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Abbey Road')]));
 });
 
 it('narrows to one platform with its filter', async () => {
@@ -56,13 +59,13 @@ it('narrows to one platform with its filter', async () => {
 
   await filterCatalogueBy(SECTION, 'Platform', 'Switch');
 
-  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining(ZELDA)]));
+  await waitFor(async () => expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining(ZELDA)]));
 });
 
 it('sorts by year, newest first, the title with no year last', async () => {
   renderList(catalogueUrl(SECTION, sortParams(MediaApiSortingFields.YEAR, SortingDirectionUtil.DESC)));
 
-  expect(await shownEntryNames(SECTION)).toEqual([
+  expect(await shownCardTexts(SECTION)).toEqual([
     expect.stringContaining(ZELDA),
     expect.stringContaining('Alien'),
     expect.stringContaining('Abbey Road'),
@@ -73,7 +76,7 @@ it('sorts by year, newest first, the title with no year last', async () => {
 it('sorts by year, oldest first, the title with no year still last', async () => {
   renderList(catalogueUrl(SECTION, sortParams(MediaApiSortingFields.YEAR, SortingDirectionUtil.ASC)));
 
-  expect(await shownEntryNames(SECTION)).toEqual([
+  expect(await shownCardTexts(SECTION)).toEqual([
     expect.stringContaining('Abbey Road'),
     expect.stringContaining('Alien'),
     expect.stringContaining(ZELDA),
@@ -84,7 +87,7 @@ it('sorts by year, oldest first, the title with no year still last', async () =>
 it('searches by platform', async () => {
   renderList(catalogueUrl(SECTION, { [MediaApiSearchFields.QUERY]: 'switch' }));
 
-  expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining(ZELDA)]);
+  expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining(ZELDA)]);
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {
@@ -94,5 +97,5 @@ it('says so and offers to clear the filters when nothing matches', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-  expect(await shownEntryNames(SECTION)).toHaveLength(4);
+  expect(await shownCardTexts(SECTION)).toHaveLength(SEED_TITLE_COUNT);
 });

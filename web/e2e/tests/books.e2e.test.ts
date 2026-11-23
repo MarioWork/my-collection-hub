@@ -3,6 +3,9 @@ import { SectionUtil } from '@app-types/utility';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
+// How many entries the mock seed holds in the section.
+const SEED_BOOK_COUNT = 3;
+
 test('adds a book with its author, series and ISBN, then edits it', async ({ page }) => {
   const books = new SectionPage(page, SectionUtil.BOOKS);
 
@@ -27,7 +30,7 @@ test('filters the catalogue by format and opens a book', async ({ page }) => {
   const books = new SectionPage(page, SectionUtil.BOOKS);
 
   await books.gotoCatalogue();
-  await expect(books.grid.getByRole('link')).toHaveCount(3);
+  await expect(books.grid.getByRole('link')).toHaveCount(SEED_BOOK_COUNT);
 
   await books.filterBy('Book format', 'Manga');
 

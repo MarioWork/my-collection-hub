@@ -3,6 +3,9 @@ import { SectionUtil } from '@app-types/utility';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
+// How many entries the mock seed holds in the section.
+const SEED_SET_COUNT = 4;
+
 test('adds a set with its theme, set number, pieces and year, then edits it', async ({ page }) => {
   const lego = new SectionPage(page, SectionUtil.LEGO);
 
@@ -27,7 +30,7 @@ test('filters the catalogue by theme and opens a set', async ({ page }) => {
   const lego = new SectionPage(page, SectionUtil.LEGO);
 
   await lego.gotoCatalogue();
-  await expect(lego.grid.getByRole('link')).toHaveCount(4);
+  await expect(lego.grid.getByRole('link')).toHaveCount(SEED_SET_COUNT);
 
   await lego.filterBy('Theme', 'Botanicals');
 

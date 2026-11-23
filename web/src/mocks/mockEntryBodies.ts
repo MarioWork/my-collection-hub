@@ -18,20 +18,28 @@ function isUnset(value: unknown): value is null | undefined {
   return value === undefined || value === null;
 }
 
-// The name as the API's schema keeps it (trimmed), or undefined when it refuses it: missing, blank, or too long.
-export function validEntryName(name: unknown): string | undefined {
+// A name as the API's schemas keep it (trimmed), or undefined when they refuse it: missing, blank, or over `maxLength`.
+export function validName(name: unknown, maxLength: number): string | undefined {
   if (typeof name !== 'string') return undefined;
 
   const trimmed = name.trim();
-  const isInRange = trimmed.length > 0 && trimmed.length <= ENTRY_NAME_MAX_LENGTH;
+  const isInRange = trimmed.length > 0 && trimmed.length <= maxLength;
 
   return isInRange ? trimmed : undefined;
 }
 
-// The name an update leaves the entry with: its current one when the body does not send one, undefined when the API
+// The name an update leaves a row with: its current one when the body does not send one, undefined when the API
 // would refuse what it sends.
+export function updatedName(name: unknown, currentName: string, maxLength: number): string | undefined {
+  return name === undefined ? currentName : validName(name, maxLength);
+}
+
+export function validEntryName(name: unknown): string | undefined {
+  return validName(name, ENTRY_NAME_MAX_LENGTH);
+}
+
 export function updatedEntryName(name: unknown, currentName: string): string | undefined {
-  return name === undefined ? currentName : validEntryName(name);
+  return updatedName(name, currentName, ENTRY_NAME_MAX_LENGTH);
 }
 
 // An optional whole number in a range: left out and null pass.

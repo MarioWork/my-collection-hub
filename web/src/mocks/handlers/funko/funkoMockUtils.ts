@@ -1,5 +1,5 @@
 import { SectionUtil } from '@app-types/utility';
-import { referenceRefusal as sectionReferenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
+import { referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
 import { badRequest, entryNotFound, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow } from '@mocks/mockStore.type';
@@ -29,8 +29,8 @@ export function missingSeriesRefusal(seriesId: unknown): Response | undefined {
 }
 
 // Why this funko may not use the body's category or series, a Funko one each (a 400, as the API answers), or undefined.
-export function referenceRefusal(candidate: ReferenceCandidate): Response | undefined {
-  return sectionReferenceRefusal(SectionUtil.FUNKO, candidate, FUNKO_REFERENCE_CHECKS);
+export function funkoReferenceRefusal(candidate: ReferenceCandidate): Response | undefined {
+  return referenceRefusal(SectionUtil.FUNKO, candidate, FUNKO_REFERENCE_CHECKS);
 }
 
 // The funko a write aims at, or the API's 404 when there is none.
