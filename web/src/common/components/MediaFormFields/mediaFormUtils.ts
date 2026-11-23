@@ -1,7 +1,6 @@
 import { object, string, type InferType } from 'yup';
 import type { MediaTitleApiModel, NamedApiModel } from '@app-types/models';
-import { MEDIA_FORMAT_LABELS, MEDIA_TYPE_LABELS, MediaFormatUtil, MediaTypeUtil } from '@app-types/utility';
-import type { OptionalSelectOption } from '@components/OptionalSelectField';
+import { MediaFormatUtil, MediaTypeUtil } from '@app-types/utility';
 import type { CreateMediaTitle } from '@services/mediaService/mediaService.type';
 import { MEDIA_YEAR_MAX, MEDIA_YEAR_MIN, MEDIA_YEAR_RANGE_MESSAGE, mediaTitleNameSchema } from '@utils/mediaUtils';
 
@@ -37,17 +36,6 @@ export type MediaTitleFormOptions = {
   categories: NamedApiModel[];
   platforms: NamedApiModel[];
 };
-
-// The fixed choices, in the order the API lists them.
-export const MEDIA_TYPE_OPTIONS: OptionalSelectOption[] = Object.values(MediaTypeUtil).map((type) => ({
-  id: type,
-  name: MEDIA_TYPE_LABELS[type],
-}));
-
-export const MEDIA_FORMAT_OPTIONS: OptionalSelectOption[] = Object.values(MediaFormatUtil).map((format) => ({
-  id: format,
-  name: MEDIA_FORMAT_LABELS[format],
-}));
 
 function numberOrNull(value: string): number | null {
   return value === NONE ? null : Number(value);

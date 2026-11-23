@@ -1,7 +1,7 @@
 // The Statues section's seed rows. Mirrors the statues in api/prisma/seed.ts, in the same order.
 import { SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
-import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockStatueRow } from './mockStore.type';
+import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockNamedRow, MockStatueRow } from './mockStore.type';
 import { mockDate } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Marvel', 'DC'];
@@ -44,7 +44,7 @@ function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
   }));
 }
 
-function idOf(rows: { id: number; name: string }[], name: string): number | null {
+function idOf(rows: MockNamedRow[], name: string): number | null {
   return rows.find((row) => row.name === name)?.id ?? null;
 }
 

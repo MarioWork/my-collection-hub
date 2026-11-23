@@ -1,8 +1,9 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
-import { STATUES_SECTION, type Section } from '../../lib/sections.ts';
+import type { Section } from '../../lib/sections.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 import { MEDIA_ENTRY_WHERE } from '../media/media.type.ts';
+import { STATUE_ENTRY_WHERE } from '../statues/statues.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
 
@@ -52,12 +53,6 @@ const ITEM_SELECT = {
 const ITEM_TAG_SELECT = { collectionItemId: true, tagId: true } as const satisfies Prisma.CollectionItemTagSelect;
 
 const BY_ID = { id: 'asc' } as const;
-
-// The Statues section's entries (the full backup carries every built section, each in its own block).
-const STATUE_ENTRY_WHERE = {
-  section: STATUES_SECTION,
-  statueDetails: { isNot: null },
-} as const satisfies Prisma.EntryWhereInput;
 
 const STATUE_SELECT = {
   id: true,

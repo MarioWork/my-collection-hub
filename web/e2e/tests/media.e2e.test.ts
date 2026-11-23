@@ -58,7 +58,9 @@ test('the Media Configurations page adds and renames a platform, and refuses, in
   const xbox = mockStore.platforms.find((platform) => platform.name === 'Xbox Series X');
   const alien = mockStore.mediaTitles.find((title) => title.name === 'Alien');
 
-  if (alien && xbox) alien.platformId = xbox.id;
+  if (!alien || !xbox) throw new Error('The seed’s Alien or the new platform is missing');
+
+  alien.platformId = xbox.id;
 
   await configurations.deleteValue(configurations.platforms, 'Xbox Series X');
 
