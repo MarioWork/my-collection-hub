@@ -9,9 +9,11 @@ import { createFormData } from '@utils/formDataUtils';
 import EditablePhotoThumbnail from './components/EditablePhotoThumbnail';
 import type { MoveDirection } from './types';
 
+// Any section's entry with its photos (a funko, a statue).
+type PhotoManagedEntry = { id: EntryId; name: string; images: EntryImageApiModel[] };
+
 type Props = {
-  // Any section's entry with its photos (a funko, a statue).
-  entry: { id: EntryId; name: string; images: EntryImageApiModel[] };
+  entry: PhotoManagedEntry;
 };
 
 // The photos while editing: each one's ⋯ menu (main photo, order, rotate, delete) and the uploader. These changes

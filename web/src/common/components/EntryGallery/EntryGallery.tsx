@@ -7,13 +7,15 @@ import PhotoThumbnail from '@components/PhotoThumbnail';
 import { reasonWhen } from '@utils/disabledReasonUtils';
 import ImageDownloadButton from '@components/ImageDownloadButton';
 
+// Any section's entry with its photos.
+type GalleryEntry = { name: string; images: EntryImageApiModel[] };
+
 type Props = {
-  // Any section's entry with its photos.
-  entry: { name: string; images: EntryImageApiModel[] };
+  entry: GalleryEntry;
 };
 
 type FrameProps = {
-  funkoName: string;
+  entryName: string;
   hero: EntryImageApiModel | undefined;
   heroIndex: number;
   imageCount: number;
@@ -25,7 +27,7 @@ const NO_PHOTO_REASON = 'No image yet. Use Edit to add one.';
 const MAIN_PHOTO_INDEX = 0;
 
 // The big frame: the shown image, a button that opens it full size, and its download button in the corner.
-function GalleryFrame({ funkoName, hero, heroIndex, imageCount, onOpen }: FrameProps) {
+function GalleryFrame({ entryName, hero, heroIndex, imageCount, onOpen }: FrameProps) {
   return (
     <div className="relative">
       <DisabledReason reason={reasonWhen(!hero, NO_PHOTO_REASON)} mode="wrapper" wrapperClassName="flex w-full">
@@ -38,7 +40,7 @@ function GalleryFrame({ funkoName, hero, heroIndex, imageCount, onOpen }: FrameP
         >
           <FunkoImage
             image={hero ?? null}
-            alt={funkoName}
+            alt={entryName}
             sizes={HERO_SIZES}
             fit="contain"
             isPriority
@@ -49,7 +51,7 @@ function GalleryFrame({ funkoName, hero, heroIndex, imageCount, onOpen }: FrameP
       {hero ? (
         <ImageDownloadButton
           url={hero.url}
-          funkoName={funkoName}
+          funkoName={entryName}
           imageNumber={heroIndex + 1}
           // Beside (not inside) the button that opens the viewer, pinned to the frame's corner.
           className="absolute right-2 bottom-3"
@@ -75,7 +77,7 @@ function EntryGallery({ entry }: Props) {
   return (
     <section aria-label="Images" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <GalleryFrame
-        funkoName={entry.name}
+        entryName={entry.name}
         hero={hero}
         heroIndex={heroIndex}
         imageCount={images.length}

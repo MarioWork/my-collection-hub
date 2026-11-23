@@ -24,7 +24,7 @@ type ToggleProps = {
 
 type QuickCollection = { collection: CollectionApiModel; icon: LucideIcon };
 
-// Round icon buttons: an outline when the funko is not in the collection, a filled icon on a soft primary tint when
+// Round icon buttons: an outline when the entry is not in the collection, a filled icon on a soft primary tint when
 // it is. Named after the collection; pressed state says which.
 const TOGGLE_CLASS =
   'size-9 rounded-full bg-card p-0 aria-pressed:border-primary aria-pressed:bg-selected aria-pressed:text-selected-foreground motion-safe:aria-pressed:animate-pop';

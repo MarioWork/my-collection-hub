@@ -242,20 +242,20 @@ function absoluteUrl(url: string | null): string | null {
   return url === null ? null : new URL(url, env.APP_ORIGIN).toString();
 }
 
-function toImageExport(entry: ImageListEntry): ImageExport {
+function toImageExport(image: ImageListEntry): ImageExport {
   return {
-    funkoId: entry.funko?.id ?? null,
-    funkoName: entry.funko?.name ?? null,
-    funkoNumber: entry.funko?.number ?? null,
-    fileName: entry.fileName,
-    isMain: entry.isMain,
-    width: entry.width,
-    height: entry.height,
-    sizeBytes: entry.sizeBytes,
-    uploadedAt: entry.createdAt,
-    url: absoluteUrl(entry.url),
-    mediumUrl: absoluteUrl(entry.mediumUrl),
-    smallUrl: absoluteUrl(entry.smallUrl),
+    funkoId: image.entry?.id ?? null,
+    funkoName: image.entry?.name ?? null,
+    funkoNumber: image.entry?.number ?? null,
+    fileName: image.fileName,
+    isMain: image.isMain,
+    width: image.width,
+    height: image.height,
+    sizeBytes: image.sizeBytes,
+    uploadedAt: image.createdAt,
+    url: absoluteUrl(image.url),
+    mediumUrl: absoluteUrl(image.mediumUrl),
+    smallUrl: absoluteUrl(image.smallUrl),
   };
 }
 

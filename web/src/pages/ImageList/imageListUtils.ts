@@ -50,7 +50,7 @@ const UNKNOWN = '—';
 
 // "Eleven #421", or "No funko" for a loose file.
 export function imageTitle(image: ImageListEntryApiModel): string {
-  return image.funko ? `${image.funko.name} #${image.funko.number}` : 'No funko';
+  return image.entry ? `${image.entry.name} #${image.entry.number}` : 'No funko';
 }
 
 // "2000 × 2667", or a dash when it could not be read.

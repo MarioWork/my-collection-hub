@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { IdParamSchema, IdSchema } from '../../../lib/ids.ts';
-import { paginatedResponseSchema } from '../../../lib/pagination.ts';
-import { IdListQuerySchema } from '../../../lib/queryParams.ts';
+import { IdParamSchema, IdSchema } from '../../lib/ids.ts';
+import { paginatedResponseSchema } from '../../lib/pagination.ts';
+import { IdListQuerySchema } from '../../lib/queryParams.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
   EntryImageResponseSchema,
   EntryListQuerySchema,
   NamedRefSchema,
   PrimaryImageSchema,
-} from '../../entries/entries.type.ts';
+} from '../entries/entries.type.ts';
 
 export const StatueParamsSchema = z.object({
   statueId: IdParamSchema,

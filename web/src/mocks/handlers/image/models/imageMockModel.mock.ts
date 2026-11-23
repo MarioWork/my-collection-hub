@@ -8,7 +8,7 @@ const LOOSE_FILE_SIZE_BYTES = 48_000;
 export const looseImageMock: ImageListEntryApiModel = {
   key: '12/leftover',
   id: null,
-  funko: null,
+  entry: null,
   fileName: 'leftover.webp',
   ...createMockImageUrls('Leftover', LOOSE_FILE_SEED),
   mediumUrl: null,

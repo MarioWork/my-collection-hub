@@ -26,7 +26,7 @@ function ImageBadges({ image }: BadgesProps) {
   return (
     <>
       {image.isMain ? <Badge variant="secondary">Main</Badge> : null}
-      {image.funko ? null : <Badge variant="outline">Not being used</Badge>}
+      {image.entry ? null : <Badge variant="outline">Not being used</Badge>}
       {isMissingSizes ? (
         <Badge variant="outline">
           {image.sizeCount} of {COMPLETE_SIZE_COUNT} sizes

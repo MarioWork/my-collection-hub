@@ -60,7 +60,7 @@ services:
       # Passkeys are checked against this origin, and writes from any other origin are refused.
       APP_ORIGIN: *app-address
       MAX_IMAGE_BYTES: 5242880
-      MAX_IMAGES_PER_FUNKO: 10
+      MAX_IMAGES_PER_ENTRY: 10
     volumes:
       # Only the photos: the database files next to them belong to the db container.
       - ./data/uploads:/app/data/uploads

@@ -13,6 +13,7 @@ import {
   toStatuePayload,
 } from '@components/StatueFormFields/statueFormUtils';
 import SubmitButton from '@components/SubmitButton';
+import TextLink from '@components/TextLink';
 import { useFormCompat } from '@hooks/useFormCompat';
 import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData } from '@utils/formDataUtils';
@@ -60,7 +61,17 @@ function StatueAdd() {
       >
         <StatueFormFields control={control} idPrefix={FORM_ID} options={options} />
         <CollectionChecklist collections={collections} checkedIds={collectionIds} onChange={setCollectionIds} />
-        {failure ? <InlineAlert tone="error">{failure.message ?? GENERIC_WRITE_ERROR}</InlineAlert> : null}
+        {failure ? (
+          <InlineAlert tone="error">
+            {failure.message ?? GENERIC_WRITE_ERROR}
+            {failure.existingId ? (
+              <>
+                {' '}
+                <TextLink to={STATUES_PATHS.catalogue.detail(String(failure.existingId))}>Open it</TextLink>
+              </>
+            ) : null}
+          </InlineAlert>
+        ) : null}
         <SubmitButton isSubmitting={isSubmitting} className="self-end">
           Save statue
         </SubmitButton>

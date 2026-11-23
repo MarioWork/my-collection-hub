@@ -6,7 +6,9 @@ import type { UpdateStatue } from '@services/statueService/statueService.type';
 
 type ReferenceIds = Pick<UpdateStatue, 'categoryId' | 'makerId' | 'scaleId'>;
 
-type ReferenceCheck = { label: string; rows: () => (MockSectionRow & { id: number })[] };
+type MockReferenceRow = MockSectionRow & { id: number };
+
+type ReferenceCheck = { label: string; rows: () => MockReferenceRow[] };
 
 const REFERENCE_CHECKS: Record<keyof ReferenceIds, ReferenceCheck> = {
   categoryId: { label: 'Category', rows: () => mockStore.categories },

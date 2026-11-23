@@ -68,10 +68,11 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
   },
 };
 
+// A section's rewording of some of its lists.
+type SectionCopyOverrides = Partial<Record<ManagedListUtil, Partial<ManagedListCopy>>>;
+
 // A shared list worded for one section. Outside Funko the export menus are left out: they export funkos.
-const SECTION_COPY_OVERRIDES: Partial<
-  Record<LiveSectionUtil, Partial<Record<ManagedListUtil, Partial<ManagedListCopy>>>>
-> = {
+const SECTION_COPY_OVERRIDES: Partial<Record<LiveSectionUtil, SectionCopyOverrides>> = {
   [SectionUtil.STATUES]: {
     [ManagedListUtil.CATEGORIES]: {
       description: 'A grouping of statues, like Marvel or DC. A category statues still use cannot be deleted.',

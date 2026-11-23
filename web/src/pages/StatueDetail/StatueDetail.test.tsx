@@ -53,7 +53,7 @@ it('deletes a statue in a collection only once the box is ticked, then goes back
 
   await userEvent.click(await screen.findByRole('button', { name: 'Delete Iron Man Mark III' }));
 
-  const dialog = await screen.findByRole('alertdialog');
+  const dialog = await screen.findByRole('alertdialog', { name: 'Delete Iron Man Mark III?' });
 
   await userEvent.click(within(dialog).getByRole('checkbox', { name: /Also remove it from Owned/ }));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));

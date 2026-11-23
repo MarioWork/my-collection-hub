@@ -1,12 +1,12 @@
 // A statue is an entry of the Statues section (`entries`) with its `statue_details` row; inside this module its entry
 // id is called the statue id.
-import type { Prisma } from '../../../generated/prisma/client.ts';
-import { entryListOrderBy, entryListWhere, type SectionWordConditions } from '../../../lib/entryFilters.ts';
-import { containsText } from '../../../lib/likePatterns.ts';
-import { toSkipTake } from '../../../lib/pagination.ts';
-import { prisma, reloadIfUpdated } from '../../../lib/prisma.ts';
-import { STATUES_SECTION } from '../../../lib/sections.ts';
-import type { CreateStatue, ListStatuesQuery, UpdateStatue } from './basics.schema.ts';
+import type { Prisma } from '../../generated/prisma/client.ts';
+import { entryListOrderBy, entryListWhere, type SectionWordConditions } from '../../lib/entryFilters.ts';
+import { containsText } from '../../lib/likePatterns.ts';
+import { toSkipTake } from '../../lib/pagination.ts';
+import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
+import { STATUES_SECTION } from '../../lib/sections.ts';
+import type { CreateStatue, ListStatuesQuery, UpdateStatue } from './statues.schema.ts';
 
 const NAMED_SELECT = { select: { id: true, name: true } } as const;
 
@@ -72,7 +72,7 @@ async function findById(id: number): Promise<StatueRow | undefined> {
   return statue ? toRow(statue) : undefined;
 }
 
-export const basicsRepository = {
+export const statuesRepository = {
   findById,
 
   list: async (query: ListStatuesQuery): Promise<{ data: StatueRow[]; totalResultNumber: number }> => {

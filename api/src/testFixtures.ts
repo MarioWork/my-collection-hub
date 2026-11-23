@@ -86,8 +86,11 @@ export async function createMaker(name = nextName('Maker')): Promise<{ id: numbe
   return prisma.maker.create({ data: { section: STATUES_SECTION, name }, select: { id: true, name: true } });
 }
 
-export async function createScale(name = nextName('Scale')): Promise<{ id: number; name: string }> {
-  return prisma.scale.create({ data: { section: STATUES_SECTION, name }, select: { id: true, name: true } });
+export async function createScale(
+  name = nextName('Scale'),
+  section: Section = STATUES_SECTION,
+): Promise<{ id: number; name: string }> {
+  return prisma.scale.create({ data: { section, name }, select: { id: true, name: true } });
 }
 
 type StatueOverrides = { name?: string; categoryId?: number | null; makerId?: number | null; scaleId?: number | null };

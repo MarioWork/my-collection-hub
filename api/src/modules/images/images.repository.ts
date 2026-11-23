@@ -29,7 +29,7 @@ export const imagesRepository = {
     return images.map(({ entry, entryId, ...image }) => ({
       ...image,
       funkoId: entryId,
-      funkoSection: entry.section,
+      entrySection: entry.section,
       funkoName: entry.name,
       funkoNumber: entry.funkoDetails?.number ?? NO_NUMBER,
     }));

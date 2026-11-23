@@ -1,20 +1,20 @@
 import type { FunkoApiModel, StatueApiModel } from '@app-types/models';
-import type { SectionUtil } from '@app-types/utility';
+import type { LiveSectionUtil, SectionUtil } from '@app-types/utility';
 
-type RecentFunkoAdd = {
-  section: typeof SectionUtil.FUNKO;
-  id: number;
-  createdAt: string;
-  funko: FunkoApiModel;
+// What each live section's recent add carries for its card: a funko for Funko, a statue for Statues. A new section
+// adds its entry here (the mapped types below fail to compile until it does).
+export type RecentAddItems = {
+  [SectionUtil.FUNKO]: FunkoApiModel;
+  [SectionUtil.STATUES]: StatueApiModel;
 };
 
-type RecentStatueAdd = {
-  section: typeof SectionUtil.STATUES;
+// One recent add of one section.
+export type RecentAddOf<Section extends LiveSectionUtil> = {
+  section: Section;
   id: number;
   createdAt: string;
-  statue: StatueApiModel;
+  item: RecentAddItems[Section];
 };
 
-// One entry on the Home page's recent adds, from any live section. Each section adds its own member, carrying what
-// its card shows: a funko for Funko, a statue for Statues.
-export type RecentAdd = RecentFunkoAdd | RecentStatueAdd;
+// One entry on the Home page's recent adds, from any live section.
+export type RecentAdd = { [Section in LiveSectionUtil]: RecentAddOf<Section> }[LiveSectionUtil];

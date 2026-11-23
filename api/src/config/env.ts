@@ -4,7 +4,7 @@ const DEFAULT_UPLOADS_DIR = './data/uploads';
 // 5 MB per image. The web app shrinks photos to 2000 px JPEGs before upload, so this only stops odd cases.
 const BYTES_PER_MEGABYTE = 1024 * 1024;
 const DEFAULT_MAX_IMAGE_BYTES = 5 * BYTES_PER_MEGABYTE;
-const DEFAULT_MAX_IMAGES_PER_FUNKO = 10;
+const DEFAULT_MAX_IMAGES_PER_ENTRY = 10;
 const DEFAULT_IMAGE_LARGE_PX = 2000;
 const DEFAULT_IMAGE_MEDIUM_PX = 1200;
 const DEFAULT_IMAGE_SMALL_PX = 480;
@@ -38,7 +38,7 @@ const EnvSchema = z.object({
   // Where uploaded images live. The Docker volume mounts over it.
   UPLOADS_DIR: z.string().min(1).default(DEFAULT_UPLOADS_DIR),
   MAX_IMAGE_BYTES: z.coerce.number().int().positive().default(DEFAULT_MAX_IMAGE_BYTES),
-  MAX_IMAGES_PER_FUNKO: z.coerce.number().int().positive().default(DEFAULT_MAX_IMAGES_PER_FUNKO),
+  MAX_IMAGES_PER_ENTRY: z.coerce.number().int().positive().default(DEFAULT_MAX_IMAGES_PER_ENTRY),
   // Longest side of each generated size, in pixels.
   IMAGE_LARGE_PX: z.coerce.number().int().positive().default(DEFAULT_IMAGE_LARGE_PX),
   IMAGE_MEDIUM_PX: z.coerce.number().int().positive().default(DEFAULT_IMAGE_MEDIUM_PX),

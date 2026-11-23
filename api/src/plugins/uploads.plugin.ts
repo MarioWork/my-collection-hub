@@ -13,7 +13,7 @@ export const uploadsPlugin = fp(async (app) => {
   await initImageStorage();
 
   await app.register(multipart, {
-    limits: { fileSize: env.MAX_IMAGE_BYTES, files: env.MAX_IMAGES_PER_FUNKO },
+    limits: { fileSize: env.MAX_IMAGE_BYTES, files: env.MAX_IMAGES_PER_ENTRY },
   });
 
   await app.register(fastifyStatic, {

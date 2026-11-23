@@ -192,7 +192,7 @@ describe('the Statues section', () => {
 
     const addForm = await screen.findByRole('dialog', { name: 'New maker' });
 
-    await userEvent.type(within(addForm).getByLabelText('Name'), 'XM Studios');
+    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'XM Studios');
     await userEvent.click(within(addForm).getByRole('button', { name: 'Add maker' }));
 
     expect(await within(makers).findByText('XM Studios')).toBeVisible();
@@ -230,7 +230,7 @@ describe('the Statues section', () => {
 
     await userEvent.click(within(makers).getByRole('link', { name: 'New maker' }));
     const addForm = await screen.findByRole('dialog', { name: 'New maker' });
-    await userEvent.type(within(addForm).getByLabelText('Name'), 'Hot Toys');
+    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Hot Toys');
     await userEvent.click(within(addForm).getByRole('button', { name: 'Add maker' }));
     await within(makers).findByText('Hot Toys');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New maker' })).not.toBeInTheDocument());
@@ -242,7 +242,11 @@ describe('the Statues section', () => {
     if (groot && hotToys) groot.makerId = hotToys.id;
 
     await userEvent.click(within(makers).getByRole('button', { name: 'Delete Hot Toys' }));
-    await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog', { name: 'Delete Hot Toys?' })).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
 
     expect(
       await within(makers).findByText('Statues still use this maker. Move them to another maker first'),
