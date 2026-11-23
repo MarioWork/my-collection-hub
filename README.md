@@ -45,19 +45,19 @@ right next to the shelf.
 
 - **Yours, not a cloud's.** No sign-up, no tracking, no external Funko database. Your photos stay on your server.
 - **Locked with a passkey.** Face ID, Touch ID or your passkey manager. No password to guess or leak.
-- **Phone-first, desktop-friendly.** Scan a box with the camera on the go, browse a wide grid at your desk.
+- **Phone-first, desktop-friendly.** Add one on the go, browse a wide grid at your desk.
 - **Built for real shelves.** Tag each Pop with the box it lives in, so "where's my Grogu?" takes two seconds.
 
 ## What it does
 
 |                            |                                                                                                    |
 | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| 📷 **Scan to add**         | Point the camera at the barcode: already have it? +1. New one? The form opens with the code in.    |
+| ➕ **Quick to add**        | One form: photos, details and the collections it goes in, saved with one tap.                      |
 | 🖼️ **Your own photos**     | Upload a photo and it's stored sharp in three sizes, with a blurred preview while it loads.        |
 | 🗂️ **Collections**         | Owned, Wishlist, Display, For sale… one funko can be in several, each with its own price and date. |
 | 🏷️ **Tags**                | Mark where each one is stored ("Box 3", "Display shelf"), plus anything else you like.             |
 | 🎬 **Categories & series** | The line on the box (Pop! Marvel) and the show or film it's from (Stranger Things).                |
-| 🔎 **Search everything**   | One box finds names, numbers, barcodes, series, tags and boxes. <kbd>⌘K</kbd> from anywhere.       |
+| 🔎 **Search everything**   | One box finds names, numbers, series, tags and boxes. <kbd>⌘K</kbd> from anywhere.                 |
 | 🎛️ **Filter & sort**       | By category, series, collection, tag, chase, images… or what's missing: no series, no collection.  |
 | 💾 **Images page**         | See what your photos take up, grouped by funko, and spot files nothing uses.                       |
 | 📤 **Export**              | Any list, one entry or one funko (with its photos) as a spreadsheet, CSV or JSON.                  |
@@ -115,8 +115,8 @@ passkey (below).
 
 ### Trust the certificate (once per device)
 
-The app is served over HTTPS by Caddy with its own local certificate. HTTPS is what lets the phone camera scan
-barcodes. To stop the browser warning, install Caddy's root certificate on each device:
+The app is served over HTTPS by Caddy with its own local certificate. HTTPS is what passkeys and "Add to
+Home Screen" need. To stop the browser warning, install Caddy's root certificate on each device:
 
 ```bash
 docker compose cp web:/data/caddy/pki/authorities/local/root.crt ./my-collection-hub-ca.crt
@@ -276,8 +276,7 @@ your phone or laptop
         └────────────── data/uploads/  your photos, three sizes each
 ```
 
-- **Caddy** is the front door: the only part your devices talk to. It adds HTTPS, which the camera scanner and
-  passkeys need.
+- **Caddy** is the front door: the only part your devices talk to. It adds HTTPS, which passkeys need.
 - **The web app** is what you see. It stores nothing itself: every screen asks the API.
 - **The API** checks that you're signed in and that a request makes sense, then reads or saves.
 - **Postgres** keeps the list. **`data/uploads/`** keeps the photos.
@@ -301,7 +300,7 @@ tables, then stops), then the API, then Caddy. On your computer the Vite dev ser
 
 Funko has never published an API (and its terms forbid apps that talk to its services), the one real catalog
 charges at least $1,200 for access, and product photos are Funko's copyright wherever they're hosted. So entry is
-manual (scanning makes it quick) and the photos are your own.
+manual and the photos are your own.
 
 ---
 
