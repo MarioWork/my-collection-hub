@@ -20,7 +20,7 @@ export default (baseUrl: string) => [
       {
         exportedAt: nowIso(),
         categories: inSection(mockStore.categories, SectionUtil.FUNKO).map(({ id, name }) => ({ id, name })),
-        funkos: mockStore.funkos,
+        funkos: mockStore.funkos.map(({ section: _section, ...funko }) => funko),
         collections: inSection(mockStore.collections, SectionUtil.FUNKO),
         tags: inSection(mockStore.tags, SectionUtil.FUNKO),
         items: mockStore.items,

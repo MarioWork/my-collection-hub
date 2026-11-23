@@ -7,7 +7,7 @@ import {
   conflict,
   noContent,
   notFound,
-  refuseNonFunkoCollection,
+  refuseCollectionOfOtherSection,
   refuseTags,
   toItemModel,
 } from '@mocks/mockResponses';
@@ -35,9 +35,9 @@ export default (baseUrl: string) => [
 
     const { tagIds, ...fields } = (await request.json()) as UpdateCollectionItem;
 
-    const section = mockStore.collections.find((collection) => collection.id === row.collectionId)?.section;
+    const entry = mockStore.funkos.find((funko) => funko.id === row.funkoId);
 
-    const refusedTags = refuseTags(tagIds ?? [], section ?? SectionUtil.FUNKO);
+    const refusedTags = refuseTags(tagIds ?? [], entry?.section ?? SectionUtil.FUNKO);
 
     if (refusedTags) return refusedTags;
 
@@ -59,7 +59,11 @@ export default (baseUrl: string) => [
 
     if (!target) return notFound('Collection', toCollectionId);
 
-    const otherSection = refuseNonFunkoCollection(target);
+    const entry = mockStore.funkos.find((funko) => funko.id === row.funkoId);
+
+    if (!entry) return notFound('Funko', row.funkoId);
+
+    const otherSection = refuseCollectionOfOtherSection(target, entry);
 
     if (otherSection) return otherSection;
 

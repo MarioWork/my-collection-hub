@@ -6,7 +6,8 @@ import { logger } from '../src/lib/logger.ts';
 import { hashPassword } from '../src/lib/passwordHash.ts';
 import { prisma } from '../src/lib/prisma.ts';
 import type { ItemCondition } from '../src/modules/collections/collections.type.ts';
-import { FUNKO_SECTION, type FunkoType } from '../src/modules/funkos/funkos.type.ts';
+import { type FunkoType } from '../src/modules/funkos/funkos.type.ts';
+import { FUNKO_SECTION } from '../src/lib/sections.ts';
 
 type SeedFunko = {
   name: string;

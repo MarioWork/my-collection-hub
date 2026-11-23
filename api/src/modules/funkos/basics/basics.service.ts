@@ -5,13 +5,8 @@ import type { Section } from '../../../lib/sections.ts';
 import { categoryExistsInSection } from '../../categories/categories.service.ts';
 import { seriesExistsInSection } from '../../series/series.service.ts';
 import { funkosRepository, type CollectionSummaryRow } from '../funkos.repository.ts';
-import {
-  FUNKO_SECTION,
-  type FunkoIdentity,
-  type FunkoRow,
-  type FunkoSummary,
-  type PrimaryImageSummary,
-} from '../funkos.type.ts';
+import { type FunkoIdentity, type FunkoRow, type FunkoSummary, type PrimaryImageSummary } from '../funkos.type.ts';
+import { FUNKO_SECTION } from '../../../lib/sections.ts';
 import { getImages } from '../images/images.service.ts';
 import { basicsRepository, type ListedFunkoRow, type PrimaryImageRow } from './basics.repository.ts';
 import type {
@@ -56,7 +51,7 @@ function toPrimaryImage(row: PrimaryImageRow | undefined): PrimaryImageSummary |
 async function assertExists(check: ReferenceCheck, id: number): Promise<void> {
   const exists = await check.exists(id, FUNKO_SECTION);
 
-  if (!exists) throw new BadRequestError(`${check.label} ${id} does not exist in the Funko section`);
+  if (!exists) throw new BadRequestError(`${check.label} ${id} does not exist in the funko's section (Funko)`);
 }
 
 function toSummary(row: FunkoRow, primaryImage: PrimaryImageRow | undefined): FunkoSummary {

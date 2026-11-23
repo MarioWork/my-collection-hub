@@ -262,6 +262,7 @@ function createExtraFunkos(startId: number, startIndex: number): MockFunkoRow[] 
 
     return {
       id: startId + offset,
+      section: SectionUtil.FUNKO,
       name: `${seed?.name ?? 'Funko'} ${offset + 1}`,
       number: String(EXTRA_NUMBER_START + offset),
       type: seed?.type ?? FunkoTypeUtil.POP,
@@ -416,6 +417,7 @@ export function createSeedData(): MockSeedData {
   ];
   const funkos: MockFunkoRow[] = SEED_FUNKOS.map((seed, index) => ({
     id: index + 1,
+    section: SectionUtil.FUNKO,
     name: seed.name,
     number: seed.number,
     type: seed.type ?? FunkoTypeUtil.POP,

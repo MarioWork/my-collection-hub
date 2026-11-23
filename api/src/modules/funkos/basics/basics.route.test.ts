@@ -448,7 +448,7 @@ describe('POST /funkos', () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({
       code: 'VALIDATION_ERROR',
-      message: `Series ${MISSING_ID} does not exist in the Funko section`,
+      message: `Series ${MISSING_ID} does not exist in the funko's section (Funko)`,
     });
   });
 
@@ -471,7 +471,7 @@ describe('POST /funkos', () => {
 
     expect(otherCategory.statusCode).toBe(400);
     expect(otherCategory.json()).toMatchObject({
-      message: `Category ${statuesCategory.id} does not exist in the Funko section`,
+      message: `Category ${statuesCategory.id} does not exist in the funko's section (Funko)`,
     });
     expect(otherSeries.statusCode).toBe(400);
   });

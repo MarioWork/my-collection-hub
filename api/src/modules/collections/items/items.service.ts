@@ -2,7 +2,7 @@ import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { getFunkoSummaries, getFunkoSummary } from '../../funkos/basics/basics.service.ts';
 import type { Section } from '../../../lib/sections.ts';
-import { FUNKO_SECTION, type FunkoSummary } from '../../funkos/funkos.type.ts';
+import { type FunkoSummary } from '../../funkos/funkos.type.ts';
 import { assertTagsInSection } from '../../tags/tags.service.ts';
 import { getCollection } from '../basics/basics.service.ts';
 import { itemsRepository, type ItemRow, type TagRow } from './items.repository.ts';
@@ -71,15 +71,22 @@ async function collectionSection(collectionId: number): Promise<Section> {
   return collection.section;
 }
 
-// A funko is an entry of the Funko section, so it only goes in a Funko collection: 400 otherwise.
-function assertCollectionFitsFunko(collectionId: number, section: Section): void {
-  const isFunkoCollection = section === FUNKO_SECTION;
+// The section of an existing funko's entry; NotFoundError (404) through the funkos service when there is none.
+async function entrySection(funkoId: number): Promise<Section> {
+  await getFunkoSummary(funkoId);
 
-  if (!isFunkoCollection) throw new BadRequestError(`Collection ${collectionId} is in another section than the funko`);
+  const section = await itemsRepository.entrySection(funkoId);
+
+  if (!section) throw new NotFoundError('Funko', funkoId);
+
+  return section;
 }
 
-async function assertFunkoExists(funkoId: number): Promise<void> {
-  await getFunkoSummary(funkoId);
+// An item's collection is in its entry's section: 400 otherwise.
+function assertCollectionFitsEntry(collectionId: number, collectionSection: Section, entrySection: Section): void {
+  const isSameSection = collectionSection === entrySection;
+
+  if (!isSameSection) throw new BadRequestError(`Collection ${collectionId} is in another section than the entry`);
 }
 
 async function assertNotAlreadyInCollection(collectionId: number, funkoId: number): Promise<void> {
@@ -124,8 +131,7 @@ export async function addCollectionItem(
 ): Promise<CollectionItemResponse> {
   const section = await collectionSection(collectionId);
 
-  await assertFunkoExists(data.funkoId);
-  assertCollectionFitsFunko(collectionId, section);
+  assertCollectionFitsEntry(collectionId, section, await entrySection(data.funkoId));
   await assertTagsInSection(tagIds ?? [], section);
   await assertNotAlreadyInCollection(collectionId, data.funkoId);
 
@@ -143,9 +149,9 @@ export async function updateCollectionItem(
   itemId: number,
   { tagIds, ...data }: UpdateCollectionItem,
 ): Promise<CollectionItemResponse> {
-  await findItem(collectionId, itemId);
+  const current = await findItem(collectionId, itemId);
 
-  if (tagIds) await assertTagsInSection(tagIds, await collectionSection(collectionId));
+  if (tagIds) await assertTagsInSection(tagIds, await entrySection(current.funkoId));
 
   const row = await itemsRepository.update(itemId, data, tagIds ? [...new Set(tagIds)] : undefined);
 
@@ -153,7 +159,7 @@ export async function updateCollectionItem(
 }
 
 // Wishlist → Owned: the row changes collection and keeps its tags, notes and purchase data. Both collections must
-// exist and be in the funko's section, so its tags stay in the section too.
+// exist and be in the entry's section, so its tags stay in the section too.
 export async function moveCollectionItem(
   collectionId: number,
   itemId: number,
@@ -163,7 +169,11 @@ export async function moveCollectionItem(
 
   if (toCollectionId === collectionId) throw new BadRequestError('The item is already in that collection');
 
-  assertCollectionFitsFunko(toCollectionId, await collectionSection(toCollectionId));
+  assertCollectionFitsEntry(
+    toCollectionId,
+    await collectionSection(toCollectionId),
+    await entrySection(current.funkoId),
+  );
   await assertNotAlreadyInCollection(toCollectionId, current.funkoId);
 
   const row = await itemsRepository.move(itemId, toCollectionId);
