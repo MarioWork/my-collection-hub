@@ -2,18 +2,17 @@ import { useState } from 'react';
 import { Outlet, useLoaderData } from 'react-router';
 import type { LoaderDataUtil } from '@app-types/utility';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
+import BackLink from '@components/BackLink';
 import EntryCollectionToggles from '@components/EntryCollectionToggles';
 import EntryDeleteDialog from '@components/EntryDeleteDialog';
-import EntryGallery from '@components/EntryGallery';
-import EntryMemberships from '@components/EntryMemberships';
-import BackLink from '@components/BackLink';
+import EntryDetailColumns from '@components/EntryDetailColumns';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import FunkoActionsMenu from './components/FunkoActionsMenu';
 import FunkoSummary from './components/FunkoSummary';
 import type { loader } from './funkoDetailLoader';
 
-// Just a Back button (a tile, like the sections) on top; the name, its actions and the facts live in the summary tile. Two panes from the `lg`
-// container width: photos left, summary and collections right. Stacked on phones.
+// Just a Back button (a tile, like the sections) on top; the name, its actions and the facts live in the summary tile.
+// Two panes from the `@3xl` container width: images left, summary and collections right. Stacked on phones.
 function FunkoDetail() {
   const childPage = useMobileChildPage();
   const { funko, collections, items } = useLoaderData<LoaderDataUtil<typeof loader>>();
@@ -22,32 +21,28 @@ function FunkoDetail() {
   // On phones Edit is its own page.
   if (childPage) return childPage;
 
+  const summary = (
+    <FunkoSummary
+      funko={funko}
+      actions={
+        <>
+          <EntryCollectionToggles entryId={funko.id} collections={collections} items={items} />
+          <FunkoActionsMenu
+            funko={funko}
+            collections={collections}
+            items={items}
+            onDelete={() => setIsDeleteOpen(true)}
+          />
+        </>
+      }
+    />
+  );
+
   return (
     <div className="flex flex-col gap-4">
       {/* Back to wherever the funko was opened from (a collection, Search, Home); the Funkos list for a shared link. */}
       <BackLink fallbackTo={FUNKO_ROUTES_PATHS.BASE} />
-      <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
-        <EntryGallery entry={funko} />
-        {/* Beside the gallery, this column ends at the screen's bottom (less the top bar, back link and padding), so
-            a long Collections list scrolls in its tile rather than the page. */}
-        <div className="flex flex-col gap-4 @3xl:max-h-[calc(100dvh-9rem)]">
-          <FunkoSummary
-            funko={funko}
-            actions={
-              <>
-                <EntryCollectionToggles entryId={funko.id} collections={collections} items={items} />
-                <FunkoActionsMenu
-                  funko={funko}
-                  collections={collections}
-                  items={items}
-                  onDelete={() => setIsDeleteOpen(true)}
-                />
-              </>
-            }
-          />
-          <EntryMemberships items={items} />
-        </div>
-      </div>
+      <EntryDetailColumns entry={funko} items={items} summary={summary} />
       <EntryDeleteDialog entry={funko} items={items} isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
       <Outlet />
     </div>

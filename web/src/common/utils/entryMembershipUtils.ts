@@ -9,6 +9,10 @@ import { newItemPayload } from '@utils/newItemUtils';
 // The entry's item, if any, is the one match: an entry sits in a collection at most once.
 const SINGLE_ITEM_PAGE_SIZE = '1';
 
+// How many of an entry's items one read brings back (its page, its Edit form): one item per collection, so this is
+// far above any real count.
+export const ENTRY_ITEMS_PAGE_SIZE = '100';
+
 // What an entry page's membership action receives: the collection to add the entry to, or take it out of.
 export const MembershipSchema = object({
   collectionId: number().integer().positive().required(),
