@@ -150,7 +150,7 @@ describe('POST /auth/setup/verify', () => {
     expect(optionsResponse.statusCode).toBe(200);
     const options = optionsResponse.json<RegistrationOptionsResponse>();
     expect(options).toMatchObject({
-      rp: { id: 'localhost', name: 'My Funko Collection' },
+      rp: { id: 'localhost', name: 'MyCollectionHub' },
       authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
       attestation: 'none',
     });

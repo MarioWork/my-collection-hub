@@ -7,7 +7,7 @@ import { exportRepository } from './export.repository.ts';
 import type { ExportFunkosQuery, ExportListKind, ExportScopeKind, FunkoExportLine } from './export.schema.ts';
 
 const CENTS_PER_UNIT = 100;
-const ALL_FUNKOS_FILE_BASE = 'my-funko-collection-funkos';
+const ALL_FUNKOS_FILE_BASE = 'my-collection-hub-funkos';
 const FALLBACK_FILE_NAME_SLUG = 'export';
 const NON_FILE_NAME_CHARACTERS = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-+|-+$/g;

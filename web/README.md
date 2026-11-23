@@ -1,4 +1,4 @@
-# My Funko Collection — web
+# MyCollectionHub — web
 
 The React app: browse the catalog, open a funko with its photos, scan a box with the phone camera to add it, keep
 collections (Owned, Wishlist, ...) and tag items with the box they live in. Phone-first, with a proper desktop

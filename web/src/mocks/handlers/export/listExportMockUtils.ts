@@ -6,7 +6,7 @@ import { mockStore } from '@mocks/mockStore';
 import { INCLUDE_FUNKOS_PARAM } from '@services/exportService/exportService';
 import { CENTS_PER_UNIT, linesOfEntry, type Cell, type ExportLine } from './funkosExportMockUtils';
 
-const FILE_PREFIX = 'my-funko-collection';
+const FILE_PREFIX = 'my-collection-hub';
 const WITH_FUNKOS_SUFFIX = '-with-funkos';
 
 export type ListEntry = { id: number; name: string; summary: Record<string, Cell> };

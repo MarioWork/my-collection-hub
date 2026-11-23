@@ -62,4 +62,4 @@ export const SETTINGS_ITEM: NavigationItem = {
   icon: PAGE_ICONS.SETTINGS,
 };
 
-export const APP_NAME = 'MyFunkoCollection';
+export const APP_NAME = 'MyCollectionHub';

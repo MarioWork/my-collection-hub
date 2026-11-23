@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logos/my-funko-collection-logo.png" alt="MyFunkoCollection" width="240" />
+  <img src="assets/logos/my-funko-collection-logo.png" alt="MyCollectionHub" width="240" />
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
 
 ## Why this exists
 
-Spreadsheets get messy, and catalog apps want an account, a subscription, or your data. **MyFunkoCollection**
+Spreadsheets get messy, and catalog apps want an account, a subscription, or your data. **MyCollectionHub**
 runs on a machine in your house, keeps everything in one folder you can back up, and works great on your phone,
 right next to the shelf.
 
@@ -119,7 +119,7 @@ The app is served over HTTPS by Caddy with its own local certificate. HTTPS is w
 barcodes. To stop the browser warning, install Caddy's root certificate on each device:
 
 ```bash
-docker compose cp web:/data/caddy/pki/authorities/local/root.crt ./my-funko-collection-ca.crt
+docker compose cp web:/data/caddy/pki/authorities/local/root.crt ./my-collection-hub-ca.crt
 ```
 
 - **iPhone / iPad:** AirDrop or email the file to yourself, open it, then install it in _Settings → Profile

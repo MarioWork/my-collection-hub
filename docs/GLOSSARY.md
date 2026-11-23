@@ -1,4 +1,4 @@
-# My Funko Collection
+# MyCollectionHub
 
 A tracker for one person's Funko Pops: what figures exist, which lists they are in, and where each one is stored.
 

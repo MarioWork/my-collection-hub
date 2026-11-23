@@ -5,7 +5,7 @@ import { mockStore } from '@mocks/mockStore';
 import { nowIso } from '@mocks/mockStoreUtils';
 import { attachment, CSV_CONTENT_TYPE, CSV_LINE_BREAK } from './funkosExportMockUtils';
 
-const FULL_EXPORT_FILE_NAME = 'my-funko-collection.json';
+const FULL_EXPORT_FILE_NAME = 'my-collection-hub.json';
 const ITEMS_CSV_FILE_NAME = 'items.csv';
 // The empty items.csv carries only its header; it has no image_urls column, unlike the funkos export.
 const ITEMS_CSV_HEADER =
