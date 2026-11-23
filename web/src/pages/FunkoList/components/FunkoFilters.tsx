@@ -1,13 +1,13 @@
 import type {
   CategoryApiModel,
   CollectionApiModel,
-  NamedApiModel,
   SeriesApiModel,
   TagApiModel,
 } from '@app-types/models';
-import { FUNKO_TYPE_LABELS, FunkoTypeUtil } from '@app-types/utility';
 import SelectFilter from '@components/SelectFilter';
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
+import { toFilterOptions } from '@utils/filterOptionUtils';
+import { FUNKO_TYPE_OPTIONS } from '@utils/funkoUtils';
 import { FALSE_VALUE, TRUE_VALUE } from '@utils/listParamsUtils';
 import type { FunkoFilterField, FunkoFilterUpdates } from '../hooks/useFunkoListParams';
 import OptionalFilter from './OptionalFilter';
@@ -30,10 +30,6 @@ const IMAGE_OPTIONS = [
   { value: TRUE_VALUE, label: 'Has images' },
   { value: FALSE_VALUE, label: 'No images' },
 ];
-
-function toFilterOptions(rows: NamedApiModel[]) {
-  return rows.map((row) => ({ value: String(row.id), label: row.name }));
-}
 
 function FunkoFilters({ categories, series, collections, tags, filters, onChange }: Props) {
   return (
@@ -59,7 +55,7 @@ function FunkoFilters({ categories, series, collections, tags, filters, onChange
         label="Type"
         anyLabel="Any type"
         value={filters[FunkoApiSearchFields.TYPE]}
-        options={Object.values(FunkoTypeUtil).map((type) => ({ value: type, label: FUNKO_TYPE_LABELS[type] }))}
+        options={toFilterOptions(FUNKO_TYPE_OPTIONS)}
         onChange={(value) => onChange({ [FunkoApiSearchFields.TYPE]: value })}
       />
       <SelectFilter

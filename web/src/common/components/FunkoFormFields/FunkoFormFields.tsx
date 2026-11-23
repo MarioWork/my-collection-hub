@@ -2,11 +2,12 @@ import { Book, Library } from 'lucide-react';
 import { Controller, type Control } from 'react-hook-form';
 import { useLoaderData } from 'react-router';
 import type { CategoryApiModel, SeriesApiModel } from '@app-types/models';
-import { FUNKO_TYPE_LABELS, FunkoTypeUtil, ManagedListUtil } from '@app-types/utility';
+import { ManagedListUtil } from '@app-types/utility';
 import { Field, FieldGroup, FieldLabel } from '@components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
 import { Switch } from '@components/ui/switch';
 import { useSectionPaths } from '@hooks/useSectionPaths';
+import { FUNKO_TYPE_OPTIONS } from '@utils/funkoUtils';
 import FunkoReferenceField from './components/FunkoReferenceField';
 import FunkoTextField from './components/FunkoTextField';
 import type { FunkoFormValues } from './funkoFormUtils';
@@ -47,9 +48,9 @@ function FunkoFormFields({ control, categories, idPrefix }: Props) {
             <Field>
               <FieldLabel htmlFor={id('type')}>Type</FieldLabel>
               <NativeSelect {...field} id={id('type')}>
-                {Object.values(FunkoTypeUtil).map((type) => (
-                  <NativeSelectOption key={type} value={type}>
-                    {FUNKO_TYPE_LABELS[type]}
+                {FUNKO_TYPE_OPTIONS.map((option) => (
+                  <NativeSelectOption key={option.id} value={option.id}>
+                    {option.name}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>

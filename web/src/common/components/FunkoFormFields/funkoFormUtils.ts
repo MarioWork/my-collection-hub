@@ -6,14 +6,14 @@ import {
   FUNKO_CATEGORY_REQUIRED_MESSAGE,
   FUNKO_SERIES_REQUIRED_MESSAGE,
   funkoExclusiveSchema,
-  funkoNameSchema,
   funkoNumberSchema,
   funkoTypeSchema,
 } from '@utils/funkoUtils';
+import { entryNameSchema } from '@utils/entryUtils';
 
 // Form values are strings as inputs produce them; `toPayload` turns them into the service's shape.
 export const funkoFormSchema = object({
-  name: funkoNameSchema,
+  name: entryNameSchema,
   number: funkoNumberSchema,
   type: funkoTypeSchema,
   categoryId: string().required(FUNKO_CATEGORY_REQUIRED_MESSAGE),

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Controller, type Control, type FieldValues, type Path } from 'react-hook-form';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
+import { NONE } from '@utils/formValueUtils';
 
 // One choice: a managed list's value (its id), or a fixed value (a title's type).
 export type OptionalSelectOption = { id: number | string; name: string };
@@ -18,8 +19,6 @@ type Props<Values extends FieldValues> = {
   noneLabel: string;
   description?: ReactNode;
 };
-
-const NONE = '';
 
 // One optional pick from a managed list, in a react-hook-form form: a native select (the OS picker on phones) whose
 // first option leaves it empty. Its hint and error are tied to it.
