@@ -1,4 +1,4 @@
-import { SectionUtil } from '@app-types/utility';
+import { SectionUtil, type ManagedListUtil } from '@app-types/utility';
 
 // Every route path in one place. Route files, navigation and `navigate()` calls import these, never a literal.
 export const BASE_ROUTES_PATHS = {
@@ -22,98 +22,104 @@ const SECTION_SEGMENTS: Record<SectionUtil, string> = {
   [SectionUtil.LEGO]: '/lego',
 };
 
-export const SECTION_ROUTES_PATHS = {
-  // The section's own home: its totals, recent adds, search and Add.
-  home: (section: SectionUtil) => SECTION_SEGMENTS[section],
-  // The section's managed lists (for Funko: categories and series).
-  configurations: (section: SectionUtil) => `${SECTION_SEGMENTS[section]}/configurations`,
-};
+// A section's entries: its catalogue and each entry's page, with the dialogs and actions below it.
+function cataloguePaths(sectionPath: string) {
+  const base = `${sectionPath}/catalogue`;
+  const entry = (entryId?: string) => `${base}/${entryId ?? ':funkoId'}`;
 
-// Only Funko is built so far: the pages below are the Funko section's.
-const FUNKO_SECTION_PATH = SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO);
-const FUNKO_CONFIGURATIONS_PATH = SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO);
+  return {
+    BASE: base,
+    detail: entry,
+    edit: (entryId?: string) => `${entry(entryId)}/edit`,
+    // One of its collection items, edited in place over the entry's page (the same sheet as on the collection page).
+    editItem: (entryId?: string, collectionId?: string, itemId?: string) =>
+      entryId && collectionId && itemId
+        ? `${base}/${entryId}/collections/${collectionId}/items/${itemId}/edit`
+        : `${base}/:funkoId/collections/:collectionId/items/:itemId/edit`,
+    delete: (entryId?: string) => `${entry(entryId)}/delete`,
+    images: (entryId?: string) => `${entry(entryId)}/images`,
+    membership: (entryId?: string) => `${entry(entryId)}/membership`,
+    image: (entryId?: string, imageId?: string) =>
+      entryId && imageId ? `${base}/${entryId}/images/${imageId}` : `${base}/:funkoId/images/:imageId`,
+  };
+}
+
+function collectionPaths(sectionPath: string) {
+  const base = `${sectionPath}/collections`;
+  const collection = (collectionId?: string) => `${base}/${collectionId ?? ':collectionId'}`;
+  const item = (collectionId?: string, itemId?: string) =>
+    collectionId && itemId ? `${base}/${collectionId}/items/${itemId}` : `${base}/:collectionId/items/:itemId`;
+
+  return {
+    BASE: base,
+    ADD: 'add',
+    detail: collection,
+    // From the collection's own page: the dialog opens over it.
+    edit: (collectionId?: string) => `${collection(collectionId)}/edit`,
+    // From the list: the dialog opens over the list. The static "edit" segment outranks the detail page's
+    // `:collectionId`, so this never lands on a collection's page.
+    editInList: (collectionId?: string) => `${base}/edit/${collectionId ?? ':collectionId'}`,
+    delete: (collectionId?: string) => `${collection(collectionId)}/delete`,
+    setDefault: (collectionId?: string) => `${collection(collectionId)}/default`,
+    // Action only: the Undo of a removed item.
+    restoreItem: (collectionId?: string) => `${collection(collectionId)}/items/restore`,
+    editItem: (collectionId?: string, itemId?: string) => `${item(collectionId, itemId)}/edit`,
+    moveItem: (collectionId?: string, itemId?: string) => `${item(collectionId, itemId)}/move`,
+    deleteItem: (collectionId?: string, itemId?: string) => `${item(collectionId, itemId)}/delete`,
+  };
+}
+
+function tagPaths(sectionPath: string) {
+  const base = `${sectionPath}/tags`;
+
+  return {
+    BASE: base,
+    ADD: 'add',
+    update: (tagId?: string) => `${base}/${tagId ?? ':tagId'}`,
+  };
+}
+
+// The section's managed lists, one page. A list's path holds its create action (the New form and the pickers that
+// create inline post there; a visit shows the page), `add` below it is the routed New form, and a value's path
+// holds its rename and delete.
+function configurationPaths(sectionPath: string) {
+  const base = `${sectionPath}/configurations`;
+  const list = (listKind?: ManagedListUtil) => `${base}/${listKind ?? ':listKind'}`;
+
+  return {
+    BASE: base,
+    list,
+    add: (listKind?: ManagedListUtil) => `${list(listKind)}/add`,
+    value: (listKind?: ManagedListUtil, valueId?: string) => `${list(listKind)}/${valueId ?? ':valueId'}`,
+  };
+}
+
+// Every path of one section, built from its segment: the routes (featureRoutes/sectionRoutes.tsx) register them and
+// the section's pages link with them (useSectionPaths). A new section gets the same paths for free.
+export function sectionRoutesPaths(section: SectionUtil) {
+  const sectionPath = SECTION_SEGMENTS[section];
+
+  return {
+    // The section's own home: its totals, recent adds, search and Add.
+    HOME: sectionPath,
+    ADD: `${sectionPath}/add`,
+    // Every item across the section's collections.
+    ITEMS: `${sectionPath}/items`,
+    catalogue: cataloguePaths(sectionPath),
+    collections: collectionPaths(sectionPath),
+    tags: tagPaths(sectionPath),
+    configurations: configurationPaths(sectionPath),
+  };
+}
+
+export type SectionRoutesPaths = ReturnType<typeof sectionRoutesPaths>;
+
+// The Funko section's paths, for the code that only ever means Funko (its catalogue, its forms, Settings' Add
+// defaults). Pages any section can show read their own section's paths with useSectionPaths instead.
+export const FUNKO_SECTION_PATHS = sectionRoutesPaths(SectionUtil.FUNKO);
 
 // The Funko catalogue and each funko's page.
-const FUNKOS_PATH = `${FUNKO_SECTION_PATH}/catalogue`;
-
-export const FUNKO_ROUTES_PATHS = {
-  BASE: FUNKOS_PATH,
-  detail: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}`,
-  edit: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/edit`,
-  // One of its collection items, edited in place over the funko's page (the same sheet as on the collection page).
-  editItem: (funkoId?: string, collectionId?: string, itemId?: string) =>
-    funkoId && collectionId && itemId
-      ? `${FUNKOS_PATH}/${funkoId}/collections/${collectionId}/items/${itemId}/edit`
-      : `${FUNKOS_PATH}/:funkoId/collections/:collectionId/items/:itemId/edit`,
-  delete: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/delete`,
-  images: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/images`,
-  membership: (funkoId?: string) => `${FUNKOS_PATH}/${funkoId ?? ':funkoId'}/membership`,
-  image: (funkoId?: string, imageId?: string) =>
-    funkoId && imageId ? `${FUNKOS_PATH}/${funkoId}/images/${imageId}` : `${FUNKOS_PATH}/:funkoId/images/:imageId`,
-};
-
-export const ADD_ROUTES_PATHS = {
-  BASE: `${FUNKO_SECTION_PATH}/add`,
-};
-
-const COLLECTIONS_PATH = `${FUNKO_SECTION_PATH}/collections`;
-
-export const COLLECTION_ROUTES_PATHS = {
-  BASE: COLLECTIONS_PATH,
-  ADD: 'add',
-  detail: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}`,
-  // From the collection's own page: the dialog opens over it.
-  edit: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/edit`,
-  // From the list: the dialog opens over the list. The static "edit" segment outranks the detail page's
-  // `:collectionId`, so this never lands on a collection's page.
-  editInList: (collectionId?: string) => `${COLLECTIONS_PATH}/edit/${collectionId ?? ':collectionId'}`,
-  delete: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/delete`,
-  setDefault: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/default`,
-  // Action only: the Undo of a removed item.
-  restoreItem: (collectionId?: string) => `${COLLECTIONS_PATH}/${collectionId ?? ':collectionId'}/items/restore`,
-  editItem: (collectionId?: string, itemId?: string) =>
-    collectionId && itemId
-      ? `${COLLECTIONS_PATH}/${collectionId}/items/${itemId}/edit`
-      : `${COLLECTIONS_PATH}/:collectionId/items/:itemId/edit`,
-  moveItem: (collectionId?: string, itemId?: string) =>
-    collectionId && itemId
-      ? `${COLLECTIONS_PATH}/${collectionId}/items/${itemId}/move`
-      : `${COLLECTIONS_PATH}/:collectionId/items/:itemId/move`,
-  deleteItem: (collectionId?: string, itemId?: string) =>
-    collectionId && itemId
-      ? `${COLLECTIONS_PATH}/${collectionId}/items/${itemId}/delete`
-      : `${COLLECTIONS_PATH}/:collectionId/items/:itemId/delete`,
-};
-
-export const ITEM_ROUTES_PATHS = {
-  BASE: `${FUNKO_SECTION_PATH}/items`,
-};
-
-// Categories and series are edited on the section's Configurations page. Their list paths only hold the create
-// action (the New forms and the pickers that create inline post there); a visit shows the Configurations page.
-const CATEGORIES_PATH = `${FUNKO_CONFIGURATIONS_PATH}/categories`;
-
-export const CATEGORY_ROUTES_PATHS = {
-  BASE: CATEGORIES_PATH,
-  ADD: `${CATEGORIES_PATH}/add`,
-  update: (categoryId?: string) => `${CATEGORIES_PATH}/${categoryId ?? ':categoryId'}`,
-};
-
-const SERIES_PATH = `${FUNKO_CONFIGURATIONS_PATH}/series`;
-
-export const SERIES_ROUTES_PATHS = {
-  BASE: SERIES_PATH,
-  ADD: `${SERIES_PATH}/add`,
-  update: (seriesId?: string) => `${SERIES_PATH}/${seriesId ?? ':seriesId'}`,
-};
-
-const TAGS_PATH = `${FUNKO_SECTION_PATH}/tags`;
-
-export const TAG_ROUTES_PATHS = {
-  BASE: TAGS_PATH,
-  ADD: 'add',
-  update: (tagId?: string) => `${TAGS_PATH}/${tagId ?? ':tagId'}`,
-};
+export const FUNKO_ROUTES_PATHS = FUNKO_SECTION_PATHS.catalogue;
 
 // Every stored image.
 export const IMAGE_ROUTES_PATHS = {

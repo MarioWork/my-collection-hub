@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { CollectionStatsApiModel } from '@app-types/models';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { Badge } from '@components/ui/badge';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@components/ui/card';
 import { CARD_HOVER_CLASS } from '@utils/cardUtils';
 import { cn } from '@utils/classNameUtils';
 import { formatCents } from '@utils/moneyUtils';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
   // The collection's name, default flag and totals: a full collection or its row in the stats.
@@ -22,13 +22,15 @@ type Props = {
 
 // One collection as a card: its name links the whole card to its items, then the counts and the total.
 function CollectionSummaryCard({ collection, description, menu, isCompact = false, className }: Props) {
+  const sectionPaths = useSectionPaths();
+
   return (
     <Card size={isCompact ? 'sm' : 'default'} className={cn(CARD_HOVER_CLASS, className)}>
       <CardHeader>
         <CardTitle>
           <Link
             viewTransition
-            to={COLLECTION_ROUTES_PATHS.detail(String(collection.id))}
+            to={sectionPaths.collections.detail(String(collection.id))}
             className="outline-none after:absolute after:inset-0 after:rounded-xl"
           >
             {collection.name}

@@ -1,12 +1,11 @@
 import { http, HttpResponse } from 'msw/http';
 import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
-import { SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
+import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
 
-const renderPage = () =>
-  renderRoutes(funkoSectionRoutes, { initialEntries: [SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO)] });
+const renderPage = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.configurations.BASE] });
 
 it('holds the Funko categories and series, each in its own titled list', async () => {
   renderPage();

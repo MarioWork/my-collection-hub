@@ -2,7 +2,6 @@ import { FolderHeart, LayoutGrid, List } from 'lucide-react';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import { Outlet, useLoaderData } from 'react-router';
 import { ExportListKindUtil, type LoaderDataUtil, CollectionLayoutUtil } from '@app-types/utility';
-import { COLLECTION_ROUTES_PATHS, ITEM_ROUTES_PATHS } from '@application/routes/routesUtils';
 import AddFab from '@components/AddFab';
 import EmptyState from '@components/EmptyState';
 import LinkButton from '@components/LinkButton';
@@ -19,6 +18,7 @@ import { COLLECTION_LAYOUT_STORAGE_KEY } from '@utils/layoutUtils';
 import CollectionCard from './components/CollectionCard';
 import CollectionTable from './components/CollectionTable';
 import type { loader } from './collectionListLoader';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 const LAYOUT_OPTIONS: ViewOption<CollectionLayoutUtil>[] = [
   {
@@ -31,6 +31,8 @@ const LAYOUT_OPTIONS: ViewOption<CollectionLayoutUtil>[] = [
 ];
 
 function CollectionList() {
+  const sectionPaths = useSectionPaths();
+
   const childPage = useMobileChildPage();
   const { collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { getParam, setParams } = useListParams();
@@ -58,12 +60,12 @@ function CollectionList() {
         iconActions={<ListExportMenu kind={ExportListKindUtil.COLLECTIONS} noun="collections" />}
         actions={
           <>
-            <LinkButton to={ITEM_ROUTES_PATHS.BASE} variant="outline">
+            <LinkButton to={sectionPaths.ITEMS} variant="outline">
               <List data-icon="inline-start" aria-hidden="true" />
               All items
             </LinkButton>
             <LinkButton
-              to={COLLECTION_ROUTES_PATHS.ADD}
+              to={sectionPaths.collections.ADD}
               aria-label="New collection"
 
               className="hidden lg:inline-flex"
@@ -115,7 +117,7 @@ function CollectionList() {
           ))}
         </ul>
       )}
-      <AddFab to={COLLECTION_ROUTES_PATHS.ADD} label="New collection" />
+      <AddFab to={sectionPaths.collections.ADD} label="New collection" />
       <Outlet />
     </div>
   );

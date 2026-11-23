@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { ADD_ROUTES_PATHS } from '../../src/application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS } from '../../src/application/routes/routesUtils';
 
 type FunkoDetails = {
   name: string;
@@ -21,7 +21,7 @@ export class AddPage {
   }
 
   async goto() {
-    await this.page.goto(ADD_ROUTES_PATHS.BASE);
+    await this.page.goto(FUNKO_SECTION_PATHS.ADD);
   }
 
   async fillDetails({ name, number, categoryName, seriesName }: FunkoDetails) {

@@ -4,7 +4,7 @@ import RouteError from '@pages/Error/RouteError';
 import { authMiddleware } from './authMiddleware';
 import { signedInUserMiddleware } from './signedInUserMiddleware';
 import { authRoutes, securityRoutes } from './featureRoutes/authRoutes';
-import { funkoSectionRoutes } from './featureRoutes/funkoSectionRoutes';
+import { liveSectionRoutes } from './featureRoutes/sectionRoutes';
 import { imageRoutes } from './featureRoutes/imageRoutes';
 import { legacyRoutes } from './featureRoutes/legacyRoutes';
 import { APP_SHELL_ROUTE_ID, BASE_ROUTES_PATHS, defaultRedirectRoute } from './routesUtils';
@@ -44,7 +44,7 @@ const routes: RouteObject[] = [
             path: BASE_ROUTES_PATHS.SETTINGS,
             lazy: () => import('@pages/Settings/Settings.route'),
           },
-          ...funkoSectionRoutes,
+          ...liveSectionRoutes,
           ...imageRoutes,
           ...securityRoutes,
         ],

@@ -1,7 +1,6 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import type { CollectionItemApiModel } from '@app-types/models';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import {
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -10,14 +9,17 @@ import {
 } from '@components/ui/dropdown-menu';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import MoveToSubmenu from './MoveToSubmenu';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
   item: CollectionItemApiModel;
 };
 
 function ItemRowMenuContent({ item }: Props) {
+  const sectionPaths = useSectionPaths();
+
   const { collections, remove } = useItemsListContext();
-  const editPath = COLLECTION_ROUTES_PATHS.editItem(String(item.collection.id), String(item.id));
+  const editPath = sectionPaths.collections.editItem(String(item.collection.id), String(item.id));
   const otherCollections = collections.filter((collection) => collection.id !== item.collection.id);
 
   return (

@@ -5,7 +5,7 @@ import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
 import { createFormData } from '@utils/formDataUtils';
 
 type Options = {
-  // The list route whose action creates the entity (CATEGORY_ROUTES_PATHS.BASE, TAG_ROUTES_PATHS.BASE, …).
+  // The list route whose action creates the entity (a section's configurations.list(kind), its tags.BASE…).
   actionPath: string;
   // Called once with what was created, so the picker can select it right away.
   onCreated: (created: NamedApiModel) => void;

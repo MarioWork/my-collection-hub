@@ -1,5 +1,5 @@
 import { renderRoutes, screen, userEvent } from '@test-utils';
-import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
+import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { nextId } from '@mocks/mockStoreUtils';
@@ -23,7 +23,7 @@ function addHulks(count: number): number {
   return mockStore.funkos.length;
 }
 
-const renderPage = () => renderRoutes(funkoSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.BASE] });
+const renderPage = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.BASE] });
 
 it('shows the first page and appends the next one on Load more', async () => {
   const total = addHulks(PAGE_SIZE);

@@ -1,40 +1,46 @@
 import type { RouteObject } from 'react-router';
-import { FUNKO_ROUTES_PATHS } from '../routesUtils';
+import { FUNKO_SECTION_PATHS } from '../routesUtils';
 
+const { catalogue } = FUNKO_SECTION_PATHS;
+
+// The Funko section's own pages: its home, Add, the catalogue and each funko's page. The pages every section shares
+// (collections, items, tags, Configurations) come from sectionRoutes.tsx.
 export const funkoRoutes: RouteObject[] = [
+  { index: true, lazy: () => import('@pages/FunkoHome/FunkoHome.route') },
+  { path: FUNKO_SECTION_PATHS.ADD, lazy: () => import('@pages/Add/Add.route') },
   {
-    path: FUNKO_ROUTES_PATHS.BASE,
+    path: catalogue.BASE,
     lazy: () => import('@pages/FunkoList/FunkoList.route'),
   },
   {
-    path: FUNKO_ROUTES_PATHS.detail(),
+    path: catalogue.detail(),
     lazy: () => import('@pages/FunkoDetail/FunkoDetail.route'),
     children: [
       {
-        path: FUNKO_ROUTES_PATHS.edit(),
+        path: catalogue.edit(),
         lazy: () => import('@pages/FunkoDetail/components/FunkoEdit/FunkoEdit.route'),
       },
       // The collection page's item sheet, opened over this page instead of sending you to the collection.
       {
-        path: FUNKO_ROUTES_PATHS.editItem(),
+        path: catalogue.editItem(),
         lazy: () => import('@components/EditItemSheet/EditItemSheet.route'),
       },
     ],
   },
   {
-    path: FUNKO_ROUTES_PATHS.delete(),
+    path: catalogue.delete(),
     lazy: { action: async () => (await import('@pages/FunkoDetail/funkoDetailActions')).deleteFunkoAction },
   },
   {
-    path: FUNKO_ROUTES_PATHS.membership(),
+    path: catalogue.membership(),
     lazy: { action: async () => (await import('@pages/FunkoDetail/funkoDetailActions')).membershipAction },
   },
   {
-    path: FUNKO_ROUTES_PATHS.images(),
+    path: catalogue.images(),
     lazy: { action: async () => (await import('@pages/FunkoDetail/funkoDetailActions')).funkoImagesAction },
   },
   {
-    path: FUNKO_ROUTES_PATHS.image(),
+    path: catalogue.image(),
     lazy: { action: async () => (await import('@pages/FunkoDetail/funkoDetailActions')).funkoImageAction },
   },
 ];

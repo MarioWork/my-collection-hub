@@ -1,7 +1,6 @@
 import { Pencil, Star, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import type { CollectionApiModel } from '@app-types/models';
-import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import DisabledReason from '@components/DisabledReason';
 import {
   DropdownMenuContent,
@@ -11,6 +10,7 @@ import {
 } from '@components/ui/dropdown-menu';
 import { DISABLED_REASONS, firstReason, reasonWhen } from '@utils/disabledReasonUtils';
 import ExportSubmenu from './ExportSubmenu';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
   collection: CollectionApiModel;
@@ -37,8 +37,10 @@ const DELETE_DEFAULT_REASON = 'The default collection cannot be deleted. Make an
 
 // Edit opens the collection's dialog.
 function EditItem({ collectionId }: EditItemProps) {
+  const sectionPaths = useSectionPaths();
+
   return (
-    <DropdownMenuItem render={<Link to={COLLECTION_ROUTES_PATHS.editInList(collectionId)} />}>
+    <DropdownMenuItem render={<Link to={sectionPaths.collections.editInList(collectionId)} />}>
       <Pencil aria-hidden="true" />
       Edit
     </DropdownMenuItem>

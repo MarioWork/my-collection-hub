@@ -1,6 +1,5 @@
 import { renderRoutes, screen, within } from '@test-utils';
-import { SectionUtil } from '@app-types/utility';
-import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS, SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import MobileMenuLinks from './MobileMenuLinks';
 
 const renderPhoneMenu = () =>
@@ -15,7 +14,7 @@ it('lists the Funko section’s pages under its name, then Images and Settings, 
 
   expect(within(funko).getByRole('link', { name: 'Configurations' })).toHaveAttribute(
     'href',
-    SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO),
+    FUNKO_SECTION_PATHS.configurations.BASE,
   );
   expect(within(funko).getByRole('link', { name: 'Tags' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);

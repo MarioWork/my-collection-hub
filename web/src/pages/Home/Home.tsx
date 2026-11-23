@@ -2,16 +2,16 @@ import { useLoaderData } from 'react-router';
 import type { LoaderDataUtil } from '@app-types/utility';
 import { BASE_ROUTES_PATHS, SEARCH_PAGE_PARAMS } from '@application/routes/routesUtils';
 import PageHeader from '@components/PageHeader';
-import RecentFunkos from '@components/RecentFunkos';
 import SearchForm from '@components/SearchForm';
 import { PAGE_ICONS } from '@utils/navigationUtils';
+import RecentAdds from './components/RecentAdds';
 import SectionCards from './components/SectionCards';
 import type { loader } from './homeLoader';
 
 // The overview of everything collected: a search across every section, a card per section, and the newest entries.
 // No Add here: adding happens inside a section.
 function Home() {
-  const { sectionTotals, recentFunkos } = useLoaderData<LoaderDataUtil<typeof loader>>();
+  const { sectionTotals, recentAdds } = useLoaderData<LoaderDataUtil<typeof loader>>();
 
   return (
     <div className="flex flex-col gap-6">
@@ -24,7 +24,7 @@ function Home() {
         />
       </PageHeader>
       <SectionCards sectionTotals={sectionTotals} />
-      <RecentFunkos funkos={recentFunkos} />
+      <RecentAdds recentAdds={recentAdds} />
     </div>
   );
 }

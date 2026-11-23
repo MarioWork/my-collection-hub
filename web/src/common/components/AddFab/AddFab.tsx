@@ -1,17 +1,16 @@
 import { Plus } from 'lucide-react';
-import { ADD_ROUTES_PATHS } from '@application/routes/routesUtils';
 import LinkButton from '@components/LinkButton';
 
 type Props = {
-  // Where + goes: the Add flow by default, or a page's own "new" form.
-  to?: string;
+  // Where + goes: a section's Add flow, or a page's own "new" form.
+  to: string;
   // The button's name, since it shows only the +: "Add funko", "New tag".
-  label?: string;
+  label: string;
 };
 
 // The one floating action below `lg`: a round + above the bottom bar and its safe-area inset. Hidden on desktop,
 // where the page header carries the same action as a labelled button.
-function AddFab({ to = ADD_ROUTES_PATHS.BASE, label = 'Add funko' }: Props) {
+function AddFab({ to, label }: Props) {
   return (
     <LinkButton
       to={to}

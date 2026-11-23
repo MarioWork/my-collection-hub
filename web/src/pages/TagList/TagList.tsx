@@ -1,11 +1,11 @@
 import { useLoaderData } from 'react-router';
 import type { TagApiModel } from '@app-types/models';
 import { ExportFunkosScopeUtil, ExportListKindUtil, type LoaderDataUtil } from '@app-types/utility';
-import { TAG_ROUTES_PATHS } from '@application/routes/routesUtils';
 import type { ManageRow } from '@components/ManageList';
 import ManageListPage from '@components/ManageListPage';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { loader } from './tagListLoader';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 // The row's meta line for one that nothing uses yet.
 const NOT_USED_META = 'Not used yet';
@@ -28,6 +28,8 @@ function toRow(tag: TagApiModel): ManageRow {
 }
 
 function TagList() {
+  const sectionPaths = useSectionPaths();
+
   const { tags } = useLoaderData<LoaderDataUtil<typeof loader>>();
 
   return (
@@ -40,8 +42,8 @@ function TagList() {
       exportKind={ExportListKindUtil.TAGS}
       rows={tags.map(toRow)}
       hasNotes
-      rowPath={TAG_ROUTES_PATHS.update}
-      addPath={TAG_ROUTES_PATHS.ADD}
+      rowPath={sectionPaths.tags.update}
+      addPath={sectionPaths.tags.ADD}
       emptyTitle="No tags yet"
       emptyDescription="Add the first one, like Box 1 or Display shelf."
       // Tags label the user's own items, not the catalogue: every signed-in user may edit them.

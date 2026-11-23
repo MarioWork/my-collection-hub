@@ -5,7 +5,7 @@ import {
   defaultRedirectRoute,
   IMAGE_ROUTES_PATHS,
   LEGACY_ROUTES_PATHS,
-  SECTION_ROUTES_PATHS,
+  sectionRoutesPaths,
 } from '@application/routes/routesUtils';
 import { HttpVerbsUtil } from '@app-types/utility';
 import { LIVE_SECTIONS } from '@utils/sectionUtils';
@@ -20,7 +20,7 @@ const APP_PAGE_PATHS = [
   BASE_ROUTES_PATHS.SEARCH,
   BASE_ROUTES_PATHS.SETTINGS,
   IMAGE_ROUTES_PATHS.BASE,
-  ...LIVE_SECTIONS.map(SECTION_ROUTES_PATHS.home),
+  ...LIVE_SECTIONS.map((section) => sectionRoutesPaths(section).HOME),
   ...Object.values(LEGACY_ROUTES_PATHS),
 ];
 

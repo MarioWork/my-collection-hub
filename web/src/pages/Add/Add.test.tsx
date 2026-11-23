@@ -1,12 +1,12 @@
 import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
-import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
-import { ADD_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
+import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 
 const PHOTOS_REQUIRED_MESSAGE = 'Add at least one image';
 const PREVIEW_URL = 'blob:photo-preview';
 
 // The whole Funko section is mounted: creating a category or tag on the spot posts to its own list's action.
-const renderAddForm = () => renderRoutes(funkoSectionRoutes, { initialEntries: [ADD_ROUTES_PATHS.BASE] });
+const renderAddForm = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.ADD] });
 
 it('creates a missing category from the + beside the dropdown and picks it', async () => {
   renderAddForm();

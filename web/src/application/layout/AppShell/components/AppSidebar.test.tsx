@@ -1,13 +1,9 @@
 import { renderRoutes, screen, within } from '@test-utils';
-import { SectionUtil } from '@app-types/utility';
 import {
   BASE_ROUTES_PATHS,
-  COLLECTION_ROUTES_PATHS,
   FUNKO_ROUTES_PATHS,
   IMAGE_ROUTES_PATHS,
-  ITEM_ROUTES_PATHS,
-  SECTION_ROUTES_PATHS,
-  TAG_ROUTES_PATHS,
+  FUNKO_SECTION_PATHS,
 } from '@application/routes/routesUtils';
 import { SidebarProvider } from '@components/ui/sidebar';
 import AppSidebar from './AppSidebar';
@@ -35,20 +31,17 @@ it('lists Home and Search, the Funko section with its pages, and Images', async 
 
   const funko = screen.getByRole('group', { name: 'Funko' });
 
-  expect(within(funko).getByRole('link', { name: 'Overview' })).toHaveAttribute(
-    'href',
-    SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO),
-  );
+  expect(within(funko).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
   expect(within(funko).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', FUNKO_ROUTES_PATHS.BASE);
-  expect(within(funko).getByRole('link', { name: 'All items' })).toHaveAttribute('href', ITEM_ROUTES_PATHS.BASE);
+  expect(within(funko).getByRole('link', { name: 'All items' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.ITEMS);
   expect(within(funko).getByRole('link', { name: 'Collections' })).toHaveAttribute(
     'href',
-    COLLECTION_ROUTES_PATHS.BASE,
+    FUNKO_SECTION_PATHS.collections.BASE,
   );
-  expect(within(funko).getByRole('link', { name: 'Tags' })).toHaveAttribute('href', TAG_ROUTES_PATHS.BASE);
+  expect(within(funko).getByRole('link', { name: 'Tags' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.tags.BASE);
   expect(within(funko).getByRole('link', { name: 'Configurations' })).toHaveAttribute(
     'href',
-    SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO),
+    FUNKO_SECTION_PATHS.configurations.BASE,
   );
   expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
 });
@@ -64,7 +57,7 @@ it('shows no section that is not built yet', async () => {
 });
 
 it('marks only the page on screen inside the section, not its Overview', async () => {
-  renderSidebar(COLLECTION_ROUTES_PATHS.detail('1'));
+  renderSidebar(FUNKO_SECTION_PATHS.collections.detail('1'));
 
   const funko = await screen.findByRole('group', { name: 'Funko' });
 

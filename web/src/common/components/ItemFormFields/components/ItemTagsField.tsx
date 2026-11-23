@@ -1,9 +1,9 @@
 import { Controller, type Control } from 'react-hook-form';
 import type { NamedApiModel } from '@app-types/models';
-import { TAG_ROUTES_PATHS } from '@application/routes/routesUtils';
 import TagPicker from '@components/TagPicker';
 import { Field, FieldLabel } from '@components/ui/field';
 import type { ItemFormValues } from '../itemFormUtils';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
   control: Control<ItemFormValues>;
@@ -12,6 +12,8 @@ type Props = {
 };
 
 function ItemTagsField({ control, tags, id }: Props) {
+  const sectionPaths = useSectionPaths();
+
   return (
     <Controller
       control={control}
@@ -20,7 +22,7 @@ function ItemTagsField({ control, tags, id }: Props) {
         <Field>
           <FieldLabel htmlFor={id}>Tags</FieldLabel>
           <TagPicker
-            createActionPath={TAG_ROUTES_PATHS.BASE}
+            createActionPath={sectionPaths.tags.BASE}
             id={id}
             tags={tags}
             value={tags.filter((tag) => value.includes(tag.id))}
