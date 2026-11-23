@@ -85,7 +85,7 @@ Value sets: funko `type` is one of `POP`, `POP_DELUXE`, `POP_RIDES`, `POP_MOMENT
 `POP_JUMBO`, `POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is `MINT_IN_BOX`,
 `BOX_DAMAGED`, `OUT_OF_BOX` or null; `section` is `FUNKO`, `STATUES`, `BOOKS`, `MEDIA` or `LEGO`
 (`docs/adr/0004-fixed-sections.md`). The migrations insert an "Owned" (the default) and a "Wishlist" in every
-section. Funkos are Funko entries: their category, series, collections and tags are Funko ones.
+section. An item's collection and tags are in its entry's section; a funko's category and series are Funko ones.
 
 ## Sign-in
 
