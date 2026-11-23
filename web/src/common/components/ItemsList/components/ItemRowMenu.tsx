@@ -2,8 +2,7 @@ import { MoreHorizontal } from 'lucide-react';
 import type { CollectionItemApiModel } from '@app-types/models';
 import IconButton from '@components/IconButton';
 import { DropdownMenu, DropdownMenuTrigger } from '@components/ui/dropdown-menu';
-import { useReadOnlyReason } from '@hooks/useReadOnlyReason';
-import { DISABLED_REASONS, firstReason } from '@utils/disabledReasonUtils';
+import { DISABLED_REASONS } from '@utils/disabledReasonUtils';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import ItemRowMenuContent from './ItemRowMenuContent';
 
@@ -13,11 +12,9 @@ type Props = {
   isOnPhoto?: boolean;
 };
 
-// Edit (sheet), move (submenu of the other collections), remove (undo toast, no dialog). Every one is a write, so a
-// read-only user gets the trigger disabled, saying why.
+// Edit (sheet), move (submenu of the other collections), remove (undo toast, no dialog).
 function ItemRowMenu({ item, isOnPhoto = false }: Props) {
   const { busyItemId } = useItemsListContext();
-  const readOnlyReason = useReadOnlyReason();
   const isBusy = busyItemId === item.id;
 
   return (
@@ -28,8 +25,8 @@ function ItemRowMenu({ item, isOnPhoto = false }: Props) {
             aria-label={`Actions for ${item.funko.name}`}
             variant={isOnPhoto ? 'secondary' : 'ghost'}
             size={isOnPhoto ? 'sm' : 'md'}
-            disabled={isBusy || readOnlyReason !== undefined}
-            disabledReason={firstReason(readOnlyReason, DISABLED_REASONS.WORKING)}
+            disabled={isBusy}
+            disabledReason={DISABLED_REASONS.WORKING}
           />
         }
       >

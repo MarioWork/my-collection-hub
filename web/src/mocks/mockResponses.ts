@@ -19,8 +19,6 @@ import {
   NO_CONTENT_STATUS,
   NOT_FOUND_STATUS,
 } from '@utils/httpStatusUtils';
-import { SubmissionStatusUtil } from '@app-types/utility';
-import { catalogueFunkos, isMockAdmin, isSubmittedByMockUser, mockHolderIdsOf } from './mockCatalogueUtils';
 import { toPrimaryImage } from './mockImageUtils';
 import { mockStore } from './mockStore';
 import type {
@@ -45,13 +43,12 @@ const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
 // What the API answers when a unique name is taken.
 export const DUPLICATE_CONFLICT_MESSAGE = 'A record with these values already exists';
 
-// The counts take only the funkos the signed-in user sees, as the API's do.
-export function toCategoryModel({ submittedById: _submittedById, ...row }: MockCategoryRow): CategoryApiModel {
-  return { ...row, funkoCount: catalogueFunkos().filter((funko) => funko.categoryId === row.id).length };
+export function toCategoryModel(row: MockCategoryRow): CategoryApiModel {
+  return { ...row, funkoCount: mockStore.funkos.filter((funko) => funko.categoryId === row.id).length };
 }
 
-export function toSeriesModel({ submittedById: _submittedById, ...row }: MockSeriesRow): SeriesApiModel {
-  return { ...row, funkoCount: catalogueFunkos().filter((funko) => funko.seriesId === row.id).length };
+export function toSeriesModel(row: MockSeriesRow): SeriesApiModel {
+  return { ...row, funkoCount: mockStore.funkos.filter((funko) => funko.seriesId === row.id).length };
 }
 
 export function toTagModel(row: MockTagRow): TagApiModel {
@@ -100,70 +97,19 @@ export function toFunkoModel(row: MockFunkoRow): FunkoApiModel {
   return {
     ...toFunkoSummary(row),
     collections: mockStore.collections.filter((collection) => collectionIds.has(collection.id)).map(named),
-    status: row.status,
-    isSubmittedByMe: isSubmittedByMockUser(row),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
 }
 
-// Who uploaded an image: the signed-in user or another one; an id nobody has belonged to a user who is gone, as the
-// API would have cleared it.
-export function uploaderOf(uploadedById: number | null): NamedApiModel | null {
-  const { auth, users } = mockStore;
-
-  if (uploadedById === auth.userId) return { id: auth.userId, name: auth.userName };
-
-  const uploader = users.find((user) => user.id === uploadedById);
-
-  return uploader ? { id: uploader.id, name: uploader.name } : null;
-}
-
-// An image row as the funko endpoints answer it: without the columns only the store keeps, with its uploader.
-export function toFunkoImageModel({ funkoId: _funkoId, uploadedById, ...image }: MockImageRow): FunkoImageApiModel {
-  return { ...image, uploadedBy: uploaderOf(uploadedById) };
-}
-
-// Who sent a submission in, for an admin: the signed-in user, another user, or null once deleted (a removed user).
-export function senderOf(row: MockFunkoRow): NamedApiModel | null {
-  if (row.submittedById === mockStore.auth.userId) return { id: mockStore.auth.userId, name: mockStore.auth.userName };
-
-  const sender = mockStore.users.find((user) => user.id === row.submittedById);
-
-  return sender ? { id: sender.id, name: sender.name } : null;
-}
-
-// The catalogue funko a merged submission went into, by id and name; null when it was not merged (or that funko is
-// gone).
-export function mergedIntoOf(row: MockFunkoRow): NamedApiModel | null {
-  const target = mockStore.funkos.find((funko) => funko.id === row.mergedIntoId);
-
-  return target ? { id: target.id, name: target.name } : null;
-}
-
-type ReviewDetails = Pick<FunkoDetailApiModel, 'rejectionReason' | 'changedByAdminAt' | 'mergedInto'>;
-
-// How a submission's review went, for an admin and its sender only, as the API answers it.
-function reviewDetailsOf(row: MockFunkoRow): ReviewDetails {
-  const canKnow = isMockAdmin() || isSubmittedByMockUser(row);
-
-  if (!canKnow) return {};
-
-  return {
-    rejectionReason: row.rejectionReason,
-    changedByAdminAt: row.changedByAdminAt,
-    mergedInto: mergedIntoOf(row),
-  };
+// An image row as the funko endpoints answer it: without the column only the store keeps.
+export function toFunkoImageModel({ funkoId: _funkoId, ...image }: MockImageRow): FunkoImageApiModel {
+  return image;
 }
 
 export function toFunkoDetail(row: MockFunkoRow): FunkoDetailApiModel {
-  const isSubmissionForAdmin = isMockAdmin() && row.status !== SubmissionStatusUtil.APPROVED;
-
   return {
     ...toFunkoModel(row),
-    ...reviewDetailsOf(row),
-    submittedBy: isSubmissionForAdmin ? senderOf(row) : undefined,
-    userCount: isMockAdmin() ? mockHolderIdsOf(row.id).length : undefined,
     images: mockStore.images
       .filter((image) => image.funkoId === row.id)
       .sort((first, second) => first.position - second.position || first.id - second.id)
@@ -209,8 +155,7 @@ export function notFound(entity: string, id: string | number): Response {
   return errorResponse(NOT_FOUND_STATUS, NOT_FOUND_ERROR_CODE, `${entity} ${id} not found`);
 }
 
-// The 404 the API answers when an item write names a tag that is not one of the user's own (the store holds only
-// theirs); undefined when every id is one of them.
+// The 404 the API answers when an item write names a tag that does not exist; undefined when every id is one.
 export function tagsNotFound(tagIds: number[]): Response | undefined {
   const missingIds = [...new Set(tagIds)].filter((tagId) => !mockStore.tags.some((tag) => tag.id === tagId));
 
@@ -223,9 +168,9 @@ export function conflict(message: string, existingId?: number): Response {
   return errorResponse(CONFLICT_STATUS, CONFLICT_ERROR_CODE, message, existingId);
 }
 
-// The 409 for a funko still in collections: how many users have it, never who.
-export function inCollections(message: string, userCount: number): Response {
-  return HttpResponse.json({ code: IN_COLLECTIONS_ERROR_CODE, message, userCount }, { status: CONFLICT_STATUS });
+// The 409 for a funko still in collections.
+export function inCollections(message: string): Response {
+  return HttpResponse.json({ code: IN_COLLECTIONS_ERROR_CODE, message }, { status: CONFLICT_STATUS });
 }
 
 export function badRequest(message: string): Response {

@@ -6,19 +6,15 @@ import type { ManageRow } from '../types';
 type Props = {
   row: ManageRow;
   isBusy: boolean;
-  // Set for a read-only user: both stay disabled, saying why.
-  readOnlyReason: string | undefined;
   onRename: () => void;
   onDelete: () => void;
 };
 
-// A row's Rename and Delete. Delete stays disabled, with the reason, while something still uses the row; both do
-// for a read-only user.
-function ManageRowEditButtons({ row, isBusy, readOnlyReason, onRename, onDelete }: Props) {
-  const isReadOnly = readOnlyReason !== undefined;
+// A row's Rename and Delete. Delete stays disabled, with the reason, while something still uses the row.
+function ManageRowEditButtons({ row, isBusy, onRename, onDelete }: Props) {
   const busyReason = reasonWhen(isBusy, DISABLED_REASONS.WORKING);
-  // Read-only first, then busy, then in use.
-  const deleteReason = firstReason(readOnlyReason, busyReason, `${row.name} is in use, so it cannot be deleted.`);
+  // Busy first, then in use.
+  const deleteReason = firstReason(busyReason, `${row.name} is in use, so it cannot be deleted.`);
 
   return (
     <>
@@ -26,8 +22,8 @@ function ManageRowEditButtons({ row, isBusy, readOnlyReason, onRename, onDelete 
         variant="ghost"
         aria-label={`Rename ${row.name}`}
         onClick={onRename}
-        disabled={isBusy || isReadOnly}
-        disabledReason={firstReason(readOnlyReason, DISABLED_REASONS.WORKING)}
+        disabled={isBusy}
+        disabledReason={DISABLED_REASONS.WORKING}
       >
         <Pencil aria-hidden="true" />
       </IconButton>
@@ -35,7 +31,7 @@ function ManageRowEditButtons({ row, isBusy, readOnlyReason, onRename, onDelete 
         variant="ghost"
         aria-label={row.isDeletable ? `Delete ${row.name}` : `Delete ${row.name} (in use, cannot be deleted)`}
         onClick={onDelete}
-        disabled={isBusy || isReadOnly || !row.isDeletable}
+        disabled={isBusy || !row.isDeletable}
         disabledReason={deleteReason}
       >
         <Trash2 aria-hidden="true" />

@@ -3,7 +3,7 @@ import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { createMockImageUrls } from '@mocks/mockImageUtils';
 import { badRequest, noContent, notFound, toFunkoImageModel } from '@mocks/mockResponses';
-import { findEditableFunko, recordMockAdminChange } from '@mocks/handlers/funko/funkoMockUtils';
+import { findFunko } from '@mocks/handlers/funko/funkoMockUtils';
 import { mockStore } from '@mocks/mockStore';
 import { nextId } from '@mocks/mockStoreUtils';
 import type { ReorderImages, RotateImage } from '@services/funkoImageService/funkoImageService.type';
@@ -11,12 +11,11 @@ import type { ReorderImages, RotateImage } from '@services/funkoImageService/fun
 // Turns that swap the picture's width and height.
 const QUARTER_TURN_DEGREES: number[] = [90, 270];
 
-// Every image write is refused, as the API refuses it, unless the user may change the funko (see findEditableFunko).
 export default (baseUrl: string) => [
   http.patch(`${baseUrl}/funkos/:funkoId/images/order`, async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
-    const target = findEditableFunko(String(params.funkoId));
+    const target = findFunko(String(params.funkoId));
 
     if ('refusal' in target) return target.refusal;
 
@@ -33,7 +32,7 @@ export default (baseUrl: string) => [
   http.post(`${baseUrl}/funkos/:funkoId/images/:imageId/rotate`, async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
-    const target = findEditableFunko(String(params.funkoId));
+    const target = findFunko(String(params.funkoId));
 
     if ('refusal' in target) return target.refusal;
 
@@ -55,7 +54,7 @@ export default (baseUrl: string) => [
   http.delete(`${baseUrl}/funkos/:funkoId/images/:imageId`, async ({ params }) => {
     await delay(MOCK_DELAY);
 
-    const target = findEditableFunko(String(params.funkoId));
+    const target = findFunko(String(params.funkoId));
 
     if ('refusal' in target) return target.refusal;
 
@@ -66,7 +65,6 @@ export default (baseUrl: string) => [
     if (index === -1) return notFound('Image', String(params.imageId));
 
     mockStore.images.splice(index, 1);
-    recordMockAdminChange(target.funko);
 
     return noContent();
   }),

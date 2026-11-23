@@ -5,8 +5,7 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { toCollectionModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 
-// Like the API: the signed-in user's collections, and the funkos in them (with their categories and images), not the
-// whole catalogue. Every collection in the mock store is the signed-in user's.
+// Like the API: the collections, and the funkos in them (with their categories and images), not the whole catalogue.
 export default (baseUrl: string) => [
   http.get(`${baseUrl}/stats`, async (): Promise<HttpResponse<StatsApiModel>> => {
     await delay(MOCK_DELAY);

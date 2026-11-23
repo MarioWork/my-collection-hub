@@ -8,7 +8,7 @@ export function funkosInCategoryPath(categoryId: CategoryId): string {
   return `${FUNKO_ROUTES_PATHS.BASE}?${FunkoApiSearchFields.CATEGORY_ID}=${categoryId}`;
 }
 
-// The funkos in the signed-in user's own collections: what the home page counts.
+// The funkos in your collections: what the home page counts.
 export function funkosInOwnCollectionsPath(): string {
   return `${FUNKO_ROUTES_PATHS.BASE}?${FunkoApiSearchFields.HAS_COLLECTIONS}=${TRUE_VALUE}`;
 }

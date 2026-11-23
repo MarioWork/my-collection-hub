@@ -9,18 +9,16 @@ import {
   DUPLICATE_FUNKO_MESSAGE,
   findBarcodeTwin,
   findDuplicate,
-  findEditableFunko,
+  findFunko,
   missingSeriesRefusal,
-  recordMockAdminChange,
   referenceRefusal,
 } from './funkoMockUtils';
 
-// An admin changes any funko; a member only their own waiting or rejected submission.
 export default (baseUrl: string) => [
   http.patch(`${baseUrl}/funkos/:funkoId`, async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
-    const target = findEditableFunko(String(params.funkoId));
+    const target = findFunko(String(params.funkoId));
 
     if ('refusal' in target) return target.refusal;
 
@@ -44,7 +42,6 @@ export default (baseUrl: string) => [
     if (sameBarcode) return conflict(DUPLICATE_BARCODE_MESSAGE, sameBarcode.id);
 
     Object.assign(row, next, { updatedAt: nowIso() });
-    recordMockAdminChange(row);
 
     return HttpResponse.json(toFunkoModel(row));
   }),

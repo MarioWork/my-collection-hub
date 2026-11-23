@@ -25,6 +25,19 @@ export class SettingsPage {
     await dialog.waitFor({ state: 'hidden' });
   }
 
+  // Signed in more than 10 minutes ago: Save asks "confirm it's you" in the same dialog, and the current password
+  // does it.
+  async changePasswordConfirmingWith(newPassword: string, currentPassword: string) {
+    await this.page.getByRole('button', { name: 'Change password' }).click();
+    // The same dialog takes the confirm step, under its own title.
+    const dialog = this.page.getByRole('dialog');
+    await dialog.getByLabel('New password').fill(newPassword);
+    await dialog.getByRole('button', { name: 'Save password' }).click();
+    await dialog.getByLabel('Your current password').fill(currentPassword);
+    await dialog.getByRole('button', { name: 'Confirm with password' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+  }
+
   async signOut() {
     await this.page.getByRole('button', { name: 'Sign out', exact: true }).click();
   }

@@ -15,7 +15,7 @@ export default (baseUrl: string) => [
 
     if (index === -1) return notFound('Series', String(params.seriesId));
 
-    // Every funko has a series, so one that any funko (a submission too) uses is refused, as the API does.
+    // Every funko has a series, so one that any funko uses is refused, as the API does.
     const isInUse = mockStore.funkos.some((funko) => String(funko.seriesId) === params.seriesId);
 
     if (isInUse) return conflict(SERIES_IN_USE_MESSAGE);

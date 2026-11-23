@@ -3,7 +3,7 @@ import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from '@mocks/mockImageUtils';
 import { badRequest, created, toFunkoImageModel } from '@mocks/mockResponses';
-import { findEditableFunko, recordMockAdminChange } from '@mocks/handlers/funko/funkoMockUtils';
+import { findFunko } from '@mocks/handlers/funko/funkoMockUtils';
 import { mockStore } from '@mocks/mockStore';
 import type { MockImageRow } from '@mocks/mockStore.type';
 import { nextId, nowIso } from '@mocks/mockStoreUtils';
@@ -20,7 +20,6 @@ function storeImage(funkoId: number, label: string): MockImageRow {
     position: siblings.length,
     sizeBytes: MOCK_IMAGE_SIZE_BYTES,
     createdAt: nowIso(),
-    uploadedById: mockStore.auth.userId,
     ...createMockImageUrls(label, id),
   };
 
@@ -33,7 +32,7 @@ export default (baseUrl: string) => [
   http.post(`${baseUrl}/funkos/:funkoId/images`, async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
-    const target = findEditableFunko(String(params.funkoId));
+    const target = findFunko(String(params.funkoId));
 
     if ('refusal' in target) return target.refusal;
 
@@ -45,8 +44,6 @@ export default (baseUrl: string) => [
     if (files.length === 0) return badRequest('Send at least one file in the "file" field');
 
     const stored = files.map((file) => storeImage(funko.id, file.name.replace(FILE_EXTENSION, '') || funko.name));
-
-    recordMockAdminChange(funko);
 
     return created(stored.map(toFunkoImageModel));
   }),

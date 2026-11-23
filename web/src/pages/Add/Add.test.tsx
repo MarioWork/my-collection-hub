@@ -3,9 +3,6 @@ import { addRoutes } from '@application/routes/featureRoutes/addRoutes';
 import { categoryRoutes } from '@application/routes/featureRoutes/categoryRoutes';
 import { tagRoutes } from '@application/routes/featureRoutes/tagRoutes';
 import { ADD_ROUTES_PATHS } from '@application/routes/routesUtils';
-import { UserRoleUtil } from '@app-types/utility';
-import { setMockReadOnly, setMockUserRole } from '@mocks/mockStore';
-import RouteError from '@pages/Error/RouteError';
 
 const PHOTOS_REQUIRED_MESSAGE = 'Add at least one image';
 const PREVIEW_URL = 'blob:photo-preview';
@@ -160,34 +157,4 @@ describe('saving without a photo', () => {
     expect(first).toHaveTextContent('Main');
     expect(within(first).getByRole('button', { name: 'View back.png' })).toBeVisible();
   });
-});
-
-it('gives a member the New funko form and says it waits for an admin', async () => {
-  setMockUserRole(UserRoleUtil.MEMBER);
-  renderAddForm();
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'New funko' })).toBeVisible();
-  expect(screen.getByText(/It waits for an admin to approve it; only you see it until then/)).toBeVisible();
-  expect(screen.getByLabelText('Name')).toBeVisible();
-});
-
-it('marks a category a member typed in as waiting for review in the dropdown', async () => {
-  setMockUserRole(UserRoleUtil.MEMBER);
-  renderAddForm();
-
-  await userEvent.click(await screen.findByRole('button', { name: 'New category' }));
-  await userEvent.type(screen.getByRole('textbox', { name: 'New category' }), 'Pop! Rocks');
-  await userEvent.click(screen.getByRole('button', { name: 'Create' }));
-
-  const categorySelect = screen.getByRole('combobox', { name: 'Category' });
-
-  await waitFor(() => expect(categorySelect).toHaveDisplayValue('Pop! Rocks (waiting for review)'));
-});
-
-it('says the account is read-only, instead of the scanner, when a read-only user opens Add', async () => {
-  setMockReadOnly();
-
-  renderRoutes([{ errorElement: <RouteError />, children: addRoutes }], { initialEntries: [ADD_ROUTES_PATHS.BASE] });
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'Your account is read-only' })).toBeVisible();
 });

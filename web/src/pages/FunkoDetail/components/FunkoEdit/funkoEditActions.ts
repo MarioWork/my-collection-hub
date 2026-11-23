@@ -9,7 +9,6 @@ import { parseFormData } from '@utils/formDataUtils';
 import { newItemPayload } from '@utils/newItemUtils';
 import { FUNKO_ITEMS_PAGE_SIZE } from '../../funkoDetailUtils';
 import { failWhenInvalid } from '@utils/actionUtils';
-import { assertCanEditFunko } from './funkoEditUtils';
 
 type EditFunkoFormData = { funko: UpdateFunko; collectionIds: number[] };
 
@@ -37,17 +36,11 @@ async function syncCollections(funkoId: number, collectionIds: number[]): Promis
 }
 
 // PATCH /funkos/:funkoId, then the collection changes. Photos are not part of it: they change right away in the form.
-// Like its loader, an admin's or the sender's of a waiting submission: a fetcher submission runs the action without
-// the loader.
 export const editFunkoAction = async ({
   request,
   params,
-  context,
 }: ActionFunctionArgs): Promise<JSONResponseUtil<FunkoApiModel>> => {
   const funkoId = Number(params.funkoId);
-
-  assertCanEditFunko(context, await funkoService.getFunko(funkoId));
-
   const { funko, collectionIds } = parseFormData<EditFunkoFormData>(await request.formData());
 
   return failWhenInvalid(async () => {

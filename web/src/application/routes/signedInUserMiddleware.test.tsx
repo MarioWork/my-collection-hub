@@ -1,10 +1,10 @@
 import type { createMemoryRouter } from 'react-router';
 import { act, renderRoutes, screen, userEvent, within } from '@test-utils';
-import { AuthStateUtil, UserRoleUtil } from '@app-types/utility';
-import { mockStore, setMockAuthState, setMockUserRole } from '@mocks/mockStore';
+import { AuthStateUtil } from '@app-types/utility';
+import { mockStore, setMockAuthState } from '@mocks/mockStore';
 import { server } from '@mocks/server';
 import routes from '.';
-import { AUTH_ROUTES_PATHS, BASE_ROUTES_PATHS, FUNKO_ROUTES_PATHS, IMAGE_ROUTES_PATHS } from './routesUtils';
+import { AUTH_ROUTES_PATHS, BASE_ROUTES_PATHS, FUNKO_ROUTES_PATHS } from './routesUtils';
 
 type MemoryRouter = ReturnType<typeof createMemoryRouter>;
 
@@ -99,38 +99,11 @@ it('asks for the user again when signing in after the session ran out', async ()
   expect(statusRequestCount).toBe(countBeforeSignIn + 1);
 });
 
-it('shows the new role after signing out and back in', async () => {
-  const router = renderApp(BASE_ROUTES_PATHS.HOME);
-  expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
-
-  setMockUserRole(UserRoleUtil.MEMBER);
-  await signOutFromSettings(router);
-  await signInWithPassword(USERNAME, PASSWORD);
-  expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
-  await act(() => router.navigate(IMAGE_ROUTES_PATHS.BASE));
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'This page is for admins' })).toBeVisible();
-});
-
-it('shows the new role on the next page once the API answers 403 ADMIN_ONLY', async () => {
-  const router = renderApp(BASE_ROUTES_PATHS.HOME);
-  expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
-
-  // Made a member while the app is open: the cached admin opens Images, and the API refuses the list.
-  setMockUserRole(UserRoleUtil.MEMBER);
-  await act(() => router.navigate(IMAGE_ROUTES_PATHS.BASE));
-  expect(await screen.findByRole('heading', { level: 1, name: 'Something went wrong' })).toBeVisible();
-  await act(() => router.navigate(IMAGE_ROUTES_PATHS.BASE));
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'This page is for admins' })).toBeVisible();
-  expect(statusRequestCount).toBe(2);
-});
-
-it('shows the new user after someone else signs in on the same browser', async () => {
+it('shows the fresh name after signing in again on the same browser', async () => {
   const router = renderApp(BASE_ROUTES_PATHS.SETTINGS);
   expect(await screen.findByText(USER_NAME)).toBeVisible();
 
-  // Mario's session ends elsewhere; Bea opens the login page in this tab and signs in with her own account.
+  // The session ends elsewhere and the account comes back under a new name and username.
   setMockAuthState(AuthStateUtil.SIGNED_OUT);
   Object.assign(mockStore.auth, { userName: OTHER_USER_NAME, username: OTHER_USERNAME, password: OTHER_PASSWORD });
   await act(() => router.navigate(AUTH_ROUTES_PATHS.LOGIN));

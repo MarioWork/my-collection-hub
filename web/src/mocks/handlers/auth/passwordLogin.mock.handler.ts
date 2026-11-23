@@ -1,12 +1,11 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import type { AuthSessionApiModel } from '@app-types/models';
-import { AuthStateUtil, UserStateUtil } from '@app-types/utility';
+import { AuthStateUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { errorResponse } from '@mocks/mockResponses';
 import { UNAUTHORIZED_STATUS } from '@utils/httpStatusUtils';
-import { mockStore, signInAsMockUser } from '@mocks/mockStore';
-import type { MockUserRow } from '@mocks/mockStore.type';
+import { mockStore } from '@mocks/mockStore';
 import { AuthApiErrorCodes } from '@services/authService/authService';
 import type { PasswordSignIn } from '@services/authService/authService.type';
 import { mockUserOf } from './authMockUtils';
@@ -18,22 +17,7 @@ const signInFailed = () =>
     "That username and password don't match. Try again.",
   );
 
-const temporaryPasswordExpired = () =>
-  errorResponse(
-    UNAUTHORIZED_STATUS,
-    AuthApiErrorCodes.TEMPORARY_PASSWORD_EXPIRED,
-    'This temporary password has expired. Ask an admin for a new one.',
-  );
-
-// Another user's row matching what was typed (an admin created them and handed out the temporary password).
-function findOtherUser({ username, password }: PasswordSignIn): MockUserRow | undefined {
-  const typedUsername = username.trim().toLowerCase();
-
-  return mockStore.users.find((user) => user.username === typedUsername && user.password === password);
-}
-
-// Like the API: the username is matched lower-case, the password exactly, and every failure gets the same answer,
-// but the right temporary password after its 7 days says so.
+// Like the API: the username is matched lower-case, the password exactly, and every failure gets the same answer.
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/auth/login/password`, async ({ request }) => {
     await delay(MOCK_DELAY);
@@ -42,19 +26,11 @@ export default (baseUrl: string) => [
     const { auth } = mockStore;
     const isKnownUsername = auth.username !== null && auth.username === credentials.username.trim().toLowerCase();
     const isRightPassword = auth.password !== null && auth.password === credentials.password;
-    const otherUser = isKnownUsername ? undefined : findOtherUser(credentials);
 
-    if (otherUser?.state === UserStateUtil.TEMPORARY_PASSWORD_EXPIRED) return temporaryPasswordExpired();
+    if (!isKnownUsername || !isRightPassword) return signInFailed();
 
-    if (otherUser) signInAsMockUser(otherUser);
+    Object.assign(auth, { state: AuthStateUtil.SIGNED_IN, isSignInRecent: true });
 
-    const isSignedInUser = (isKnownUsername && isRightPassword) || otherUser !== undefined;
-
-    if (!isSignedInUser) return signInFailed();
-
-    // Read again: signing in as another user replaced the sign-in.
-    Object.assign(mockStore.auth, { state: AuthStateUtil.SIGNED_IN, isSignInRecent: true });
-
-    return HttpResponse.json<AuthSessionApiModel>({ user: mockUserOf(mockStore.auth) });
+    return HttpResponse.json<AuthSessionApiModel>({ user: mockUserOf(auth) });
   }),
 ];

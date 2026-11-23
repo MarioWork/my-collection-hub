@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ControllerRenderProps } from 'react-hook-form';
 import CreateNamedButton from '@components/CreateNamedButton';
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
-import { referenceOptionLabel, type FunkoFormValues } from '../../../funkoFormUtils';
+import type { FunkoFormValues } from '../../../funkoFormUtils';
 import type { ReferenceFieldName, ReferenceRow } from '../types';
 
 type Props = {
@@ -35,7 +35,7 @@ function ReferenceSelectRow({ field, id, isInvalid, describedBy, placeholder, ro
         <NativeSelectOption value={NOTHING_PICKED}>{placeholder}</NativeSelectOption>
         {rows.map((row) => (
           <NativeSelectOption key={row.id} value={String(row.id)}>
-            {referenceOptionLabel(row)}
+            {row.name}
           </NativeSelectOption>
         ))}
       </NativeSelect>

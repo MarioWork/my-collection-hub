@@ -4,4 +4,4 @@ import type { CategoryApiModel } from '@app-types/models';
 export type ReferenceFieldName = 'categoryId' | 'seriesId';
 
 // A category or series as the dropdown lists it (a series has the same shape).
-export type ReferenceRow = Pick<CategoryApiModel, 'id' | 'name' | 'status'>;
+export type ReferenceRow = Pick<CategoryApiModel, 'id' | 'name'>;
