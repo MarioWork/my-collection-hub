@@ -1,11 +1,11 @@
 import { useLoaderData } from 'react-router';
 import { BookOpen } from 'lucide-react';
-import { FunkoGridDensityUtil, SectionUtil, type LoaderDataUtil } from '@app-types/utility';
+import { EntryGridDensityUtil, SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import AddFab from '@components/AddFab';
 import EmptyState from '@components/EmptyState';
 import EntryCard from '@components/EntryCard';
-import FunkoGrid from '@components/FunkoGrid';
+import EntryGrid from '@components/EntryGrid';
 import LinkButton from '@components/LinkButton';
 import ListPagination from '@components/ListPagination';
 import PageHeader from '@components/PageHeader';
@@ -80,7 +80,7 @@ function BookList() {
         {books.length === 0 ? (
           <BookListEmpty isFiltered={isFiltered} onClearFilters={clearFilters} />
         ) : (
-          <FunkoGrid label="Books" density={FunkoGridDensityUtil.COMFORTABLE}>
+          <EntryGrid label="Books" density={EntryGridDensityUtil.COMFORTABLE}>
             {books.map((book) => (
               <li key={book.id}>
                 <EntryCard
@@ -90,7 +90,7 @@ function BookList() {
                 />
               </li>
             ))}
-          </FunkoGrid>
+          </EntryGrid>
         )}
         <ListPagination page={page} size={pageSize} total={total} />
       </div>

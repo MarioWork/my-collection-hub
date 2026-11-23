@@ -42,7 +42,7 @@ function CollectionSummaryCard({ collection, description, menu, isCompact = fals
       </CardHeader>
       <CardContent className={cn('flex text-sm tabular-nums', isCompact ? 'flex-wrap gap-x-4 gap-y-1' : 'gap-4')}>
         <span>
-          <strong>{collection.itemCount}</strong> funkos
+          <strong>{collection.itemCount}</strong> items
         </span>
         <span>
           <strong>{collection.totalQuantity}</strong> pieces

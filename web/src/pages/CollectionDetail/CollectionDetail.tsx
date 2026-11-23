@@ -7,10 +7,14 @@ import { useGoBack } from '@hooks/useGoBack';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import { formatCents } from '@utils/moneyUtils';
 import type { loader } from './collectionDetailLoader';
+import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
+import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 
 function CollectionDetail() {
   const sectionPaths = useSectionPaths();
+  const section = useSection();
+  const entriesWord = SECTION_ENTRY_LABELS[section].toLowerCase();
 
   const childPage = useMobileChildPage();
   const data = useLoaderData<LoaderDataUtil<typeof loader>>();
@@ -18,7 +22,7 @@ function CollectionDetail() {
   const goBack = useGoBack(sectionPaths.collections.BASE);
   const { collection } = data;
   const id = String(collection.id);
-  const summary = `${collection.itemCount} funkos · ${collection.totalQuantity} pieces · ${formatCents(collection.totalSpentCents)} total`;
+  const summary = `${collection.itemCount} items · ${collection.totalQuantity} pieces · ${formatCents(collection.totalSpentCents)} total`;
 
   // On phones a form (edit the collection or an item) is its own page.
   if (childPage) return childPage;
@@ -46,7 +50,7 @@ function CollectionDetail() {
         collections={data.collections}
         hasCollectionFilter={false}
         emptyTitle={`Nothing in ${collection.name} yet`}
-        emptyDescription="Add funkos to it from a funko's page: the bookmark and heart by its name, or ⋯ → Lists."
+        emptyDescription={`Add ${entriesWord} to it from a ${SECTION_ENTRY_NOUNS[section]}'s page.`}
       />
       <Outlet />
     </div>

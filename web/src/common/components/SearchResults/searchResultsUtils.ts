@@ -2,6 +2,7 @@ import type { SectionNamedApiModel } from '@app-types/models';
 import { FUNKO_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
 import { ItemApiSearchFields } from '@services/collectionItemService/collectionItemService';
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
+import { entriesInCategoryPath, entriesInSeriesPath } from '@utils/entryLinkUtils';
 
 export type SearchGroup = {
   heading: string;
@@ -11,11 +12,9 @@ export type SearchGroup = {
 
 // Where each kind of hit leads, in the hit's own section: a category or series filters that section's catalogue, a
 // tag filters its items, a collection opens.
-export const categoryPath = ({ id, section }: SectionNamedApiModel) =>
-  `${sectionRoutesPaths(section).catalogue.BASE}?${FunkoApiSearchFields.CATEGORY_ID}=${id}`;
+export const categoryPath = ({ id, section }: SectionNamedApiModel) => entriesInCategoryPath(section, id);
 
-export const seriesPath = ({ id, section }: SectionNamedApiModel) =>
-  `${sectionRoutesPaths(section).catalogue.BASE}?${FunkoApiSearchFields.SERIES_ID}=${id}`;
+export const seriesPath = ({ id, section }: SectionNamedApiModel) => entriesInSeriesPath(section, id);
 
 export const collectionPath = ({ id, section }: SectionNamedApiModel) =>
   sectionRoutesPaths(section).collections.detail(String(id));

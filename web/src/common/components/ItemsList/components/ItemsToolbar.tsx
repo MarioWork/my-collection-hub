@@ -5,15 +5,15 @@ import LayoutMenu from '@components/LayoutMenu';
 import SortSelect, { type SortOption } from '@components/SortSelect';
 import { useItemListParams } from '@hooks/useItemListParams';
 import { ITEM_SORT_FIELDS } from '@utils/itemListUtils';
-import type { FunkoLayoutUtil } from '@app-types/utility';
+import type { EntryLayoutUtil } from '@app-types/utility';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import ItemFilters from './ItemFilters';
 
 type Props = {
   resultCount: number;
   sort: SortOption;
-  layout: FunkoLayoutUtil;
-  onLayoutChange: (layout: FunkoLayoutUtil) => void;
+  layout: EntryLayoutUtil;
+  onLayoutChange: (layout: EntryLayoutUtil) => void;
 };
 
 function ItemsToolbar({ resultCount, sort, layout, onLayoutChange }: Props) {

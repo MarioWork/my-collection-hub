@@ -1,6 +1,6 @@
 import { Save } from 'lucide-react';
 import FunkoFormError from '@components/FunkoFormError';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import SubmitButton from '@components/SubmitButton';
 import type { PendingPhoto } from '@utils/pendingPhotoUtils';
 
@@ -30,7 +30,7 @@ function AddSaveBar({ formId, mainPhoto, collectionNames, isSubmitting, errorMes
         {mainPhoto ? (
           <img src={mainPhoto.previewUrl} alt="" className="aspect-3/4 w-16 shrink-0 rounded-md object-cover" />
         ) : (
-          <FunkoImage
+          <EntryImage
             image={null}
             alt={NO_PHOTO_ALT}
             sizes={THUMB_SIZES}

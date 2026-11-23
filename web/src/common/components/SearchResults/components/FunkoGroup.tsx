@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import type { SuggestApiModel } from '@app-types/models';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
-import FunkoImage from '@components/FunkoImage';
+import EntryImage from '@components/EntryImage';
 import { allFunkosPath, RESULT_LINK_CLASS } from '../searchResultsUtils';
 
 type Props = {
@@ -39,7 +39,7 @@ function FunkoGroup({ query, funkos, onPick }: Props) {
               onClick={onPick}
               className={RESULT_LINK_CLASS}
             >
-              <FunkoImage image={funko.primaryImage} alt="" sizes={THUMB_SIZES} className="aspect-3/4 w-8 rounded-sm" />
+              <EntryImage image={funko.primaryImage} alt="" sizes={THUMB_SIZES} className="aspect-3/4 w-8 rounded-sm" />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{funko.name}</span>
                 <span className="truncate text-xs text-muted-foreground">

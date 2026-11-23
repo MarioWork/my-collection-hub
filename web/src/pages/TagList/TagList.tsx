@@ -5,12 +5,14 @@ import type { ManageRow } from '@components/ManageList';
 import ManageListPage from '@components/ManageListPage';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { loader } from './tagListLoader';
+import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
+import { hasListExports } from '@utils/sectionUtils';
 
 // The row's meta line for one that nothing uses yet.
 const NOT_USED_META = 'Not used yet';
 
-function toRow(tag: TagApiModel): ManageRow {
+function toRow(tag: TagApiModel, isExportable: boolean): ManageRow {
   const isInUse = tag.itemCount > 0;
 
   return {
@@ -19,7 +21,7 @@ function toRow(tag: TagApiModel): ManageRow {
     notes: tag.notes,
     meta: isInUse ? `${tag.itemCount} items` : NOT_USED_META,
     isDeletable: true,
-    exportScope: ExportFunkosScopeUtil.TAG,
+    exportScope: isExportable ? ExportFunkosScopeUtil.TAG : undefined,
     exportDisabledReason: isInUse ? undefined : `No item carries ${tag.name} yet.`,
     deleteDescription: isInUse
       ? `The label comes off ${tag.itemCount} items. The items stay in their collections.`
@@ -29,7 +31,7 @@ function toRow(tag: TagApiModel): ManageRow {
 
 function TagList() {
   const sectionPaths = useSectionPaths();
-
+  const isExportable = hasListExports(useSection());
   const { tags } = useLoaderData<LoaderDataUtil<typeof loader>>();
 
   return (
@@ -39,8 +41,8 @@ function TagList() {
       description="Labels on your items: which box, which shelf, anything you like. Deleting one only removes the label."
       noun="tag"
       pluralNoun="tags"
-      exportKind={ExportListKindUtil.TAGS}
-      rows={tags.map(toRow)}
+      exportKind={isExportable ? ExportListKindUtil.TAGS : undefined}
+      rows={tags.map((tag) => toRow(tag, isExportable))}
       hasNotes
       rowPath={sectionPaths.tags.update}
       addPath={sectionPaths.tags.ADD}

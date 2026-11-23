@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { FunkoApiModel } from '@app-types/models';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import FunkoCard from '@components/FunkoCard';
-import FunkoGrid from '@components/FunkoGrid';
+import EntryGrid from '@components/EntryGrid';
 import LinkButton from '@components/LinkButton';
 
 type Props = {
@@ -25,13 +25,13 @@ function RecentFunkos({ funkos }: Props) {
           <ArrowRight data-icon="inline-end" aria-hidden="true" />
         </LinkButton>
       </div>
-      <FunkoGrid label="Recently added" density="compact">
+      <EntryGrid label="Recently added" density="compact">
         {funkos.map((funko) => (
           <li key={funko.id}>
             <FunkoCard funko={funko} density="compact" />
           </li>
         ))}
-      </FunkoGrid>
+      </EntryGrid>
     </section>
   );
 }

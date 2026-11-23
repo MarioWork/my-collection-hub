@@ -10,7 +10,9 @@ import { DropdownMenu, DropdownMenuTrigger } from '@components/ui/dropdown-menu'
 import { useActionToast } from '@hooks/useActionToast';
 import CollectionMenu from './CollectionMenu';
 import CollectionTableRow from './CollectionTableRow';
+import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
+import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 
 type Props = {
   collection: CollectionApiModel;
@@ -23,7 +25,7 @@ const NO_NOTES = 'No notes';
 // menu (edit, make default, export, delete); the whole card links to the collection's items.
 function CollectionCard({ collection, layout }: Props) {
   const sectionPaths = useSectionPaths();
-
+  const entriesWord = SECTION_ENTRY_LABELS[useSection()].toLowerCase();
   const fetcher = useFetcher<JSONResponseUtil>();
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const id = String(collection.id);
@@ -59,7 +61,7 @@ function CollectionCard({ collection, layout }: Props) {
     <ConfirmDialog
       isOpen={isDeleteOpen}
       title={`Delete ${collection.name}?`}
-      description="Its items are removed from this list. The funkos themselves stay in your catalog."
+      description={`Its items are removed from this list. The ${entriesWord} themselves stay in your catalogue.`}
       confirmLabel="Delete"
       isDestructive
       isPending={isBusy}

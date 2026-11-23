@@ -1,5 +1,5 @@
 import type { CollectionItemApiModel } from '@app-types/models';
-import { FunkoGridDensityUtil } from '@app-types/utility';
+import { EntryGridDensityUtil } from '@app-types/utility';
 import EntryCardFrame from '@components/EntryCardFrame';
 import { Badge } from '@components/ui/badge';
 import { cn } from '@utils/classNameUtils';
@@ -11,7 +11,7 @@ import ItemRowMenu from './ItemRowMenu';
 
 type Props = {
   item: CollectionItemApiModel;
-  density: FunkoGridDensityUtil;
+  density: EntryGridDensityUtil;
 };
 
 type CollectionTagProps = {
@@ -37,7 +37,7 @@ function CollectionTag({ name }: CollectionTagProps) {
 function AllItemsGridCard({ item, density }: Props) {
   const { busyItemId } = useItemsListContext();
   const isBusy = busyItemId === item.id;
-  const isCompact = density === FunkoGridDensityUtil.COMPACT;
+  const isCompact = density === EntryGridDensityUtil.COMPACT;
   const { title, details } = getAllItemsCardLines(item);
 
   return (

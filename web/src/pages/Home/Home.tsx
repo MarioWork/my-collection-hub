@@ -20,7 +20,7 @@ function Home() {
           action={BASE_ROUTES_PATHS.SEARCH}
           paramName={SEARCH_PAGE_PARAMS.QUERY}
           label="Search every section"
-          placeholder="Name, number, series, box…"
+          placeholder="Name, category, series, tag…"
         />
       </PageHeader>
       <SectionCards sectionTotals={sectionTotals} />
