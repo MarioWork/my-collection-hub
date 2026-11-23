@@ -48,3 +48,24 @@ export function anyOf(conditions: Condition[]): Prisma.Sql {
 export function inList(column: Prisma.Sql, values: number[]): Prisma.Sql {
   return Prisma.sql`${column} in (${Prisma.join(values)})`;
 }
+
+// Every funko as one row with the columns the funko list and the item list read: the Funko section's entries joined
+// to their `funko_details`. Used as `from ${FUNKO_ROWS} f`, so `f.number`, `f.series_id` and the rest read like one
+// table.
+export const FUNKO_ROWS = Prisma.sql`(
+  select
+    e.id,
+    e.name,
+    e.category_id,
+    e.created_at,
+    e.updated_at,
+    d.number,
+    d.type,
+    d.series_id,
+    d.is_chase,
+    d.exclusive,
+    d.barcode
+  from entries e
+  join funko_details d on d.entry_id = e.id
+  where e.section = 'FUNKO'::section
+)`;

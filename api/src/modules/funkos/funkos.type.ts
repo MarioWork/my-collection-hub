@@ -63,7 +63,7 @@ export type FunkoRow = {
   updatedAt: Date;
 };
 
-// The natural key the duplicate guard checks: the columns of `funkos_identity_uidx`.
+// The natural key the duplicate guard checks. It spans `entries` and `funko_details`, so no index enforces it.
 export type FunkoIdentity = Pick<FunkoRow, 'categoryId' | 'number' | 'name' | 'isChase' | 'exclusive'>;
 
 export type PrimaryImageSummary = z.infer<typeof PrimaryImageSchema>;

@@ -10,7 +10,7 @@ const SERIES_SELECT = {
   name: true,
   createdAt: true,
   updatedAt: true,
-  _count: { select: { funkos: true } },
+  _count: { select: { funkoDetails: true } },
 } as const satisfies Prisma.SeriesSelect;
 
 const SORT_FIELD_MAP: Record<SeriesSortField, keyof Prisma.SeriesOrderByWithRelationInput> = {
@@ -23,7 +23,7 @@ type SelectedSeries = Prisma.SeriesGetPayload<{ select: typeof SERIES_SELECT }>;
 export type SeriesRow = Omit<SelectedSeries, '_count'> & { funkoCount: number };
 
 function toRow({ _count, ...series }: SelectedSeries): SeriesRow {
-  return { ...series, funkoCount: _count.funkos };
+  return { ...series, funkoCount: _count.funkoDetails };
 }
 
 function buildListFilter({ name }: ListSeriesQuery): Prisma.SeriesWhereInput {

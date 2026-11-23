@@ -3,26 +3,29 @@ import { prisma } from '../../lib/prisma.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
 
+// The export covers the Funko section: its entries with their details, and the images and items of those entries.
+const FUNKO_ENTRY_WHERE = {
+  section: 'FUNKO',
+  funkoDetails: { isNot: null },
+} as const satisfies Prisma.EntryWhereInput;
+
 const FUNKO_SELECT = {
   id: true,
   name: true,
-  number: true,
-  type: true,
   categoryId: true,
-  seriesId: true,
-  isChase: true,
-  exclusive: true,
-  barcode: true,
+  funkoDetails: {
+    select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true, barcode: true },
+  },
   createdAt: true,
   updatedAt: true,
-} as const satisfies Prisma.FunkoSelect;
+} as const satisfies Prisma.EntrySelect;
 
 const IMAGE_SELECT = {
   id: true,
-  funkoId: true,
+  entryId: true,
   fileKey: true,
   position: true,
-} as const satisfies Prisma.FunkoImageSelect;
+} as const satisfies Prisma.EntryImageSelect;
 
 const COLLECTION_SELECT = {
   id: true,
@@ -36,7 +39,7 @@ const TAG_SELECT = { id: true, name: true, notes: true } as const satisfies Pris
 const ITEM_SELECT = {
   id: true,
   collectionId: true,
-  funkoId: true,
+  entryId: true,
   quantity: true,
   condition: true,
   purchasePriceCents: true,
@@ -57,19 +60,36 @@ export const exportRepository = {
 
   series: () => prisma.series.findMany({ select: NAME_SELECT, orderBy: BY_ID }),
 
-  funkos: () => prisma.funko.findMany({ select: FUNKO_SELECT, orderBy: BY_ID }),
+  // One flat row per funko: the entry's columns and its details'.
+  funkos: async () => {
+    const entries = await prisma.entry.findMany({ where: FUNKO_ENTRY_WHERE, select: FUNKO_SELECT, orderBy: BY_ID });
 
-  images: () =>
-    prisma.funkoImage.findMany({
+    return entries.flatMap(({ funkoDetails, ...entry }) => (funkoDetails ? [{ ...entry, ...funkoDetails }] : []));
+  },
+
+  images: async () => {
+    const images = await prisma.entryImage.findMany({
+      where: { entry: FUNKO_ENTRY_WHERE },
       select: IMAGE_SELECT,
-      orderBy: [{ funkoId: 'asc' }, { position: 'asc' }],
-    }),
+      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
+    });
+
+    return images.map(({ entryId, ...image }) => ({ ...image, funkoId: entryId }));
+  },
 
   collections: () => prisma.collection.findMany({ select: COLLECTION_SELECT, orderBy: BY_ID }),
 
   tags: () => prisma.tag.findMany({ select: TAG_SELECT, orderBy: BY_ID }),
 
-  items: () => prisma.collectionItem.findMany({ select: ITEM_SELECT, orderBy: BY_ID }),
+  items: async () => {
+    const items = await prisma.collectionItem.findMany({
+      where: { entry: FUNKO_ENTRY_WHERE },
+      select: ITEM_SELECT,
+      orderBy: BY_ID,
+    });
+
+    return items.map(({ entryId, ...item }) => ({ ...item, funkoId: entryId }));
+  },
 
   itemTags: async () => {
     const rows = await prisma.collectionItemTag.findMany({

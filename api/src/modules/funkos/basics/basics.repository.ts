@@ -1,13 +1,22 @@
 import { escapeLike, ilikeContains } from '../../../lib/likePatterns.ts';
-import { allOf, anyOf, inList, numberSortKey, sortDirection } from '../../../lib/sqlFragments.ts';
+import { allOf, anyOf, FUNKO_ROWS, inList, numberSortKey, sortDirection } from '../../../lib/sqlFragments.ts';
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { toSkipTake } from '../../../lib/pagination.ts';
 import { ID_SELECT, prisma, reloadIfUpdated } from '../../../lib/prisma.ts';
 import { z } from 'zod';
-import { FUNKO_SELECT, findRow, groupByFunkoId, toRow } from '../funkos.repository.ts';
+import {
+  FUNKO_ENTRY_WHERE,
+  FUNKO_SECTION,
+  FUNKO_SELECT,
+  findRow,
+  groupByFunkoId,
+  toRow,
+  toRows,
+} from '../funkos.repository.ts';
 import { FUNKO_TYPES, type FunkoIdentity, type FunkoRow } from '../funkos.type.ts';
 import {
   FUNKO_MATCH_FIELDS,
+  type CreateFunko,
   type FunkoMatchField,
   type FunkoSortField,
   type ListFunkosQuery,
@@ -15,15 +24,23 @@ import {
 } from './basics.schema.ts';
 
 const PRIMARY_IMAGE_SELECT = {
-  funkoId: true,
+  entryId: true,
   fileKey: true,
   placeholder: true,
   width: true,
   height: true,
-} as const satisfies Prisma.FunkoImageSelect;
+} as const satisfies Prisma.EntryImageSelect;
 
 // A new row: what the body says.
-export type NewFunko = Omit<Prisma.FunkoUncheckedCreateInput, 'id' | 'createdAt' | 'updatedAt'>;
+export type NewFunko = CreateFunko;
+
+// A write splits in two: the shared entry columns and the funko-only details.
+type EntryFields = Pick<UpdateFunko, 'name' | 'categoryId'>;
+type DetailFields = Omit<UpdateFunko, keyof EntryFields>;
+
+function splitFields({ name, categoryId, ...details }: UpdateFunko): { entry: EntryFields; details: DetailFields } {
+  return { entry: { name, categoryId }, details };
+}
 
 // A list row also says which fields the search words hit (null when there was no search), so the UI can say
 // "matched by tag". The words' SQL conditions decide it, the same ones that filter the list.
@@ -50,7 +67,9 @@ const ListedFunkoRowSchema = z.object({
 
 const CountRowSchema = z.object({ total: z.number() });
 
-export type PrimaryImageRow = Prisma.FunkoImageGetPayload<{ select: typeof PRIMARY_IMAGE_SELECT }>;
+type SelectedPrimaryImage = Prisma.EntryImageGetPayload<{ select: typeof PRIMARY_IMAGE_SELECT }>;
+
+export type PrimaryImageRow = Omit<SelectedPrimaryImage, 'entryId'> & { funkoId: number };
 
 const ONLY_DIGITS = /^\d+$/;
 const LEADING_HASH = /^#/;
@@ -88,13 +107,13 @@ function tagMatches(condition: Prisma.Sql): Prisma.Sql {
     from ${ITEMS_WITH_COLLECTION}
     join collection_item_tags mit on mit.collection_item_id = mi.id
     join tags mt on mt.id = mit.tag_id
-    where mi.funko_id = f.id and ${condition}
+    where mi.entry_id = f.id and ${condition}
   )`;
 }
 
 // `condition` may use `mc` (the collection) and `mi` (the item).
 function collectionMatches(condition: Prisma.Sql): Prisma.Sql {
-  return Prisma.sql`exists (select 1 from ${ITEMS_WITH_COLLECTION} where mi.funko_id = f.id and ${condition})`;
+  return Prisma.sql`exists (select 1 from ${ITEMS_WITH_COLLECTION} where mi.entry_id = f.id and ${condition})`;
 }
 
 function inAnyCollection(collectionIds: number[]): Prisma.Sql {
@@ -151,7 +170,7 @@ function existsOrNot(isPresent: boolean, subquery: Prisma.Sql): Prisma.Sql {
 }
 
 function hasCollectionsFilterFor(hasCollections: boolean): Prisma.Sql {
-  return existsOrNot(hasCollections, Prisma.sql`select 1 from ${ITEMS_WITH_COLLECTION} where mi.funko_id = f.id`);
+  return existsOrNot(hasCollections, Prisma.sql`select 1 from ${ITEMS_WITH_COLLECTION} where mi.entry_id = f.id`);
 }
 
 // A tag sits on an item, so "has tags" means any of the funko's items carries one.
@@ -161,12 +180,12 @@ function hasTagsFilterFor(hasTags: boolean): Prisma.Sql {
     Prisma.sql`select 1
       from ${ITEMS_WITH_COLLECTION}
       join collection_item_tags mit on mit.collection_item_id = mi.id
-      where mi.funko_id = f.id`,
+      where mi.entry_id = f.id`,
   );
 }
 
 function hasImagesFilterFor(hasImages: boolean): Prisma.Sql {
-  return existsOrNot(hasImages, Prisma.sql`select 1 from funko_images mf where mf.funko_id = f.id`);
+  return existsOrNot(hasImages, Prisma.sql`select 1 from entry_images mf where mf.entry_id = f.id`);
 }
 
 function notInCollections(collectionIds: number[]): Prisma.Sql {
@@ -230,18 +249,27 @@ export const basicsRepository = {
   findManyByIds: async (ids: number[]): Promise<FunkoRow[]> => {
     if (ids.length === 0) return [];
 
-    const funkos = await prisma.funko.findMany({ where: { id: { in: ids } }, select: FUNKO_SELECT });
+    const funkos = await prisma.entry.findMany({
+      where: { id: { in: ids }, ...FUNKO_ENTRY_WHERE },
+      select: FUNKO_SELECT,
+    });
 
-    return funkos.map(toRow);
+    return toRows(funkos);
   },
 
-  findByBarcode: (barcode: string): Promise<FunkoRow | undefined> => findRow({ barcode }),
+  findByBarcode: (barcode: string): Promise<FunkoRow | undefined> => findRow({ funkoDetails: { is: { barcode } } }),
 
   findIdByBarcode: async (barcode: string) =>
-    (await prisma.funko.findFirst({ where: { barcode }, select: ID_SELECT })) ?? undefined,
+    (await prisma.entry.findFirst({
+      where: { section: FUNKO_SECTION, funkoDetails: { is: { barcode } } },
+      select: ID_SELECT,
+    })) ?? undefined,
 
-  findIdByIdentity: async (identity: FunkoIdentity) =>
-    (await prisma.funko.findFirst({ where: identity, select: ID_SELECT })) ?? undefined,
+  findIdByIdentity: async ({ categoryId, name, number, isChase, exclusive }: FunkoIdentity) =>
+    (await prisma.entry.findFirst({
+      where: { section: FUNKO_SECTION, categoryId, name, funkoDetails: { is: { number, isChase, exclusive } } },
+      select: ID_SELECT,
+    })) ?? undefined,
 
   list: async (query: ListFunkosQuery): Promise<{ data: ListedFunkoRow[]; totalResultNumber: number }> => {
     const filter = buildListFilter(query);
@@ -264,13 +292,13 @@ export const basicsRepository = {
           f.created_at as "createdAt",
           f.updated_at as "updatedAt",
           ${matchedOnColumn(splitSearchWords(query.q))} as "matchedOn"
-        from funkos f
+        from ${FUNKO_ROWS} f
         join categories c on c.id = f.category_id
         join series s on s.id = f.series_id
         where ${filter}
         order by ${buildOrderBy(query)}
         limit ${take} offset ${skip}`,
-      prisma.$queryRaw<unknown[]>`select count(*)::int as total from funkos f where ${filter}`,
+      prisma.$queryRaw<unknown[]>`select count(*)::int as total from ${FUNKO_ROWS} f where ${filter}`,
     ]);
     const [total] = z.array(CountRowSchema).parse(totals);
 
@@ -281,20 +309,43 @@ export const basicsRepository = {
   primaryImagesByFunkoIds: async (funkoIds: number[]): Promise<Map<number, PrimaryImageRow>> => {
     if (funkoIds.length === 0) return new Map();
 
-    const images = await prisma.funkoImage.findMany({
-      where: { funkoId: { in: funkoIds } },
+    const images = await prisma.entryImage.findMany({
+      where: { entryId: { in: funkoIds } },
       select: PRIMARY_IMAGE_SELECT,
       orderBy: [{ position: 'asc' }, { id: 'asc' }],
     });
-    const grouped = groupByFunkoId(images);
+    const grouped = groupByFunkoId(images.map(({ entryId, ...image }) => ({ funkoId: entryId, ...image })));
 
     return new Map([...grouped].flatMap(([funkoId, rows]) => (rows[0] ? [[funkoId, rows[0]]] : [])));
   },
 
-  create: async (data: NewFunko): Promise<FunkoRow> => toRow(await prisma.funko.create({ data, select: FUNKO_SELECT })),
+  // The entry and its details in one write.
+  create: async ({ name, categoryId, ...details }: NewFunko): Promise<FunkoRow> => {
+    const created = await prisma.entry.create({
+      data: { section: FUNKO_SECTION, name, categoryId, funkoDetails: { create: details } },
+      select: FUNKO_SELECT,
+    });
+    const row = toRow(created);
 
+    if (!row) throw new Error('A funko was created without its details');
+
+    return row;
+  },
+
+  // Both rows in one transaction. The entry's `updatedAt` moves even when only details change: it is the funko's.
   update: async (id: number, data: UpdateFunko): Promise<FunkoRow | undefined> => {
-    const write = await prisma.funko.updateMany({ where: { id }, data });
+    const { entry, details } = splitFields(data);
+
+    const write = await prisma.$transaction(async (tx) => {
+      const entryWrite = await tx.entry.updateMany({
+        where: { id, ...FUNKO_ENTRY_WHERE },
+        data: { ...entry, updatedAt: new Date() },
+      });
+
+      if (entryWrite.count > 0) await tx.funkoDetails.updateMany({ where: { entryId: id }, data: details });
+
+      return entryWrite;
+    });
 
     return reloadIfUpdated(write, () => findRow({ id }));
   },
