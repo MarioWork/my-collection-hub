@@ -9,6 +9,8 @@ import type {
   StatueDetailApiModel,
   MediaTitleApiModel,
   MediaTitleDetailApiModel,
+  LegoSetApiModel,
+  LegoSetDetailApiModel,
   FunkoApiModel,
   FunkoDetailApiModel,
   EntryImageApiModel,
@@ -38,6 +40,7 @@ import type {
   MockManagedValueRow,
   MockStatueRow,
   MockMediaTitleRow,
+  MockLegoSetRow,
   MockImageRow,
   MockItemRow,
   MockNamedRow,
@@ -157,6 +160,25 @@ export function toMediaTitleModel(row: MockMediaTitleRow): MediaTitleApiModel {
 
 export function toMediaTitleDetail(row: MockMediaTitleRow): MediaTitleDetailApiModel {
   return { ...toMediaTitleModel(row), images: imagesOf(row.id) };
+}
+
+export function toLegoSetModel(row: MockLegoSetRow): LegoSetApiModel {
+  return {
+    id: row.id,
+    name: row.name,
+    category: namedOrNull(mockStore.categories.find((category) => category.id === row.categoryId)),
+    setNumber: row.setNumber,
+    pieceCount: row.pieceCount,
+    year: row.year,
+    primaryImage: primaryImageOf(row.id),
+    collections: collectionsOf(row.id),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+export function toLegoSetDetail(row: MockLegoSetRow): LegoSetDetailApiModel {
+  return { ...toLegoSetModel(row), images: imagesOf(row.id) };
 }
 
 function imagesOf(entryId: number): EntryImageApiModel[] {

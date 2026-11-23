@@ -104,6 +104,21 @@ const SECTION_COPY_OVERRIDES: Partial<Record<LiveSectionUtil, SectionCopyOverrid
       exportScope: undefined,
     },
   },
+  // Lego calls its categories themes, LEGO's own product lines.
+  [SectionUtil.LEGO]: {
+    [ManagedListUtil.CATEGORIES]: {
+      title: 'Themes',
+      description: "LEGO's product line, like Star Wars or Icons. A theme sets still use cannot be deleted.",
+      noun: 'theme',
+      pluralNoun: 'themes',
+      addDescription: 'A LEGO theme: Star Wars, Icons, Botanicals…',
+      emptyTitle: 'No themes yet',
+      emptyDescription: 'Add the first theme; new sets pick from this list.',
+      deleteDescription: 'No set uses this theme. This cannot be undone.',
+      exportKind: undefined,
+      exportScope: undefined,
+    },
+  },
 };
 
 // What the page says about one list in one section.

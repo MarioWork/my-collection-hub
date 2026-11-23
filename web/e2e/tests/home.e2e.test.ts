@@ -10,9 +10,10 @@ test('home shows a card per live section with its count from the stats endpoint,
   await home.goto();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
-  await expect(home.sections.getByRole('article')).toHaveCount(3);
+  await expect(home.sections.getByRole('article')).toHaveCount(4);
   await expect(home.sectionCard('Statues')).toContainText('In your collections1');
   await expect(home.sectionCard('Media')).toContainText('In your collections1');
+  await expect(home.sectionCard('Lego')).toContainText('In your collections1');
   await expect(home.sectionCard('Funko')).toContainText(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
   await expect(home.sectionCard('Funko')).toContainText(/Value.*€/);
   await expect(page.getByRole('heading', { name: 'Recently added' })).toBeVisible();
@@ -60,4 +61,15 @@ test('home finds the Media titles too, each opening its own page', async ({ page
   await home.openSearchResult('Titles', /Abbey Road/);
 
   await expect(page.getByRole('heading', { level: 1, name: 'Abbey Road' })).toBeVisible();
+});
+
+test('home finds the Lego sets too, each opening its own page', async ({ page }) => {
+  const home = new HomePage(page);
+
+  await home.goto();
+  await home.searchEverySection('falcon');
+
+  await home.openSearchResult('Sets', /Millennium Falcon/);
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Millennium Falcon' })).toBeVisible();
 });

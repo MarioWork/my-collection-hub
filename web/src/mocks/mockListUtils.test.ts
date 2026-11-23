@@ -1,5 +1,5 @@
 import { ApiUrlParamsUtil, SortingDirectionUtil } from '@app-types/utility';
-import { anyOf, paginateMockList } from './mockListUtils';
+import { anyOf, orderWithEmptyLast, paginateMockList } from './mockListUtils';
 
 type Tag = { label: string };
 
@@ -271,5 +271,39 @@ describe('anyOf', () => {
 
   it('reads an empty list as an empty string', () => {
     expect(anyOf([], (tag: Tag) => tag.label)).toBe('');
+  });
+});
+
+describe('orderWithEmptyLast', () => {
+  type Dated = { name: string; year: number | null };
+
+  const rows: Dated[] = [
+    { name: 'Gamma', year: null },
+    { name: 'Beta', year: 2021 },
+    { name: 'Alpha', year: 2021 },
+    { name: 'Delta', year: 2017 },
+  ];
+  const readYear = (row: Dated) => row.year;
+
+  it('orders by the value, then by name, with the empty rows last', () => {
+    const params = new URLSearchParams();
+
+    expect(orderWithEmptyLast(rows, readYear, params).map((row) => row.name)).toEqual([
+      'Delta',
+      'Alpha',
+      'Beta',
+      'Gamma',
+    ]);
+  });
+
+  it('keeps the empty rows last and the names in order when descending', () => {
+    const params = new URLSearchParams({ [ApiUrlParamsUtil.sortingDirection]: SortingDirectionUtil.DESC });
+
+    expect(orderWithEmptyLast(rows, readYear, params).map((row) => row.name)).toEqual([
+      'Alpha',
+      'Beta',
+      'Delta',
+      'Gamma',
+    ]);
   });
 });

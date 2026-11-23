@@ -1,10 +1,9 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
-import type { MediaTitleApiModel } from '@app-types/models';
-import { ApiUrlParamsUtil, SortingDirectionUtil } from '@app-types/utility';
+import { ApiUrlParamsUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { filterEntries, nameOf, type MockEntryFilterFields } from '@mocks/mockEntryFilters';
-import { idList, pageMockList, paginateMockList, valueList } from '@mocks/mockListUtils';
+import { idList, orderWithEmptyLast, pageMockList, paginateMockList, valueList } from '@mocks/mockListUtils';
 import { toMediaTitleModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockMediaTitleRow } from '@mocks/mockStore.type';
@@ -38,18 +37,6 @@ function filterTitles(params: URLSearchParams): MockMediaTitleRow[] {
     .filter((title) => isOneOf(title.platformId, platformIds));
 }
 
-// The year sort, as the API orders it: by year in the asked direction, then by name, titles with no year last.
-function orderByYear(titles: MediaTitleApiModel[], params: URLSearchParams): MediaTitleApiModel[] {
-  const sign = params.get(ApiUrlParamsUtil.sortingDirection) === SortingDirectionUtil.DESC ? -1 : 1;
-  const byName = (title: MediaTitleApiModel, other: MediaTitleApiModel) => title.name.localeCompare(other.name);
-  // `filter` already copies, so sorting these never touches the store's rows.
-  const dated = titles.filter((title) => title.year !== null);
-  const undated = titles.filter((title) => title.year === null);
-  const byYear = dated.sort((title, other) => sign * (Number(title.year) - Number(other.year)) || byName(title, other));
-
-  return [...byYear, ...undated.sort(byName)];
-}
-
 export default (baseUrl: string) => [
   http.get(`${baseUrl}/media`, async ({ request }) => {
     await delay(MOCK_DELAY);
@@ -58,7 +45,14 @@ export default (baseUrl: string) => [
     const titles = filterTitles(params).map(toMediaTitleModel);
     const isYearSort = params.get(ApiUrlParamsUtil.sorting_fields) === MediaApiSortingFields.YEAR;
 
-    if (isYearSort) return HttpResponse.json(pageMockList(params, orderByYear(titles, params)));
+    // Titles with no year go last in both directions, as the API orders them.
+    if (isYearSort)
+      return HttpResponse.json(
+        pageMockList(
+          params,
+          orderWithEmptyLast(titles, (title) => title.year, params),
+        ),
+      );
 
     return HttpResponse.json(
       paginateMockList(request, titles, {

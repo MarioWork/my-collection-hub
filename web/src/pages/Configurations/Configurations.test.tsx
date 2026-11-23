@@ -328,3 +328,53 @@ describe('the Media section', () => {
     ).toBeVisible();
   });
 });
+
+describe('the Lego section', () => {
+  const renderLegoPage = () =>
+    renderRoutes(liveSectionRoutes, {
+      initialEntries: [sectionRoutesPaths(SectionUtil.LEGO).configurations.BASE],
+    });
+
+  it('holds only its categories, called themes, and no export menus', async () => {
+    renderLegoPage();
+
+    const themes = await screen.findByRole('region', { name: 'Themes' });
+
+    expect(within(themes).getByText('Star Wars')).toBeVisible();
+    expect(within(themes).queryByText('Marvel')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Makers' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+  });
+
+  it('adds a theme in the Lego section', async () => {
+    let sentSection: unknown;
+    server.events.on('request:start', async ({ request }) => {
+      const isCategoryCreate = request.method === 'POST' && request.url.endsWith('/categories');
+
+      if (isCategoryCreate) sentSection = ((await request.clone().json()) as SectionBody).section;
+    });
+    renderLegoPage();
+
+    const themes = await screen.findByRole('region', { name: 'Themes' });
+
+    await userEvent.click(within(themes).getByRole('link', { name: 'New theme' }));
+
+    const addForm = await screen.findByRole('dialog', { name: 'New theme' });
+
+    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Technic');
+    await userEvent.click(within(addForm).getByRole('button', { name: 'Add theme' }));
+
+    expect(await within(themes).findByText('Technic')).toBeVisible();
+    expect(sentSection).toBe(SectionUtil.LEGO);
+  });
+
+  it('disables delete for a theme a set uses, with the reason', async () => {
+    renderLegoPage();
+
+    const themes = await screen.findByRole('region', { name: 'Themes' });
+    const deleteInUse = within(themes).getByRole('button', { name: /Delete Star Wars/ });
+
+    expect(deleteInUse).toHaveAttribute('aria-disabled', 'true');
+    expect(deleteInUse).toHaveAccessibleDescription(/in use, so it cannot be deleted/);
+  });
+});

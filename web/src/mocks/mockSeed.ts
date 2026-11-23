@@ -11,6 +11,7 @@ import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from './mockImageUtils';
 import type { MockCollectionRow, MockFunkoRow, MockImageRow, MockItemRow, MockStore } from './mockStore.type';
 import { createStatuesSeed } from './mockStatuesSeed';
 import { createMediaSeed } from './mockMediaSeed';
+import { createLegoSeed } from './mockLegoSeed';
 import { mockDate, mockEnv } from './mockStoreUtils';
 
 type MockSeedData = Omit<MockStore, 'auth'>;
@@ -470,9 +471,16 @@ export function createSeedData(): MockSeedData {
     ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.MEDIA)),
     dateIndex: funkos.length + statuesSeed.statues.length,
   });
+  const legoSeed = createLegoSeed({
+    entryId: statuesSeed.statues.length + mediaSeed.mediaTitles.length + funkos.length + extraFunkos.length + 1,
+    categoryId: categories.length + statuesSeed.categories.length + mediaSeed.categories.length + 1,
+    itemId: items.length + extraItems.length + statuesSeed.items.length + mediaSeed.items.length + 1,
+    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.LEGO)),
+    dateIndex: funkos.length + statuesSeed.statues.length + mediaSeed.mediaTitles.length,
+  });
 
   return {
-    categories: [...categories, ...statuesSeed.categories, ...mediaSeed.categories],
+    categories: [...categories, ...statuesSeed.categories, ...mediaSeed.categories, ...legoSeed.categories],
     series,
     tags,
     collections,
@@ -482,7 +490,8 @@ export function createSeedData(): MockSeedData {
     scales: statuesSeed.scales,
     mediaTitles: mediaSeed.mediaTitles,
     platforms: mediaSeed.platforms,
+    legoSets: legoSeed.legoSets,
     images: [...seedImages, ...extraImages],
-    items: [...items, ...extraItems, ...statuesSeed.items, ...mediaSeed.items],
+    items: [...items, ...extraItems, ...statuesSeed.items, ...mediaSeed.items, ...legoSeed.items],
   };
 }
