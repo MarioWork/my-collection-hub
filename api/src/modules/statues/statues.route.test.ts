@@ -1,6 +1,6 @@
 // The Statues section's catalogue (issue #61): the first section built from the shared entry pieces.
-import { buildApp, type App } from '../../../app.ts';
-import { resetTestDb } from '../../../testDb.ts';
+import { buildApp, type App } from '../../app.ts';
+import { resetTestDb } from '../../testDb.ts';
 import {
   createCategory,
   createCollection,
@@ -14,7 +14,7 @@ import {
   type SignedInClient,
   signIn,
   toFormData,
-} from '../../../testFixtures.ts';
+} from '../../testFixtures.ts';
 
 const URL = '/statues';
 const MISSING_ID = 999;
@@ -173,6 +173,19 @@ describe('GET /statues', () => {
     expect(await listNames({ scaleId: String(sixth.id) })).toEqual(['Batman']);
   });
 
+  it('returns 400 with VALIDATION_ERROR when the sort field is not one a statue list knows', async () => {
+    const response = await api.inject({ method: 'GET', url: URL, query: { sorting_fields: 'NUMBER' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('returns 400 with VALIDATION_ERROR when a filter id is not a number', async () => {
+    const response = await api.inject({ method: 'GET', url: URL, query: { makerId: 'abc' } });
+
+    expect(response.statusCode).toBe(400);
+  });
+
   it('sorts by date added, newest first', async () => {
     await seedShelf();
 
@@ -227,6 +240,29 @@ describe('PATCH /statues/:statueId', () => {
       scale: null,
       category: { name: 'Marvel' },
     });
+  });
+
+  it('returns 400 with VALIDATION_ERROR when the name is emptied', async () => {
+    const { groot } = await seedShelf();
+
+    const response = await api.inject({ method: 'PATCH', url: `${URL}/${groot.id}`, payload: { name: '  ' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('returns 400 when the scale is a Books one', async () => {
+    const { groot } = await seedShelf();
+    const booksScale = await createScale('Pocket', 'BOOKS');
+
+    const response = await api.inject({
+      method: 'PATCH',
+      url: `${URL}/${groot.id}`,
+      payload: { scaleId: booksScale.id },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ message: string }>().message).toContain('Scale');
   });
 
   it('returns 404 when it does not exist', async () => {

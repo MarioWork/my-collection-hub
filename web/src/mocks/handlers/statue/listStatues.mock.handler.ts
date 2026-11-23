@@ -10,7 +10,12 @@ import { StatueApiSearchFields, StatueApiSortingFields } from '@services/statueS
 
 const WORD_SEPARATOR = /\s+/;
 
-function nameOf(rows: { id: number; name: string }[], id: number | null): string {
+type MockNamedRows = { id: number; name: string }[];
+type MockItem = (typeof mockStore.items)[number];
+// The ids an item points at through one of its columns (its collection, its tags).
+type ItemIdsReader = (item: MockItem) => number[];
+
+function nameOf(rows: MockNamedRows, id: number | null): string {
   return rows.find((row) => row.id === id)?.name ?? '';
 }
 
@@ -43,7 +48,7 @@ function matchesWords(statue: MockStatueRow, query: string): boolean {
   return words.every((word) => text.includes(word));
 }
 
-function isInAny(statue: MockStatueRow, read: (item: (typeof mockStore.items)[number]) => number[], ids: number[]) {
+function isInAny(statue: MockStatueRow, read: ItemIdsReader, ids: number[]) {
   return itemsOf(statue.id).some((item) => read(item).some((id) => ids.includes(id)));
 }
 

@@ -14,7 +14,7 @@ function toListEntry(image: MockImageRow): ImageListEntryApiModel {
   return {
     key: `${image.entryId}/${image.id}`,
     id: image.id,
-    funko: entry ? { id: entry.id, section: entry.section, name: entry.name, number: funko?.number ?? '' } : null,
+    entry: entry ? { id: entry.id, section: entry.section, name: entry.name, number: funko?.number ?? '' } : null,
     fileName: `image-${image.id}.webp`,
     width: image.width,
     height: image.height,
@@ -29,7 +29,7 @@ function toListEntry(image: MockImageRow): ImageListEntryApiModel {
   };
 }
 
-export const imageDisplayName = (entry: ImageListEntryApiModel) => entry.funko?.name ?? entry.fileName;
+export const imageDisplayName = (entry: ImageListEntryApiModel) => entry.entry?.name ?? entry.fileName;
 
 // What GET /images holds in mock mode: every mock funko image as a row, plus the one loose file.
 export function allImageEntries(): ImageListEntryApiModel[] {

@@ -5,9 +5,8 @@ import { sectionRoutesPaths } from '../routesUtils';
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 const { catalogue } = STATUES_PATHS;
 
-// The Statues section's own pages: Add, the catalogue and each statue's page. Its home is the catalogue. The
-// membership and photo actions are every entry's (@api/entryActions); the pages every section shares (collections,
-// items, tags, Configurations) come from sectionRoutes.tsx.
+// The Statues section's own pages: Add, the catalogue and each statue's page. Its home is the catalogue. The pages
+// every section shares (collections, items, tags, Configurations) come from sectionRoutes.tsx.
 export const statueRoutes: RouteObject[] = [
   { index: true, loader: () => redirect(catalogue.BASE) },
   { path: STATUES_PATHS.ADD, lazy: () => import('@pages/StatueAdd/StatueAdd.route') },
@@ -26,14 +25,14 @@ export const statueRoutes: RouteObject[] = [
   },
   {
     path: catalogue.membership(),
-    lazy: { action: async () => (await import('@api/entryActions')).entryMembershipAction },
+    lazy: { action: async () => (await import('@pages/StatueDetail/statueDetailActions')).membershipAction },
   },
   {
     path: catalogue.images(),
-    lazy: { action: async () => (await import('@api/entryActions')).entryImagesAction },
+    lazy: { action: async () => (await import('@pages/StatueDetail/statueDetailActions')).imagesAction },
   },
   {
     path: catalogue.image(),
-    lazy: { action: async () => (await import('@api/entryActions')).entryImageAction },
+    lazy: { action: async () => (await import('@pages/StatueDetail/statueDetailActions')).imageAction },
   },
 ];

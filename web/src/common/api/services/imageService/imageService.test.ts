@@ -39,7 +39,7 @@ describe('getImages', () => {
     });
 
     expect(response.data).toHaveLength(1);
-    expect(response.data[0]?.funko).toBeNull();
+    expect(response.data[0]?.entry).toBeNull();
   });
 });
 
@@ -76,7 +76,7 @@ describe('getImageGroups', () => {
     const response = await imageService.getImageGroups({ pagination: { page: '1', size: '100' } });
     const lastGroup = response.data.at(-1);
 
-    expect(lastGroup?.funko).toBeNull();
+    expect(lastGroup?.entry).toBeNull();
     expect(response.data[0]?.imageCount).toBe(response.data[0]?.images.length);
   });
 });

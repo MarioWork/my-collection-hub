@@ -67,7 +67,8 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   changing it orphans every passkey (`yarn auth:reset` then makes new ones).
 - A funko is an entry (issue #59): a `FUNKO` row in `entries` (section, name, category) plus its `funko_details` row
   (number, type, series, chase, exclusive), same id. Images (`entry_images`) and items point at the entry;
-  upload folders stay `uploads/funkos/<id>/`. The raw lists read funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`).
+  upload folders stay `uploads/funkos/<id>/`. The funko list reads funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`); the item list joins `entries`
+  with a LEFT JOIN on `funko_details`, so it holds every section's items.
 - A new section is built from the shared entry pieces (issue #61, Statues first; checklists in `api/README.md` and
   `web/README.md`, "Adding a section"): photos at `/entries/:id/images`, items by `entryId` (each item answers an
   `entry` summary, plus `funko` facts or null), `deleteEntry` / `getEntryExtras` in `modules/entries/entries.service.ts`,

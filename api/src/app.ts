@@ -25,7 +25,7 @@ import { collectionsRoutes } from './modules/collections/collections.route.ts';
 import { allItemsRoutes } from './modules/collections/items/items.route.ts';
 import { exportRoutes } from './modules/export/export.route.ts';
 import { entriesRoutes } from './modules/entries/entries.route.ts';
-import { managedListsRoutes } from './modules/managedLists/managedLists.route.ts';
+import { managedListRoutes } from './modules/managedLists/managedLists.route.ts';
 import { statuesRoutes } from './modules/statues/statues.route.ts';
 import { funkosRoutes } from './modules/funkos/funkos.route.ts';
 import { imagesRoutes } from './modules/images/images.route.ts';
@@ -100,7 +100,8 @@ export async function buildApp() {
   await app.register(funkosRoutes, { prefix: '/funkos' });
   await app.register(statuesRoutes, { prefix: '/statues' });
   await app.register(entriesRoutes, { prefix: '/entries' });
-  await app.register(managedListsRoutes);
+  await app.register(managedListRoutes, { prefix: '/makers', list: 'MAKERS' });
+  await app.register(managedListRoutes, { prefix: '/scales', list: 'SCALES' });
   await app.register(collectionsRoutes, { prefix: '/collections' });
   await app.register(allItemsRoutes, { prefix: '/items' });
   await app.register(tagsRoutes, { prefix: '/tags' });

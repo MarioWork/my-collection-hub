@@ -37,11 +37,11 @@ const EVERY_IMAGE_QUERY: ListImagesQuery = { page: 1, size: 1, sorting_fields: '
 const GROUP_COMPARATORS: Record<ImageSortField, (first: ImageGroup, second: ImageGroup) => number> = {
   CREATION_DATE: (first, second) => first.newestCreatedAt.localeCompare(second.newestCreatedAt),
   SIZE: (first, second) => first.sizeBytes - second.sizeBytes,
-  NAME: (first, second) => (first.funko?.name ?? '').localeCompare(second.funko?.name ?? ''),
+  NAME: (first, second) => (first.entry?.name ?? '').localeCompare(second.entry?.name ?? ''),
 };
 
 function displayName(entry: ImageListEntry): string {
-  return (entry.funko?.name ?? entry.fileName).toLowerCase();
+  return (entry.entry?.name ?? entry.fileName).toLowerCase();
 }
 
 function storageKey(folder: string | number, fileKey: string): string {
@@ -69,7 +69,7 @@ function toLinkedEntry(row: LinkedImageRow, files: StoredImageFiles | undefined,
   return {
     key: storageKey(folder, row.fileKey),
     id: row.id,
-    funko: { id: row.funkoId, section: row.funkoSection, name: row.funkoName, number: row.funkoNumber },
+    entry: { id: row.funkoId, section: row.entrySection, name: row.funkoName, number: row.funkoNumber },
     fileName: sizeFileName(row.fileKey, 'large'),
     width: row.width,
     height: row.height,
@@ -96,7 +96,7 @@ async function toLooseEntry(files: StoredImageFiles): Promise<ImageListEntry> {
   return {
     key: storageKey(files.folder, files.fileKey),
     id: null,
-    funko: null,
+    entry: null,
     fileName: sizeFileName(files.fileKey, bestSize ?? 'large'),
     width: dimensions?.width ?? null,
     height: dimensions?.height ?? null,
@@ -113,12 +113,12 @@ async function toLooseEntry(files: StoredImageFiles): Promise<ImageListEntry> {
 }
 
 function matchesQuery(entry: ImageListEntry, query: ListImagesQuery): boolean {
-  const isFunkoMatch = query.hasFunko === undefined || (entry.funko !== null) === query.hasFunko;
+  const isFunkoMatch = query.hasFunko === undefined || (entry.entry !== null) === query.hasFunko;
   const words = query.q?.toLowerCase();
   const isTextMatch =
     !words ||
     entry.fileName.toLowerCase().includes(words) ||
-    (entry.funko?.name.toLowerCase().includes(words) ?? false);
+    (entry.entry?.name.toLowerCase().includes(words) ?? false);
 
   return isFunkoMatch && isTextMatch;
 }
@@ -166,7 +166,7 @@ function toGroup(groupKey: string, images: ImageListEntry[]): ImageGroup {
 
   return {
     key: groupKey,
-    funko: first?.funko ?? null,
+    entry: first?.entry ?? null,
     imageCount: images.length,
     sizeBytes: images.reduce((total, image) => total + image.sizeBytes, 0),
     newestCreatedAt: newest,
@@ -181,14 +181,14 @@ export async function getImageGroups(query: ListImagesQuery): Promise<ImageGroup
   const byGroup = new Map<string, ImageListEntry[]>();
 
   for (const entry of matching) {
-    const groupKey = entry.funko ? String(entry.funko.id) : LOOSE_GROUP_KEY;
+    const groupKey = entry.entry ? String(entry.entry.id) : LOOSE_GROUP_KEY;
 
     byGroup.set(groupKey, [...(byGroup.get(groupKey) ?? []), entry]);
   }
 
   const groups = [...byGroup.entries()].map(([groupKey, images]) => toGroup(groupKey, images));
-  const funkoGroups = groups.filter((group) => group.funko !== null);
-  const looseGroups = groups.filter((group) => group.funko === null);
+  const funkoGroups = groups.filter((group) => group.entry !== null);
+  const looseGroups = groups.filter((group) => group.entry === null);
   const compare = GROUP_COMPARATORS[query.sorting_fields];
   const directionFactor = directionFactorOf(query);
   funkoGroups.sort((first, second) => compare(first, second) * directionFactor || first.key.localeCompare(second.key));

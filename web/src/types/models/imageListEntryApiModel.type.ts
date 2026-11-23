@@ -1,4 +1,4 @@
-import type { ImageFunkoApiModel } from './imageFunkoApiModel.type';
+import type { ImageEntryApiModel } from './imageEntryApiModel.type';
 
 // One stored image as GET /images lists it: an image row with its funko, or a loose file on disk no funko uses.
 export interface ImageListEntryApiModel {
@@ -6,7 +6,7 @@ export interface ImageListEntryApiModel {
   key: string;
   // The funko image row; null for a loose file.
   id: number | null;
-  funko: ImageFunkoApiModel | null;
+  entry: ImageEntryApiModel | null;
   fileName: string;
   width: number | null;
   height: number | null;

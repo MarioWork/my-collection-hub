@@ -57,7 +57,7 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `CORS_ORIGINS`         | (none)                  | Browser origins, comma-separated, never `*`; empty = off                                  |
 | `UPLOADS_DIR`          | `./data/uploads`        | Where image files live (the Docker volume mounts over it)                                 |
 | `MAX_IMAGE_BYTES`      | `5242880`               | Per uploaded file                                                                         |
-| `MAX_IMAGES_PER_FUNKO` | `10`                    |                                                                                           |
+| `MAX_IMAGES_PER_ENTRY` | `10`                    |                                                                                           |
 | `IMAGE_LARGE_PX`       | `2000`                  | Longest side of the `lg` size                                                             |
 | `IMAGE_MEDIUM_PX`      | `1200`                  | `md` size                                                                                 |
 | `IMAGE_SMALL_PX`       | `480`                   | `sm` size (grid thumbnails; kept this large on purpose)                                   |
@@ -271,16 +271,19 @@ writes, and what it gets for free:
 1. **Migration** (`yarn db:migrate --name=<section>`): `<section>_details` keyed by `entry_id` (`ON DELETE CASCADE`), a
    table per new managed list (`section`, `name`, unique per section, like `makers`), and `ON DELETE RESTRICT` foreign
    keys from the details to them. Only the name is required; leave the rest nullable.
-2. **Managed lists** (`modules/managedLists/`): the list's name in `MANAGED_LISTS` and `MANAGED_LIST_PATHS`
-   (`managedLists.type.ts`), its words in `MANAGED_LIST_WORDS` (`.service.ts`), its table in `MANAGED_LIST_TABLES`
-   (`.repository.ts`, copy the makers block), and a row in `LISTS` of `managedLists.route.test.ts`. That gives
-   `/<list>` with the 409-in-words delete. Categories (and series) already exist per section.
-3. **The section module** `modules/<section>/` with one job, `basics/` (copy `modules/statues/`): `basics.schema.ts`
-   (create/update bodies, `ListXQuerySchema = EntryListQuerySchema.extend({ ...its filters })`, the response),
-   `basics.repository.ts` (its select, `entryListWhere` + `entryListOrderBy` from `lib/entryFilters.ts` with its own
-   word conditions and filters, create/update writing the entry and its details), `basics.service.ts` (reference
-   checks, `getEntryExtras` for photo + collections, `deleteEntry` for the delete), `basics.route.ts` and
-   `basics.route.test.ts`; `<section>.route.ts` registers it, and `app.ts` mounts it at `/<section>`.
+2. **Managed lists** (`modules/managedLists/`): the list's name in `MANAGED_LISTS` (`managedLists.type.ts`), its
+   words in `MANAGED_LIST_WORDS` (`.service.ts`), its table in `MANAGED_LIST_TABLES` (`.repository.ts`, copy the
+   makers block), a row in `LISTS` of `managedLists.route.test.ts`, and one line in `app.ts`:
+   `app.register(managedListRoutes, { prefix: '/<list>', list: '<LIST>' })`. That gives `/<list>` with the
+   409-in-words delete. Categories (and series) already exist per section.
+3. **The section module** `modules/<section>/`, flat: a section has one job (create, read, update, delete, list), and
+   a module with one job keeps its files at its root (copy `modules/statues/`): `<section>.schema.ts` (create/update
+   bodies, `ListXQuerySchema = EntryListQuerySchema.extend({ ...its filters })`, the response),
+   `<section>.repository.ts` (its select, `entryListWhere` + `entryListOrderBy` from `lib/entryFilters.ts` with its
+   own word conditions and filters, create/update writing the entry and its details), `<section>.service.ts`
+   (reference checks, `getEntryExtras` for photo + collections, `deleteEntry` for the delete), `<section>.route.ts`
+   and `<section>.route.test.ts` (the happy paths, every 400, 404 and the 409 delete); `app.ts` mounts the route at
+   `/<section>`.
 4. **For free**: photos (`/entries/:id/images`), items in the section's collections (`entryId`), `GET /items?section=`,
    `GET /stats?section=`, the global search (`GET /suggest` returns its entries as `entries`), categories, collections
    and tags per section, recent adds (its list sorted by `CREATION_DATE`).

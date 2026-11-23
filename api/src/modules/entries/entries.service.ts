@@ -2,7 +2,7 @@
 // and search, the section of an entry, and deleting one. A section module (funkos, statues...) calls these instead of
 // repeating them.
 import { InCollectionsError, NotFoundError } from '../../lib/httpErrors.ts';
-import { sizeUrl, removeFunkoFolder } from '../../lib/imageStorage.ts';
+import { sizeUrl, removeEntryFolder } from '../../lib/imageStorage.ts';
 import { logger } from '../../lib/logger.ts';
 import { SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
 import { splitSearchWords } from '../../lib/entryFilters.ts';
@@ -132,7 +132,7 @@ export async function deleteEntry(id: number, section: Section, { force }: Delet
 
   if (!deleted) throw new NotFoundError(noun, id);
 
-  await removeFunkoFolder(id);
+  await removeEntryFolder(id);
 
   log.info({ entryId: id, section, force }, 'entry deleted');
 }

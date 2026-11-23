@@ -9,7 +9,7 @@ const LOOSE_FILE_NAME = 'leftover.webp';
 type ImageEntry = {
   key: string;
   id: number | null;
-  funko: { name: string } | null;
+  entry: { name: string } | null;
   fileName: string;
   isMain: boolean;
   sizeBytes: number;
@@ -20,7 +20,7 @@ type ImageEntry = {
 type ListBody = { data: ImageEntry[]; totalResultNumber: number };
 type ImageGroupBody = {
   key: string;
-  funko: { name: string } | null;
+  entry: { name: string } | null;
   imageCount: number;
   sizeBytes: number;
   images: ImageEntry[];
@@ -81,11 +81,11 @@ describe('GET /images', () => {
     expect(response.statusCode).toBe(200);
     const body = response.json<ListBody>();
     expect(body.totalResultNumber).toBe(4);
-    const loose = body.data.filter((entry) => entry.funko === null);
+    const loose = body.data.filter((entry) => entry.entry === null);
     expect(loose).toHaveLength(1);
     expect(loose[0]).toMatchObject({ id: null, fileName: LOOSE_FILE_NAME, sizeCount: 1, isMain: false });
     expect(loose[0]?.width).toBeGreaterThan(0);
-    const mains = body.data.filter((entry) => entry.isMain).map((entry) => entry.funko?.name);
+    const mains = body.data.filter((entry) => entry.isMain).map((entry) => entry.entry?.name);
     expect(mains.sort()).toEqual(['Eleven', 'Groot']);
   });
 
@@ -105,7 +105,7 @@ describe('GET /images', () => {
     const byFunko = await api.inject({ method: 'GET', url: URL, query: { q: 'elev' } });
     const byFile = await api.inject({ method: 'GET', url: URL, query: { q: 'leftover' } });
 
-    expect(byFunko.json<ListBody>().data.map((entry) => entry.funko?.name)).toEqual(['Eleven', 'Eleven']);
+    expect(byFunko.json<ListBody>().data.map((entry) => entry.entry?.name)).toEqual(['Eleven', 'Eleven']);
     expect(byFile.json<ListBody>().data.map((entry) => entry.fileName)).toEqual([LOOSE_FILE_NAME]);
   });
 
@@ -147,7 +147,7 @@ describe('GET /images/groups', () => {
     expect(response.statusCode).toBe(200);
     const body = response.json<GroupListBody>();
     expect(body.totalResultNumber).toBe(3);
-    expect(body.data.map((group) => group.funko?.name ?? group.key)).toEqual(['Eleven', 'Groot', 'loose']);
+    expect(body.data.map((group) => group.entry?.name ?? group.key)).toEqual(['Eleven', 'Groot', 'loose']);
     const [eleven] = body.data;
     expect(eleven?.imageCount).toBe(2);
     expect(eleven?.sizeBytes).toBe(eleven?.images.reduce((total, image) => total + image.sizeBytes, 0));
@@ -158,7 +158,7 @@ describe('GET /images/groups', () => {
 
     const response = await api.inject({ method: 'GET', url: `${URL}/groups`, query: { q: 'groot', hasFunko: 'true' } });
 
-    expect(response.json<GroupListBody>().data.map((group) => group.funko?.name)).toEqual(['Groot']);
+    expect(response.json<GroupListBody>().data.map((group) => group.entry?.name)).toEqual(['Groot']);
   });
 
   it('returns 400 with VALIDATION_ERROR when the page size is above the cap', async () => {

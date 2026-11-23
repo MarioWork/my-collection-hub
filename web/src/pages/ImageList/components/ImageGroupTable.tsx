@@ -26,7 +26,7 @@ type GroupRowProps = {
 const LOOSE_GROUP_TITLE = 'Not being used';
 
 function groupTitle(group: ImageGroupApiModel): string {
-  return group.funko ? `${group.funko.name} #${group.funko.number}` : LOOSE_GROUP_TITLE;
+  return group.entry ? `${group.entry.name} #${group.entry.number}` : LOOSE_GROUP_TITLE;
 }
 
 function imageCountText(count: number): string {
