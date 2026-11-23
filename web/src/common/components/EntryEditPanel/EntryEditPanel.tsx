@@ -3,9 +3,8 @@ import type { ApiError } from '@app-types/models';
 import CancelButton from '@components/CancelButton';
 import EntryPhotoManager from '@components/EntryPhotoManager';
 import FormPanel from '@components/FormPanel';
-import InlineAlert from '@components/InlineAlert';
+import SaveFailureAlert from '@components/SaveFailureAlert';
 import SubmitButton from '@components/SubmitButton';
-import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 
 type EditedEntry = ComponentProps<typeof EntryPhotoManager>['entry'];
 
@@ -20,21 +19,6 @@ type Props = {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onClose: () => void;
 };
-
-type FailureAlertProps = {
-  failure: ApiError | undefined;
-};
-
-// Why the save failed, under the fields.
-function EditFailureAlert({ failure }: FailureAlertProps) {
-  if (!failure) return null;
-
-  return (
-    <InlineAlert tone="error" className="mt-4">
-      {failure.message ?? GENERIC_WRITE_ERROR}
-    </InlineAlert>
-  );
-}
 
 // The Edit panel of a section other than Funko, over the entry's page: its fields and its images. Images change
 // right away; Save writes the fields.
@@ -57,7 +41,7 @@ function EntryEditPanel({ entry, formId, fields, failure, isSubmitting, onSubmit
       <div className="flex flex-col gap-6">
         <form id={formId} onSubmit={onSubmit} noValidate>
           {fields}
-          <EditFailureAlert failure={failure} />
+          <SaveFailureAlert failure={failure} className="mt-4" />
         </form>
         <EntryPhotoManager entry={entry} />
       </div>

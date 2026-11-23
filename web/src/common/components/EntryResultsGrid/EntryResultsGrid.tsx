@@ -1,5 +1,5 @@
 import type { EntrySummaryApiModel } from '@app-types/models';
-import { EntryGridDensityUtil } from '@app-types/utility';
+import { EntryGridDensityUtil, type CardDetailsUtil } from '@app-types/utility';
 import EntryCard from '@components/EntryCard';
 import EntryGrid from '@components/EntryGrid';
 
@@ -13,7 +13,7 @@ type Props<Entry extends GridEntry> = {
   // The entry's own page.
   pathOf: (entry: Entry) => string;
   // The short facts under its name, from the section's card-details helper.
-  detailsOf: (entry: Entry) => (string | null | undefined)[];
+  detailsOf: (entry: Entry) => CardDetailsUtil;
 };
 
 // One page of a section's catalogue as a grid of entry cards.

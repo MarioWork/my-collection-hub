@@ -4,7 +4,23 @@ import type { SortField } from '@components/SortSelect';
 import { FunkoApiSearchFields, FunkoApiSortingFields } from '@services/funkoService/funkoService';
 import { FALSE_VALUE, TRUE_VALUE } from '@utils/listParamsUtils';
 import { ALPHABETICAL_LABELS, DATE_LABELS, NUMERIC_LABELS } from '@utils/sortUtils';
-import type { FunkoFilterField } from './hooks/useFunkoListParams';
+
+// The filters a funko list narrows by.
+export const FUNKO_FILTER_FIELDS = [
+  FunkoApiSearchFields.CATEGORY_ID,
+  FunkoApiSearchFields.SERIES_ID,
+  FunkoApiSearchFields.TYPE,
+  FunkoApiSearchFields.IS_CHASE,
+  FunkoApiSearchFields.COLLECTION_ID,
+  FunkoApiSearchFields.HAS_COLLECTIONS,
+  FunkoApiSearchFields.TAG_ID,
+  FunkoApiSearchFields.HAS_TAGS,
+  FunkoApiSearchFields.HAS_IMAGES,
+] as const;
+
+export type FunkoFilterField = (typeof FUNKO_FILTER_FIELDS)[number];
+
+export type FunkoFilterUpdates = Partial<Record<FunkoFilterField, string | undefined>>;
 
 // Divisible by 2, 3, 4, 5 and 6, so every grid width ends on a full row.
 export const FUNKO_PAGE_SIZE = '60';

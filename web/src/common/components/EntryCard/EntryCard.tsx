@@ -1,5 +1,5 @@
 import type { EntrySummaryApiModel } from '@app-types/models';
-import { EntryGridDensityUtil } from '@app-types/utility';
+import { EntryGridDensityUtil, type CardDetailsUtil } from '@app-types/utility';
 import EntryCardFrame from '@components/EntryCardFrame';
 import { cn } from '@utils/classNameUtils';
 
@@ -11,7 +11,7 @@ type Props = {
   // The entry's own page.
   to: string;
   // The short facts under the name ("Sideshow · 1:4"); empty ones are left out.
-  details: (string | null | undefined)[];
+  details: CardDetailsUtil;
   quantity?: number;
   density?: EntryGridDensityUtil;
 };
