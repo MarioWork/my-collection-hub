@@ -1,17 +1,11 @@
-import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
+import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
+import { renderEntryDetail, seedRow } from '@pages/sectionPageTestUtils';
 
-const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
+const SECTION = SectionUtil.BOOKS;
 
-function bookId(name: string): string {
-  return String(mockStore.books.find((book) => book.name === name)?.id);
-}
-
-const renderDetail = (name: string) =>
-  renderRoutes(liveSectionRoutes, { initialEntries: [BOOKS_PATHS.catalogue.detail(bookId(name))] });
+const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
 it('shows the book’s facts and the collections it is in', async () => {
   renderDetail('The Colour of Magic');
@@ -36,7 +30,7 @@ it('edits the author and clears the format', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Dune' })).not.toBeInTheDocument());
-  expect(mockStore.books.find((book) => book.name === 'Dune')).toMatchObject({ format: null });
+  expect(seedRow(mockStore.books, 'Dune')).toMatchObject({ format: null });
   expect(await screen.findByText('Terry Pratchett')).toBeVisible();
 });
 

@@ -1,14 +1,8 @@
 // The Media section's seed rows. Mirrors the titles in api/prisma/seed.ts, in the same order.
 import { MediaFormatUtil, MediaTypeUtil, SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
-import type {
-  MockCategoryRow,
-  MockItemRow,
-  MockManagedValueRow,
-  MockMediaTitleRow,
-  MockNamedRow,
-} from './mockStore.type';
-import { mockDate } from './mockStoreUtils';
+import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockMediaTitleRow } from './mockStore.type';
+import { idOfName, mockDate } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Sci-fi', 'Adventure'];
 const PLATFORM_NAMES = ['PlayStation 5', 'Switch'];
@@ -19,7 +13,7 @@ type SeedMediaTitle = {
   type: MediaTypeUtil;
   format: MediaFormatUtil;
   platform: string | null;
-  year: number;
+  year: number | null;
   isOwned?: boolean;
 };
 
@@ -48,6 +42,15 @@ const SEED_TITLES: SeedMediaTitle[] = [
     format: MediaFormatUtil.VINYL,
     platform: null,
     year: 1969,
+  },
+  // No year: the year sort puts it last both ways.
+  {
+    name: 'Spirited Away',
+    category: null,
+    type: MediaTypeUtil.MOVIE,
+    format: MediaFormatUtil.BLU_RAY,
+    platform: null,
+    year: null,
   },
 ];
 
@@ -78,10 +81,6 @@ function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
   }));
 }
 
-function idOf(rows: MockNamedRow[], name: string | null): number | null {
-  return rows.find((row) => row.name === name)?.id ?? null;
-}
-
 export function createMediaSeed(start: MediaSeedStart): MediaSeed {
   const categories: MockCategoryRow[] = valueRows(CATEGORY_NAMES, start.categoryId);
   const platforms = valueRows(PLATFORM_NAMES, 1);
@@ -89,10 +88,10 @@ export function createMediaSeed(start: MediaSeedStart): MediaSeed {
     id: start.entryId + index,
     section: SectionUtil.MEDIA,
     name: seed.name,
-    categoryId: idOf(categories, seed.category),
+    categoryId: idOfName(categories, seed.category),
     type: seed.type,
     format: seed.format,
-    platformId: idOf(platforms, seed.platform),
+    platformId: idOfName(platforms, seed.platform),
     year: seed.year,
     createdAt: mockDate(start.dateIndex + index),
     updatedAt: mockDate(start.dateIndex + index),

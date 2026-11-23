@@ -1,8 +1,8 @@
 // The Statues section's seed rows. Mirrors the statues in api/prisma/seed.ts, in the same order.
 import { SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
-import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockNamedRow, MockStatueRow } from './mockStore.type';
-import { mockDate } from './mockStoreUtils';
+import type { MockCategoryRow, MockItemRow, MockManagedValueRow, MockStatueRow } from './mockStore.type';
+import { idOfName, mockDate } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Marvel', 'DC'];
 const MAKER_NAMES = ['Sideshow', 'Prime 1 Studio', 'Iron Studios'];
@@ -44,10 +44,6 @@ function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
   }));
 }
 
-function idOf(rows: MockNamedRow[], name: string): number | null {
-  return rows.find((row) => row.name === name)?.id ?? null;
-}
-
 export function createStatuesSeed(start: StatuesSeedStart): StatuesSeed {
   const categories: MockCategoryRow[] = valueRows(CATEGORY_NAMES, start.categoryId);
   const makers = valueRows(MAKER_NAMES, 1);
@@ -56,9 +52,9 @@ export function createStatuesSeed(start: StatuesSeedStart): StatuesSeed {
     id: start.entryId + index,
     section: SectionUtil.STATUES,
     name: seed.name,
-    categoryId: idOf(categories, seed.category),
-    makerId: idOf(makers, seed.maker),
-    scaleId: idOf(scales, seed.scale),
+    categoryId: idOfName(categories, seed.category),
+    makerId: idOfName(makers, seed.maker),
+    scaleId: idOfName(scales, seed.scale),
     createdAt: mockDate(start.dateIndex + index),
     updatedAt: mockDate(start.dateIndex + index),
   }));

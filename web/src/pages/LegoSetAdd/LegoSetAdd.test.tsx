@@ -1,12 +1,12 @@
-import { renderRoutes, screen, userEvent, within } from '@test-utils';
+import { screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
+import { renderSectionPage, seedEntryId } from '@pages/sectionPageTestUtils';
 
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
-const renderAdd = () => renderRoutes(liveSectionRoutes, { initialEntries: [LEGO_PATHS.ADD] });
+const renderAdd = () => renderSectionPage(LEGO_PATHS.ADD);
 
 it('adds a set with its theme, set number, pieces and year, files it in Owned and opens its page', async () => {
   renderAdd();
@@ -50,6 +50,17 @@ it('refuses a year that is not a sensible one, under its field', async () => {
   expect(screen.getByRole('textbox', { name: 'Year' })).toHaveAttribute('aria-invalid', 'true');
 });
 
+it('leaves the set out of every collection when the boxes are unticked', async () => {
+  renderAdd();
+
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Hogwarts Castle');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Owned' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save set' }));
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Hogwarts Castle' })).toBeVisible();
+  expect(screen.getByText(/Not in any collection yet/)).toBeVisible();
+});
+
 it('says which set already has the set number, with a link to it, and saves nothing', async () => {
   renderAdd();
 
@@ -60,7 +71,7 @@ it('says which set already has the set number, with a link to it, and saves noth
   expect(await screen.findByText(/Another set already has the set number 75192/)).toBeVisible();
   expect(screen.getByRole('link', { name: 'Open it' })).toHaveAttribute(
     'href',
-    LEGO_PATHS.catalogue.detail(String(mockStore.legoSets.find((legoSet) => legoSet.setNumber === '75192')?.id)),
+    LEGO_PATHS.catalogue.detail(seedEntryId(SectionUtil.LEGO, 'Millennium Falcon')),
   );
   expect(mockStore.legoSets.some((legoSet) => legoSet.name === 'Falcon again')).toBe(false);
 });

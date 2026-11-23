@@ -2,16 +2,16 @@
 import { SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import type { MockCategoryRow, MockItemRow, MockLegoSetRow } from './mockStore.type';
-import { mockDate } from './mockStoreUtils';
+import { idOfName, mockDate } from './mockStoreUtils';
 
 const THEME_NAMES = ['Star Wars', 'Icons', 'Botanicals'];
 
 type SeedLegoSet = {
   name: string;
-  theme: string;
-  setNumber: string;
-  pieceCount: number;
-  year: number;
+  theme: string | null;
+  setNumber: string | null;
+  pieceCount: number | null;
+  year: number | null;
   isOwned?: boolean;
 };
 
@@ -19,6 +19,8 @@ const SEED_LEGO_SETS: SeedLegoSet[] = [
   { name: 'Millennium Falcon', theme: 'Star Wars', setNumber: '75192', pieceCount: 7541, year: 2017, isOwned: true },
   { name: 'Titanic', theme: 'Icons', setNumber: '10294-1', pieceCount: 9090, year: 2021 },
   { name: 'Bonsai Tree', theme: 'Botanicals', setNumber: '10281', pieceCount: 878, year: 2021 },
+  // Loose bricks, with no set number or year: the set number and year sorts put it last both ways.
+  { name: 'Loose Bricks', theme: null, setNumber: null, pieceCount: null, year: null },
 ];
 
 // Where the sets' rows start, after the other tables' own rows.
@@ -47,10 +49,6 @@ function themeRows(firstId: number): MockCategoryRow[] {
   }));
 }
 
-function idOf(rows: MockCategoryRow[], name: string): number | null {
-  return rows.find((row) => row.name === name)?.id ?? null;
-}
-
 function ownedItem(legoSet: MockLegoSetRow, id: number, collectionId: number): MockItemRow {
   return {
     id,
@@ -74,7 +72,7 @@ export function createLegoSeed(start: LegoSeedStart): LegoSeed {
     id: start.entryId + index,
     section: SectionUtil.LEGO,
     name: seed.name,
-    categoryId: idOf(categories, seed.theme),
+    categoryId: idOfName(categories, seed.theme),
     setNumber: seed.setNumber,
     pieceCount: seed.pieceCount,
     year: seed.year,
