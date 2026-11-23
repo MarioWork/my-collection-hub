@@ -98,8 +98,8 @@ right next to the shelf.
 You need a machine that stays on (a mini PC, a NAS, a Raspberry Pi 5) with **Docker** installed.
 
 ```bash
-git clone https://github.com/MarioWork/my-funko-collection.git
-cd my-funko-collection
+git clone https://github.com/MarioWork/my-collection-hub.git
+cd my-collection-hub
 
 # Set the address you'll open it at: x-app-address at the top of compose.yaml.
 # It must be a name, not an IP address (passkeys refuse IPs), and you pick it once: passkeys are tied to it.
