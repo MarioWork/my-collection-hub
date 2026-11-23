@@ -12,9 +12,6 @@ export const CEREMONY_RATE_LIMIT = { max: 10, timeWindow: '1 minute' };
 export const PUBLIC_CEREMONY_CONFIG = { isPublic: true, rateLimit: CEREMONY_RATE_LIMIT };
 // Password tries per address: enough for a few typos, far too few to guess a 15-character password. No lockout.
 export const PASSWORD_RATE_LIMIT = { max: 5, timeWindow: '1 minute' };
-// Replacing a temporary password and signing out stay open to a session that signed in with one, and to a
-// read-only user.
-export const OWN_ACCOUNT_CONFIG = { isAllowedWithTemporaryPassword: true, isAllowedWhenReadOnly: true };
 
 // Signing out also drops what this browser cached from the app (the images are cached privately). Not "cookies":
 // that would clear every cookie of the whole registrable domain (other home apps), not just this host's.

@@ -23,16 +23,6 @@ export function getSqlState(error: unknown): string | undefined {
   return typeof originalCode === 'string' ? originalCode : undefined;
 }
 
-// A write a unique index refused: a service that knows which rule it broke answers in its own words.
-export function isUniqueViolation(error: unknown): boolean {
-  return getSqlState(error) === PG_UNIQUE_VIOLATION;
-}
-
-// A write that points at a row that is gone (deleted between the check and the write).
-export function isForeignKeyViolation(error: unknown): boolean {
-  return getSqlState(error) === PG_FOREIGN_KEY_VIOLATION;
-}
-
 // A delete refused because other rows still point at the row (`onDelete: Restrict`).
 export function isRestrictViolation(error: unknown): boolean {
   return getSqlState(error) === PG_RESTRICT_VIOLATION;

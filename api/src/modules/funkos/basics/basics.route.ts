@@ -1,6 +1,5 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
-import { signedInUser, signedInUserId } from '../../../plugins/auth.plugin.ts';
 import { FunkoParamsSchema } from '../funkos.schema.ts';
 import {
   BarcodeParamsSchema,
@@ -27,7 +26,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: FunkoListResponseSchema, 400: ErrorResponseSchema },
       },
     },
-    async (request) => getFunkos(signedInUserId(request), request.query),
+    async (request) => getFunkos(request.query),
   );
 
   app.get(
@@ -40,7 +39,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: FunkoResponseSchema, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
       },
     },
-    async (request) => getFunkoByBarcode(signedInUserId(request), request.params.barcode),
+    async (request) => getFunkoByBarcode(request.params.barcode),
   );
 
   app.get(
@@ -53,7 +52,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: FunkoDetailResponseSchema, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
       },
     },
-    async (request) => getFunko(signedInUser(request), request.params.funkoId),
+    async (request) => getFunko(request.params.funkoId),
   );
 
   app.post(
@@ -62,13 +61,13 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: "Create a funko (a member's is a waiting submission; 409 with existingId when it already exists)",
+        summary: 'Create a funko (409 with existingId when it already exists)',
         body: CreateFunkoSchema,
         response: { 201: FunkoResponseSchema, 400: ErrorResponseSchema, 409: ErrorResponseSchema },
       },
     },
     async (request, reply) => {
-      const funko = await addFunko(signedInUser(request), request.body);
+      const funko = await addFunko(request.body);
 
       return reply.code(201).send(funko);
     },
@@ -79,7 +78,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags: TAGS,
-        summary: 'Update a funko (a member: only their own waiting submission)',
+        summary: 'Update a funko',
         params: FunkoParamsSchema,
         body: UpdateFunkoSchema,
         response: {
@@ -91,6 +90,6 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
     },
-    async (request) => updateFunko(signedInUser(request), request.params.funkoId, request.body),
+    async (request) => updateFunko(request.params.funkoId, request.body),
   );
 };

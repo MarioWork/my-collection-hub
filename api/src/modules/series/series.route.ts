@@ -1,7 +1,6 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../lib/errorHandler.ts';
-import { signedInUser, signedInUserId } from '../../plugins/auth.plugin.ts';
 import {
   CreateSeriesSchema,
   ListSeriesQuerySchema,
@@ -26,7 +25,7 @@ export const seriesRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: SeriesListResponseSchema, 400: ErrorResponseSchema },
       },
     },
-    async (request) => getSeriesList(signedInUserId(request), request.query),
+    async (request) => getSeriesList(request.query),
   );
 
   app.get(
@@ -39,7 +38,7 @@ export const seriesRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: SeriesResponseSchema, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
       },
     },
-    async (request) => getSeries(signedInUser(request), request.params.seriesId),
+    async (request) => getSeries(request.params.seriesId),
   );
 
   app.post(
@@ -48,13 +47,13 @@ export const seriesRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: "Create a series (a member's waits with their submission; 409 with existingId when it exists)",
+        summary: 'Create a series (409 when the name is taken)',
         body: CreateSeriesSchema,
         response: { 201: SeriesResponseSchema, 400: ErrorResponseSchema, 409: ErrorResponseSchema },
       },
     },
     async (request, reply) => {
-      const created = await addSeries(signedInUser(request), request.body);
+      const created = await addSeries(request.body);
 
       return reply.code(201).send(created);
     },
@@ -63,7 +62,6 @@ export const seriesRoutes: FastifyPluginAsyncZod = async (app) => {
   app.patch(
     '/:seriesId',
     {
-      config: { isAdminOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Update a series',
@@ -77,13 +75,12 @@ export const seriesRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
     },
-    async (request) => updateSeries(signedInUserId(request), request.params.seriesId, request.body),
+    async (request) => updateSeries(request.params.seriesId, request.body),
   );
 
   app.delete(
     '/:seriesId',
     {
-      config: { isAdminOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Delete a series (409 while funkos still use it)',

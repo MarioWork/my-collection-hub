@@ -10,9 +10,6 @@ function toAuthSession(row: SessionRow): AuthSession {
     userId: row.userId,
     userName: row.userName,
     username: row.username,
-    userRole: row.userRole,
-    isReadOnly: row.isReadOnly,
-    mustChangePassword: row.mustChangePassword,
     signedInAt: row.signedInAt,
   };
 }
@@ -26,15 +23,7 @@ function isSessionExpired(row: SessionRow, now: number): boolean {
 
 export async function getAuthStatus(session: AuthSession | null): Promise<AuthStatusResponse> {
   if (session) {
-    const user = {
-      name: session.userName,
-      username: session.username,
-      role: session.userRole,
-      isReadOnly: session.isReadOnly,
-      mustChangePassword: session.mustChangePassword,
-    };
-
-    return { state: 'signedIn', user };
+    return { state: 'signedIn', user: { name: session.userName, username: session.username } };
   }
 
   return { state: (await isSetUp()) ? 'signedOut' : 'setup' };

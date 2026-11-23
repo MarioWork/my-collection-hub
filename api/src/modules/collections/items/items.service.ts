@@ -2,7 +2,7 @@ import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { getFunkoSummaries, getFunkoSummary } from '../../funkos/basics/basics.service.ts';
 import type { FunkoSummary } from '../../funkos/funkos.type.ts';
-import { assertOwnTags } from '../../tags/tags.service.ts';
+import { assertTagsExist } from '../../tags/tags.service.ts';
 import { getCollection } from '../basics/basics.service.ts';
 import { itemsRepository, type ItemRow, type TagRow } from './items.repository.ts';
 import type {
@@ -58,15 +58,13 @@ async function toSingleResponse(row: ItemRow | undefined, id: number): Promise<C
   return response;
 }
 
-// Both answer NotFoundError (404) through the other module's get when the id does not exist. The collection one
-// answers it as well for another user's collection: every item route works inside the signed-in user's own.
-async function assertCollectionExists(userId: number, collectionId: number): Promise<void> {
-  await getCollection(userId, collectionId);
+// Both answer NotFoundError (404) through the other module's get when the id does not exist.
+async function assertCollectionExists(collectionId: number): Promise<void> {
+  await getCollection(collectionId);
 }
 
-// A funko the user sees in the catalogue: approved, or one they sent in themselves.
-async function assertFunkoExists(userId: number, funkoId: number): Promise<void> {
-  await getFunkoSummary(userId, funkoId);
+async function assertFunkoExists(funkoId: number): Promise<void> {
+  await getFunkoSummary(funkoId);
 }
 
 async function assertNotAlreadyInCollection(collectionId: number, funkoId: number): Promise<void> {
@@ -75,9 +73,9 @@ async function assertNotAlreadyInCollection(collectionId: number, funkoId: numbe
   if (existing) throw new ConflictError('This funko is already in the collection', existing.id);
 }
 
-// The signed-in user's item, or NotFoundError: one in another user's collection is not found either.
-async function findOwnItem(userId: number, collectionId: number, itemId: number): Promise<ItemRow> {
-  const current = await itemsRepository.findById(userId, collectionId, itemId);
+// The item in that collection, or NotFoundError.
+async function findItem(collectionId: number, itemId: number): Promise<ItemRow> {
+  const current = await itemsRepository.findById(collectionId, itemId);
 
   if (!current) throw new NotFoundError(ENTITY, itemId);
 
@@ -85,40 +83,33 @@ async function findOwnItem(userId: number, collectionId: number, itemId: number)
 }
 
 export async function getCollectionItems(
-  userId: number,
   collectionId: number,
   query: ListCollectionItemsQuery,
 ): Promise<CollectionItemListResponse> {
-  await assertCollectionExists(userId, collectionId);
+  await assertCollectionExists(collectionId);
 
-  return getAllItems(userId, { ...query, collectionId: [collectionId] });
+  return getAllItems({ ...query, collectionId: [collectionId] });
 }
 
-// Only the signed-in user's items: a collectionId of another user's narrows the list to nothing.
-export async function getAllItems(userId: number, query: ListAllItemsQuery): Promise<CollectionItemListResponse> {
-  const { data, totalResultNumber } = await itemsRepository.list(userId, query);
+export async function getAllItems(query: ListAllItemsQuery): Promise<CollectionItemListResponse> {
+  const { data, totalResultNumber } = await itemsRepository.list(query);
 
   return { data: await toResponses(data), totalResultNumber, currentPage: query.page };
 }
 
-export async function getCollectionItem(
-  userId: number,
-  collectionId: number,
-  itemId: number,
-): Promise<CollectionItemResponse> {
-  const row = await itemsRepository.findById(userId, collectionId, itemId);
+export async function getCollectionItem(collectionId: number, itemId: number): Promise<CollectionItemResponse> {
+  const row = await itemsRepository.findById(collectionId, itemId);
 
   return toSingleResponse(row, itemId);
 }
 
 export async function addCollectionItem(
-  userId: number,
   collectionId: number,
   { tagIds, ...data }: CreateCollectionItem,
 ): Promise<CollectionItemResponse> {
-  await assertCollectionExists(userId, collectionId);
-  await assertFunkoExists(userId, data.funkoId);
-  await assertOwnTags(userId, tagIds ?? []);
+  await assertCollectionExists(collectionId);
+  await assertFunkoExists(data.funkoId);
+  await assertTagsExist(tagIds ?? []);
   await assertNotAlreadyInCollection(collectionId, data.funkoId);
 
   const row = await itemsRepository.create({ ...data, collectionId }, [...new Set(tagIds ?? [])]);
@@ -128,44 +119,41 @@ export async function addCollectionItem(
   return toSingleResponse(row, row.id);
 }
 
-// `tagIds` replaces the whole set; leaving it out keeps the tags as they are. Only the user's own tags go on their
-// items: another user's tag answers 404, like one that does not exist.
+// `tagIds` replaces the whole set; leaving it out keeps the tags as they are. An unknown tag answers 404.
 export async function updateCollectionItem(
-  userId: number,
   collectionId: number,
   itemId: number,
   { tagIds, ...data }: UpdateCollectionItem,
 ): Promise<CollectionItemResponse> {
-  await findOwnItem(userId, collectionId, itemId);
-  await assertOwnTags(userId, tagIds ?? []);
+  await findItem(collectionId, itemId);
+  await assertTagsExist(tagIds ?? []);
 
-  const row = await itemsRepository.update(userId, itemId, data, tagIds ? [...new Set(tagIds)] : undefined);
+  const row = await itemsRepository.update(itemId, data, tagIds ? [...new Set(tagIds)] : undefined);
 
   return toSingleResponse(row, itemId);
 }
 
 // Wishlist → Owned: the row changes collection and keeps its tags, notes and purchase data. Both collections must
-// be the signed-in user's.
+// exist.
 export async function moveCollectionItem(
-  userId: number,
   collectionId: number,
   itemId: number,
   { toCollectionId }: MoveCollectionItem,
 ): Promise<CollectionItemResponse> {
-  const current = await findOwnItem(userId, collectionId, itemId);
+  const current = await findItem(collectionId, itemId);
 
   if (toCollectionId === collectionId) throw new BadRequestError('The item is already in that collection');
 
-  await assertCollectionExists(userId, toCollectionId);
+  await assertCollectionExists(toCollectionId);
   await assertNotAlreadyInCollection(toCollectionId, current.funkoId);
 
-  const row = await itemsRepository.move(userId, itemId, toCollectionId);
+  const row = await itemsRepository.move(itemId, toCollectionId);
 
   return toSingleResponse(row, itemId);
 }
 
-export async function deleteCollectionItem(userId: number, collectionId: number, itemId: number): Promise<void> {
-  const deleted = await itemsRepository.delete(userId, collectionId, itemId);
+export async function deleteCollectionItem(collectionId: number, itemId: number): Promise<void> {
+  const deleted = await itemsRepository.delete(collectionId, itemId);
 
   if (!deleted) throw new NotFoundError(ENTITY, itemId);
 }

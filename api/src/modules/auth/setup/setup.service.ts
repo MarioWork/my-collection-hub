@@ -44,8 +44,8 @@ export async function addSetupCode(): Promise<string | undefined> {
   return code;
 }
 
-// The lockout way back (yarn auth:reset): every passkey, password and session goes. The users stay, and with them
-// their collections; the next setup gives the first user a way back in.
+// The lockout way back (yarn auth:reset): every passkey, password and session goes. The user row stays, and the
+// next setup gives it a way back in.
 export async function deleteSignIns(): Promise<void> {
   await setupRepository.deleteEverySignIn();
 }
@@ -82,8 +82,7 @@ export async function addFirstUser(setup: SetupVerify): Promise<NewSessionToken>
   const session = newSessionRow(now);
 
   const user = await setupRepository.completeSetup({
-    // Whoever sets the app up runs it: the first user is always an admin.
-    user: { name: setup.name, role: 'ADMIN', webauthnUserId: challenge.webauthnUserId },
+    user: { name: setup.name, webauthnUserId: challenge.webauthnUserId },
     passkey: {
       credentialId: registration.credential.id,
       name: setup.passkeyName ?? DEFAULT_PASSKEY_NAME,
@@ -97,7 +96,7 @@ export async function addFirstUser(setup: SetupVerify): Promise<NewSessionToken>
 
   if (!user) throw new HttpError(ALREADY_SET_UP_MESSAGE, { code: 'ALREADY_SET_UP', statusCode: 409 });
 
-  log.info({ userId: user.id }, 'first user set up');
+  log.info({ userId: user.id }, 'user set up');
 
   return { token: session.token, result: toSignedInResponse(user) };
 }

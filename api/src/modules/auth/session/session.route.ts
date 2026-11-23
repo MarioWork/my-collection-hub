@@ -1,7 +1,7 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
-import { OWN_ACCOUNT_CONFIG, TAGS, clearSessionCookie, requireSession } from '../auth.routeOptions.ts';
+import { TAGS, clearSessionCookie, requireSession } from '../auth.routeOptions.ts';
 import { AuthStatusResponseSchema } from './session.schema.ts';
 import { deleteAllSessions, deleteSession, getAuthStatus } from './session.service.ts';
 
@@ -23,7 +23,7 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/logout',
     {
-      config: { isPublic: true, ...OWN_ACCOUNT_CONFIG },
+      config: { isPublic: true },
       schema: {
         tags: TAGS,
         summary: 'Sign this browser out (always clears the cookie)',
@@ -41,7 +41,6 @@ export const sessionRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/logout-everywhere',
     {
-      config: OWN_ACCOUNT_CONFIG,
       schema: {
         tags: TAGS,
         summary: 'Sign every browser out, this one included',

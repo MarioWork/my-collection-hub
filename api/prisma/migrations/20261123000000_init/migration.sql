@@ -7,6 +7,9 @@ CREATE TYPE "item_condition" AS ENUM ('MINT_IN_BOX', 'BOX_DAMAGED', 'OUT_OF_BOX'
 -- CreateEnum
 CREATE TYPE "auth_challenge_purpose" AS ENUM ('SETUP', 'SIGN_IN', 'ADD_PASSKEY');
 
+-- CreateEnum
+CREATE TYPE "sign_in_method" AS ENUM ('PASSKEY', 'PASSWORD');
+
 -- CreateTable
 CREATE TABLE "categories" (
     "id" SERIAL NOT NULL,
@@ -34,7 +37,7 @@ CREATE TABLE "funkos" (
     "number" TEXT NOT NULL,
     "type" "funko_type" NOT NULL DEFAULT 'POP',
     "category_id" INTEGER NOT NULL,
-    "series_id" INTEGER,
+    "series_id" INTEGER NOT NULL,
     "is_chase" BOOLEAN NOT NULL DEFAULT false,
     "exclusive" TEXT NOT NULL DEFAULT '',
     "barcode" TEXT,
@@ -116,6 +119,8 @@ CREATE TABLE "users" (
     "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
     "webauthn_user_id" TEXT NOT NULL,
+    "username" TEXT,
+    "password_hash" TEXT,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -144,7 +149,8 @@ CREATE TABLE "sessions" (
     "id" SERIAL NOT NULL,
     "token_hash" TEXT NOT NULL,
     "user_id" INTEGER NOT NULL,
-    "passkey_id" INTEGER NOT NULL,
+    "sign_in_method" "sign_in_method" NOT NULL,
+    "passkey_id" INTEGER,
     "signed_in_at" TIMESTAMPTZ(3) NOT NULL,
     "last_seen_at" TIMESTAMPTZ(3) NOT NULL,
     "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -190,9 +196,6 @@ CREATE INDEX "series_created_at_idx" ON "series"("created_at");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "funkos_barcode_uidx" ON "funkos"("barcode");
-
--- CreateIndex
-CREATE INDEX "funkos_category_id_idx" ON "funkos"("category_id");
 
 -- CreateIndex
 CREATE INDEX "funkos_series_id_idx" ON "funkos"("series_id");
@@ -243,6 +246,9 @@ CREATE INDEX "collection_item_tags_tag_id_idx" ON "collection_item_tags"("tag_id
 CREATE UNIQUE INDEX "users_webauthn_user_id_uidx" ON "users"("webauthn_user_id");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "users_username_uidx" ON "users"("username");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "passkeys_credential_id_uidx" ON "passkeys"("credential_id");
 
 -- CreateIndex
@@ -273,7 +279,7 @@ CREATE UNIQUE INDEX "setup_codes_code_hash_uidx" ON "setup_codes"("code_hash");
 ALTER TABLE "funkos" ADD CONSTRAINT "funkos_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "funkos" ADD CONSTRAINT "funkos_series_id_fkey" FOREIGN KEY ("series_id") REFERENCES "series"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "funkos" ADD CONSTRAINT "funkos_series_id_fkey" FOREIGN KEY ("series_id") REFERENCES "series"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "funko_images" ADD CONSTRAINT "funko_images_funko_id_fkey" FOREIGN KEY ("funko_id") REFERENCES "funkos"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -299,10 +305,24 @@ ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_fkey" FOREIGN KEY ("user
 -- AddForeignKey
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_passkey_id_fkey" FOREIGN KEY ("passkey_id") REFERENCES "passkeys"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- Rules Prisma's schema language cannot declare, so they live here by hand.
+
+-- Rules Prisma's schema language cannot declare, so they live here by hand (Prisma ignores them, so `migrate dev`
+-- never drops them).
 
 -- One default collection at most.
 CREATE UNIQUE INDEX "collections_is_default_uidx" ON "collections"("is_default") WHERE "is_default";
 
 ALTER TABLE "collection_items" ADD CONSTRAINT "collection_items_quantity_chk" CHECK ("quantity" > 0);
 ALTER TABLE "collection_items" ADD CONSTRAINT "collection_items_purchase_price_chk" CHECK ("purchase_price_cents" IS NULL OR "purchase_price_cents" >= 0);
+
+-- A passkey session names its passkey, any other has none.
+ALTER TABLE "sessions" ADD CONSTRAINT "sessions_passkey_id_chk" CHECK (("sign_in_method" = 'PASSKEY') = ("passkey_id" IS NOT NULL));
+
+-- Usernames are compared lower-case: "Mario" and "mario" are one name.
+ALTER TABLE "users" ADD CONSTRAINT "users_username_lower_chk" CHECK ("username" = lower("username"));
+
+-- Reference data the app needs from the first start: "Owned" (the default collection) and "Wishlist".
+INSERT INTO "collections" ("name", "notes", "is_default")
+VALUES
+  ('Owned', 'Everything on the shelves and in the boxes', true),
+  ('Wishlist', 'Next buys', false);

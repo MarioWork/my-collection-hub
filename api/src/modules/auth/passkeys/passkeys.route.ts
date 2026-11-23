@@ -11,8 +11,7 @@ import {
 } from './passkeys.schema.ts';
 import { addPasskey, deletePasskey, getAddPasskeyOptions, getPasskeys } from './passkeys.service.ts';
 
-// A read-only user still looks after their own passkeys.
-const OWN_PASSKEY_CONFIG = { rateLimit: CEREMONY_RATE_LIMIT, isAllowedWhenReadOnly: true };
+const PASSKEY_CONFIG = { rateLimit: CEREMONY_RATE_LIMIT };
 
 export const passkeysRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
@@ -30,7 +29,7 @@ export const passkeysRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/passkeys/options',
     {
-      config: OWN_PASSKEY_CONFIG,
+      config: PASSKEY_CONFIG,
       schema: {
         tags: TAGS,
         summary: 'Start adding another passkey',
@@ -48,7 +47,7 @@ export const passkeysRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/passkeys/verify',
     {
-      config: OWN_PASSKEY_CONFIG,
+      config: PASSKEY_CONFIG,
       schema: {
         tags: TAGS,
         summary: 'Save another passkey',
@@ -73,7 +72,6 @@ export const passkeysRoutes: FastifyPluginAsyncZod = async (app) => {
   app.delete(
     '/passkeys/:passkeyId',
     {
-      config: { isAllowedWhenReadOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Remove a passkey (needs a recent sign-in; never the last one)',

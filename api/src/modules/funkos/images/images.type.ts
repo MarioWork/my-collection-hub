@@ -14,13 +14,7 @@ export const FunkoImageResponseSchema = z
     sizeBytes: z.number().int(),
     position: z.number().int(),
     createdAt: z.iso.datetime(),
-    // Who uploaded it; null once that user was deleted (shown as "Removed user").
-    uploadedBy: z.object({ id: z.number().int(), name: z.string() }).nullable(),
   })
   .meta({ id: 'FunkoImage' });
 
 export type FunkoImageResponse = z.infer<typeof FunkoImageResponseSchema>;
-
-// One image as a merge plans with it: which picture it is (the same picture twice on one funko is refused) and where
-// its files are.
-export type ImageFile = { id: number; fileKey: string; contentHash: string };

@@ -27,7 +27,6 @@ const SIGN_IN_FAILED_MESSAGE = "That passkey didn't work. Try again.";
 const PASSWORD_SIGN_IN_FAILED_MESSAGE = "That username and password don't match. Try again.";
 // Confirming it's you: the same answer for a wrong password and a user with no password.
 const PASSWORD_CONFIRM_FAILED_MESSAGE = "That password doesn't match. Try again.";
-const TEMPORARY_PASSWORD_EXPIRED_MESSAGE = 'This temporary password has expired. Ask an admin for a new one.';
 
 // No allowCredentials: the browser offers whichever passkey it holds for this site, so there is no name to type.
 export async function getSignInOptions(): Promise<AuthenticationOptionsResponse> {
@@ -51,7 +50,7 @@ export async function addSession({ response }: SignInVerify, previous: AuthSessi
 
   if (!challenge || !passkey) throw failure;
 
-  // The passkey row decides whose it is (an admin's or a member's); the browser's userHandle is not signed and may
+  // The passkey row decides whose it is; the browser's userHandle is not signed and may
   // be left out, but when it is sent it must be that user's.
   const user = await authRepository.findUserById(passkey.userId);
 
@@ -102,18 +101,6 @@ async function findPasswordUser({ username, password }: PasswordSignIn) {
   return matchPassword(user, password);
 }
 
-function isPastExpiry(expiresAt: Date | null): boolean {
-  return expiresAt !== null && expiresAt.getTime() <= Date.now();
-}
-
-// A temporary password past its 7 days gets its own answer, but only once the password matched: it tells the
-// person to ask an admin, and says nothing to someone who doesn't know the password.
-function assertTemporaryPasswordUnexpired(user: PasswordUserRow): void {
-  if (isPastExpiry(user.temporaryPasswordExpiresAt)) {
-    throw new UnauthorizedError(TEMPORARY_PASSWORD_EXPIRED_MESSAGE, 'TEMPORARY_PASSWORD_EXPIRED');
-  }
-}
-
 // A new password session for the user, in place of this browser's old one (if any).
 async function openPasswordSession(user: PasswordUserRow, previous: AuthSession | null): Promise<NewSessionToken> {
   const session = newSessionRow(new Date());
@@ -136,8 +123,6 @@ export async function addPasswordSession(
 
   if (!user) throw new UnauthorizedError(PASSWORD_SIGN_IN_FAILED_MESSAGE, 'SIGN_IN_FAILED');
 
-  assertTemporaryPasswordUnexpired(user);
-
   const newSession = await openPasswordSession(user, previous);
 
   log.info({ userId: user.id }, 'signed in with a password');
@@ -145,17 +130,14 @@ export async function addPasswordSession(
   return newSession;
 }
 
-// "Confirm it's you" with a password. Only the signed-in user's own password counts (the session says whose, so it
-// can never switch users), and it opens a fresh password session in place of this one: the recent sign-in is
-// renewed just as a passkey sign-in renews it. Signing in's rules hold: one answer for every failure, the route's
-// rate limit, no lockout, an expired temporary password refused. A temporary password still has to be replaced.
+// "Confirm it's you" with a password. The session says whose password it must be, and it opens a fresh password
+// session in place of this one: the recent sign-in is renewed just as a passkey sign-in renews it. Signing in's rules
+// hold: one answer for every failure, the route's rate limit, no lockout.
 export async function addRecentSignIn(session: AuthSession, { password }: ConfirmPassword): Promise<NewSessionToken> {
   const signedInUser = await authRepository.findPasswordUserById(session.userId);
   const user = await matchPassword(signedInUser, password);
 
   if (!user) throw new UnauthorizedError(PASSWORD_CONFIRM_FAILED_MESSAGE, 'SIGN_IN_FAILED');
-
-  assertTemporaryPasswordUnexpired(user);
 
   const newSession = await openPasswordSession(user, session);
 

@@ -12,29 +12,27 @@ type CollectionTotalsRow = {
 
 type CategoryTotalsRow = { id: number; name: string; funkoCount: number };
 
-// The home page counts one user's data: their collections and the funkos in them, not the whole catalogue.
-function ownFunkoFilter(userId: number): Prisma.FunkoWhereInput {
-  return { collectionItems: { some: { collection: { userId } } } };
-}
+// The home page counts the collections and the funkos in them, not the whole catalogue.
+const IN_A_COLLECTION: Prisma.FunkoWhereInput = { collectionItems: { some: {} } };
 
-// A category with how many of the user's funkos it holds: a builder, since the count depends on the user.
-function categoryTotalsSelect(userId: number) {
-  return {
-    id: true,
-    name: true,
-    _count: { select: { funkos: { where: ownFunkoFilter(userId) } } },
-  } as const satisfies Prisma.CategorySelect;
-}
+// A category with how many funkos in a collection it holds.
+const CATEGORY_TOTALS_SELECT = {
+  id: true,
+  name: true,
+  _count: { select: { funkos: { where: IN_A_COLLECTION } } },
+} as const satisfies Prisma.CategorySelect;
 
 export const statsRepository = {
-  counts: async (userId: number) => {
-    const ownFunko = ownFunkoFilter(userId);
-
+  counts: async () => {
     const [funkoCount, categoryCount, tagCount, imageTotals] = await prisma.$transaction([
-      prisma.funko.count({ where: ownFunko }),
-      prisma.category.count({ where: { funkos: { some: ownFunko } } }),
-      prisma.tag.count({ where: { userId } }),
-      prisma.funkoImage.aggregate({ where: { funko: ownFunko }, _count: { _all: true }, _sum: { sizeBytes: true } }),
+      prisma.funko.count({ where: IN_A_COLLECTION }),
+      prisma.category.count({ where: { funkos: { some: IN_A_COLLECTION } } }),
+      prisma.tag.count(),
+      prisma.funkoImage.aggregate({
+        where: { funko: IN_A_COLLECTION },
+        _count: { _all: true },
+        _sum: { sizeBytes: true },
+      }),
     ]);
 
     return {
@@ -47,7 +45,7 @@ export const statsRepository = {
   },
 
   // Raw: Prisma's aggregates cannot sum price × quantity. Postgres returns count/sum as bigint, hence `::int`.
-  perCollection: (userId: number) =>
+  perCollection: () =>
     prisma.$queryRaw<CollectionTotalsRow[]>`
       select
         c.id,
@@ -58,15 +56,14 @@ export const statsRepository = {
         coalesce(sum(coalesce(i.purchase_price_cents, 0) * i.quantity), 0)::int as "totalSpentCents"
       from collections c
       left join collection_items i on i.collection_id = c.id
-      where c.user_id = ${userId}
       group by c.id
       order by c.name`,
 
-  // Only the categories the user has a funko of, each with how many of their funkos it holds.
-  perCategory: async (userId: number): Promise<CategoryTotalsRow[]> => {
+  // Only the categories with a funko in a collection, each with how many it holds.
+  perCategory: async (): Promise<CategoryTotalsRow[]> => {
     const categories = await prisma.category.findMany({
-      where: { funkos: { some: ownFunkoFilter(userId) } },
-      select: categoryTotalsSelect(userId),
+      where: { funkos: { some: IN_A_COLLECTION } },
+      select: CATEGORY_TOTALS_SELECT,
       orderBy: { name: 'asc' },
     });
 

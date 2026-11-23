@@ -108,17 +108,17 @@ export function groupBy<Row, Key>(rows: Row[], keyOf: (row: Row) => Key): Map<Ke
   return grouped;
 }
 
-// Everything one export needs, for the signed-in user: the catalogue they see, and only their own lists.
-export async function loadEverything(userId: number) {
+// Everything one export needs: the catalogue and the lists.
+export async function loadEverything() {
   const [categories, series, funkos, images, collections, tags, items, itemTags] = await Promise.all([
-    exportRepository.categories(userId),
-    exportRepository.series(userId),
-    exportRepository.funkos(userId),
-    exportRepository.images(userId),
-    exportRepository.collections(userId),
-    exportRepository.tags(userId),
-    exportRepository.items(userId),
-    exportRepository.itemTags(userId),
+    exportRepository.categories(),
+    exportRepository.series(),
+    exportRepository.funkos(),
+    exportRepository.images(),
+    exportRepository.collections(),
+    exportRepository.tags(),
+    exportRepository.items(),
+    exportRepository.itemTags(),
   ]);
 
   return { categories, series, funkos, images, collections, tags, items, itemTags };

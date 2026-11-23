@@ -1,7 +1,6 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../lib/errorHandler.ts';
-import { signedInUser, signedInUserId } from '../../plugins/auth.plugin.ts';
 import {
   CategoryListResponseSchema,
   CategoryParamsSchema,
@@ -26,7 +25,7 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: CategoryListResponseSchema, 400: ErrorResponseSchema },
       },
     },
-    async (request) => getCategories(signedInUserId(request), request.query),
+    async (request) => getCategories(request.query),
   );
 
   app.get(
@@ -39,7 +38,7 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: CategoryResponseSchema, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
       },
     },
-    async (request) => getCategory(signedInUser(request), request.params.categoryId),
+    async (request) => getCategory(request.params.categoryId),
   );
 
   app.post(
@@ -48,13 +47,13 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: "Create a category (a member's waits with their submission; 409 with existingId when it exists)",
+        summary: 'Create a category (409 when the name is taken)',
         body: CreateCategorySchema,
         response: { 201: CategoryResponseSchema, 400: ErrorResponseSchema, 409: ErrorResponseSchema },
       },
     },
     async (request, reply) => {
-      const category = await addCategory(signedInUser(request), request.body);
+      const category = await addCategory(request.body);
 
       return reply.code(201).send(category);
     },
@@ -63,7 +62,6 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
   app.patch(
     '/:categoryId',
     {
-      config: { isAdminOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Update a category',
@@ -77,13 +75,12 @@ export const categoriesRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
     },
-    async (request) => updateCategory(signedInUserId(request), request.params.categoryId, request.body),
+    async (request) => updateCategory(request.params.categoryId, request.body),
   );
 
   app.delete(
     '/:categoryId',
     {
-      config: { isAdminOnly: true },
       schema: {
         tags: TAGS,
         summary: 'Delete a category (409 while funkos still use it)',
