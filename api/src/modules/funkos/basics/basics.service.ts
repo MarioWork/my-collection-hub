@@ -1,12 +1,11 @@
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { sizeUrl } from '../../../lib/imageStorage.ts';
 import { logger } from '../../../lib/logger.ts';
-import type { Section } from '../../../lib/sections.ts';
+import { FUNKO_SECTION, type Section } from '../../../lib/sections.ts';
 import { categoryExistsInSection } from '../../categories/categories.service.ts';
 import { seriesExistsInSection } from '../../series/series.service.ts';
 import { funkosRepository, type CollectionSummaryRow } from '../funkos.repository.ts';
-import { type FunkoIdentity, type FunkoRow, type FunkoSummary, type PrimaryImageSummary } from '../funkos.type.ts';
-import { FUNKO_SECTION } from '../../../lib/sections.ts';
+import type { FunkoIdentity, FunkoRow, FunkoSummary, PrimaryImageSummary } from '../funkos.type.ts';
 import { getImages } from '../images/images.service.ts';
 import { basicsRepository, type ListedFunkoRow, type PrimaryImageRow } from './basics.repository.ts';
 import type {

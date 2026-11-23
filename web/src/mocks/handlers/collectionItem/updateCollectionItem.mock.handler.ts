@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { SectionUtil } from '@app-types/utility';
 import {
   badRequest,
   conflict,
@@ -37,7 +36,9 @@ export default (baseUrl: string) => [
 
     const entry = mockStore.funkos.find((funko) => funko.id === row.funkoId);
 
-    const refusedTags = refuseTags(tagIds ?? [], entry?.section ?? SectionUtil.FUNKO);
+    if (!entry) return notFound('Funko', row.funkoId);
+
+    const refusedTags = refuseTags(tagIds ?? [], entry.section);
 
     if (refusedTags) return refusedTags;
 

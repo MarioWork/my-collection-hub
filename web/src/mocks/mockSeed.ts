@@ -15,6 +15,8 @@ type MockSeedData = Omit<MockStore, 'auth'>;
 
 const OWNED_COLLECTION_ID = 1;
 const WISHLIST_COLLECTION_ID = 2;
+const OWNED_NAME = 'Owned';
+const WISHLIST_NAME = 'Wishlist';
 const OWNED_NOTES = 'Everything on the shelves and in the boxes';
 const WISHLIST_NOTES = 'Next buys';
 // The sections that start with only their Owned and Wishlist (inserted by the API's migrations), after Funko's.
@@ -351,7 +353,7 @@ function createOtherSectionCollections(): MockCollectionRow[] {
       {
         id: ownedId,
         section,
-        name: 'Owned',
+        name: OWNED_NAME,
         notes: OWNED_NOTES,
         isDefault: true,
         createdAt: mockDate(0),
@@ -360,7 +362,7 @@ function createOtherSectionCollections(): MockCollectionRow[] {
       {
         id: ownedId + 1,
         section,
-        name: 'Wishlist',
+        name: WISHLIST_NAME,
         notes: WISHLIST_NOTES,
         isDefault: false,
         createdAt: mockDate(1),
@@ -398,7 +400,7 @@ export function createSeedData(): MockSeedData {
     {
       id: OWNED_COLLECTION_ID,
       section: SectionUtil.FUNKO,
-      name: 'Owned',
+      name: OWNED_NAME,
       notes: OWNED_NOTES,
       isDefault: true,
       createdAt: mockDate(0),
@@ -407,7 +409,7 @@ export function createSeedData(): MockSeedData {
     {
       id: WISHLIST_COLLECTION_ID,
       section: SectionUtil.FUNKO,
-      name: 'Wishlist',
+      name: WISHLIST_NAME,
       notes: WISHLIST_NOTES,
       isDefault: false,
       createdAt: mockDate(1),

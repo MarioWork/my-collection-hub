@@ -57,6 +57,22 @@ describe('GET /series', () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
+
+  it('lists only the Funko series when no section is sent, and only the asked section when it is', async () => {
+    await createSeries('Marvel');
+    await createSeries('Marvel', 'STATUES');
+    await createSeries('DC', 'STATUES');
+
+    const funko = await api.inject({ method: 'GET', url: URL });
+    const statues = await api.inject({ method: 'GET', url: URL, query: { section: 'STATUES' } });
+
+    type Rows = { data: { name: string; section: string }[] };
+    expect(funko.json<Rows>().data.map(({ name, section }) => [name, section])).toEqual([['Marvel', 'FUNKO']]);
+    expect(statues.json<Rows>().data.map(({ name, section }) => [name, section])).toEqual([
+      ['DC', 'STATUES'],
+      ['Marvel', 'STATUES'],
+    ]);
+  });
 });
 
 describe('GET /series/:seriesId', () => {
@@ -114,6 +130,23 @@ describe('POST /series', () => {
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({ code: 'CONFLICT' });
   });
+
+  it('creates the series in the given section when the name is taken only in another one', async () => {
+    await createSeries('Marvel');
+
+    const created = await api.inject({ method: 'POST', url: URL, payload: { name: 'Marvel', section: 'BOOKS' } });
+    const taken = await api.inject({ method: 'POST', url: URL, payload: { name: 'Marvel', section: 'BOOKS' } });
+
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({ name: 'Marvel', section: 'BOOKS' });
+    expect(taken.statusCode).toBe(409);
+  });
+
+  it('returns 400 when the section is unknown', async () => {
+    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'X', section: 'COMICS' } });
+
+    expect(response.statusCode).toBe(400);
+  });
 });
 
 describe('PATCH /series/:seriesId', () => {
@@ -148,6 +181,14 @@ describe('PATCH /series/:seriesId', () => {
     const response = await api.inject({ method: 'PATCH', url: `${URL}/${MISSING_ID}`, payload: { name: 'x' } });
 
     expect(response.statusCode).toBe(404);
+  });
+
+  it('returns 400 when the body tries to change the section', async () => {
+    const existing = await createSeries('Marvel');
+
+    const response = await api.inject({ method: 'PATCH', url: `${URL}/${existing.id}`, payload: { section: 'LEGO' } });
+
+    expect(response.statusCode).toBe(400);
   });
 });
 
@@ -185,44 +226,5 @@ describe('DELETE /series/:seriesId', () => {
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}` });
 
     expect(response.statusCode).toBe(404);
-  });
-});
-
-describe('series in sections', () => {
-  it('lists only the Funko series when no section is sent, and only the asked section when it is', async () => {
-    await createSeries('Marvel');
-    await createSeries('Marvel', 'STATUES');
-    await createSeries('DC', 'STATUES');
-
-    const funko = await api.inject({ method: 'GET', url: URL });
-    const statues = await api.inject({ method: 'GET', url: URL, query: { section: 'STATUES' } });
-
-    type Rows = { data: { name: string; section: string }[] };
-    expect(funko.json<Rows>().data.map(({ name, section }) => [name, section])).toEqual([['Marvel', 'FUNKO']]);
-    expect(statues.json<Rows>().data.map(({ name, section }) => [name, section])).toEqual([
-      ['DC', 'STATUES'],
-      ['Marvel', 'STATUES'],
-    ]);
-  });
-
-  it('creates the series in the given section when the name is taken only in another one', async () => {
-    await createSeries('Marvel');
-
-    const created = await api.inject({ method: 'POST', url: URL, payload: { name: 'Marvel', section: 'BOOKS' } });
-    const taken = await api.inject({ method: 'POST', url: URL, payload: { name: 'Marvel', section: 'BOOKS' } });
-
-    expect(created.statusCode).toBe(201);
-    expect(created.json()).toMatchObject({ name: 'Marvel', section: 'BOOKS' });
-    expect(taken.statusCode).toBe(409);
-  });
-
-  it('returns 400 when the section is unknown or a patch tries to change it', async () => {
-    const existing = await createSeries('Marvel');
-
-    const unknown = await api.inject({ method: 'POST', url: URL, payload: { name: 'X', section: 'COMICS' } });
-    const patch = await api.inject({ method: 'PATCH', url: `${URL}/${existing.id}`, payload: { section: 'LEGO' } });
-
-    expect(unknown.statusCode).toBe(400);
-    expect(patch.statusCode).toBe(400);
   });
 });

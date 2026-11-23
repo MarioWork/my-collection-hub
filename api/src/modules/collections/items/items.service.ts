@@ -2,7 +2,7 @@ import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { getFunkoSummaries, getFunkoSummary } from '../../funkos/basics/basics.service.ts';
 import type { Section } from '../../../lib/sections.ts';
-import { type FunkoSummary } from '../../funkos/funkos.type.ts';
+import type { FunkoSummary } from '../../funkos/funkos.type.ts';
 import { assertTagsInSection } from '../../tags/tags.service.ts';
 import { getCollection } from '../basics/basics.service.ts';
 import { itemsRepository, type ItemRow, type TagRow } from './items.repository.ts';
@@ -59,12 +59,8 @@ async function toSingleResponse(row: ItemRow | undefined, id: number): Promise<C
   return response;
 }
 
-// Both answer NotFoundError (404) through the other module's get when the id does not exist.
-async function assertCollectionExists(collectionId: number): Promise<void> {
-  await getCollection(collectionId);
-}
-
-// The section of an existing collection: its items' entries and tags must be in it.
+// The section of an existing collection, whose items' entries and tags must be in it. NotFoundError (404) through
+// the collections service when the id does not exist.
 async function collectionSection(collectionId: number): Promise<Section> {
   const collection = await getCollection(collectionId);
 
@@ -108,7 +104,7 @@ export async function getCollectionItems(
   collectionId: number,
   query: ListCollectionItemsQuery,
 ): Promise<CollectionItemListResponse> {
-  await assertCollectionExists(collectionId);
+  await collectionSection(collectionId);
 
   return getAllItems({ ...query, collectionId: [collectionId] });
 }
