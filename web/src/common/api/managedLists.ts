@@ -20,10 +20,8 @@ type ManagedListApi = {
   remove: (valueId: number) => Promise<JSONResponseUtil>;
 };
 
-type CountedValue = { id: number; name: string; entryCount: number };
-
 // A category or series as a managed value: its id, name and entry count, without the rest of its fields.
-function toManagedValue({ id, name, entryCount }: CountedValue): ManagedValueApiModel {
+function toManagedValue({ id, name, entryCount }: ManagedValueApiModel): ManagedValueApiModel {
   return { id, name, entryCount };
 }
 
