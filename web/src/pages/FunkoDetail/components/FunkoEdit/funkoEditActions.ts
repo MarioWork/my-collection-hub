@@ -7,7 +7,7 @@ import funkoService from '@services/funkoService/funkoService';
 import { UpdateFunkoSchema, type UpdateFunko } from '@services/funkoService/funkoService.type';
 import { parseFormData } from '@utils/formDataUtils';
 import { newItemPayload } from '@utils/newItemUtils';
-import { FUNKO_ITEMS_PAGE_SIZE } from '../../funkoDetailUtils';
+import { ENTRY_ITEMS_PAGE_SIZE } from '@utils/entryMembershipUtils';
 import { failWhenInvalid } from '@utils/actionUtils';
 
 type EditFunkoFormData = { funko: UpdateFunko; collectionIds: number[] };
@@ -20,7 +20,7 @@ const collectionIdsSchema = array().of(number().integer().positive().required())
 // change went through.
 async function syncCollections(funkoId: number, collectionIds: number[]): Promise<boolean> {
   const current = await collectionItemService.getItems({
-    pagination: { page: DEFAULT_FIRST_PAGE, size: FUNKO_ITEMS_PAGE_SIZE },
+    pagination: { page: DEFAULT_FIRST_PAGE, size: ENTRY_ITEMS_PAGE_SIZE },
     [ItemApiSearchFields.ENTRY_ID]: String(funkoId),
   });
   const currentIds = current.data.map((item) => item.collection.id);
