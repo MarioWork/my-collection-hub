@@ -3,7 +3,7 @@ import { readSizeAsJpeg } from '../../lib/imageStorage.ts';
 import { getAllImages } from '../images/images.service.ts';
 import type { ImageListEntry } from '../images/images.type.ts';
 import { MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
-import { exportRepository } from './export.repository.ts';
+import { exportRepository, type ExportEntryImageRow, type ExportEntryItemRow } from './export.repository.ts';
 import { toCsv, toFunkoTree, toImagesCsv, toListCsv } from './export.formats.ts';
 import {
   buildLookups,
@@ -73,12 +73,8 @@ export async function getExport(): Promise<ExportResponse> {
 
 type ItemTagsByItem = Map<number, { itemId: number; tagId: number }[]>;
 
-type EntryItemRow = Awaited<ReturnType<typeof exportRepository.statueItems>>[number];
-
-type EntryImageRow = Awaited<ReturnType<typeof exportRepository.statueImages>>[number];
-
 // The items of a section other than Funko, with their tags and ISO dates.
-function toExportEntryItems(items: EntryItemRow[], tagIdsByItem: ItemTagsByItem) {
+function toExportEntryItems(items: ExportEntryItemRow[], tagIdsByItem: ItemTagsByItem) {
   return items.map((item) => ({
     ...item,
     tagIds: (tagIdsByItem.get(item.id) ?? []).map((itemTag) => itemTag.tagId),
@@ -88,7 +84,7 @@ function toExportEntryItems(items: EntryItemRow[], tagIdsByItem: ItemTagsByItem)
 }
 
 // Each entry's images, as the backup lists them under the entry.
-function groupExportImages(images: EntryImageRow[]) {
+function groupExportImages(images: ExportEntryImageRow[]) {
   const imagesByEntry = groupBy(images, (image) => image.entryId);
 
   return (entryId: number) =>

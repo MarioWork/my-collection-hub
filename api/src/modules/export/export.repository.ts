@@ -1,7 +1,8 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
-import { MEDIA_SECTION, STATUES_SECTION, type Section } from '../../lib/sections.ts';
+import { STATUES_SECTION, type Section } from '../../lib/sections.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
+import { MEDIA_ENTRY_WHERE } from '../media/media.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
 
@@ -67,12 +68,6 @@ const STATUE_SELECT = {
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
 
-// The Media section's entries: its titles.
-const MEDIA_ENTRY_WHERE = {
-  section: MEDIA_SECTION,
-  mediaDetails: { isNot: null },
-} as const satisfies Prisma.EntryWhereInput;
-
 const MEDIA_TITLE_SELECT = {
   id: true,
   name: true,
@@ -81,6 +76,10 @@ const MEDIA_TITLE_SELECT = {
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
+
+// One item or image of any section's entry, as the export reads it.
+export type ExportEntryItemRow = Prisma.CollectionItemGetPayload<{ select: typeof ITEM_SELECT }>;
+export type ExportEntryImageRow = Prisma.EntryImageGetPayload<{ select: typeof IMAGE_SELECT }>;
 
 // Explicit columns, ordered by id so two exports of the same data are byte-identical. The lists are one section's.
 export const exportRepository = {

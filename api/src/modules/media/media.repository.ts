@@ -6,15 +6,10 @@ import { containsText } from '../../lib/likePatterns.ts';
 import { toOrderDirection, toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { MEDIA_SECTION } from '../../lib/sections.ts';
-import type { MediaFormat, MediaType } from './media.type.ts';
+import { MEDIA_ENTRY_WHERE, type MediaFormat, type MediaType } from './media.type.ts';
 import type { CreateMediaTitle, ListMediaTitlesQuery, UpdateMediaTitle } from './media.schema.ts';
 
 const NAMED_SELECT = { select: { id: true, name: true } } as const;
-
-const MEDIA_ENTRY_WHERE = {
-  section: MEDIA_SECTION,
-  mediaDetails: { isNot: null },
-} as const satisfies Prisma.EntryWhereInput;
 
 const MEDIA_TITLE_SELECT = {
   id: true,
