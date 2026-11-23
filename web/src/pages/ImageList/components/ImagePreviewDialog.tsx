@@ -5,6 +5,7 @@ import LinkButton from '@components/LinkButton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@components/ui/dialog';
 import { formatBytes } from '@utils/byteUtils';
 import { entryDetailPath } from '@utils/entryLinkUtils';
+import { SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 import { imageDimensions, imageTitle, imageUploadText } from '../imageListUtils';
 
 type Props = {
@@ -45,7 +46,7 @@ function PreviewBody({ image }: BodyProps) {
         {image.entry ? (
           <LinkButton to={entryDetailPath(image.entry)} variant="outline">
             <Package data-icon="inline-start" aria-hidden="true" />
-            Open funko
+            Open {SECTION_ENTRY_NOUNS[image.entry.section]}
           </LinkButton>
         ) : null}
         {image.url ? (

@@ -2,7 +2,7 @@ import { TableHead, TableHeader, TableRow } from '@components/ui/table';
 import { TABLE_HEADER_ROW_CLASS } from '@utils/tableUtils';
 
 type Props = {
-  // "Image" in the flat list, "Funko" when grouped.
+  // "Image" in the flat list, "Entry" when grouped.
   firstLabel: string;
 };
 

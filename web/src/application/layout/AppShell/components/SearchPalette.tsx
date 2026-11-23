@@ -43,7 +43,7 @@ function PaletteBody({ onPick }: PaletteBodyProps) {
         <InputGroupInput
           type="text"
           inputMode="search"
-          aria-label="Search funkos, categories, series, collections and tags"
+          aria-label="Search entries, categories, series, collections and tags in every section"
           placeholder="Search everything…"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
