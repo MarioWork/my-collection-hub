@@ -25,24 +25,22 @@ function toResponse(row: CollectionRow): CollectionResponse {
   };
 }
 
-// Every function works on one user's collections only (`userId`, the signed-in user). Another user's collection
-// answers 404, the same as one that does not exist, so its id gives nothing away.
-export async function getCollections(userId: number, query: ListCollectionsQuery): Promise<CollectionListResponse> {
-  const { data, totalResultNumber } = await basicsRepository.list(userId, query);
+export async function getCollections(query: ListCollectionsQuery): Promise<CollectionListResponse> {
+  const { data, totalResultNumber } = await basicsRepository.list(query);
 
   return { data: data.map(toResponse), totalResultNumber, currentPage: query.page };
 }
 
-export async function getCollection(userId: number, id: number): Promise<CollectionResponse> {
-  const row = await basicsRepository.findById(userId, id);
+export async function getCollection(id: number): Promise<CollectionResponse> {
+  const row = await basicsRepository.findById(id);
 
   if (!row) throw new NotFoundError(ENTITY, id);
 
   return toResponse(row);
 }
 
-export async function addCollection(userId: number, data: CreateCollection): Promise<CollectionResponse> {
-  const row = await basicsRepository.create(userId, data);
+export async function addCollection(data: CreateCollection): Promise<CollectionResponse> {
+  const row = await basicsRepository.create(data);
 
   if (!row) throw new InternalError('The collection was not found right after its insert');
 
@@ -50,12 +48,8 @@ export async function addCollection(userId: number, data: CreateCollection): Pro
 }
 
 // Unsetting the default directly is refused: make another collection the default instead, which moves the flag.
-export async function updateCollection(
-  userId: number,
-  id: number,
-  data: UpdateCollection,
-): Promise<CollectionResponse> {
-  const current = await basicsRepository.findById(userId, id);
+export async function updateCollection(id: number, data: UpdateCollection): Promise<CollectionResponse> {
+  const current = await basicsRepository.findById(id);
 
   if (!current) throw new NotFoundError(ENTITY, id);
 
@@ -63,7 +57,7 @@ export async function updateCollection(
 
   if (isUnsettingDefault) throw new ConflictError('Set another collection as default instead of unsetting this one');
 
-  const row = await basicsRepository.update(userId, id, data);
+  const row = await basicsRepository.update(id, data);
 
   if (!row) throw new NotFoundError(ENTITY, id);
 
@@ -71,11 +65,11 @@ export async function updateCollection(
 }
 
 // Items go with the collection (cascade); the funkos stay. The default collection cannot be deleted.
-export async function deleteCollection(userId: number, id: number): Promise<void> {
-  const current = await basicsRepository.findById(userId, id);
+export async function deleteCollection(id: number): Promise<void> {
+  const current = await basicsRepository.findById(id);
 
   if (!current) throw new NotFoundError(ENTITY, id);
   if (current.isDefault) throw new ConflictError('The default collection cannot be deleted');
 
-  await basicsRepository.delete(userId, id);
+  await basicsRepository.delete(id);
 }

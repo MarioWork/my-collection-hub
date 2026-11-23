@@ -18,10 +18,8 @@ import { logger } from './lib/logger.ts';
 import { openApiTransformObject } from './lib/openApi.ts';
 import { authRoutes } from './modules/auth/auth.route.ts';
 import { healthRoutes } from './modules/health/health.route.ts';
-import { notificationsRoutes } from './modules/notifications/notifications.route.ts';
 import { statsRoutes } from './modules/stats/stats.route.ts';
 import { suggestRoutes } from './modules/suggest/suggest.route.ts';
-import { submissionsRoutes } from './modules/submissions/submissions.route.ts';
 import { categoriesRoutes } from './modules/categories/categories.route.ts';
 import { collectionsRoutes } from './modules/collections/collections.route.ts';
 import { allItemsRoutes } from './modules/collections/items/items.route.ts';
@@ -30,7 +28,6 @@ import { funkosRoutes } from './modules/funkos/funkos.route.ts';
 import { imagesRoutes } from './modules/images/images.route.ts';
 import { seriesRoutes } from './modules/series/series.route.ts';
 import { tagsRoutes } from './modules/tags/tags.route.ts';
-import { usersRoutes } from './modules/users/users.route.ts';
 import { authPlugin } from './plugins/auth.plugin.ts';
 import { prismaPlugin } from './plugins/prisma.plugin.ts';
 import { uploadsPlugin } from './plugins/uploads.plugin.ts';
@@ -103,11 +100,8 @@ export async function buildApp() {
   await app.register(tagsRoutes, { prefix: '/tags' });
   await app.register(imagesRoutes, { prefix: '/images' });
   await app.register(suggestRoutes, { prefix: '/suggest' });
-  await app.register(submissionsRoutes, { prefix: '/submissions' });
   await app.register(statsRoutes, { prefix: '/stats' });
   await app.register(exportRoutes, { prefix: '/export' });
-  await app.register(usersRoutes, { prefix: '/users' });
-  await app.register(notificationsRoutes, { prefix: '/notifications' });
 
   return app;
 }

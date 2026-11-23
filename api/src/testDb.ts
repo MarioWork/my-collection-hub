@@ -7,6 +7,13 @@ const MIGRATION_LOG_TABLE = '_prisma_migrations';
 
 type TableNameRow = { tablename: string };
 
+// The reference collections the init migration inserts (keep in step with it), put back after every reset, as a
+// fresh database has them.
+const REFERENCE_COLLECTIONS = [
+  { name: 'Owned', notes: 'Everything on the shelves and in the boxes', isDefault: true },
+  { name: 'Wishlist', notes: 'Next buys', isDefault: false },
+];
+
 // Every table of the schema but Prisma's own migration log, read from Postgres so a new model is never missed.
 async function appTables(): Promise<string[]> {
   const rows = await prisma.$queryRaw<TableNameRow[]>`
@@ -23,12 +30,14 @@ function assertTestDatabase(): void {
   if (!isTestCopy) throw new Error(`Test database helpers only run on a ${TEST_DATABASE_PREFIX}* copy, got ${name}`);
 }
 
-// Empties every table and this test file's uploads folder. Ids keep counting up, as they would in production.
+// Empties every table and this test file's uploads folder, then puts back "Owned" and "Wishlist". Ids keep counting
+// up, as they would in production.
 export async function resetTestDb(): Promise<void> {
   assertTestDatabase();
   const tables = await appTables();
 
   // Table names come from pg_tables, quoted; no request data reaches this statement. CASCADE takes care of the order.
   await prisma.$executeRawUnsafe(`truncate table ${tables.join(', ')} cascade`);
+  await prisma.collection.createMany({ data: REFERENCE_COLLECTIONS });
   await clearUploads();
 }

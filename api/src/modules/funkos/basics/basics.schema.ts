@@ -2,9 +2,8 @@ import { z } from 'zod';
 import { IdSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
 import { BooleanQuerySchema, ContainsQuerySchema, IdListQuerySchema } from '../../../lib/queryParams.ts';
-import { FUNKO_TYPES, FunkoSummarySchema, MergedIntoSchema } from '../funkos.type.ts';
+import { FUNKO_TYPES, FunkoSummarySchema } from '../funkos.type.ts';
 import { FunkoImageResponseSchema } from '../images/images.type.ts';
-import { SUBMISSION_STATUSES } from '../../submissions/submissions.type.ts';
 
 export const FUNKO_NAME_MAX_LENGTH = 150;
 export const FUNKO_NUMBER_MAX_LENGTH = 20;
@@ -86,10 +85,6 @@ export const CollectionSummarySchema = z.object({ id: z.number().int(), name: z.
 
 export const FunkoResponseSchema = FunkoSummarySchema.extend({
   collections: z.array(CollectionSummarySchema),
-  // APPROVED: in the catalogue. Anything else is a submission, which only its sender (and admins) see.
-  status: z.enum(SUBMISSION_STATUSES),
-  // The signed-in user sent it in: while it waits, they may change it and its images.
-  isSubmittedByMe: z.boolean(),
   // Present only on a `q` search: which fields the query words hit.
   matchedOn: z.array(z.enum(FUNKO_MATCH_FIELDS)).optional(),
   createdAt: z.iso.datetime(),
@@ -98,18 +93,6 @@ export const FunkoResponseSchema = FunkoSummarySchema.extend({
 
 export const FunkoDetailResponseSchema = FunkoResponseSchema.extend({
   images: z.array(FunkoImageResponseSchema),
-  // Admins only, on a submission (not approved): who sent it in, or null once that user was deleted (a removed
-  // user). Left out otherwise.
-  submittedBy: z.object({ id: z.number().int(), name: z.string() }).nullable().optional(),
-  // Admins and the sender only: why an admin rejected it (null unless rejected), and when an admin last changed it
-  // before approving it (null if never). Left out for everyone else.
-  rejectionReason: z.string().nullable().optional(),
-  changedByAdminAt: z.iso.datetime().nullable().optional(),
-  // Admins only: how many users have it in a collection (never who), for deleting it. Left out for members.
-  userCount: z.number().int().optional(),
-  // Admins and the sender only, on a merged submission: the catalogue funko it was merged into (null otherwise, or
-  // once that funko was deleted). Left out for everyone else.
-  mergedInto: MergedIntoSchema.optional(),
 }).meta({ id: 'FunkoDetail' });
 
 export const FunkoListResponseSchema = paginatedResponseSchema(FunkoResponseSchema);

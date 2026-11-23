@@ -1,7 +1,6 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
-import { signedInUserId } from '../../../plugins/auth.plugin.ts';
 import {
   CollectionListResponseSchema,
   CollectionParamsSchema,
@@ -26,7 +25,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: CollectionListResponseSchema, 400: ErrorResponseSchema },
       },
     },
-    async (request) => getCollections(signedInUserId(request), request.query),
+    async (request) => getCollections(request.query),
   );
 
   app.get(
@@ -39,7 +38,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: CollectionResponseSchema, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
       },
     },
-    async (request) => getCollection(signedInUserId(request), request.params.collectionId),
+    async (request) => getCollection(request.params.collectionId),
   );
 
   app.post(
@@ -54,7 +53,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      const collection = await addCollection(signedInUserId(request), request.body);
+      const collection = await addCollection(request.body);
 
       return reply.code(201).send(collection);
     },
@@ -76,7 +75,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
         },
       },
     },
-    async (request) => updateCollection(signedInUserId(request), request.params.collectionId, request.body),
+    async (request) => updateCollection(request.params.collectionId, request.body),
   );
 
   app.delete(
@@ -90,7 +89,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
       },
     },
     async (request, reply) => {
-      await deleteCollection(signedInUserId(request), request.params.collectionId);
+      await deleteCollection(request.params.collectionId);
 
       return reply.code(204).send();
     },

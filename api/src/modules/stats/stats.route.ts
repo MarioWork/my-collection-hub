@@ -1,5 +1,4 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
-import { signedInUserId } from '../../plugins/auth.plugin.ts';
 import { StatsResponseSchema } from './stats.schema.ts';
 import { getStats } from './stats.service.ts';
 
@@ -16,6 +15,6 @@ export const statsRoutes: FastifyPluginAsyncZod = async (app) => {
         response: { 200: StatsResponseSchema },
       },
     },
-    async (request) => getStats(signedInUserId(request)),
+    async () => getStats(),
   );
 };

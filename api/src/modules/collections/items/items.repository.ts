@@ -64,10 +64,8 @@ function hasAnyTag(tagIds: number[]): Prisma.Sql {
   )`;
 }
 
-// `c` is the item's collection: only the user's own collections count.
-function buildListFilter(userId: number, query: ListAllItemsQuery): Prisma.Sql {
+function buildListFilter(query: ListAllItemsQuery): Prisma.Sql {
   return allOf([
-    Prisma.sql`c.user_id = ${userId}`,
     query.collectionId ? inList(Prisma.sql`i.collection_id`, query.collectionId) : undefined,
     query.name ? ilikeContains(Prisma.sql`f.name`, query.name) : undefined,
     query.funkoId ? inList(Prisma.sql`i.funko_id`, query.funkoId) : undefined,
@@ -99,9 +97,8 @@ async function replaceTags(executor: DbExecutor, itemId: number, tagIds: number[
 }
 
 export const itemsRepository = {
-  // The user is part of every lookup and write by id: an item in another user's collection is not found.
-  findById: (userId: number, collectionId: number, itemId: number): Promise<ItemRow | undefined> =>
-    findRow({ collectionId, id: itemId, collection: { userId } }, prisma),
+  findById: (collectionId: number, itemId: number): Promise<ItemRow | undefined> =>
+    findRow({ collectionId, id: itemId }, prisma),
 
   findIdByFunko: async (collectionId: number, funkoId: number) =>
     (await prisma.collectionItem.findUnique({
@@ -109,8 +106,8 @@ export const itemsRepository = {
       select: ID_SELECT,
     })) ?? undefined,
 
-  list: async (userId: number, query: ListAllItemsQuery) => {
-    const filter = buildListFilter(userId, query);
+  list: async (query: ListAllItemsQuery) => {
+    const filter = buildListFilter(query);
     const sortColumn = SORT_FIELD_MAP[query.sorting_fields];
     const { skip, take } = toSkipTake(query);
 
@@ -176,38 +173,33 @@ export const itemsRepository = {
       return findRow({ id: created.id }, tx);
     }),
 
-  update: (
-    userId: number,
-    itemId: number,
-    data: ItemUpdate,
-    tagIds: number[] | undefined,
-  ): Promise<ItemRow | undefined> =>
+  update: (itemId: number, data: ItemUpdate, tagIds: number[] | undefined): Promise<ItemRow | undefined> =>
     prisma.$transaction(async (tx) => {
-      const ownItem = { id: itemId, collection: { userId } };
-      const current = await findRow(ownItem, tx);
+      const item = { id: itemId };
+      const current = await findRow(item, tx);
 
       if (!current) return undefined;
 
       const hasFieldChanges = Object.keys(data).length > 0;
 
-      if (hasFieldChanges) await tx.collectionItem.updateMany({ where: ownItem, data });
+      if (hasFieldChanges) await tx.collectionItem.updateMany({ where: item, data });
       if (tagIds) await replaceTags(tx, itemId, tagIds);
 
-      return findRow(ownItem, tx);
+      return findRow(item, tx);
     }),
 
-  move: async (userId: number, itemId: number, toCollectionId: number): Promise<ItemRow | undefined> => {
+  move: async (itemId: number, toCollectionId: number): Promise<ItemRow | undefined> => {
     const write = await prisma.collectionItem.updateMany({
-      where: { id: itemId, collection: { userId } },
+      where: { id: itemId },
       data: { collectionId: toCollectionId },
     });
 
     return reloadIfUpdated(write, () => findRow({ id: itemId }, prisma));
   },
 
-  delete: async (userId: number, collectionId: number, itemId: number): Promise<{ id: number } | undefined> => {
+  delete: async (collectionId: number, itemId: number): Promise<{ id: number } | undefined> => {
     const write = await prisma.collectionItem.deleteMany({
-      where: { collectionId, id: itemId, collection: { userId } },
+      where: { collectionId, id: itemId },
     });
 
     return deletedIdOrUndefined(itemId, write);

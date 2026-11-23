@@ -1,22 +1,12 @@
 // What the auth jobs share: the users, passkeys and challenges every sign-in reads.
-import type { AuthChallengePurpose, Prisma, UserRole as DbUserRole } from '../../generated/prisma/client.ts';
+import type { AuthChallengePurpose, Prisma } from '../../generated/prisma/client.ts';
 import { ID_SELECT, prisma, type DbExecutor } from '../../lib/prisma.ts';
-import type { UserRole } from './auth.type.ts';
-
-// USER_ROLES (auth.type.ts) and the Prisma `UserRole` enum must hold the same values: this fails to compile when
-// either side has a role the other lacks. The tuples stop TypeScript from checking each role on its own.
-type RolesMatch = [DbUserRole] extends [UserRole] ? ([UserRole] extends [DbUserRole] ? true : false) : false;
-const ROLES_MATCH: RolesMatch = true;
-void ROLES_MATCH;
 
 export const USER_SELECT = {
   id: true,
   name: true,
   username: true,
-  role: true,
-  isReadOnly: true,
   webauthnUserId: true,
-  temporaryPasswordExpiresAt: true,
 } as const satisfies Prisma.UserSelect;
 
 export const PASSKEY_SELECT = {
@@ -52,7 +42,7 @@ export type UserRow = Prisma.UserGetPayload<{ select: typeof USER_SELECT }>;
 type TakenChallenge = { challenge: string; webauthnUserId: string | null };
 
 // The app is set up once someone can sign in: a user with a passkey or a password. A user row alone is not enough:
-// yarn auth:reset keeps the users (their collections hang off them) and takes away every way in.
+// yarn auth:reset keeps the user row and takes away every way in.
 export function countUsersWhoCanSignIn(executor: DbExecutor = prisma): Promise<number> {
   return executor.user.count({ where: { OR: [{ passkeys: { some: {} } }, { passwordHash: { not: null } }] } });
 }

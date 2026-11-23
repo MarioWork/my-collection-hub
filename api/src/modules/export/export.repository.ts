@@ -1,5 +1,4 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
-import { sentInOrApproved } from '../../lib/catalogueVisibility.ts';
 import { prisma } from '../../lib/prisma.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
@@ -52,37 +51,28 @@ const ITEM_TAG_SELECT = { collectionItemId: true, tagId: true } as const satisfi
 
 const BY_ID = { id: 'asc' } as const;
 
-// Explicit columns, ordered by id so two exports of the same data are byte-identical. The catalogue (categories,
-// series, funkos, images) is what `userId` sees of it (approved, plus what they sent in); collections, tags, items
-// and the tags on them are only `userId`'s own.
+// Explicit columns, ordered by id so two exports of the same data are byte-identical.
 export const exportRepository = {
-  categories: (userId: number) =>
-    prisma.category.findMany({ where: sentInOrApproved(userId), select: NAME_SELECT, orderBy: BY_ID }),
+  categories: () => prisma.category.findMany({ select: NAME_SELECT, orderBy: BY_ID }),
 
-  series: (userId: number) =>
-    prisma.series.findMany({ where: sentInOrApproved(userId), select: NAME_SELECT, orderBy: BY_ID }),
+  series: () => prisma.series.findMany({ select: NAME_SELECT, orderBy: BY_ID }),
 
-  funkos: (userId: number) =>
-    prisma.funko.findMany({ where: sentInOrApproved(userId), select: FUNKO_SELECT, orderBy: BY_ID }),
+  funkos: () => prisma.funko.findMany({ select: FUNKO_SELECT, orderBy: BY_ID }),
 
-  images: (userId: number) =>
+  images: () =>
     prisma.funkoImage.findMany({
-      where: { funko: sentInOrApproved(userId) },
       select: IMAGE_SELECT,
       orderBy: [{ funkoId: 'asc' }, { position: 'asc' }],
     }),
 
-  collections: (userId: number) =>
-    prisma.collection.findMany({ where: { userId }, select: COLLECTION_SELECT, orderBy: BY_ID }),
+  collections: () => prisma.collection.findMany({ select: COLLECTION_SELECT, orderBy: BY_ID }),
 
-  tags: (userId: number) => prisma.tag.findMany({ where: { userId }, select: TAG_SELECT, orderBy: BY_ID }),
+  tags: () => prisma.tag.findMany({ select: TAG_SELECT, orderBy: BY_ID }),
 
-  items: (userId: number) =>
-    prisma.collectionItem.findMany({ where: { collection: { userId } }, select: ITEM_SELECT, orderBy: BY_ID }),
+  items: () => prisma.collectionItem.findMany({ select: ITEM_SELECT, orderBy: BY_ID }),
 
-  itemTags: async (userId: number) => {
+  itemTags: async () => {
     const rows = await prisma.collectionItemTag.findMany({
-      where: { item: { collection: { userId } } },
       select: ITEM_TAG_SELECT,
       orderBy: [{ collectionItemId: 'asc' }, { tagId: 'asc' }],
     });

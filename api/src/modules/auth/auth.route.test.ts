@@ -1,16 +1,7 @@
-import type { InjectOptions } from 'fastify';
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import { SESSION_COOKIE_NAME } from '../../lib/sessionCookie.ts';
-import {
-  createFunko,
-  createPasskeyRow,
-  createTag,
-  createUser,
-  makeImage,
-  signIn,
-  toFormData,
-} from '../../testFixtures.ts';
+import { createPasskeyRow, createTag, signIn } from '../../testFixtures.ts';
 import type { RegistrationOptionsResponse } from './auth.schema.ts';
 import { addSetupCode, deleteSignIns } from './setup/setup.service.ts';
 import type { AuthenticationOptionsResponse } from './signIn/signIn.schema.ts';
@@ -37,83 +28,6 @@ const PUBLIC_ROUTES = new Set([
   'POST /auth/login/password',
   'POST /auth/logout',
 ]);
-// The routes a session signed in with a temporary password may call besides the public ones: replacing it (and
-// confirming it's them first), and signing out. Every other route answers 403 PASSWORD_CHANGE_REQUIRED to it.
-const ALLOWED_WITH_TEMPORARY_PASSWORD = new Set([
-  'PUT /auth/password',
-  'POST /auth/recent-sign-in',
-  'POST /auth/logout',
-  'POST /auth/logout-everywhere',
-]);
-// The writes a read-only user may still make besides the public ones: their own password and passkeys (and
-// confirming it's them first), signing out, and marking their own notifications read. Every other write answers 403
-// READ_ONLY to them; reads stay open.
-const ALLOWED_WHEN_READ_ONLY = new Set([
-  'PATCH /notifications',
-  'PATCH /notifications/{notificationId}',
-  'PUT /auth/password',
-  'POST /auth/recent-sign-in',
-  'POST /auth/logout',
-  'POST /auth/logout-everywhere',
-  'POST /auth/passkeys/options',
-  'POST /auth/passkeys/verify',
-  'DELETE /auth/passkeys/{passkeyId}',
-]);
-// Fewer than this many refused writes would mean the OpenAPI walk missed most of the API's writes.
-const MIN_READ_ONLY_REFUSED_WRITES = 25;
-// The paths under which every write changes the catalogue, so every write there must be admin-only or a submission
-// route below.
-const CATALOGUE_PATH_PREFIXES = ['/funkos', '/categories', '/series', '/submissions'];
-// Routes only an admin may call: changing a category or series, reviewing submissions, the images lists and the
-// users. A member gets 403 ADMIN_ONLY on these from the route gate, and never on any other route without a funko of
-// the catalogue.
-const ADMIN_ONLY_ROUTES = new Set([
-  'GET /submissions/review',
-  'POST /submissions/{funkoId}/approval',
-  'POST /submissions/{funkoId}/rejection',
-  'POST /submissions/{funkoId}/merge',
-  'PATCH /categories/{categoryId}',
-  'DELETE /categories/{categoryId}',
-  'PATCH /series/{seriesId}',
-  'DELETE /series/{seriesId}',
-  'GET /images',
-  'GET /images/groups',
-  'GET /export/images.csv',
-  'GET /export/images.json',
-  'GET /export/images.xlsx',
-  'GET /users',
-  'POST /users',
-  'PATCH /users/{userId}',
-  'POST /users/{userId}/temporary-password',
-  'DELETE /users/{userId}',
-]);
-// Catalogue writes open to members, for their submissions: a member's new funko, category or series waits for an
-// admin, and a member changes (or sends again) only their own waiting or rejected funko and its images. The service
-// refuses a funko of the catalogue with the same 403 ADMIN_ONLY (checked below with a body each route accepts).
-const SUBMISSION_ROUTES = new Set([
-  'POST /categories',
-  'POST /series',
-  'POST /funkos',
-  'PATCH /funkos/{funkoId}',
-  'DELETE /funkos/{funkoId}',
-  'POST /funkos/{funkoId}/images',
-  'POST /funkos/{funkoId}/images/from-url',
-  'PATCH /funkos/{funkoId}/images/order',
-  'POST /funkos/{funkoId}/images/{imageId}/rotate',
-  'DELETE /funkos/{funkoId}/images/{imageId}',
-  'POST /submissions/{funkoId}/resubmission',
-]);
-// The submission routes that change one funko, each with a body it accepts, so the request reaches the service.
-const FUNKO_WRITE_BODIES: Record<string, () => Promise<Pick<InjectOptions, 'payload'>>> = {
-  'PATCH /funkos/{funkoId}': async () => ({ payload: { name: 'Renamed' } }),
-  'DELETE /funkos/{funkoId}': async () => ({}),
-  'POST /funkos/{funkoId}/images': async () => ({ payload: toFormData([{ buffer: await makeImage() }]) }),
-  'POST /funkos/{funkoId}/images/from-url': async () => ({ payload: { url: 'https://example.com/photo.png' } }),
-  'PATCH /funkos/{funkoId}/images/order': async () => ({ payload: { imageIds: [1] } }),
-  'POST /funkos/{funkoId}/images/{imageId}/rotate': async () => ({ payload: { degrees: 90 } }),
-  'DELETE /funkos/{funkoId}/images/{imageId}': async () => ({}),
-  'POST /submissions/{funkoId}/resubmission': async () => ({}),
-};
 // The rate limit counts per address: each test speaks from its own, so no test eats another's allowance.
 let addressCounter = 0;
 
@@ -123,15 +37,6 @@ function nextAddress(): string {
   addressCounter += 1;
 
   return `10.0.${Math.floor(addressCounter / 250)}.${addressCounter % 250}`;
-}
-
-function isCataloguePath(path: string): boolean {
-  return CATALOGUE_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
-}
-
-// A route as "METHOD /path": anything but a read changes something.
-function isWriteRoute(route: string): boolean {
-  return !route.startsWith('GET ');
 }
 
 function sessionCookieOf(setCookie: string | string[] | undefined): string | undefined {
@@ -219,18 +124,7 @@ describe('GET /auth/status', () => {
 
     expect(response.json()).toEqual({
       state: 'signedIn',
-      user: { name: 'Tester', username: null, role: 'ADMIN', isReadOnly: false, mustChangePassword: false },
-    });
-  });
-
-  it('answers the MEMBER role when a member is signed in', async () => {
-    const member = await signIn(app, { role: 'MEMBER' });
-
-    const response = await member.inject({ method: 'GET', url: `${URL}/status` });
-
-    expect(response.json()).toEqual({
-      state: 'signedIn',
-      user: { name: 'Member', username: null, role: 'MEMBER', isReadOnly: false, mustChangePassword: false },
+      user: { name: 'Tester', username: null },
     });
   });
 
@@ -270,7 +164,7 @@ describe('POST /auth/setup/verify', () => {
 
     expect(verifyResponse.statusCode).toBe(200);
     expect(verifyResponse.json()).toEqual({
-      user: { name: OWNER_NAME, username: null, role: 'ADMIN', isReadOnly: false, mustChangePassword: false },
+      user: { name: OWNER_NAME, username: null },
     });
     const cookie = sessionCookieOf(verifyResponse.headers['set-cookie']) ?? '';
     expect(cookie).toContain('HttpOnly');
@@ -284,7 +178,7 @@ describe('POST /auth/setup/verify', () => {
     });
     expect(status.json()).toEqual({
       state: 'signedIn',
-      user: { name: OWNER_NAME, username: null, role: 'ADMIN', isReadOnly: false, mustChangePassword: false },
+      user: { name: OWNER_NAME, username: null },
     });
   });
 
@@ -394,7 +288,7 @@ describe('POST /auth/login/verify', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
-      user: { name: OWNER_NAME, username: null, role: 'ADMIN', isReadOnly: false, mustChangePassword: false },
+      user: { name: OWNER_NAME, username: null },
     });
     const newToken = tokenOf(response.headers['set-cookie']);
     expect(newToken).not.toBe(firstToken);
@@ -522,175 +416,6 @@ describe('ANY /<every non-public route>', () => {
     }
 
     expect(checked.length).toBeGreaterThan(MIN_LOCKED_ROUTES);
-  });
-});
-
-describe('ANY /<every admin-only route>', () => {
-  it('returns 403 ADMIN_ONLY for every admin-only route, and for no other route, when a member calls it', async () => {
-    const document = app.swagger() as { paths: Record<string, Record<string, unknown>> };
-    const adminOnlySeen: string[] = [];
-
-    for (const [path, operations] of Object.entries(document.paths)) {
-      for (const method of Object.keys(operations)) {
-        const route = `${method.toUpperCase()} ${path}`;
-
-        if (PUBLIC_ROUTES.has(route)) continue;
-
-        // A fresh session per call: logging out everywhere must not sign the next call out.
-        const member = await signIn(app, { role: 'MEMBER' });
-        const url = path.replace(/\{[^}]+\}/g, '1');
-        const response = await member.inject({ method: method.toUpperCase(), url });
-        const isAdminOnlyAnswer =
-          response.statusCode === 403 && response.json<{ code: string }>().code === 'ADMIN_ONLY';
-
-        expect({ route, isAdminOnlyAnswer }).toEqual({ route, isAdminOnlyAnswer: ADMIN_ONLY_ROUTES.has(route) });
-        if (isAdminOnlyAnswer) adminOnlySeen.push(route);
-      }
-    }
-
-    expect(adminOnlySeen.sort()).toEqual([...ADMIN_ONLY_ROUTES].sort());
-  });
-
-  it('lets the request through on every admin-only route when an admin calls it', async () => {
-    for (const route of ADMIN_ONLY_ROUTES) {
-      const [method = 'GET', path = '/'] = route.split(' ');
-      const admin = await signIn(app);
-      const url = path.replace(/\{[^}]+\}/g, '1');
-
-      const response = await admin.inject({ method, url });
-
-      expect({ route, status: response.statusCode }).not.toEqual({ route, status: 403 });
-    }
-  });
-
-  // The admin gate is opt-in (`isAdminOnly` on the route), so a new catalogue write that forgets the flag would let
-  // members change the catalogue. Every write under the catalogue paths must be admin-only or a submission route,
-  // whose service checks the funko (below).
-  it('puts every catalogue write behind the admin gate or a submission check when the app registers its routes', async () => {
-    await app.ready();
-
-    const document = app.swagger() as { paths: Record<string, Record<string, unknown>> };
-    const catalogueWrites = Object.entries(document.paths)
-      .filter(([path]) => isCataloguePath(path))
-      .flatMap(([path, operations]) => Object.keys(operations).map((method) => `${method.toUpperCase()} ${path}`))
-      .filter(isWriteRoute);
-
-    const missingWrites = catalogueWrites.filter(
-      (route) => !ADMIN_ONLY_ROUTES.has(route) && !SUBMISSION_ROUTES.has(route),
-    );
-
-    expect(catalogueWrites.length).toBeGreaterThan(0);
-    expect(missingWrites).toEqual([]);
-  });
-});
-
-describe('ANY /<every submission route that changes one funko>', () => {
-  it('returns 403 ADMIN_ONLY and changes nothing when a member aims it at a funko of the catalogue', async () => {
-    const funkoRoutes = [...SUBMISSION_ROUTES].filter((route) => route.includes('{funkoId}'));
-
-    expect(Object.keys(FUNKO_WRITE_BODIES).sort()).toEqual(funkoRoutes.sort());
-
-    for (const route of funkoRoutes) {
-      const [method = 'GET', path = '/'] = route.split(' ');
-      const funko = await createFunko({ name: 'Catalogue funko' });
-      const member = await signIn(app, { role: 'MEMBER' });
-      const url = path.replace('{funkoId}', String(funko.id)).replace('{imageId}', '1');
-      const body = await FUNKO_WRITE_BODIES[route]?.();
-
-      const response = await member.inject({ method, url, ...body });
-
-      const code = response.statusCode === 403 ? response.json<{ code: string }>().code : undefined;
-      expect({ route, code }).toEqual({ route, code: 'ADMIN_ONLY' });
-      const admin = await signIn(app);
-      const after = await admin.inject({ method: 'GET', url: `/funkos/${funko.id}` });
-      expect(after.json()).toMatchObject({ name: 'Catalogue funko', images: [] });
-    }
-  });
-});
-
-describe('ANY /<every route> with a temporary password', () => {
-  it('returns 403 PASSWORD_CHANGE_REQUIRED on every route but changing it, signing out and the public ones', async () => {
-    const member = await signIn(app, { role: 'MEMBER', hasTemporaryPassword: true });
-    const document = app.swagger() as { paths: Record<string, Record<string, unknown>> };
-    const refused: string[] = [];
-
-    for (const [path, operations] of Object.entries(document.paths)) {
-      for (const method of Object.keys(operations)) {
-        const route = `${method.toUpperCase()} ${path}`;
-        const isAllowed = ALLOWED_WITH_TEMPORARY_PASSWORD.has(route) || PUBLIC_ROUTES.has(route);
-
-        if (isAllowed) continue;
-
-        const url = path.replace(/\{[^}]+\}/g, '1');
-        const response = await member.inject({ method: method.toUpperCase(), url });
-        const code = response.statusCode === 403 ? response.json<{ code: string }>().code : undefined;
-
-        expect({ route, code }).toEqual({ route, code: 'PASSWORD_CHANGE_REQUIRED' });
-        refused.push(route);
-      }
-    }
-
-    expect(refused.length).toBeGreaterThan(MIN_LOCKED_ROUTES);
-  });
-});
-
-describe('ANY /<every write route> when the user is read-only', () => {
-  it.each(['MEMBER', 'ADMIN'] as const)(
-    'returns 403 READ_ONLY on every write but their own password, passkeys and signing out when a read-only %s calls it',
-    async (role) => {
-      const user = await createUser('Read only', role);
-      const readOnly = await signIn(app, { userId: user.id, isReadOnly: true });
-      const document = app.swagger() as { paths: Record<string, Record<string, unknown>> };
-      const refused: string[] = [];
-
-      for (const [path, operations] of Object.entries(document.paths)) {
-        for (const method of Object.keys(operations)) {
-          const route = `${method.toUpperCase()} ${path}`;
-          const isAllowed = ALLOWED_WHEN_READ_ONLY.has(route) || PUBLIC_ROUTES.has(route);
-
-          if (!isWriteRoute(route) || isAllowed) continue;
-
-          const url = path.replace(/\{[^}]+\}/g, '1');
-          const response = await readOnly.inject({ method: method.toUpperCase(), url });
-          const code = response.statusCode === 403 ? response.json<{ code: string }>().code : undefined;
-
-          expect({ route, code }).toEqual({ route, code: 'READ_ONLY' });
-          refused.push(route);
-        }
-      }
-
-      expect(refused.length).toBeGreaterThan(MIN_READ_ONLY_REFUSED_WRITES);
-    },
-  );
-
-  it('lets every allowed write through when a read-only user calls it', async () => {
-    const user = await createUser('Read only');
-
-    for (const route of ALLOWED_WHEN_READ_ONLY) {
-      const [method = 'GET', path = '/'] = route.split(' ');
-      // A fresh session per call: signing out must not sign the next call out.
-      const readOnly = await signIn(app, { userId: user.id, isReadOnly: true });
-      const url = path.replace(/\{[^}]+\}/g, '1');
-
-      const response = await readOnly.inject({ method, url });
-
-      const code = response.statusCode === 403 ? response.json<{ code: string }>().code : undefined;
-      expect({ route, code }).not.toEqual({ route, code: 'READ_ONLY' });
-    }
-  });
-
-  it('still answers the reads when a read-only user looks at their collections and the catalogue', async () => {
-    const user = await createUser('Read only');
-    const readOnly = await signIn(app, { userId: user.id, isReadOnly: true });
-
-    const answers = [
-      await readOnly.inject({ method: 'GET', url: '/collections' }),
-      await readOnly.inject({ method: 'GET', url: '/funkos' }),
-      await readOnly.inject({ method: 'GET', url: '/auth/status' }),
-    ];
-
-    expect(answers.map((answer) => answer.statusCode)).toEqual([200, 200, 200]);
-    expect(answers[2]?.json()).toMatchObject({ state: 'signedIn', user: { isReadOnly: true } });
   });
 });
 
@@ -947,15 +672,6 @@ describe('DELETE /auth/passkeys/:passkeyId', () => {
 });
 
 describe('POST /auth/passkeys/options', () => {
-  it('returns options for the signed-in user when a member adds a passkey', async () => {
-    const member = await signIn(app, { role: 'MEMBER' });
-
-    const options = await member.inject({ method: 'POST', url: `${URL}/passkeys/options` });
-
-    expect(options.statusCode).toBe(200);
-    expect(options.json()).toMatchObject({ user: { name: 'Member' } });
-  });
-
   it('returns 403 REAUTH_REQUIRED when adding a passkey from a sign-in older than 10 minutes', async () => {
     const api = await signIn(app, { signedInAt: new Date(Date.now() - 11 * MINUTE_MS) });
 
