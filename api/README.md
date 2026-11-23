@@ -66,15 +66,15 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 
 | Table                  | What                                                                                            |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `categories`           | A Funko line as printed on the box: "Pop! Marvel", "Pop! Star Wars" (name unique)               |
-| `series`               | The show, film or game a figure comes from: "Daredevil: Born Again" (name unique)               |
+| `categories`           | A line in one section; for Funko as printed on the box: "Pop! Marvel" (name unique per section) |
+| `series`               | The show, film or game an entry comes from: "Daredevil: Born Again" (name unique per section)   |
 | `entries`              | One catalogue thing of a section (all `FUNKO` for now): section, name, category                 |
 | `funko_details`        | What only a funko has, keyed by its entry: number, type, series, chase / exclusive              |
 | `entry_images`         | A photo of an entry: position, byte size, three WebP sizes + blur placeholder, upload time      |
-| `collections`          | A list (name unique): "Owned" (the one default), "Wishlist"                                     |
+| `collections`          | A list in one section (name unique per section): "Owned" (its one default), "Wishlist"          |
 | `collection_items`     | One entry in one collection: quantity, condition, price, currency, date, notes                  |
 | `collection_item_tags` | Item ↔ tag                                                                                      |
-| `tags`                 | A label for items (name unique), mainly the box ("Box 3")                                       |
+| `tags`                 | A label for one section's items (name unique per section), mainly the box ("Box 3")             |
 | `users`                | The one person who signs in: name, WebAuthn user handle, lower-case username, argon2id hash     |
 | `passkeys`             | A passkey's public key, counter and name (the private key never leaves the device)              |
 | `sessions`             | A signed-in browser: SHA-256 of the cookie token, how it signed in, sign-in and last-seen times |
@@ -83,7 +83,9 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 
 Value sets: funko `type` is one of `POP`, `POP_DELUXE`, `POP_RIDES`, `POP_MOMENT`, `POP_TOWN`, `POP_ALBUM`,
 `POP_JUMBO`, `POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is `MINT_IN_BOX`,
-`BOX_DAMAGED`, `OUT_OF_BOX` or null. The init migration inserts "Owned" (the default) and "Wishlist".
+`BOX_DAMAGED`, `OUT_OF_BOX` or null; `section` is `FUNKO`, `STATUES`, `BOOKS`, `MEDIA` or `LEGO`
+(`docs/adr/0004-fixed-sections.md`). The migrations insert an "Owned" (the default) and a "Wishlist" in every
+section. Funkos are Funko entries: their category, series, collections and tags are Funko ones.
 
 ## Sign-in
 
@@ -131,7 +133,9 @@ Interactive docs with every schema: `GET /docs` (dev only). Auth: `GET /auth/sta
 `POST /auth/login/{options,verify,password}`, `POST /auth/recent-sign-in`, `PUT /auth/password`, `POST /auth/logout`, `POST /auth/logout-everywhere`, `GET|POST /auth/passkeys`
 (`/options`, `/verify`), `DELETE /auth/passkeys/:passkeyId`. Every list endpoint takes `page` (1-based), `size`
 (max 100), `sorting_fields` and `direction` (`ASC` | `DESC`) and answers `{ data, totalResultNumber, currentPage }`.
-Text filters are case-insensitive "contains"; id filters take a comma-separated list.
+Text filters are case-insensitive "contains"; id filters take a comma-separated list. The category, series,
+collection and tag lists take `section` and create bodies take `section` too (Funko when absent); a patch cannot
+change it, and names are unique per section.
 
 | Method and path                                                    | What                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
