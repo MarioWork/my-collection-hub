@@ -15,3 +15,14 @@ export const SectionSchema = z.enum(SECTIONS);
 
 // `?section=` on a list, or `section` in a create body; absent means Funko.
 export const SectionWithDefaultSchema = SectionSchema.default(DEFAULT_SECTION);
+
+const LIST_SEPARATOR = ',';
+
+// `?section=FUNKO,BOOKS` (one request across several sections); absent means Funko. Each must be a section.
+export const SectionListQuerySchema = z
+  .string()
+  .trim()
+  .min(1)
+  .transform((value) => [...new Set(value.split(LIST_SEPARATOR).map((part) => part.trim()))])
+  .pipe(z.array(SectionSchema))
+  .default([DEFAULT_SECTION]);
