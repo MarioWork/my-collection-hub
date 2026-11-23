@@ -1,3 +1,4 @@
+import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { expect, test } from '../fixtures/app.fixture';
 import { FunkoDetailPage } from '../pages/FunkoDetailPage.page';
 import { FunkoListPage } from '../pages/FunkoListPage.page';
@@ -18,7 +19,7 @@ test('deleting a funko that sits in a collection asks to remove it there too', a
 
   await detail.confirmDelete({ alsoRemoveFromCollections: true });
 
-  await expect(page).toHaveURL(/\/funkos$/);
+  await expect(page).toHaveURL(new RegExp(`${FUNKO_ROUTES_PATHS.BASE}$`));
 
   await list.search('pikachu');
 

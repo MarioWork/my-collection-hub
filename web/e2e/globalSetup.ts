@@ -4,7 +4,9 @@ import {
   BASE_ROUTES_PATHS,
   COLLECTION_ROUTES_PATHS,
   FUNKO_ROUTES_PATHS,
+  SECTION_ROUTES_PATHS,
 } from '../src/application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
 import { BASE_URL } from './playwright.config';
 
 const WARM_UP_TIMEOUT_MS = 90000;
@@ -17,6 +19,8 @@ export default async function globalSetup() {
 
   const routesToWarm = [
     BASE_ROUTES_PATHS.HOME,
+    SECTION_ROUTES_PATHS.home(SectionUtil.FUNKO),
+    SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO),
     FUNKO_ROUTES_PATHS.BASE,
     ADD_ROUTES_PATHS.BASE,
     COLLECTION_ROUTES_PATHS.detail(SEED_COLLECTION_ID),
