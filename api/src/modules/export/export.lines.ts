@@ -3,6 +3,7 @@
 import { env } from '../../config/env.ts';
 import { NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl } from '../../lib/imageStorage.ts';
+import { FUNKO_SECTION } from '../funkos/funkos.type.ts';
 import { exportRepository } from './export.repository.ts';
 import type { ExportFunkosQuery, ExportListKind, ExportScopeKind, FunkoExportLine } from './export.schema.ts';
 
@@ -108,15 +109,15 @@ export function groupBy<Row, Key>(rows: Row[], keyOf: (row: Row) => Key): Map<Ke
   return grouped;
 }
 
-// Everything one export needs: the catalogue and the lists.
+// Everything one export needs: the catalogue and the lists, all Funko for now (every funko is in that section).
 export async function loadEverything() {
   const [categories, series, funkos, images, collections, tags, items, itemTags] = await Promise.all([
-    exportRepository.categories(),
-    exportRepository.series(),
+    exportRepository.categories(FUNKO_SECTION),
+    exportRepository.series(FUNKO_SECTION),
     exportRepository.funkos(),
     exportRepository.images(),
-    exportRepository.collections(),
-    exportRepository.tags(),
+    exportRepository.collections(FUNKO_SECTION),
+    exportRepository.tags(FUNKO_SECTION),
     exportRepository.items(),
     exportRepository.itemTags(),
   ]);

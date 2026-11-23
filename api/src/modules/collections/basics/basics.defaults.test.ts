@@ -1,3 +1,4 @@
+import { SECTIONS } from '../../../lib/sections.ts';
 import { buildApp, type App } from '../../../app.ts';
 import { signIn } from '../../../testFixtures.ts';
 
@@ -25,4 +26,19 @@ describe('GET /collections', () => {
       { name: 'Wishlist', isDefault: false },
     ]);
   });
+
+  it.each(SECTIONS)(
+    'lists Owned as the default and Wishlist in the %s section when the database was just migrated',
+    async (section) => {
+      const api = await signIn(app);
+
+      const response = await api.inject({ method: 'GET', url: '/collections', query: { section } });
+
+      const body = response.json<{ data: { name: string; isDefault: boolean; section: string }[] }>();
+      expect(body.data.map(({ name, isDefault, section: rowSection }) => ({ name, isDefault, rowSection }))).toEqual([
+        { name: 'Owned', isDefault: true, rowSection: section },
+        { name: 'Wishlist', isDefault: false, rowSection: section },
+      ]);
+    },
+  );
 });

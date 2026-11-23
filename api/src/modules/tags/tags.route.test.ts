@@ -196,3 +196,42 @@ describe('DELETE /tags/:tagId', () => {
     expect(response.statusCode).toBe(404);
   });
 });
+
+describe('tags in sections', () => {
+  it('lists only the Funko tags when no section is sent, and only the asked section when it is', async () => {
+    await createTag('Marvel');
+    await createTag('Marvel', 'STATUES');
+    await createTag('DC', 'STATUES');
+
+    const funko = await api.inject({ method: 'GET', url: URL });
+    const statues = await api.inject({ method: 'GET', url: URL, query: { section: 'STATUES' } });
+
+    type Rows = { data: { name: string; section: string }[] };
+    expect(funko.json<Rows>().data.map(({ name, section }) => [name, section])).toEqual([['Marvel', 'FUNKO']]);
+    expect(statues.json<Rows>().data.map(({ name, section }) => [name, section])).toEqual([
+      ['DC', 'STATUES'],
+      ['Marvel', 'STATUES'],
+    ]);
+  });
+
+  it('creates the tag in the given section when the name is taken only in another one', async () => {
+    await createTag('Marvel');
+
+    const created = await api.inject({ method: 'POST', url: URL, payload: { name: 'Marvel', section: 'BOOKS' } });
+    const taken = await api.inject({ method: 'POST', url: URL, payload: { name: 'Marvel', section: 'BOOKS' } });
+
+    expect(created.statusCode).toBe(201);
+    expect(created.json()).toMatchObject({ name: 'Marvel', section: 'BOOKS' });
+    expect(taken.statusCode).toBe(409);
+  });
+
+  it('returns 400 when the section is unknown or a patch tries to change it', async () => {
+    const existing = await createTag('Marvel');
+
+    const unknown = await api.inject({ method: 'POST', url: URL, payload: { name: 'X', section: 'COMICS' } });
+    const patch = await api.inject({ method: 'PATCH', url: `${URL}/${existing.id}`, payload: { section: 'LEGO' } });
+
+    expect(unknown.statusCode).toBe(400);
+    expect(patch.statusCode).toBe(400);
+  });
+});

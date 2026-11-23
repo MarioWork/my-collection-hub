@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
+import type { Section } from '../../lib/sections.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
@@ -51,11 +52,12 @@ const ITEM_TAG_SELECT = { collectionItemId: true, tagId: true } as const satisfi
 
 const BY_ID = { id: 'asc' } as const;
 
-// Explicit columns, ordered by id so two exports of the same data are byte-identical.
+// Explicit columns, ordered by id so two exports of the same data are byte-identical. The lists are one section's.
 export const exportRepository = {
-  categories: () => prisma.category.findMany({ select: NAME_SELECT, orderBy: BY_ID }),
+  categories: (section: Section) =>
+    prisma.category.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
 
-  series: () => prisma.series.findMany({ select: NAME_SELECT, orderBy: BY_ID }),
+  series: (section: Section) => prisma.series.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
 
   // One flat row per funko: the entry's columns and its details'.
   funkos: async () => {
@@ -74,9 +76,10 @@ export const exportRepository = {
     return images.map(({ entryId, ...image }) => ({ ...image, funkoId: entryId }));
   },
 
-  collections: () => prisma.collection.findMany({ select: COLLECTION_SELECT, orderBy: BY_ID }),
+  collections: (section: Section) =>
+    prisma.collection.findMany({ where: { section }, select: COLLECTION_SELECT, orderBy: BY_ID }),
 
-  tags: () => prisma.tag.findMany({ select: TAG_SELECT, orderBy: BY_ID }),
+  tags: (section: Section) => prisma.tag.findMany({ where: { section }, select: TAG_SELECT, orderBy: BY_ID }),
 
   items: async () => {
     const items = await prisma.collectionItem.findMany({

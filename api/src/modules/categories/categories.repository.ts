@@ -2,11 +2,13 @@ import { containsText } from '../../lib/likePatterns.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { toOrderDirection, toSkipTake } from '../../lib/pagination.ts';
 import { deletedIdOrUndefined, prisma, reloadIfUpdated } from '../../lib/prisma.ts';
+import type { Section } from '../../lib/sections.ts';
 import type { CreateCategory, CategorySortField, ListCategoriesQuery, UpdateCategory } from './categories.schema.ts';
 
 // The funko count comes along, so a category with no funkos still lists with 0.
 const CATEGORY_SELECT = {
   id: true,
+  section: true,
   name: true,
   createdAt: true,
   updatedAt: true,
@@ -26,8 +28,8 @@ function toRow({ _count, ...category }: SelectedCategory): CategoryRow {
   return { ...category, funkoCount: _count.entries };
 }
 
-function buildListFilter({ name }: ListCategoriesQuery): Prisma.CategoryWhereInput {
-  return name ? { name: containsText(name) } : {};
+function buildListFilter({ section, name }: ListCategoriesQuery): Prisma.CategoryWhereInput {
+  return name ? { section, name: containsText(name) } : { section };
 }
 
 async function findById(id: number): Promise<CategoryRow | undefined> {
@@ -39,7 +41,8 @@ async function findById(id: number): Promise<CategoryRow | undefined> {
 export const categoriesRepository = {
   findById,
 
-  exists: async (id: number): Promise<boolean> => (await prisma.category.count({ where: { id } })) > 0,
+  existsInSection: async (id: number, section: Section): Promise<boolean> =>
+    (await prisma.category.count({ where: { id, section } })) > 0,
 
   list: async (query: ListCategoriesQuery) => {
     const where = buildListFilter(query);

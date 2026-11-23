@@ -1,8 +1,9 @@
 import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { getFunkoSummaries, getFunkoSummary } from '../../funkos/basics/basics.service.ts';
-import type { FunkoSummary } from '../../funkos/funkos.type.ts';
-import { assertTagsExist } from '../../tags/tags.service.ts';
+import type { Section } from '../../../lib/sections.ts';
+import { FUNKO_SECTION, type FunkoSummary } from '../../funkos/funkos.type.ts';
+import { assertTagsInSection } from '../../tags/tags.service.ts';
 import { getCollection } from '../basics/basics.service.ts';
 import { itemsRepository, type ItemRow, type TagRow } from './items.repository.ts';
 import type {
@@ -63,6 +64,20 @@ async function assertCollectionExists(collectionId: number): Promise<void> {
   await getCollection(collectionId);
 }
 
+// The section of an existing collection: its items' entries and tags must be in it.
+async function collectionSection(collectionId: number): Promise<Section> {
+  const collection = await getCollection(collectionId);
+
+  return collection.section;
+}
+
+// A funko is an entry of the Funko section, so it only goes in a Funko collection: 400 otherwise.
+function assertCollectionFitsFunko(collectionId: number, section: Section): void {
+  const isFunkoCollection = section === FUNKO_SECTION;
+
+  if (!isFunkoCollection) throw new BadRequestError(`Collection ${collectionId} is in another section than the funko`);
+}
+
 async function assertFunkoExists(funkoId: number): Promise<void> {
   await getFunkoSummary(funkoId);
 }
@@ -107,9 +122,11 @@ export async function addCollectionItem(
   collectionId: number,
   { tagIds, ...data }: CreateCollectionItem,
 ): Promise<CollectionItemResponse> {
-  await assertCollectionExists(collectionId);
+  const section = await collectionSection(collectionId);
+
   await assertFunkoExists(data.funkoId);
-  await assertTagsExist(tagIds ?? []);
+  assertCollectionFitsFunko(collectionId, section);
+  await assertTagsInSection(tagIds ?? [], section);
   await assertNotAlreadyInCollection(collectionId, data.funkoId);
 
   const row = await itemsRepository.create({ ...data, collectionId }, [...new Set(tagIds ?? [])]);
@@ -119,14 +136,16 @@ export async function addCollectionItem(
   return toSingleResponse(row, row.id);
 }
 
-// `tagIds` replaces the whole set; leaving it out keeps the tags as they are. An unknown tag answers 404.
+// `tagIds` replaces the whole set; leaving it out keeps the tags as they are. An unknown tag answers 404, a tag of
+// another section 400.
 export async function updateCollectionItem(
   collectionId: number,
   itemId: number,
   { tagIds, ...data }: UpdateCollectionItem,
 ): Promise<CollectionItemResponse> {
   await findItem(collectionId, itemId);
-  await assertTagsExist(tagIds ?? []);
+
+  if (tagIds) await assertTagsInSection(tagIds, await collectionSection(collectionId));
 
   const row = await itemsRepository.update(itemId, data, tagIds ? [...new Set(tagIds)] : undefined);
 
@@ -134,7 +153,7 @@ export async function updateCollectionItem(
 }
 
 // Wishlist → Owned: the row changes collection and keeps its tags, notes and purchase data. Both collections must
-// exist.
+// exist and be in the funko's section, so its tags stay in the section too.
 export async function moveCollectionItem(
   collectionId: number,
   itemId: number,
@@ -144,7 +163,7 @@ export async function moveCollectionItem(
 
   if (toCollectionId === collectionId) throw new BadRequestError('The item is already in that collection');
 
-  await assertCollectionExists(toCollectionId);
+  assertCollectionFitsFunko(toCollectionId, await collectionSection(toCollectionId));
   await assertNotAlreadyInCollection(toCollectionId, current.funkoId);
 
   const row = await itemsRepository.move(itemId, toCollectionId);

@@ -6,6 +6,7 @@ import { generateImage, type GeneratedImageOptions } from './lib/imageStorage.ts
 import type { SignInMethod } from './generated/prisma/client.ts';
 import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
+import { DEFAULT_SECTION, type Section } from './lib/sections.ts';
 import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
 import { FUNKO_SECTION, type FunkoType } from './modules/funkos/funkos.type.ts';
@@ -18,12 +19,18 @@ function nextName(prefix: string): string {
   return `${prefix} ${String(sequence).padStart(3, '0')}`;
 }
 
-export async function createCategory(name = nextName('Category')): Promise<{ id: number; name: string }> {
-  return prisma.category.create({ data: { name }, select: { id: true, name: true } });
+export async function createCategory(
+  name = nextName('Category'),
+  section: Section = DEFAULT_SECTION,
+): Promise<{ id: number; name: string }> {
+  return prisma.category.create({ data: { section, name }, select: { id: true, name: true } });
 }
 
-export async function createSeries(name = nextName('Series')): Promise<{ id: number; name: string }> {
-  return prisma.series.create({ data: { name }, select: { id: true, name: true } });
+export async function createSeries(
+  name = nextName('Series'),
+  section: Section = DEFAULT_SECTION,
+): Promise<{ id: number; name: string }> {
+  return prisma.series.create({ data: { section, name }, select: { id: true, name: true } });
 }
 
 type FunkoOverrides = {
@@ -74,27 +81,32 @@ export async function createOtherSectionEntry(name = nextName('Entry')): Promise
   });
 }
 
-// A collection by that name. "Owned" (the default) and "Wishlist" are there from the migration, so asking for one of
-// those returns it, with the given fields applied. A default one moves the default flag here, as the API does.
+// A collection by that name in that section (Funko unless given). Every section's "Owned" (the default) and
+// "Wishlist" are there from the migrations, so asking for one of those returns it, with the given fields applied. A
+// default one moves the section's default flag here, as the API does.
 export async function createCollection(
-  overrides: { name?: string; isDefault?: boolean; notes?: string | null } = {},
+  overrides: { name?: string; section?: Section; isDefault?: boolean; notes?: string | null } = {},
 ): Promise<{ id: number; name: string }> {
   const name = overrides.name ?? nextName('Collection');
+  const section = overrides.section ?? DEFAULT_SECTION;
 
   if (overrides.isDefault) {
-    await prisma.collection.updateMany({ where: { isDefault: true }, data: { isDefault: false } });
+    await prisma.collection.updateMany({ where: { section, isDefault: true }, data: { isDefault: false } });
   }
 
   return prisma.collection.upsert({
-    where: { name },
-    create: { name, isDefault: overrides.isDefault ?? false, notes: overrides.notes ?? null },
+    where: { section_name: { section, name } },
+    create: { section, name, isDefault: overrides.isDefault ?? false, notes: overrides.notes ?? null },
     update: { isDefault: overrides.isDefault, notes: overrides.notes },
     select: { id: true, name: true },
   });
 }
 
-export async function createTag(name = nextName('Tag')): Promise<{ id: number; name: string }> {
-  return prisma.tag.create({ data: { name }, select: { id: true, name: true } });
+export async function createTag(
+  name = nextName('Tag'),
+  section: Section = DEFAULT_SECTION,
+): Promise<{ id: number; name: string }> {
+  return prisma.tag.create({ data: { section, name }, select: { id: true, name: true } });
 }
 
 type ItemOverrides = {

@@ -4,9 +4,7 @@
 import { z } from 'zod';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import type { FunkoResponseSchema } from './basics/basics.schema.ts';
-
-// The section a funko's entry belongs to (the `Section` enum in prisma/schema.prisma).
-export const FUNKO_SECTION = 'FUNKO';
+import { FUNKO_SECTION } from '../../lib/sections.ts';
 
 // Which entries are funkos: the Funko section's, each with its details row (always there for a funko).
 export const FUNKO_ENTRY_WHERE = {

@@ -446,7 +446,34 @@ describe('POST /funkos', () => {
     });
 
     expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR', message: `Series ${MISSING_ID} does not exist` });
+    expect(response.json()).toMatchObject({
+      code: 'VALIDATION_ERROR',
+      message: `Series ${MISSING_ID} does not exist in the Funko section`,
+    });
+  });
+
+  it('returns 400 when the category or the series belongs to another section', async () => {
+    const funkoCategory = await createCategory();
+    const funkoSeries = await createSeries();
+    const statuesCategory = await createCategory('Marvel', 'STATUES');
+    const booksSeries = await createSeries('Marvel', 'BOOKS');
+
+    const otherCategory = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { name: 'X', number: '1', categoryId: statuesCategory.id, seriesId: funkoSeries.id },
+    });
+    const otherSeries = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { name: 'X', number: '1', categoryId: funkoCategory.id, seriesId: booksSeries.id },
+    });
+
+    expect(otherCategory.statusCode).toBe(400);
+    expect(otherCategory.json()).toMatchObject({
+      message: `Category ${statuesCategory.id} does not exist in the Funko section`,
+    });
+    expect(otherSeries.statusCode).toBe(400);
   });
 });
 

@@ -466,3 +466,56 @@ describe('DELETE /collections/:collectionId/items/:itemId', () => {
     expect(response.statusCode).toBe(404);
   });
 });
+
+describe('items and sections', () => {
+  it('returns 400 when the funko is added to a collection of another section', async () => {
+    const { spiderMan } = await seed();
+    const statuesOwned = await createCollection({ name: 'Owned', section: 'STATUES' });
+
+    const response = await api.inject({
+      method: 'POST',
+      url: itemsUrl(statuesOwned.id),
+      payload: { funkoId: spiderMan.id },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      message: `Collection ${statuesOwned.id} is in another section than the funko`,
+    });
+  });
+
+  it('returns 400 when an added or patched item carries a tag of another section', async () => {
+    const { owned, spiderMan, vader } = await seed();
+    const legoTag = await createTag('Box 3', 'LEGO');
+    const item = await createItem(owned.id, vader.id);
+
+    const added = await api.inject({
+      method: 'POST',
+      url: itemsUrl(owned.id),
+      payload: { funkoId: spiderMan.id, tagIds: [legoTag.id] },
+    });
+    const patched = await api.inject({
+      method: 'PATCH',
+      url: `${itemsUrl(owned.id)}/${item.id}`,
+      payload: { tagIds: [legoTag.id] },
+    });
+
+    expect(added.statusCode).toBe(400);
+    expect(added.json()).toMatchObject({ message: `Tag ${legoTag.id} belongs to another section than the item` });
+    expect(patched.statusCode).toBe(400);
+  });
+
+  it('returns 400 when the item is moved to a collection of another section', async () => {
+    const { wishlist, spiderMan } = await seed();
+    const item = await createItem(wishlist.id, spiderMan.id);
+    const booksOwned = await createCollection({ name: 'Owned', section: 'BOOKS' });
+
+    const response = await api.inject({
+      method: 'POST',
+      url: `${itemsUrl(wishlist.id)}/${item.id}/move`,
+      payload: { toCollectionId: booksOwned.id },
+    });
+
+    expect(response.statusCode).toBe(400);
+  });
+});
