@@ -2,16 +2,32 @@ import { SectionUtil } from '@app-types/utility';
 import { badRequest, conflict } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { UpdateLegoSet } from '@services/legoSetService/legoSetService.type';
+import { LEGO_YEAR_MAX, LEGO_YEAR_MIN, PIECE_COUNT_MAX, PIECE_COUNT_MIN } from '@utils/legoSetUtils';
 
 // What the API calls a set in its 404 ("Set 9 not found") and in its 409 words ("The set is in ...").
 export const LEGO_SET_ENTITY = 'Set';
 export const LEGO_SET_NOUN = 'set';
 
-// The part of a body that points at another row: the theme (a category).
-type LegoSetReferences = Pick<UpdateLegoSet, 'categoryId'>;
+// The API's words for a body its schema refuses.
+export const VALIDATION_MESSAGE = 'Request validation failed';
 
-// The API's 400 when a body points at a category (theme) that is not one of the Lego section's.
-export function legoSetReferenceRefusal({ categoryId }: LegoSetReferences): Response | undefined {
+// The part of a body the API checks beyond its name: the theme (a category), the pieces and the year.
+type LegoSetChecked = Pick<UpdateLegoSet, 'categoryId' | 'pieceCount' | 'year'>;
+
+function isWholeNumberIn(value: number | null | undefined, min: number, max: number): boolean {
+  if (value === undefined || value === null) return true;
+
+  return Number.isInteger(value) && value >= min && value <= max;
+}
+
+// The API's 400s for a set body: pieces or a year out of range (validation), or a category (theme) that is not one of
+// the Lego section's.
+export function legoSetRefusal({ categoryId, pieceCount, year }: LegoSetChecked): Response | undefined {
+  const isPieceCountValid = isWholeNumberIn(pieceCount, PIECE_COUNT_MIN, PIECE_COUNT_MAX);
+  const isYearValid = isWholeNumberIn(year, LEGO_YEAR_MIN, LEGO_YEAR_MAX);
+
+  if (!isPieceCountValid || !isYearValid) return badRequest(VALIDATION_MESSAGE);
+
   const isSet = categoryId !== undefined && categoryId !== null;
   const exists = mockStore.categories.some(
     (category) => category.id === categoryId && category.section === SectionUtil.LEGO,

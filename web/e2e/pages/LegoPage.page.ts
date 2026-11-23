@@ -19,7 +19,7 @@ export class LegoPage {
     this.page = page;
     this.grid = page.getByRole('list', { name: 'Sets' });
     this.heading = page.getByRole('heading', { level: 1 });
-    this.formError = page.getByRole('alert');
+    this.formError = page.getByRole('form', { name: 'New set' }).getByRole('alert');
   }
 
   async gotoCatalogue() {
