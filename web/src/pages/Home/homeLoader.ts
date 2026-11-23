@@ -1,8 +1,8 @@
 import { DEFAULT_FIRST_PAGE, SortingDirectionUtil } from '@app-types/utility';
 import funkoService, { FunkoApiSortingFields } from '@services/funkoService/funkoService';
 import statsService from '@services/statsService/statsService';
+import { RECENT_FUNKOS_PAGE_SIZE } from '@utils/funkoUtils';
 import { LIVE_SECTIONS } from '@utils/sectionUtils';
-import { RECENT_ADDS_PAGE_SIZE } from './homeUtils';
 import type { SectionTotals } from './types';
 
 async function sectionTotalsOf(section: SectionTotals['section']): Promise<SectionTotals> {
@@ -17,7 +17,7 @@ export async function loader() {
   const [sectionTotals, recentResponse] = await Promise.all([
     Promise.all(LIVE_SECTIONS.map(sectionTotalsOf)),
     funkoService.getFunkos({
-      pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_ADDS_PAGE_SIZE },
+      pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_FUNKOS_PAGE_SIZE },
       sortingField: FunkoApiSortingFields.CREATION_DATE,
       direction: SortingDirectionUtil.DESC,
     }),

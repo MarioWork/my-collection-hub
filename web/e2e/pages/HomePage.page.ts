@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { BASE_ROUTES_PATHS } from '../../src/application/routes/routesUtils';
+import { BASE_ROUTES_PATHS } from '@application/routes/routesUtils';
 
 // The global Home: a card per section, the recent adds and a search across every section.
 export class HomePage {

@@ -69,3 +69,6 @@ export function funkoLabelOf(funko: LabelledFunko): string {
 
   return marks.length === 0 ? base : `${base} (${marks.join(', ')})`;
 }
+
+// How many of the newest funkos the Home page and a section's home show (RecentFunkos).
+export const RECENT_FUNKOS_PAGE_SIZE = '12';

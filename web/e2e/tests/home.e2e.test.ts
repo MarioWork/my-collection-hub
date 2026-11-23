@@ -12,7 +12,7 @@ test('home shows a card per live section with its count from the stats endpoint,
   await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
   await expect(home.sections.getByRole('article')).toHaveCount(1);
   await expect(home.sectionCard('Funko')).toContainText(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
-  await expect(home.sectionCard('Funko')).toContainText(/Value of Owned/);
+  await expect(home.sectionCard('Funko')).toContainText(/Value.*€/);
   await expect(page.getByRole('heading', { name: 'Recently added' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('link', { name: /^Add/ })).toHaveCount(0);
 });
