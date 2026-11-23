@@ -35,9 +35,9 @@ export function toImageResponse(row: EntryImageRow): EntryImageResponse {
 
 async function assertRoomFor(entryId: number, incoming: number): Promise<void> {
   const existing = await entryImagesRepository.countByEntry(entryId);
-  const wouldExceed = existing + incoming > env.MAX_IMAGES_PER_FUNKO;
+  const wouldExceed = existing + incoming > env.MAX_IMAGES_PER_ENTRY;
 
-  if (wouldExceed) throw new BadRequestError(`An entry holds at most ${env.MAX_IMAGES_PER_FUNKO} images`);
+  if (wouldExceed) throw new BadRequestError(`An entry holds at most ${env.MAX_IMAGES_PER_ENTRY} images`);
 }
 
 async function assertNotDuplicate(entryId: number, contentHash: string): Promise<void> {

@@ -4,7 +4,7 @@ import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
 import FunkoGrid from '@components/FunkoGrid';
-import type { RecentAdd } from '../types';
+import type { RecentAdd, RecentAddItems, RecentAddOf } from '../types';
 
 type Props = {
   recentAdds: RecentAdd[];
@@ -12,36 +12,34 @@ type Props = {
 
 const HEADING_ID = 'recent-adds-heading';
 
+type RecentAddCards = { [Section in LiveSectionUtil]: (item: RecentAddItems[Section]) => ReactNode };
+
 // Each section's card for one of its entries. A new section adds its card here.
-// The card of one recent add, drawn by its own section.
-function recentAddCard(recentAdd: RecentAdd): ReactNode {
-  if (recentAdd.section === SectionUtil.FUNKO) {
-    return <FunkoCard funko={recentAdd.funko} density={FunkoGridDensityUtil.COMPACT} />;
-  }
-
-  const { statue } = recentAdd;
-
-  return (
+const RECENT_ADD_CARDS: RecentAddCards = {
+  [SectionUtil.FUNKO]: (funko) => <FunkoCard funko={funko} density={FunkoGridDensityUtil.COMPACT} />,
+  [SectionUtil.STATUES]: ({ id, name, primaryImage, maker, scale }) => (
     <EntryCard
-      entry={statue}
-      to={sectionRoutesPaths(SectionUtil.STATUES).catalogue.detail(String(statue.id))}
-      details={[statue.maker?.name, statue.scale?.name]}
+      entry={{ name, primaryImage }}
+      to={sectionRoutesPaths(SectionUtil.STATUES).catalogue.detail(String(id))}
+      details={[maker?.name, scale?.name]}
       density={FunkoGridDensityUtil.COMPACT}
     />
-  );
-}
-
-const RECENT_ADD_CARDS: Record<LiveSectionUtil, (recentAdd: RecentAdd) => ReactNode> = {
-  [SectionUtil.FUNKO]: recentAddCard,
-  [SectionUtil.STATUES]: recentAddCard,
+  ),
 };
+
+// One recent add drawn with its own section's card.
+function recentAddCard<Section extends LiveSectionUtil>({ section, item }: RecentAddOf<Section>): ReactNode {
+  const card: (item: RecentAddItems[Section]) => ReactNode = RECENT_ADD_CARDS[section];
+
+  return card(item);
+}
 
 // The cards, each drawn by its own section.
 function RecentAddsGrid({ recentAdds }: Props) {
   return (
     <FunkoGrid label="Recently added" density={FunkoGridDensityUtil.COMPACT}>
       {recentAdds.map((recentAdd) => (
-        <li key={`${recentAdd.section}-${recentAdd.id}`}>{RECENT_ADD_CARDS[recentAdd.section](recentAdd)}</li>
+        <li key={`${recentAdd.section}-${recentAdd.id}`}>{recentAddCard(recentAdd)}</li>
       ))}
     </FunkoGrid>
   );

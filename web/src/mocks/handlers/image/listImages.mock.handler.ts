@@ -18,8 +18,8 @@ export default (baseUrl: string) => [
       return HttpResponse.json(
         paginateMockList(request, entries, {
           filters: {
-            [ImageApiSearchFields.QUERY]: (entry) => `${entry.funko?.name ?? ''} ${entry.fileName}`,
-            [ImageApiSearchFields.HAS_FUNKO]: (entry) => entry.funko !== null,
+            [ImageApiSearchFields.QUERY]: (entry) => `${entry.entry?.name ?? ''} ${entry.fileName}`,
+            [ImageApiSearchFields.HAS_FUNKO]: (entry) => entry.entry !== null,
           },
           sorts: {
             [ImageApiSortingFields.CREATION_DATE]: (entry) => entry.createdAt,

@@ -31,7 +31,10 @@ function CollectionChecklist({ collections, checkedIds, onChange }: Props) {
               checked={checkedIds.includes(collection.id)}
               onCheckedChange={(value) => toggle(collection.id, value === true)}
             />
-            <FieldLabel htmlFor={checkboxId}>{collection.name}</FieldLabel>
+            {/* The label is part of the pointer target, at least 24 px tall (WCAG 2.2 target size). */}
+            <FieldLabel htmlFor={checkboxId} className="min-h-6">
+              {collection.name}
+            </FieldLabel>
           </Field>
         );
       })}

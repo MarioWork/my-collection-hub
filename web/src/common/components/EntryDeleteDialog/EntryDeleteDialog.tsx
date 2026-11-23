@@ -7,9 +7,11 @@ import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData } from '@utils/formDataUtils';
 import { CONFLICT_STATUS } from '@utils/httpStatusUtils';
 
+// Any section's entry: it posts to the open section's delete action.
+type DeletedEntry = { id: EntryId; name: string };
+
 type Props = {
-  // Any section's entry: it posts to the open section's delete action.
-  entry: { id: EntryId; name: string };
+  entry: DeletedEntry;
   items: CollectionItemApiModel[];
   isOpen: boolean;
   onClose: () => void;

@@ -139,15 +139,20 @@ changes.
    (`managedValueService`) and `ManagedListUtil`.
 2. **Section wiring** (the compiler asks for each once the section is in `LIVE_SECTIONS`): `SECTION_OWN_ROUTES`
    (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: index redirects to the catalogue, Add, catalogue,
-   detail with its Edit and item sheet, delete; membership and photos use `@api/entryActions`),
-   `SECTION_MANAGED_LISTS`, `SECTION_RECENT_ADDS` + the `RecentAdd` member and its card (`pages/Home`),
-   `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES`
-   (`pages/Configurations/configurationsUtils.ts`; categories reworded for the section, no export menus outside Funko).
+   detail with its Edit and item sheet, then the delete, membership, images and image actions from the detail page's
+   own `<entry>DetailActions.ts`), `SECTION_MANAGED_LISTS`, `SECTION_RECENT_ADDS` (`pages/Home/homeUtils.ts`) plus its
+   item in `RecentAddItems` (`pages/Home/types/recentAdd.type.ts`) and its card in `RECENT_ADD_CARDS`
+   (`pages/Home/components/RecentAdds.tsx`), `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and
+   `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES` (`pages/Configurations/configurationsUtils.ts`; categories reworded
+   for the section, no export menus outside Funko).
 3. **Pages** (`pages/<Entry>List`, `<Entry>Add`, `<Entry>Detail` with `components/<Entry>Edit`): the list reads its
-   URL state with `read<Entry>ListState` and draws `EntryCard`s with `ListPagination`; the form is a
-   `<Entry>FormFields` component (`TextField` + one `OptionalSelectField` per managed list); the detail page is
-   `EntryGallery`, its summary, `EntryCollectionToggles`, `EntryMemberships`, `EntryDeleteDialog`, and Edit holds
-   `EntryPhotoManager`.
+   URL state with `read<Entry>ListState`, keeps its filters in the shared `FilterPanel` drawer and draws `EntryCard`s
+   with `ListPagination`; the form is a `<Entry>FormFields` component (`TextField` + one `OptionalSelectField` per
+   managed list); Add checks every collection it files the entry in and says which failed; the detail page is
+   `BackLink`, `EntryGallery`, its summary, `EntryCollectionToggles`, `EntryMemberships`, `EntryDeleteDialog`, and
+   Edit holds `EntryPhotoManager`. Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
+   `imageAction` (copy the statue ones): each validates (`MembershipSchema`, `UploadImagesSchema`,
+   `ReorderImagesSchema`, `RotateImageSchema`), then calls `@utils/entryMembershipUtils` or `entryImageService`.
 4. **For free**: items in collections and All items (`item.entry`; `item.funko` is null outside Funko), the Home card
    and stats, the global search (`EntryGroup`, from `suggestions.entries`), Tags, Collections, the image list.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API

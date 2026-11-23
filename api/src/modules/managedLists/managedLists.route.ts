@@ -1,9 +1,9 @@
-// Every managed list gets the same five routes under its own path (/makers, /scales): list, get, create, rename and
-// delete (409 in words while entries use the value).
+// Every managed list gets the same five routes, registered once per list in app.ts with its own prefix (/makers,
+// /scales): list, get, create, rename and delete (409 in words while entries use the value).
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../lib/errorHandler.ts';
-import { MANAGED_LIST_PATHS, MANAGED_LISTS, type ManagedList } from './managedLists.type.ts';
+import type { ManagedList } from './managedLists.type.ts';
 import {
   CreateManagedValueSchema,
   ListManagedValuesQuerySchema,
@@ -20,12 +20,17 @@ import {
   updateManagedValue,
 } from './managedLists.service.ts';
 
-type ManagedListRouteOptions = { list: ManagedList };
+export type ManagedListRouteOptions = { list: ManagedList };
 
 const TAGS = ['managed lists'];
 
-const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async (app, { list }) => {
-  const path = MANAGED_LIST_PATHS[list];
+// The list's name in the OpenAPI summaries: "makers", "scales".
+function listWord(list: ManagedList): string {
+  return list.toLowerCase();
+}
+
+export const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async (app, { list }) => {
+  const plural = listWord(list);
 
   app.get(
     '/',
@@ -33,7 +38,7 @@ const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async 
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: `List a section's ${path.slice(1)}`,
+        summary: `List a section's ${plural}`,
         querystring: ListManagedValuesQuerySchema,
         response: { 200: ManagedValueListResponseSchema, 400: ErrorResponseSchema },
       },
@@ -46,7 +51,7 @@ const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async 
     {
       schema: {
         tags: TAGS,
-        summary: `Get one of ${path.slice(1)}`,
+        summary: `Get one of ${plural}`,
         params: ManagedValueParamsSchema,
         response: { 200: ManagedValueResponseSchema, 400: ErrorResponseSchema, 404: ErrorResponseSchema },
       },
@@ -60,7 +65,7 @@ const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async 
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: `Add to ${path.slice(1)} (409 when the name is taken in the section)`,
+        summary: `Add to ${plural} (409 when the name is taken in the section)`,
         body: CreateManagedValueSchema,
         response: { 201: ManagedValueResponseSchema, 400: ErrorResponseSchema, 409: ErrorResponseSchema },
       },
@@ -77,7 +82,7 @@ const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async 
     {
       schema: {
         tags: TAGS,
-        summary: `Rename one of ${path.slice(1)}`,
+        summary: `Rename one of ${plural}`,
         params: ManagedValueParamsSchema,
         body: UpdateManagedValueSchema,
         response: {
@@ -96,7 +101,7 @@ const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async 
     {
       schema: {
         tags: TAGS,
-        summary: `Delete one of ${path.slice(1)} (409 while entries use it)`,
+        summary: `Delete one of ${plural} (409 while entries use it)`,
         params: ManagedValueParamsSchema,
         response: { 204: z.undefined(), 400: ErrorResponseSchema, 404: ErrorResponseSchema, 409: ErrorResponseSchema },
       },
@@ -107,10 +112,4 @@ const managedListRoutes: FastifyPluginAsyncZod<ManagedListRouteOptions> = async 
       return reply.code(204).send();
     },
   );
-};
-
-export const managedListsRoutes: FastifyPluginAsyncZod = async (app) => {
-  for (const list of MANAGED_LISTS) {
-    await app.register(managedListRoutes, { prefix: MANAGED_LIST_PATHS[list], list });
-  }
 };

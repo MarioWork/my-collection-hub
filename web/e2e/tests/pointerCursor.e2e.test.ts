@@ -12,7 +12,7 @@ test('menu items and buttons show the pointing hand', async ({ page }) => {
   await expect(list.tiles).toHaveCount(1);
   await list.openFunko('Pikachu');
   await expect(detail.title).toHaveText('Pikachu');
-  await expect(page.getByRole('button', { name: 'Back' })).toHaveCSS('cursor', 'pointer');
+  await expect(page.getByRole('button', { name: 'Wishlist' })).toHaveCSS('cursor', 'pointer');
 
   await detail.openActionsMenu('Pikachu');
   await detail.hoverMenuItem('Export');

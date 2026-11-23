@@ -230,7 +230,8 @@ export async function removeImageFiles(funkoId: number, fileKey: string): Promis
   }
 }
 
-export async function removeFunkoFolder(funkoId: number): Promise<void> {
+// Any section's entry: every entry's photos live under the `funkos` folder, by entry id.
+export async function removeEntryFolder(funkoId: number): Promise<void> {
   forgetStoredFiles();
 
   try {

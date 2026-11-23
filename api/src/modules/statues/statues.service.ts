@@ -1,11 +1,11 @@
-import { BadRequestError, NotFoundError } from '../../../lib/httpErrors.ts';
-import { logger } from '../../../lib/logger.ts';
-import { STATUES_SECTION, type Section } from '../../../lib/sections.ts';
-import { categoryExistsInSection } from '../../categories/categories.service.ts';
-import { deleteEntry, getEntryExtras, getEntryExtrasOf, getEntryImages } from '../../entries/entries.service.ts';
-import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../../entries/entries.type.ts';
-import { managedValueExistsInSection } from '../../managedLists/managedLists.service.ts';
-import { basicsRepository, type StatueRow } from './basics.repository.ts';
+import { BadRequestError, NotFoundError } from '../../lib/httpErrors.ts';
+import { logger } from '../../lib/logger.ts';
+import { STATUES_SECTION, type Section } from '../../lib/sections.ts';
+import { categoryExistsInSection } from '../categories/categories.service.ts';
+import { deleteEntry, getEntryExtras, getEntryExtrasOf, getEntryImages } from '../entries/entries.service.ts';
+import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../entries/entries.type.ts';
+import { managedValueExistsInSection } from '../managedLists/managedLists.service.ts';
+import { statuesRepository, type StatueRow } from './statues.repository.ts';
 import type {
   CreateStatue,
   ListStatuesQuery,
@@ -13,7 +13,7 @@ import type {
   StatueListResponse,
   StatueResponse,
   UpdateStatue,
-} from './basics.schema.ts';
+} from './statues.schema.ts';
 
 const ENTITY = 'Statue';
 
@@ -62,7 +62,7 @@ async function assertReferences(ids: ReferenceIds): Promise<void> {
 }
 
 export async function getStatues(query: ListStatuesQuery): Promise<StatueListResponse> {
-  const { data, totalResultNumber } = await basicsRepository.list(query);
+  const { data, totalResultNumber } = await statuesRepository.list(query);
   const extras = await getEntryExtras(data.map((row) => row.id));
 
   return {
@@ -73,7 +73,7 @@ export async function getStatues(query: ListStatuesQuery): Promise<StatueListRes
 }
 
 export async function getStatue(id: number): Promise<StatueDetailResponse> {
-  const row = await basicsRepository.findById(id);
+  const row = await statuesRepository.findById(id);
 
   if (!row) throw new NotFoundError(ENTITY, id);
 
@@ -85,7 +85,7 @@ export async function getStatue(id: number): Promise<StatueDetailResponse> {
 export async function addStatue(data: CreateStatue): Promise<StatueResponse> {
   await assertReferences(data);
 
-  const row = await basicsRepository.create(data);
+  const row = await statuesRepository.create(data);
 
   log.info({ statueId: row.id }, 'statue created');
 
@@ -93,13 +93,13 @@ export async function addStatue(data: CreateStatue): Promise<StatueResponse> {
 }
 
 export async function updateStatue(id: number, data: UpdateStatue): Promise<StatueResponse> {
-  const current = await basicsRepository.findById(id);
+  const current = await statuesRepository.findById(id);
 
   if (!current) throw new NotFoundError(ENTITY, id);
 
   await assertReferences(data);
 
-  const row = await basicsRepository.update(id, data);
+  const row = await statuesRepository.update(id, data);
 
   if (!row) throw new NotFoundError(ENTITY, id);
 

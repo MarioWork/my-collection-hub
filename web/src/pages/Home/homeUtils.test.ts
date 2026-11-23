@@ -6,7 +6,7 @@ import { newestRecentAdds, RECENT_ADDS_COUNT } from './homeUtils';
 import type { RecentAdd } from './types';
 
 function recentAddOf(funko: FunkoApiModel, createdAt: string): RecentAdd {
-  return { section: SectionUtil.FUNKO, id: funko.id, createdAt, funko: { ...funko, createdAt } };
+  return { section: SectionUtil.FUNKO, id: funko.id, createdAt, item: { ...funko, createdAt } };
 }
 
 const [firstFunkoRow] = mockStore.funkos;

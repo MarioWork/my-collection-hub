@@ -18,7 +18,7 @@ export const ListImagesQuerySchema = PaginationQuerySchema.extend({
 
 // The entry an image belongs to (a funko, a statue...), with its section so a link opens the right page; `number` is a
 // funko's and empty for any other entry.
-const ImageFunkoSchema = z.object({
+const ImageEntrySchema = z.object({
   id: z.number().int(),
   section: SectionSchema,
   name: z.string(),
@@ -29,9 +29,9 @@ export const ImageListEntrySchema = z
   .object({
     // "<folder>/<fileKey>": unique for rows and loose files alike.
     key: z.string(),
-    // The funko image row; null for a loose file.
+    // The entry image row; null for a loose file.
     id: z.number().int().nullable(),
-    funko: ImageFunkoSchema.nullable(),
+    entry: ImageEntrySchema.nullable(),
     fileName: z.string(),
     width: z.number().int().nullable(),
     height: z.number().int().nullable(),
@@ -56,7 +56,7 @@ export const ImageGroupSchema = z
   .object({
     // The funko id, or "loose" for the files no funko uses.
     key: z.string(),
-    funko: ImageFunkoSchema.nullable(),
+    entry: ImageEntrySchema.nullable(),
     imageCount: z.number().int(),
     sizeBytes: z.number().int(),
     newestCreatedAt: z.iso.datetime(),

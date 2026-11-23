@@ -42,8 +42,8 @@ function PreviewBody({ image }: BodyProps) {
         <p className="text-sm text-muted-foreground">None of its stored sizes are left on disk.</p>
       )}
       <div className="flex items-center justify-end gap-2">
-        {image.funko ? (
-          <LinkButton to={entryDetailPath(image.funko)} variant="outline">
+        {image.entry ? (
+          <LinkButton to={entryDetailPath(image.entry)} variant="outline">
             <Package data-icon="inline-start" aria-hidden="true" />
             Open funko
           </LinkButton>
@@ -51,7 +51,7 @@ function PreviewBody({ image }: BodyProps) {
         {image.url ? (
           <ImageDownloadButton
             url={image.url}
-            funkoName={image.funko?.name ?? image.fileName.replace(FILE_EXTENSION, '')}
+            funkoName={image.entry?.name ?? image.fileName.replace(FILE_EXTENSION, '')}
             imageNumber={image.id ?? 0}
           />
         ) : null}

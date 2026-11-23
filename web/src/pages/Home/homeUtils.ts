@@ -1,26 +1,22 @@
 import { DEFAULT_FIRST_PAGE, SectionUtil, SortingDirectionUtil, type LiveSectionUtil } from '@app-types/utility';
 import { getRecentFunkos } from '@api/recentFunkos';
 import statueService, { StatueApiSortingFields } from '@services/statueService/statueService';
-import { RECENT_FUNKOS_PAGE_SIZE } from '@utils/funkoUtils';
 import type { RecentAdd } from './types';
 
-// How many recent adds the Home page shows, across every section.
-export const RECENT_ADDS_COUNT = Number(RECENT_FUNKOS_PAGE_SIZE);
+// How many recent adds the Home page shows across every section, and asks each section for.
+const RECENT_ADDS_PAGE_SIZE = '12';
+
+export const RECENT_ADDS_COUNT = Number(RECENT_ADDS_PAGE_SIZE);
 
 async function recentFunkoAdds(): Promise<RecentAdd[]> {
   const funkos = await getRecentFunkos();
 
-  return funkos.map((funko) => ({
-    section: SectionUtil.FUNKO,
-    id: funko.id,
-    createdAt: funko.createdAt,
-    funko,
-  }));
+  return funkos.map((funko) => ({ section: SectionUtil.FUNKO, id: funko.id, createdAt: funko.createdAt, item: funko }));
 }
 
 async function recentStatueAdds(): Promise<RecentAdd[]> {
   const response = await statueService.getStatues({
-    pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_FUNKOS_PAGE_SIZE },
+    pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_ADDS_PAGE_SIZE },
     sortingField: StatueApiSortingFields.CREATION_DATE,
     direction: SortingDirectionUtil.DESC,
   });
@@ -29,7 +25,7 @@ async function recentStatueAdds(): Promise<RecentAdd[]> {
     section: SectionUtil.STATUES,
     id: statue.id,
     createdAt: statue.createdAt,
-    statue,
+    item: statue,
   }));
 }
 
