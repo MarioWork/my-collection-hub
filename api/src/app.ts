@@ -29,6 +29,7 @@ import { managedListRoutes } from './modules/managedLists/managedLists.route.ts'
 import { statuesRoutes } from './modules/statues/statues.route.ts';
 import { mediaRoutes } from './modules/media/media.route.ts';
 import { legoRoutes } from './modules/lego/lego.route.ts';
+import { booksRoutes } from './modules/books/books.route.ts';
 import { funkosRoutes } from './modules/funkos/funkos.route.ts';
 import { imagesRoutes } from './modules/images/images.route.ts';
 import { seriesRoutes } from './modules/series/series.route.ts';
@@ -103,10 +104,12 @@ export async function buildApp() {
   await app.register(statuesRoutes, { prefix: '/statues' });
   await app.register(mediaRoutes, { prefix: '/media' });
   await app.register(legoRoutes, { prefix: '/lego' });
+  await app.register(booksRoutes, { prefix: '/books' });
   await app.register(entriesRoutes, { prefix: '/entries' });
   await app.register(managedListRoutes, { prefix: '/makers', list: 'MAKERS' });
   await app.register(managedListRoutes, { prefix: '/scales', list: 'SCALES' });
   await app.register(managedListRoutes, { prefix: '/platforms', list: 'PLATFORMS' });
+  await app.register(managedListRoutes, { prefix: '/authors', list: 'AUTHORS' });
   await app.register(collectionsRoutes, { prefix: '/collections' });
   await app.register(allItemsRoutes, { prefix: '/items' });
   await app.register(tagsRoutes, { prefix: '/tags' });

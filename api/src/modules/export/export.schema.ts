@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdParamSchema } from '../../lib/ids.ts';
+import { BOOK_FORMATS } from '../books/books.type.ts';
 import { ITEM_CONDITIONS } from '../collections/collections.type.ts';
 import { FUNKO_TYPES } from '../funkos/funkos.type.ts';
 import { MEDIA_FORMATS, MEDIA_TYPES } from '../media/media.type.ts';
@@ -89,6 +90,31 @@ const ExportMediaTitleSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
+const ExportBookSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  categoryId: z.number().int().nullable(),
+  authorId: z.number().int().nullable(),
+  seriesId: z.number().int().nullable(),
+  isbn: z.string().nullable(),
+  format: z.enum(BOOK_FORMATS).nullable(),
+  volumeNumber: z.number().int().nullable(),
+  images: z.array(ExportImageSchema),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+// The Books section, in the full backup: its own lists, books, collections, tags and items.
+const ExportBooksSectionSchema = z.object({
+  categories: z.array(ExportNamedSchema),
+  authors: z.array(ExportNamedSchema),
+  series: z.array(ExportNamedSchema),
+  books: z.array(ExportBookSchema),
+  collections: z.array(ExportCollectionSchema),
+  tags: z.array(ExportTagSchema),
+  items: z.array(ExportEntryItemSchema),
+});
+
 // The Media section, in the full backup: its own lists, titles, collections, tags and items.
 const ExportMediaSectionSchema = z.object({
   categories: z.array(ExportNamedSchema),
@@ -133,6 +159,7 @@ export const ExportResponseSchema = z
     statues: ExportStatuesSectionSchema,
     media: ExportMediaSectionSchema,
     lego: ExportLegoSectionSchema,
+    books: ExportBooksSectionSchema,
   })
   .meta({ id: 'Export' });
 
@@ -230,6 +257,7 @@ export type ExportItem = z.infer<typeof ExportItemSchema>;
 export type ExportStatuesSection = z.infer<typeof ExportStatuesSectionSchema>;
 export type ExportMediaSection = z.infer<typeof ExportMediaSectionSchema>;
 export type ExportLegoSection = z.infer<typeof ExportLegoSectionSchema>;
+export type ExportBooksSection = z.infer<typeof ExportBooksSectionSchema>;
 
 // One stored image as the image export lists it: no file, only what it is and links to it.
 const ImageExportSchema = z.object({

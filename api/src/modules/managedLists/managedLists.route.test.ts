@@ -1,9 +1,11 @@
 // Every managed list answers the same five routes; a new list adds a row to LISTS.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { createMediaTitle, createStatue, type SignedInClient, signIn } from '../../testFixtures.ts';
+import { createBook, createMediaTitle, createStatue, type SignedInClient, signIn } from '../../testFixtures.ts';
 
 const MISSING_ID = 999;
+// A section with none of these lists' values, to try the same name elsewhere.
+const OTHER_SECTION = 'FUNKO';
 
 // `useValue` makes an entry of the list's section that uses the value.
 type ListCase = {
@@ -40,6 +42,14 @@ const LISTS: ListCase[] = [
     second: 'Switch',
     inUse: 'Titles still use this platform. Move them to another platform first',
   },
+  {
+    path: '/authors',
+    section: 'BOOKS',
+    useValue: (id) => createBook({ authorId: id }),
+    first: 'Terry Pratchett',
+    second: 'Eiichiro Oda',
+    inUse: 'Books still use this author. Move them to another author first',
+  },
 ];
 
 type ValueBody = { id: number; section: string; name: string; entryCount: number };
@@ -68,7 +78,7 @@ describe.each(LISTS)('managed list $path', ({ path, section: listSection, useVal
   it('lists the section values by name with how many entries use each', async () => {
     const used = (await add(first)).json<ValueBody>();
     await add(second);
-    await add('Elsewhere', 'BOOKS');
+    await add('Elsewhere', OTHER_SECTION);
     await useValue(used.id);
 
     const response = await api.inject({ method: 'GET', url: path, query: { section: listSection } });
@@ -93,7 +103,7 @@ describe.each(LISTS)('managed list $path', ({ path, section: listSection, useVal
     await add(first);
 
     const taken = await add(first);
-    const elsewhere = await add(first, 'BOOKS');
+    const elsewhere = await add(first, OTHER_SECTION);
 
     expect(taken.statusCode).toBe(409);
     expect(elsewhere.statusCode).toBe(201);
