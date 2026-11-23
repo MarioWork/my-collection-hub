@@ -279,6 +279,7 @@ model LegoDetails {
 
   entry Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
 
+  @@index([year], map: "lego_details_year_idx")
   @@map("lego_details")
 }
 
@@ -321,7 +322,7 @@ model BookDetails {
   @@map("book_details")
 }
 
-// One uploaded photo of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,
+// One uploaded image of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,
 // `<key>.sm.webp`, in the entry's folder (`uploads/funkos/<entry id>/`). `createdAt` is when it was uploaded.
 model EntryImage {
   id          Int      @id @default(autoincrement())
@@ -332,7 +333,7 @@ model EntryImage {
   height      Int
   // Sum of the three files.
   sizeBytes   Int      @map("size_bytes")
-  // sha256 of the uploaded bytes, hex: the same photo twice on one entry is refused.
+  // sha256 of the uploaded bytes, hex: the same image twice on one entry is refused.
   contentHash String   @map("content_hash")
   // A tiny base64 WebP data URI shown while the real file loads.
   placeholder String
