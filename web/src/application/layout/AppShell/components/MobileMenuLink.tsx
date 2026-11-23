@@ -7,11 +7,12 @@ type Props = {
   onNavigate: () => void;
 };
 
-function MobileMenuLink({ item: { label, to, icon: Icon }, onNavigate }: Props) {
+function MobileMenuLink({ item: { label, to, icon: Icon, isExact = false }, onNavigate }: Props) {
   return (
     <NavLink
       viewTransition
       to={to}
+      end={isExact}
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(

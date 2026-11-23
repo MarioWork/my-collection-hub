@@ -1,5 +1,5 @@
 import { render, renderRoutes, screen, userEvent, waitFor } from '@test-utils';
-import { collectionRoutes } from '@application/routes/featureRoutes/collectionRoutes';
+import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
 import { COLLECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { Toaster } from '@components/ui/toast';
 import { mockStore } from '@mocks/mockStore';
@@ -36,7 +36,7 @@ function richOwnedItem() {
 it('puts a removed item back with all its details when Undo is pressed', async () => {
   const { collectionId, item, funkoName } = richOwnedItem();
   render(<Toaster />);
-  renderRoutes(collectionRoutes, { initialEntries: [COLLECTION_ROUTES_PATHS.detail(String(collectionId))] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [COLLECTION_ROUTES_PATHS.detail(String(collectionId))] });
 
   await userEvent.click(await screen.findByRole('button', { name: `Actions for ${funkoName}` }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }));

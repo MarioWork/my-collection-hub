@@ -1,11 +1,13 @@
-import { useLoaderData } from 'react-router';
 import type { CategoryApiModel } from '@app-types/models';
-import { ExportFunkosScopeUtil, ExportListKindUtil, type LoaderDataUtil } from '@app-types/utility';
+import { ExportFunkosScopeUtil, ExportListKindUtil } from '@app-types/utility';
 import { CATEGORY_ROUTES_PATHS } from '@application/routes/routesUtils';
 import type { ManageRow } from '@components/ManageList';
-import ManageListPage from '@components/ManageListPage';
 import { PAGE_ICONS } from '@utils/navigationUtils';
-import type { loader } from './categoryListLoader';
+import ManageListSection from './ManageListSection';
+
+type Props = {
+  categories: CategoryApiModel[];
+};
 
 // The row's meta line for one that nothing uses yet.
 const NOT_USED_META = 'Not used yet';
@@ -26,11 +28,9 @@ function toRow(category: CategoryApiModel): ManageRow {
   };
 }
 
-function CategoryList() {
-  const { categories } = useLoaderData<LoaderDataUtil<typeof loader>>();
-
+function CategoriesSection({ categories }: Props) {
   return (
-    <ManageListPage
+    <ManageListSection
       icon={PAGE_ICONS.CATEGORIES}
       title="Categories"
       description="The line printed on the box, like Pop! Marvel. A line with funkos in it cannot be deleted."
@@ -38,7 +38,6 @@ function CategoryList() {
       pluralNoun="categories"
       exportKind={ExportListKindUtil.CATEGORIES}
       rows={categories.map(toRow)}
-      hasNotes={false}
       rowPath={CATEGORY_ROUTES_PATHS.update}
       addPath={CATEGORY_ROUTES_PATHS.ADD}
       emptyTitle="No categories yet"
@@ -47,4 +46,4 @@ function CategoryList() {
   );
 }
 
-export default CategoryList;
+export default CategoriesSection;

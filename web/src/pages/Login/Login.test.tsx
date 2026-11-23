@@ -19,7 +19,10 @@ const routes = [
 const USERNAME = 'mario';
 const PASSWORD = 'shelves full of tiny heads';
 
-const renderLogin = () => renderRoutes(routes, { initialEntries: [`${AUTH_ROUTES_PATHS.LOGIN}?redirectTo=%2Ffunkos`] });
+const renderLogin = () =>
+  renderRoutes(routes, {
+    initialEntries: [`${AUTH_ROUTES_PATHS.LOGIN}?redirectTo=${encodeURIComponent(FUNKO_ROUTES_PATHS.BASE)}`],
+  });
 
 beforeEach(() => {
   setMockAuthState(AuthStateUtil.SIGNED_OUT);

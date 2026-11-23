@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import { NAVIGATION_ITEMS } from '@utils/navigationUtils';
+import { BOTTOM_NAV_ITEMS } from '@utils/navigationUtils';
 import { cn } from '@utils/classNameUtils';
 
 // The active tab's icon is drawn a little bolder, besides its colour.
@@ -14,7 +14,7 @@ function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm supports-backdrop-filter:bg-card/80 lg:hidden"
     >
       <ul className="grid h-(--bottom-nav-height) grid-cols-4">
-        {NAVIGATION_ITEMS.map(({ label, to, icon: Icon }) => (
+        {BOTTOM_NAV_ITEMS.map(({ label, to, icon: Icon }) => (
           <li key={to} className="flex">
             <NavLink
               viewTransition

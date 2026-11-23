@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
 import type { RouteObject } from 'react-router';
 import { renderRoutes, screen, shellRoute } from '@test-utils';
-import { funkoRoutes } from '@application/routes/featureRoutes/funkoRoutes';
+import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
@@ -11,8 +11,8 @@ import RouteError from './RouteError';
 const SERVER_ERROR_MESSAGE = 'SQLITE_BUSY: database is locked';
 const UNKNOWN_PATH = '/no-such-shelf';
 
-// The funko pages under a root that has the app's one error boundary, as in application/routes/index.tsx.
-const routes: RouteObject[] = [{ path: '/', errorElement: <RouteError />, children: [shellRoute(funkoRoutes)] }];
+// The Funko section's pages under a root that has the app's one error boundary, as in application/routes/index.tsx.
+const routes: RouteObject[] = [{ path: '/', errorElement: <RouteError />, children: [shellRoute(funkoSectionRoutes)] }];
 
 it('offers a reload and hides the error itself when a loader fails', async () => {
   const [funko] = mockStore.funkos;

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 import { deferred, renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
-import { funkoRoutes } from '@application/routes/featureRoutes/funkoRoutes';
+import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
@@ -20,7 +20,7 @@ function funkoOffTheWishlist() {
 
 it('exports the funko as a spreadsheet, CSV or JSON from the Export submenu of its actions', async () => {
   const [funko] = mockStore.funkos;
-  renderRoutes(funkoRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
 
   await userEvent.click(await screen.findByRole('button', { name: `Actions for ${funko?.name}` }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Export' }));
@@ -40,7 +40,7 @@ it('exports the funko as a spreadsheet, CSV or JSON from the Export submenu of i
 
 it('announces why the delete failed, as an alert in the dialog, when the funko is still in a collection', async () => {
   const [funko] = mockStore.funkos;
-  renderRoutes(funkoRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
 
   await userEvent.click(await screen.findByRole('button', { name: `Actions for ${funko?.name}` }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
@@ -54,7 +54,7 @@ it('shows the Wishlist toggle pressed at once and flips it back when the add fai
   const funko = funkoOffTheWishlist();
   const answer = deferred<Response>();
   server.use(http.post(`${TEST_BASE_API_URL}/collections/:collectionId/items`, () => answer.promise));
-  renderRoutes(funkoRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
 
   const toggle = await screen.findByRole('button', { name: WISHLIST_NAME });
   expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -75,7 +75,7 @@ it('shows the Wishlist toggle pressed at once and flips it back when the add fai
 it('links to the funko that already exists when an edit makes it a copy of one', async () => {
   const ironMan = mockStore.funkos.find((funko) => funko.name === 'Iron Man');
   const deadpool = mockStore.funkos.find((funko) => funko.name === 'Deadpool');
-  renderRoutes(funkoRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.edit(String(ironMan?.id))] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.edit(String(ironMan?.id))] });
 
   const nameField = await screen.findByRole('textbox', { name: 'Name' });
   const numberField = screen.getByRole('textbox', { name: 'Number' });
@@ -97,7 +97,7 @@ it('links to the funko that already exists when an edit makes it a copy of one',
 it('folds each collection to a quick look and unfolds it to every labelled detail, notes included', async () => {
   const itemWithNotes = mockStore.items.find((item) => item.notes !== null);
   const collection = mockStore.collections.find((candidate) => candidate.id === itemWithNotes?.collectionId);
-  renderRoutes(funkoRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(itemWithNotes?.funkoId))] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(itemWithNotes?.funkoId))] });
 
   const toggle = await screen.findByRole('button', { name: collection?.name, expanded: false });
 

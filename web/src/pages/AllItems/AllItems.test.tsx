@@ -1,5 +1,5 @@
 import { renderRoutes, screen, within } from '@test-utils';
-import { itemRoutes } from '@application/routes/featureRoutes/itemRoutes';
+import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
 import { ITEM_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow, MockItemRow } from '@mocks/mockStore.type';
@@ -55,7 +55,7 @@ it('shows an item card with its collection, copies and menu on the photo, and nu
   Object.assign(item, { quantity: QUANTITY, purchasePriceCents: PRICE_CENTS });
   const collection = rowById(mockStore.collections, item.collectionId);
   const category = rowById(mockStore.categories, funko.categoryId);
-  renderRoutes(itemRoutes, { initialEntries: [PIKACHU_ITEMS_URL] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [PIKACHU_ITEMS_URL] });
 
   const card = await findCard(FUNKO_NAME);
 
@@ -73,7 +73,7 @@ it('leaves out the copies, chase and exclusive lines when the item has none of t
   const { funko, item } = onlyPikachuItem();
   Object.assign(funko, { isChase: false, exclusive: '' });
   item.quantity = 1;
-  renderRoutes(itemRoutes, { initialEntries: [PIKACHU_ITEMS_URL] });
+  renderRoutes(funkoSectionRoutes, { initialEntries: [PIKACHU_ITEMS_URL] });
 
   const card = await findCard(FUNKO_NAME);
 

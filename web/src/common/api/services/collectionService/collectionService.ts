@@ -5,6 +5,7 @@ import {
   ApiUrlParamsUtil,
   HttpVerbsUtil,
   SortingDirectionUtil,
+  type SectionUtil,
   type JSONResponseUtil,
   type PaginationUtil,
   type ResponseWithPaginationUtil,
@@ -15,6 +16,7 @@ const BASE_COLLECTIONS_URL = '/collections';
 
 export default {
   getCollections: async ({
+    section,
     pagination,
     sortingField,
     direction,
@@ -26,6 +28,7 @@ export default {
         [ApiUrlParamsUtil.pageSize]: pagination.size,
         [ApiUrlParamsUtil.sorting_fields]: sortingField,
         [ApiUrlParamsUtil.sortingDirection]: direction,
+        section,
         ...searchFields,
       },
     });
@@ -67,6 +70,8 @@ export type CollectionApiSearchFields = (typeof CollectionApiSearchFields)[keyof
 type SearchFields = { [key in CollectionApiSearchFields]?: string };
 
 export type GetCollectionsFields = {
+  // Whose list: the API answers Funko when none is named, so section pages always name theirs.
+  section: SectionUtil;
   pagination: PaginationUtil;
   direction?: SortingDirectionUtil;
   sortingField?: CollectionApiSortingFields;

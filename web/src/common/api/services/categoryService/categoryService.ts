@@ -5,6 +5,7 @@ import {
   ApiUrlParamsUtil,
   HttpVerbsUtil,
   SortingDirectionUtil,
+  type SectionUtil,
   type JSONResponseUtil,
   type PaginationUtil,
   type ResponseWithPaginationUtil,
@@ -15,6 +16,7 @@ const BASE_CATEGORIES_URL = '/categories';
 
 export default {
   getCategories: async ({
+    section,
     pagination,
     sortingField,
     direction,
@@ -26,6 +28,7 @@ export default {
         [ApiUrlParamsUtil.pageSize]: pagination.size,
         [ApiUrlParamsUtil.sorting_fields]: sortingField,
         [ApiUrlParamsUtil.sortingDirection]: direction,
+        section,
         ...searchFields,
       },
     });
@@ -57,6 +60,8 @@ export type CategoryApiSearchFields = (typeof CategoryApiSearchFields)[keyof typ
 type SearchFields = { [key in CategoryApiSearchFields]?: string };
 
 export type GetCategoriesFields = {
+  // Whose list: the API answers Funko when none is named, so section pages always name theirs.
+  section: SectionUtil;
   pagination: PaginationUtil;
   direction?: SortingDirectionUtil;
   sortingField?: CategoryApiSortingFields;

@@ -26,7 +26,9 @@ it('sends a signed-out visitor to the login page, remembering where they were go
   const router = renderApp(`${FUNKO_ROUTES_PATHS.BASE}?q=yoda`);
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Welcome back!' })).toBeVisible();
-  expect(currentPathOf(router)).toBe(`${AUTH_ROUTES_PATHS.LOGIN}?redirectTo=%2Ffunkos%3Fq%3Dyoda`);
+  expect(currentPathOf(router)).toBe(
+    `${AUTH_ROUTES_PATHS.LOGIN}?redirectTo=${encodeURIComponent(`${FUNKO_ROUTES_PATHS.BASE}?q=yoda`)}`,
+  );
 });
 
 it('sends a visitor to the first-run page before anyone has set the app up', async () => {
@@ -48,7 +50,9 @@ it('turns a 401 from a later page loader into the login page instead of the erro
   await act(() => router.navigate(FUNKO_ROUTES_PATHS.BASE));
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Welcome back!' })).toBeVisible();
-  expect(currentPathOf(router)).toBe(`${AUTH_ROUTES_PATHS.LOGIN}?redirectTo=%2Ffunkos`);
+  expect(currentPathOf(router)).toBe(
+    `${AUTH_ROUTES_PATHS.LOGIN}?redirectTo=${encodeURIComponent(FUNKO_ROUTES_PATHS.BASE)}`,
+  );
   expect(screen.queryByRole('heading', { name: 'Something went wrong' })).not.toBeInTheDocument();
 });
 
