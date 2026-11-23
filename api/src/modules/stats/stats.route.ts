@@ -1,5 +1,6 @@
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
-import { StatsResponseSchema } from './stats.schema.ts';
+import { ErrorResponseSchema } from '../../lib/errorHandler.ts';
+import { StatsQuerySchema, StatsResponseSchema } from './stats.schema.ts';
 import { getStats } from './stats.service.ts';
 
 const TAGS = ['stats'];
@@ -11,10 +12,11 @@ export const statsRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: 'Totals for the home page: your collections and the funkos in them',
-        response: { 200: StatsResponseSchema },
+        summary: "Totals for a section's home: its collections and the entries in them",
+        querystring: StatsQuerySchema,
+        response: { 200: StatsResponseSchema, 400: ErrorResponseSchema },
       },
     },
-    async () => getStats(),
+    async (request) => getStats(request.query.section),
   );
 };

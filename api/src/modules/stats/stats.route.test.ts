@@ -5,6 +5,7 @@ import {
   createCollection,
   createFunko,
   createItem,
+  createOtherSectionEntry,
   createTag,
   type SignedInClient,
   signIn,
@@ -51,5 +52,33 @@ describe('GET /stats', () => {
       ],
       byCategory: [{ id: marvel.id, name: 'Pop! Marvel', funkoCount: 1 }],
     });
+  });
+
+  it('totals the section named by ?section=, leaving the other sections out', async () => {
+    const funkoOwned = await createCollection({ name: 'Owned', isDefault: true });
+    await createItem(funkoOwned.id, (await createFunko()).id, { purchasePriceCents: 1500 });
+    const booksOwned = await createCollection({ name: 'Owned', section: 'BOOKS', isDefault: true });
+    const booksWishlist = await createCollection({ name: 'Wishlist', section: 'BOOKS' });
+    await createTag('Shelf 1', 'BOOKS');
+    const book = await createOtherSectionEntry('Dune');
+    await createItem(booksOwned.id, book.id, { quantity: 3, purchasePriceCents: 900 });
+
+    const response = await api.inject({ method: 'GET', url: '/stats?section=BOOKS' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({
+      funkoCount: 1,
+      tagCount: 1,
+      collections: [
+        { id: booksOwned.id, name: 'Owned', isDefault: true, itemCount: 1, totalQuantity: 3, totalSpentCents: 2700 },
+        { id: booksWishlist.id, name: 'Wishlist', isDefault: false, itemCount: 0, totalQuantity: 0, totalSpentCents: 0 },
+      ],
+    });
+  });
+
+  it('answers 400 for a section that does not exist', async () => {
+    const response = await api.inject({ method: 'GET', url: '/stats?section=COMICS' });
+
+    expect(response.statusCode).toBe(400);
   });
 });
