@@ -1,4 +1,4 @@
-// Every funkos job's routes, under /funkos: the catalogue's funkos and deleting one. Their photos are an entry's
+// Every funkos job's routes, under /funkos: the catalogue's funkos and deleting one. Their images are an entry's
 // (`/entries/:entryId/images`).
 import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { basicsRoutes } from './basics/basics.route.ts';
