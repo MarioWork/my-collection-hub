@@ -47,7 +47,8 @@ export const SECTION_CATEGORY_NOUNS: Record<Section, string> = {
   LEGO: 'theme',
 };
 
-// What a list or create request means when it names no section: the web app still speaks only Funko.
+// What a request that takes a section (`?section=` on a list, `section` in a create body) means when it names
+// none: Funko, the first section.
 export const DEFAULT_SECTION: Section = FUNKO_SECTION;
 
 export const SectionSchema = z.enum(SECTIONS);

@@ -1,4 +1,4 @@
-// What other modules may import from entries (node-ts-api §3): the shapes every section's entries share (a photo, a
+// What other modules may import from entries (node-ts-api §3): the shapes every section's entries share (an image, a
 // summary, the list query a section's catalogue starts from) as zod schemas for their contracts, and their types.
 // A section module (funkos, statues...) adds its own details on top.
 import { z } from 'zod';
@@ -74,8 +74,8 @@ export type EntrySummary = z.infer<typeof EntrySummarySchema>;
 export type EntryListQuery = z.infer<typeof EntryListQuerySchema>;
 export type DeleteEntryQuery = z.infer<typeof DeleteEntryQuerySchema>;
 
-// What a section's list and detail embed for each entry: its first photo and the collections it is in.
+// What a section's list and detail embed for each entry: its first image and the collections it is in.
 export type EntryExtras = { primaryImage: PrimaryImageSummary | null; collections: NamedRef[] };
 
-// An entry with no photo and in no collection.
+// An entry with no image and in no collection.
 export const NO_ENTRY_EXTRAS: EntryExtras = { primaryImage: null, collections: [] };

@@ -1,7 +1,7 @@
 # MyCollectionHub
 
-A self-hosted Funko Pop tracker for one person, run with Docker Compose on a LAN-only home server. One user signs in
-with a passkey or a username and password.
+A self-hosted collection tracker for one person, with five sections (Funko, Statues, Books, Media, Lego), run with
+Docker Compose on a LAN-only home server. One user signs in with a passkey or a username and password.
 The global React/Node conventions apply; this file holds only what is specific to this repo.
 
 ## Layout
@@ -22,21 +22,25 @@ The global React/Node conventions apply; this file holds only what is specific t
 ## Vocabulary
 
 The domain words (funko, category, series, variant, collection, item, tag...) are defined in `docs/GLOSSARY.md`.
-Use them as written there, in code and in chat. "Variant" means a funko version (chase, glow), never a photo size.
+Use them as written there, in code and in chat. "Variant" means a funko version (chase, glow), never an image size.
 
 ## Product rules
 
-- No external Funko APIs at runtime. Entry is manual; photos are the user's own. Do not propose catalog lookups.
-- Images (of any section's entry) are stored on disk under `data/uploads/funkos/<entry id>/`: the user uploads one photo, the server makes three
-  WebP sizes (2000 / 1200 / 480 px) plus a blur placeholder. Keep them sharp; never shrink below these sizes.
-- One search endpoint: `GET /funkos?q=` searches every field, named params narrow one field. No separate `/search`.
+- No external catalogue lookups at runtime, of any kind (Funko, ISBN, Lego sets, film or game databases). Entry is
+  manual; images are the user's own. Do not propose them.
+- Images (of any section's entry) are stored on disk under `data/uploads/funkos/<entry id>/` (the folder keeps its
+  old name): the user uploads one image, the server makes three WebP sizes (2000 / 1200 / 480 px) plus a blur
+  placeholder. Keep them sharp; never shrink below these sizes.
+- Search: each section's list takes `?q=` (every field it shows; named params narrow one field, as on
+  `GET /funkos`), and `GET /suggest` searches across sections. No separate `/search` endpoint.
 - One user (`docs/adr/0003-single-user.md`): the catalogue, collections, items and tags are the app's, with no owner
   column and no ownership checks. No roles, read-only users, submissions, review, merge, notifications, admin-made
   users or temporary passwords; do not bring them back without asking. The `users` table exists only so passkeys and
   sessions have something to point at; setup refuses once a user can sign in.
-- `DELETE /funkos/:id` answers 409 `IN_COLLECTIONS` (naming the collections) while the funko is in one;
-  `?force=true` removes it from them first. The web's `FunkoDeleteDialog` offers that as a checkbox.
-- Deleting a tag only removes the label from items. Deleting a collection removes its items, never the funkos.
+- Every section's `DELETE` (`/funkos/:id`, `/statues/:id`...) goes through `deleteEntry`
+  (`modules/entries/entries.service.ts`): 409 `IN_COLLECTIONS` (naming the collections) while the entry is in one;
+  `?force=true` removes it from them first. The web's `EntryDeleteDialog` offers that as a checkbox.
+- Deleting a tag only removes the label from items. Deleting a collection removes its items, never the entries.
 - Five fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
   `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
   categories, series and tags each belong to one; their list and create endpoints take `section` and answer Funko
@@ -70,16 +74,17 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   upload folders stay `uploads/funkos/<id>/`. The funko list reads funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`); the item list joins `entries`
   with a LEFT JOIN on `funko_details`, so it holds every section's items.
 - A new section is built from the shared entry pieces (issue #61, Statues first; checklists in `api/README.md` and
-  `web/README.md`, "Adding a section"): photos at `/entries/:id/images`, items by `entryId` (each item answers an
+  `web/README.md`, "Adding a section"): images at `/entries/:id/images`, items by `entryId` (each item answers an
   `entry` summary, plus `funko` facts or null), `deleteEntry` / `getEntryExtras` in `modules/entries/entries.service.ts`,
   list filters in `lib/entryFilters.ts`, managed lists in `modules/managedLists/` (409 in words on a used value). Only
   its details table, schema, filters and pages are its own. An entry's category is optional except for a funko (a
   check constraint). Do not copy the funko code instead.
   Funko repositories call the entry id `funkoId`, so the `/funkos` API is unchanged. The funko identity
   (category, number, name, chase, exclusive) spans both tables, so only the service's duplicate guard checks it.
-- Every funko has a series (issue #40). `funko_details.series_id` is NOT NULL with `ON DELETE RESTRICT`:
-  `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 in words while any funko uses it (caught by
-  SQLSTATE with `isRestrictViolation()`; the mock handlers say the same). No made-up "Unknown" series. Create and
+- Every funko has a series (issue #40). `funko_details.series_id` is NOT NULL with `ON DELETE RESTRICT`, like a
+  book's `series_id`: `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 while any entry (a funko, a
+  book) uses it, in its section's words ("Books still use this series...", "Sets still use this theme..."), caught
+  by SQLSTATE with `isRestrictViolation()`; the mock handlers say the same. No made-up "Unknown" series. Create and
   update never leave a funko without one; the web forms, yup schemas and mock handlers refuse it too.
 
 ## Git workflow
@@ -130,7 +135,8 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `yarn postgres:stop`. Each test file gets its own copy of a migrated template database.
 - Prisma (decided 2026-10-31): the generated client (`src/generated/prisma`, git-ignored) is imported by
   repositories, `lib/prisma.ts`, `lib/databaseErrors.ts`, the `Prisma.sql` helpers in `lib/likePatterns.ts` and
-  `lib/sqlFragments.ts`, the shared list `where` in `lib/entryFilters.ts`, and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
+  `lib/sqlFragments.ts`, the shared list pieces in `lib/entryFilters.ts`, each `<section>.type.ts` (type-only, for
+  `satisfies Prisma.EntryWhereInput` on its `<SECTION>_ENTRY_WHERE`), and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
   list (numeric `number` sort, relevance) and collection totals (price × quantity). DB errors map by Postgres
   SQLSTATE (`lib/databaseErrors.ts`), not Prisma code. Ids are capped at 2^31 − 1 (`lib/ids.ts`). Prisma's
   `contains` does not escape `%`/`_`: always use `containsText()`. Check constraints, the one-default
@@ -148,7 +154,9 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   share, named `<module>.<kind>.ts` (`funkos.repository.ts` for the shared row reads, `auth.service.ts`), the types
   other modules read (`<module>.type.ts`) and tests that cross its jobs (`auth.route.test.ts`). A module's plain
   create/read/update/delete job is `basics/`. A module with one job stays flat (`categories`, `series`, `tags`,
-  `images`, `export`, `stats`, `suggest`, `health`). Another module is reached through its service (or
+  `images`, `export`, `stats`, `suggest`, `health`, `managedLists`, and the sections `statues`, `media`, `lego`,
+  `books`). `entries` is the shared root every section uses (`entries.service.ts`, `.repository.ts`, `.type.ts`)
+  plus one job, `images/` (`/entries/:entryId/images`). Another module is reached through its service (or
   `.type.ts`), never its `.repository.ts`; a module's own repository may query any table with Prisma. Only the auth
   jobs take the `AuthSession` (a recent sign-in, the token); no other service knows who is signed in.
 - Run the `node-ts-audit` skill on `api/` and `react-ts-audit` on `web/` before calling a change done.
@@ -174,6 +182,9 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   components use `useSignedInUser`. Never call `getStatus()` again.
 - One read calls a service outside a loader, on purpose (kept 2026-10-23): the type-ahead in
   `common/hookUtils/useSuggestions.ts` (an effect, debounced). Do not add another without asking.
+- Redirect-only loaders (old addresses from before sections, and a section's index sending to its first page) live
+  together in one redirects module under `src/application/routes/`, loaded through the route's `lazy`, instead of a
+  `<Page>.route.ts` each (a deliberate exception to the routing skill: they have no page).
   Forms use `useFormCompat` (`'use no memo'`) with `<Field>` + `<Controller>` + `yupResolver`.
 - List state (q, filters, sort, page) lives in the URL through `useListParams` / `useItemListParams`; the loader
   reads it and the mocks filter, sort and page the same way.
