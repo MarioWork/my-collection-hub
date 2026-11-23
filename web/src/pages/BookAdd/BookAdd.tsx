@@ -6,24 +6,19 @@ import { HttpVerbsUtil, SectionUtil, type JSONResponseUtil, type LoaderDataUtil 
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import BookFormFields from '@components/BookFormFields';
 import { bookFormSchema, getInitialBookValues, toBookPayload } from '@components/BookFormFields/bookFormUtils';
-import CollectionChecklist from '@components/CollectionChecklist';
-import InlineAlert from '@components/InlineAlert';
+import EntryAddForm from '@components/EntryAddForm';
 import PageHeader from '@components/PageHeader';
-import SubmitButton from '@components/SubmitButton';
-import TextLink from '@components/TextLink';
 import { useFormCompat } from '@hooks/useFormCompat';
-import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData } from '@utils/formDataUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
 import type { loader } from './bookAddLoader';
 
 const FORM_ID = 'add-book';
-const COLLECTION_ID_PREFIX = 'add-book-collection';
+const FORM_LABEL = 'New book';
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 
 // Add a book: its name (the one required field), category, author, series, volume, format and ISBN, and which
-// collections it goes in.
-// Saving opens its page, where photos are added.
+// collections it goes in. Saving opens its page, where images are added.
 function BookAdd() {
   const { options, collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const fetcher = useFetcher<JSONResponseUtil>();
@@ -51,34 +46,19 @@ function BookAdd() {
         backTo={BOOKS_PATHS.catalogue.BASE}
         backLabel="Books"
       />
-      <form
-        id={FORM_ID}
+      <EntryAddForm
+        formId={FORM_ID}
+        label={FORM_LABEL}
+        fields={<BookFormFields control={control} idPrefix={FORM_ID} options={options} />}
+        collections={collections}
+        checkedCollectionIds={collectionIds}
+        onCollectionsChange={setCollectionIds}
+        failure={failure}
+        existingEntryPath={BOOKS_PATHS.catalogue.detail}
+        isSubmitting={isSubmitting}
+        submitLabel="Save book"
         onSubmit={(event) => void onSubmit(event)}
-        noValidate
-        className="flex flex-col gap-6 rounded-xl border bg-card p-4"
-      >
-        <BookFormFields control={control} idPrefix={FORM_ID} options={options} />
-        <CollectionChecklist
-          collections={collections}
-          checkedIds={collectionIds}
-          onChange={setCollectionIds}
-          idPrefix={COLLECTION_ID_PREFIX}
-        />
-        {failure ? (
-          <InlineAlert tone="error">
-            {failure.message ?? GENERIC_WRITE_ERROR}
-            {failure.existingId ? (
-              <>
-                {' '}
-                <TextLink to={BOOKS_PATHS.catalogue.detail(String(failure.existingId))}>Open it</TextLink>
-              </>
-            ) : null}
-          </InlineAlert>
-        ) : null}
-        <SubmitButton isSubmitting={isSubmitting} className="self-end">
-          Save book
-        </SubmitButton>
-      </form>
+      />
     </div>
   );
 }
