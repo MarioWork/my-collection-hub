@@ -1,11 +1,10 @@
 import { expect, test } from '../fixtures/app.fixture';
 import { SectionUtil } from '@app-types/utility';
-import { mockStore } from '@mocks/mockStore';
-import { BooksPage } from '../pages/BooksPage.page';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
+import { SectionPage } from '../pages/SectionPage.page';
 
 test('adds a book with its author, series and ISBN, then edits it', async ({ page }) => {
-  const books = new BooksPage(page);
+  const books = new SectionPage(page, SectionUtil.BOOKS);
 
   await books.gotoAdd();
   await books.add('The Light Fantastic', {
@@ -25,7 +24,7 @@ test('adds a book with its author, series and ISBN, then edits it', async ({ pag
 });
 
 test('filters the catalogue by format and opens a book', async ({ page }) => {
-  const books = new BooksPage(page);
+  const books = new SectionPage(page, SectionUtil.BOOKS);
 
   await books.gotoCatalogue();
   await expect(books.grid.getByRole('link')).toHaveCount(3);
@@ -33,13 +32,12 @@ test('filters the catalogue by format and opens a book', async ({ page }) => {
   await books.filterBy('Book format', 'Manga');
 
   await expect(books.grid.getByRole('link')).toHaveCount(1);
-  await books.openBook('Romance Dawn');
+  await books.openEntry('Romance Dawn');
   await expect(books.heading).toHaveText('Romance Dawn');
 });
 
-test('the Books Configurations page adds and renames an author, and refuses, in words, to delete one in use', async ({
-  page,
-}) => {
+// Refusing to delete a value in use is covered in Configurations.test.tsx.
+test('the Books Configurations page adds and renames an author', async ({ page }) => {
   const configurations = new ConfigurationsPage(page);
 
   await configurations.goto(SectionUtil.BOOKS);
@@ -54,16 +52,4 @@ test('the Books Configurations page adds and renames an author, and refuses, in 
   await expect(configurations.authors).toContainText('Neil Gaimen');
   await configurations.renameValue(configurations.authors, 'Neil Gaimen', 'Neil Gaiman');
   await expect(configurations.authors).toContainText('Neil Gaiman');
-
-  // A book starts using it while the page still shows it unused (another tab, say).
-  const gaiman = mockStore.authors.find((author) => author.name === 'Neil Gaiman');
-  const dune = mockStore.books.find((book) => book.name === 'Dune');
-
-  if (!dune || !gaiman) throw new Error('The seed’s Dune or the new author is missing');
-
-  dune.authorId = gaiman.id;
-
-  await configurations.deleteValue(configurations.authors, 'Neil Gaiman');
-
-  await expect(configurations.authors).toContainText('Books still use this author. Move them to another author first');
 });
