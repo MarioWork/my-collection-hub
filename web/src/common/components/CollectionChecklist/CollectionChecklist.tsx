@@ -6,12 +6,13 @@ type Props = {
   collections: CollectionApiModel[];
   checkedIds: CollectionId[];
   onChange: (checkedIds: CollectionId[]) => void;
+  // Starts each checkbox's id, unique on the page.
+  idPrefix: string;
 };
 
-const ID_PREFIX = 'add-statue-collection';
-
-// Which of the section's collections the new statue goes in, one checkbox each (the default one starts ticked).
-function CollectionChecklist({ collections, checkedIds, onChange }: Props) {
+// Which of the section's collections a new entry goes in, one checkbox each (the default one starts ticked): every
+// section's Add page but Funko's.
+function CollectionChecklist({ collections, checkedIds, onChange, idPrefix }: Props) {
   const toggle = (collectionId: CollectionId, isChecked: boolean) => {
     const others = checkedIds.filter((id) => id !== collectionId);
 
@@ -22,7 +23,7 @@ function CollectionChecklist({ collections, checkedIds, onChange }: Props) {
     <FieldSet>
       <FieldLegend>Add to collections</FieldLegend>
       {collections.map((collection) => {
-        const checkboxId = `${ID_PREFIX}-${collection.id}`;
+        const checkboxId = `${idPrefix}-${collection.id}`;
 
         return (
           <Field key={collection.id} orientation="horizontal">

@@ -4,6 +4,8 @@ import type {
   AuthStateUtil as AuthState,
   FunkoTypeUtil as FunkoType,
   ItemConditionUtil as ItemCondition,
+  MediaFormatUtil as MediaFormat,
+  MediaTypeUtil as MediaType,
   SectionUtil as Section,
 } from '@app-types/utility';
 
@@ -53,6 +55,19 @@ export type MockStatueRow = {
   categoryId: number | null;
   makerId: number | null;
   scaleId: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+// A title is an entry of the Media section; only the name is required.
+export type MockMediaTitleRow = {
+  id: number;
+  section: Section;
+  name: string;
+  categoryId: number | null;
+  type: MediaType | null;
+  format: MediaFormat | null;
+  platformId: number | null;
+  year: number | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -107,6 +122,8 @@ export type MockStore = {
   statues: MockStatueRow[];
   makers: MockManagedValueRow[];
   scales: MockManagedValueRow[];
+  mediaTitles: MockMediaTitleRow[];
+  platforms: MockManagedValueRow[];
   images: MockImageRow[];
   items: MockItemRow[];
 };

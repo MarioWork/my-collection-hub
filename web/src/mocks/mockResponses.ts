@@ -7,6 +7,8 @@ import type {
   ManagedListValueApiModel,
   StatueApiModel,
   StatueDetailApiModel,
+  MediaTitleApiModel,
+  MediaTitleDetailApiModel,
   FunkoApiModel,
   FunkoDetailApiModel,
   EntryImageApiModel,
@@ -24,7 +26,7 @@ import {
   NO_CONTENT_STATUS,
   NOT_FOUND_STATUS,
 } from '@utils/httpStatusUtils';
-import { findEntryRow } from './mockEntries';
+import { entryRows, findEntryRow } from './mockEntries';
 import { toPrimaryImage } from './mockImageUtils';
 import { mockStore } from './mockStore';
 import type {
@@ -35,6 +37,7 @@ import type {
   MockFunkoRow,
   MockManagedValueRow,
   MockStatueRow,
+  MockMediaTitleRow,
   MockImageRow,
   MockItemRow,
   MockNamedRow,
@@ -54,17 +57,15 @@ export const DUPLICATE_CONFLICT_MESSAGE = 'A record with these values already ex
 
 // The count is of entries of any section, like the API's.
 export function toCategoryModel(row: MockCategoryRow): CategoryApiModel {
-  const entries = [...mockStore.funkos, ...mockStore.statues];
-
-  return { ...row, funkoCount: entries.filter((entry) => entry.categoryId === row.id).length };
+  return { ...row, funkoCount: entryRows().filter((entry) => entry.categoryId === row.id).length };
 }
 
-// A maker or a scale, with how many statues use it (`read` picks the statue's column).
+// A maker, scale or platform, with how many entries use it (`usedIds`: the value each entry points at).
 export function toManagedListValueModel(
   row: MockManagedValueRow,
-  read: (statue: MockStatueRow) => number | null,
+  usedIds: (number | null)[],
 ): ManagedListValueApiModel {
-  return { ...row, entryCount: mockStore.statues.filter((statue) => read(statue) === row.id).length };
+  return { ...row, entryCount: usedIds.filter((id) => id === row.id).length };
 }
 
 export function toSeriesModel(row: MockSeriesRow): SeriesApiModel {
@@ -136,6 +137,26 @@ export function toStatueModel(row: MockStatueRow): StatueApiModel {
 
 export function toStatueDetail(row: MockStatueRow): StatueDetailApiModel {
   return { ...toStatueModel(row), images: imagesOf(row.id) };
+}
+
+export function toMediaTitleModel(row: MockMediaTitleRow): MediaTitleApiModel {
+  return {
+    id: row.id,
+    name: row.name,
+    category: namedOrNull(mockStore.categories.find((category) => category.id === row.categoryId)),
+    type: row.type,
+    format: row.format,
+    platform: namedOrNull(mockStore.platforms.find((platform) => platform.id === row.platformId)),
+    year: row.year,
+    primaryImage: primaryImageOf(row.id),
+    collections: collectionsOf(row.id),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+export function toMediaTitleDetail(row: MockMediaTitleRow): MediaTitleDetailApiModel {
+  return { ...toMediaTitleModel(row), images: imagesOf(row.id) };
 }
 
 function imagesOf(entryId: number): EntryImageApiModel[] {

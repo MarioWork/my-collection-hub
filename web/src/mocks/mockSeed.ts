@@ -10,6 +10,7 @@ import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from './mockImageUtils';
 import type { MockCollectionRow, MockFunkoRow, MockImageRow, MockItemRow, MockStore } from './mockStore.type';
 import { createStatuesSeed } from './mockStatuesSeed';
+import { createMediaSeed } from './mockMediaSeed';
 import { mockDate, mockEnv } from './mockStoreUtils';
 
 type MockSeedData = Omit<MockStore, 'auth'>;
@@ -345,10 +346,15 @@ function createImages(funkos: MockFunkoRow[]): MockImageRow[] {
   );
 }
 
+// The id of a section's Owned, after Funko's two collections and the sections before it.
+function otherSectionOwnedId(sectionIndex: number): number {
+  return WISHLIST_COLLECTION_ID + 1 + sectionIndex * COLLECTIONS_PER_SECTION;
+}
+
 // Owned (the default) and Wishlist for every section but Funko, with ids after Funko's two.
 function createOtherSectionCollections(): MockCollectionRow[] {
   return OTHER_SECTIONS.flatMap((section, sectionIndex) => {
-    const ownedId = WISHLIST_COLLECTION_ID + 1 + sectionIndex * COLLECTIONS_PER_SECTION;
+    const ownedId = otherSectionOwnedId(sectionIndex);
 
     return [
       {
@@ -454,12 +460,19 @@ export function createSeedData(): MockSeedData {
     entryId: funkos.length + extraFunkos.length + 1,
     categoryId: categories.length + 1,
     itemId: items.length + extraItems.length + 1,
-    ownedCollectionId: WISHLIST_COLLECTION_ID + 1,
+    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.STATUES)),
     dateIndex: funkos.length,
+  });
+  const mediaSeed = createMediaSeed({
+    entryId: statuesSeed.statues.length + funkos.length + extraFunkos.length + 1,
+    categoryId: categories.length + statuesSeed.categories.length + 1,
+    itemId: items.length + extraItems.length + statuesSeed.items.length + 1,
+    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.MEDIA)),
+    dateIndex: funkos.length + statuesSeed.statues.length,
   });
 
   return {
-    categories: [...categories, ...statuesSeed.categories],
+    categories: [...categories, ...statuesSeed.categories, ...mediaSeed.categories],
     series,
     tags,
     collections,
@@ -467,7 +480,9 @@ export function createSeedData(): MockSeedData {
     statues: statuesSeed.statues,
     makers: statuesSeed.makers,
     scales: statuesSeed.scales,
+    mediaTitles: mediaSeed.mediaTitles,
+    platforms: mediaSeed.platforms,
     images: [...seedImages, ...extraImages],
-    items: [...items, ...extraItems, ...statuesSeed.items],
+    items: [...items, ...extraItems, ...statuesSeed.items, ...mediaSeed.items],
   };
 }

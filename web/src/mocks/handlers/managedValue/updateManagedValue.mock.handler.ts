@@ -6,7 +6,7 @@ import { nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateManagedValue } from '@services/managedValueService/managedValueService.type';
 import { MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS } from './managedValueMockUtils';
 
-// PATCH /makers/:valueId, PATCH /scales/:valueId: a rename; a name taken in the section answers 409.
+// PATCH /makers/:valueId (and /scales, /platforms): a rename; a name taken in the section answers 409.
 export default (baseUrl: string) =>
   MANAGED_LIST_KEYS.map((key) => {
     const list = MOCK_MANAGED_LISTS[key];
@@ -27,6 +27,6 @@ export default (baseUrl: string) =>
 
       Object.assign(row, body, { updatedAt: nowIso() });
 
-      return HttpResponse.json(toManagedListValueModel(row, list.usedBy));
+      return HttpResponse.json(toManagedListValueModel(row, list.usedIds()));
     });
   });

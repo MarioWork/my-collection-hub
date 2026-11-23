@@ -52,8 +52,9 @@ it('shows no section that is not built yet', async () => {
   await screen.findByRole('group', { name: 'Funko' });
 
   expect(screen.getByRole('group', { name: 'Statues' })).toBeVisible();
+  expect(screen.getByRole('group', { name: 'Media' })).toBeVisible();
 
-  for (const name of ['Books', 'Media', 'Lego']) {
+  for (const name of ['Books', 'Lego']) {
     expect(screen.queryByRole('group', { name })).not.toBeInTheDocument();
   }
 });

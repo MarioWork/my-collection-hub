@@ -4,6 +4,7 @@ import { useFetcher, useLoaderData } from 'react-router';
 import type { CollectionId } from '@app-types/models';
 import { HttpVerbsUtil, SectionUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import CollectionChecklist from '@components/CollectionChecklist';
 import InlineAlert from '@components/InlineAlert';
 import PageHeader from '@components/PageHeader';
 import StatueFormFields from '@components/StatueFormFields';
@@ -18,7 +19,6 @@ import { useFormCompat } from '@hooks/useFormCompat';
 import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData } from '@utils/formDataUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
-import CollectionChecklist from './components/CollectionChecklist';
 import type { loader } from './statueAddLoader';
 
 const FORM_ID = 'add-statue';
@@ -60,7 +60,12 @@ function StatueAdd() {
         className="flex flex-col gap-6 rounded-xl border bg-card p-4"
       >
         <StatueFormFields control={control} idPrefix={FORM_ID} options={options} />
-        <CollectionChecklist collections={collections} checkedIds={collectionIds} onChange={setCollectionIds} />
+        <CollectionChecklist
+          collections={collections}
+          checkedIds={collectionIds}
+          onChange={setCollectionIds}
+          idPrefix={`${FORM_ID}-collection`}
+        />
         {failure ? (
           <InlineAlert tone="error">
             {failure.message ?? GENERIC_WRITE_ERROR}

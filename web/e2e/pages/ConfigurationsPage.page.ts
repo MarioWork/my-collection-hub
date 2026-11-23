@@ -3,12 +3,13 @@ import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 
 // A section's Configurations page: its managed lists (for Funko, categories and series; for Statues, categories,
-// makers and scales), each a titled region.
+// makers and scales; for Media, categories and platforms), each a titled region.
 export class ConfigurationsPage {
   readonly categories: Locator;
   readonly series: Locator;
   readonly makers: Locator;
   readonly scales: Locator;
+  readonly platforms: Locator;
 
   private readonly page: Page;
 
@@ -18,6 +19,7 @@ export class ConfigurationsPage {
     this.series = page.getByRole('region', { name: 'Series' });
     this.makers = page.getByRole('region', { name: 'Makers' });
     this.scales = page.getByRole('region', { name: 'Scales' });
+    this.platforms = page.getByRole('region', { name: 'Platforms' });
   }
 
   async goto(section: SectionUtil = SectionUtil.FUNKO) {
@@ -31,6 +33,10 @@ export class ConfigurationsPage {
 
   async addMaker(name: string) {
     await this.addTo(this.makers, 'maker', name);
+  }
+
+  async addPlatform(name: string) {
+    await this.addTo(this.platforms, 'platform', name);
   }
 
   // Rename swaps the row for its inline form, whose Name field is the only one on screen.

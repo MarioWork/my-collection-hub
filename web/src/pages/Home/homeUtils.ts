@@ -1,5 +1,6 @@
 import { DEFAULT_FIRST_PAGE, SectionUtil, SortingDirectionUtil, type LiveSectionUtil } from '@app-types/utility';
 import { getRecentFunkos } from '@api/recentFunkos';
+import mediaService, { MediaApiSortingFields } from '@services/mediaService/mediaService';
 import statueService, { StatueApiSortingFields } from '@services/statueService/statueService';
 import type { RecentAdd } from './types';
 
@@ -29,10 +30,26 @@ async function recentStatueAdds(): Promise<RecentAdd[]> {
   }));
 }
 
+async function recentMediaAdds(): Promise<RecentAdd[]> {
+  const response = await mediaService.getMediaTitles({
+    pagination: { page: DEFAULT_FIRST_PAGE, size: RECENT_ADDS_PAGE_SIZE },
+    sortingField: MediaApiSortingFields.CREATION_DATE,
+    direction: SortingDirectionUtil.DESC,
+  });
+
+  return response.data.map((mediaTitle) => ({
+    section: SectionUtil.MEDIA,
+    id: mediaTitle.id,
+    createdAt: mediaTitle.createdAt,
+    item: mediaTitle,
+  }));
+}
+
 // Each live section's newest entries, from its own list endpoint. A new section adds its reader here.
 export const SECTION_RECENT_ADDS: Record<LiveSectionUtil, () => Promise<RecentAdd[]>> = {
   [SectionUtil.FUNKO]: recentFunkoAdds,
   [SectionUtil.STATUES]: recentStatueAdds,
+  [SectionUtil.MEDIA]: recentMediaAdds,
 };
 
 // Every section's newest together, newest first, cut to what the page shows.
