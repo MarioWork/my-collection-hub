@@ -64,8 +64,7 @@ export const FUNKO_ROWS = Prisma.sql`(
     d.type,
     d.series_id,
     d.is_chase,
-    d.exclusive,
-    d.barcode
+    d.exclusive
   from entries e
   join funko_details d on d.entry_id = e.id
   where e.section = ${FUNKO_SECTION}::section

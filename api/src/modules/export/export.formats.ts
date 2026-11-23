@@ -40,7 +40,6 @@ export const COLUMNS: ExportColumn[] = [
   { csvHeader: 'type', title: 'Type', width: 12, valueOf: (line) => line.funko.type },
   { csvHeader: 'is_chase', title: 'Chase', width: 8, valueOf: (line) => line.funko.isChase },
   { csvHeader: 'exclusive', title: 'Exclusive', width: 14, valueOf: (line) => line.funko.exclusive },
-  { csvHeader: 'barcode', title: 'Barcode', width: 15, valueOf: (line) => line.funko.barcode },
   { csvHeader: 'quantity', title: 'Quantity', width: 9, valueOf: (line) => line.item?.quantity ?? null },
   { csvHeader: 'condition', title: 'Condition', width: 14, valueOf: (line) => line.item?.condition ?? null },
   {

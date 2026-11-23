@@ -16,9 +16,6 @@ import {
 
 const URL = '/funkos';
 const MISSING_ID = 999;
-// Typed and scanned as UPC-A (12 digits); stored and returned as EAN-13 (a leading zero).
-const BARCODE = '889698624008';
-const STORED_BARCODE = `0${BARCODE}`;
 
 type FunkoBody = { id: number; name: string; number: string; matchedOn?: string[]; collections: { name: string }[] };
 type ListBody = { data: FunkoBody[]; totalResultNumber: number; currentPage: number };
@@ -48,7 +45,7 @@ function names(body: ListBody): string[] {
 async function seedCatalog() {
   const marvel = await createCategory('Pop! Marvel');
   const starWars = await createCategory('Pop! Star Wars');
-  const spiderMan = await createFunko({ name: 'Spider-Man', number: '03', categoryId: marvel.id, barcode: BARCODE });
+  const spiderMan = await createFunko({ name: 'Spider-Man', number: '03', categoryId: marvel.id });
   const thanos = await createFunko({ name: 'Thanos', number: '78', categoryId: marvel.id });
   const thanosChase = await createFunko({ name: 'Thanos', number: '78', categoryId: marvel.id, isChase: true });
   const vader = await createFunko({
@@ -295,30 +292,6 @@ describe('GET /funkos', () => {
   });
 });
 
-describe('GET /funkos/by-barcode/:barcode', () => {
-  it('returns the funko when a funko carries the barcode', async () => {
-    await seedCatalog();
-
-    const response = await api.inject({ method: 'GET', url: `${URL}/by-barcode/${BARCODE}` });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toMatchObject({ name: 'Spider-Man', barcode: STORED_BARCODE });
-  });
-
-  it('returns 400 when the barcode is not digits', async () => {
-    const response = await api.inject({ method: 'GET', url: `${URL}/by-barcode/ABCDEFGHIJ` });
-
-    expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
-  });
-
-  it('returns 404 when no funko carries the barcode', async () => {
-    const response = await api.inject({ method: 'GET', url: `${URL}/by-barcode/000000000000` });
-
-    expect(response.statusCode).toBe(404);
-  });
-});
-
 describe('GET /funkos/:funkoId', () => {
   it('returns the funko with its images, category and collections when it exists', async () => {
     const { spiderMan } = await seedCatalog();
@@ -390,7 +363,6 @@ describe('POST /funkos', () => {
       type: 'POP',
       isChase: false,
       exclusive: '',
-      barcode: null,
       primaryImage: null,
       collections: [],
       series: { id: guardians.id, name: 'Guardians of the Galaxy' },
@@ -429,17 +401,23 @@ describe('POST /funkos', () => {
     expect(response.json()).toMatchObject({ code: 'CONFLICT', existingId: thanos.id });
   });
 
-  it('returns 409 with the existing id when the barcode is already used', async () => {
+  it('returns 400 with VALIDATION_ERROR when the body carries a barcode', async () => {
     const { spiderMan, marvel } = await seedCatalog();
 
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Other', number: '99', categoryId: marvel.id, seriesId: spiderMan.seriesId, barcode: BARCODE },
+      payload: {
+        name: 'Other',
+        number: '99',
+        categoryId: marvel.id,
+        seriesId: spiderMan.seriesId,
+        barcode: '0889698624008',
+      },
     });
 
-    expect(response.statusCode).toBe(409);
-    expect(response.json()).toMatchObject({ existingId: spiderMan.id });
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
   it('returns 400 when the category does not exist or a field is invalid', async () => {

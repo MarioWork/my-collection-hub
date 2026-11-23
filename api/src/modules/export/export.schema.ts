@@ -19,7 +19,6 @@ const ExportFunkoSchema = z.object({
   seriesId: z.number().int(),
   isChase: z.boolean(),
   exclusive: z.string(),
-  barcode: z.string().nullable(),
   images: z.array(ExportImageSchema),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -102,7 +101,6 @@ const FunkoExportFieldsSchema = z.object({
   type: z.enum(FUNKO_TYPES),
   isChase: z.boolean(),
   exclusive: z.string(),
-  barcode: z.string().nullable(),
   // A full-size link to each image, main first. It opens for a signed-in browser.
   imageUrls: z.array(z.string()),
 });

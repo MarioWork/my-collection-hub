@@ -4,7 +4,6 @@ import { addFunko } from './basics.service.ts';
 vi.mock('./basics.repository.ts', () => ({
   basicsRepository: {
     findIdByIdentity: vi.fn(),
-    findIdByBarcode: vi.fn(),
     create: vi.fn(),
     findManyByIds: vi.fn(),
     primaryImagesByFunkoIds: vi.fn(),
@@ -38,7 +37,6 @@ const INPUT = {
   categoryId: CATEGORY_ID,
   seriesId: SERIES_ID,
   exclusive: '',
-  barcode: null,
 };
 
 describe('addFunko', () => {

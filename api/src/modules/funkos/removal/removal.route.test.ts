@@ -16,8 +16,6 @@ import {
 
 const URL = '/funkos';
 const MISSING_ID = 999;
-// Typed and scanned as UPC-A (12 digits); stored and returned as EAN-13 (a leading zero).
-const BARCODE = '889698624008';
 
 let app: App;
 let api: SignedInClient;
@@ -38,7 +36,7 @@ beforeEach(async () => {
 async function seedCatalog() {
   const marvel = await createCategory('Pop! Marvel');
   const starWars = await createCategory('Pop! Star Wars');
-  const spiderMan = await createFunko({ name: 'Spider-Man', number: '03', categoryId: marvel.id, barcode: BARCODE });
+  const spiderMan = await createFunko({ name: 'Spider-Man', number: '03', categoryId: marvel.id });
   const thanos = await createFunko({ name: 'Thanos', number: '78', categoryId: marvel.id });
   const thanosChase = await createFunko({ name: 'Thanos', number: '78', categoryId: marvel.id, isChase: true });
   const vader = await createFunko({

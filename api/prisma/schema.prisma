@@ -127,8 +127,6 @@ model FunkoDetails {
   isChase   Boolean   @default(false) @map("is_chase")
   // "SDCC 2024", "Hot Topic"; empty string means a regular release.
   exclusive String    @default("")
-  // The UPC/EAN printed on the box, when known, in its 13-digit form. Many funkos may have none.
-  barcode   String?   @unique(map: "funko_details_barcode_uidx")
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 

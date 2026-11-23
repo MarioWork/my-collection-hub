@@ -1,4 +1,3 @@
-import { normaliseBarcode } from '../../../lib/barcode.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { sizeUrl } from '../../../lib/imageStorage.ts';
 import { logger } from '../../../lib/logger.ts';
@@ -60,7 +59,6 @@ function toSummary(row: FunkoRow, primaryImage: PrimaryImageRow | undefined): Fu
     type: row.type,
     isChase: row.isChase,
     exclusive: row.exclusive,
-    barcode: row.barcode,
     category: { id: row.categoryId, name: row.categoryName },
     series: { id: row.seriesId, name: row.seriesName },
     primaryImage: toPrimaryImage(primaryImage),
@@ -113,36 +111,17 @@ async function toSingleResponse(row: FunkoRow): Promise<FunkoResponse> {
   return response;
 }
 
-// Barcodes are kept in their 13-digit form (see lib/barcode) so a scan matches whatever was typed.
-function withNormalisedBarcode<Data extends { barcode?: string | null }>(data: Data): Data {
-  if (!data.barcode) return data;
-
-  return { ...data, barcode: normaliseBarcode(data.barcode) };
-}
-
-// The duplicate guard: same (category, number, name, chase, exclusive) or same barcode answers 409 with the
-// existing id. `selfId` leaves out the funko being changed.
-async function assertUniqueFunko(
-  identity: FunkoIdentity,
-  barcode: string | null | undefined,
-  selfId?: number,
-): Promise<void> {
+// The duplicate guard: the same (category, number, name, chase, exclusive) answers 409 with the existing id.
+// `selfId` leaves out the funko being changed.
+async function assertUniqueFunko(identity: FunkoIdentity, selfId?: number): Promise<void> {
   const sameIdentity = await basicsRepository.findIdByIdentity(identity);
   const isOtherIdentity = sameIdentity !== undefined && sameIdentity.id !== selfId;
 
   if (isOtherIdentity) throw new ConflictError('This funko already exists', sameIdentity.id);
-
-  if (!barcode) return;
-
-  const sameBarcode = await basicsRepository.findIdByBarcode(normaliseBarcode(barcode));
-  const isOtherBarcode = sameBarcode !== undefined && sameBarcode.id !== selfId;
-
-  if (isOtherBarcode) throw new ConflictError('This barcode belongs to another funko', sameBarcode.id);
 }
 
 export async function getFunkos(query: ListFunkosQuery): Promise<FunkoListResponse> {
-  const normalisedQuery = query.barcode ? { ...query, barcode: normaliseBarcode(query.barcode) } : query;
-  const { data, totalResultNumber } = await basicsRepository.list(normalisedQuery);
+  const { data, totalResultNumber } = await basicsRepository.list(query);
   const responses = await toResponses(data);
 
   return { data: responses, totalResultNumber, currentPage: query.page };
@@ -158,16 +137,7 @@ export async function getFunko(id: number): Promise<FunkoDetailResponse> {
   return { ...response, images };
 }
 
-export async function getFunkoByBarcode(barcode: string): Promise<FunkoResponse> {
-  const row = await basicsRepository.findByBarcode(normaliseBarcode(barcode));
-
-  if (!row) throw new NotFoundError(ENTITY, barcode);
-
-  return toSingleResponse(row);
-}
-
-export async function addFunko(input: CreateFunko): Promise<FunkoResponse> {
-  const data = withNormalisedBarcode(input);
+export async function addFunko(data: CreateFunko): Promise<FunkoResponse> {
   const identity: FunkoIdentity = {
     categoryId: data.categoryId,
     number: data.number,
@@ -178,7 +148,7 @@ export async function addFunko(input: CreateFunko): Promise<FunkoResponse> {
 
   await assertExists(CATEGORY_CHECK, data.categoryId);
   await assertExists(SERIES_CHECK, data.seriesId);
-  await assertUniqueFunko(identity, data.barcode);
+  await assertUniqueFunko(identity);
 
   const row = await basicsRepository.create(data);
 
@@ -187,8 +157,7 @@ export async function addFunko(input: CreateFunko): Promise<FunkoResponse> {
   return toSingleResponse(row);
 }
 
-export async function updateFunko(id: number, input: UpdateFunko): Promise<FunkoResponse> {
-  const data = withNormalisedBarcode(input);
+export async function updateFunko(id: number, data: UpdateFunko): Promise<FunkoResponse> {
   const current = await funkosRepository.findById(id);
 
   if (!current) throw new NotFoundError(ENTITY, id);
@@ -203,7 +172,7 @@ export async function updateFunko(id: number, input: UpdateFunko): Promise<Funko
 
   if (data.categoryId !== undefined) await assertExists(CATEGORY_CHECK, data.categoryId);
   if (data.seriesId !== undefined) await assertExists(SERIES_CHECK, data.seriesId);
-  await assertUniqueFunko(identity, data.barcode === undefined ? current.barcode : data.barcode, id);
+  await assertUniqueFunko(identity, id);
 
   const row = await basicsRepository.update(id, data);
 

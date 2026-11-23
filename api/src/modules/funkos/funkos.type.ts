@@ -49,7 +49,6 @@ export const FunkoSummarySchema = z
     type: z.enum(FUNKO_TYPES),
     isChase: z.boolean(),
     exclusive: z.string(),
-    barcode: z.string().nullable(),
     category: z.object({ id: z.number().int(), name: z.string() }),
     series: z.object({ id: z.number().int(), name: z.string() }),
     primaryImage: PrimaryImageSchema.nullable(),
@@ -64,7 +63,6 @@ export type FunkoRow = {
   type: FunkoType;
   isChase: boolean;
   exclusive: string;
-  barcode: string | null;
   categoryId: number;
   categoryName: string;
   seriesId: number;
