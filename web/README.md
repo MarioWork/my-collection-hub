@@ -146,7 +146,8 @@ changes.
    (`pages/Home/components/RecentAdds.tsx`), `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and
    `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES` (`pages/Configurations/configurationsUtils.ts`; categories reworded
    for the section, no export menus outside Funko).
-3. **Pages** (`pages/<Entry>List`, `<Entry>Add`, `<Entry>Detail` with `components/<Entry>Edit`): the list reads its
+3. **Pages** (`pages/<Entry>List`, `<Entry>Add`, `<Entry>Detail` with `components/<Entry>Edit`; when the entry word
+   is too plain for a name, the pages take the section's and the code the entry's: `MediaList`, `MediaTitleApiModel`): the list reads its
    URL state with `read<Entry>ListState`, keeps its filters in the shared `FilterPanel` drawer and draws `EntryCard`s
    with `ListPagination`; the form is a `<Entry>FormFields` component (`TextField` + one `OptionalSelectField` per
    managed list or fixed value set); Add uses the shared `CollectionChecklist` and files the entry with
