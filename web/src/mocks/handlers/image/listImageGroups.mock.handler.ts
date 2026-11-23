@@ -37,7 +37,8 @@ function toGroup(key: string, images: ImageListEntryApiModel[]): ImageGroupApiMo
   };
 }
 
-// As the API does: filter the images, group them per funko, sort the funko groups, the loose files last, then page.
+// As the API does: filter the images, group them per entry, sort the entries' groups (ties by key), the loose files
+// last, then page.
 export default (baseUrl: string) => [
   http.get(
     `${baseUrl}/images/groups`,
@@ -58,10 +59,10 @@ export default (baseUrl: string) => [
         GROUP_COMPARATORS[params.get(ApiUrlParamsUtil.sorting_fields) ?? ''] ??
         GROUP_COMPARATORS[ImageApiSortingFields.SIZE];
       const factor = params.get(ApiUrlParamsUtil.sortingDirection) === SortingDirectionUtil.ASC ? 1 : -1;
-      const funkoGroups = groups
+      const entryGroups = groups
         .filter((group) => group.entry)
-        .sort((first, second) => compare(first, second) * factor);
-      const ordered = [...funkoGroups, ...groups.filter((group) => !group.entry)];
+        .sort((first, second) => compare(first, second) * factor || first.key.localeCompare(second.key));
+      const ordered = [...entryGroups, ...groups.filter((group) => !group.entry)];
 
       return HttpResponse.json(pageMockList(params, ordered));
     },

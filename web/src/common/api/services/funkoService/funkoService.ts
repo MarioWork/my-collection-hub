@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { axiosActions } from '@api/axiosActions';
+import { FORCE_PARAM, FORCE_VALUE } from '@api/forceDeleteParams';
 import type { FunkoApiModel, FunkoDetailApiModel, FunkoId } from '@app-types/models';
 import {
   ApiUrlParamsUtil,
@@ -12,7 +13,6 @@ import {
 import type { CreateFunko, DeleteFunkoOptions, UpdateFunko } from './funkoService.type';
 
 const BASE_FUNKOS_URL = '/funkos';
-export const FORCE_PARAM = 'force';
 
 export default {
   // The one search: `q` over every field, the named fields narrow one each. All ANDed by the API.
@@ -51,7 +51,7 @@ export default {
     axiosActions({
       url: `${BASE_FUNKOS_URL}/${id}`,
       method: HttpVerbsUtil.DELETE,
-      params: force ? { [FORCE_PARAM]: 'true' } : undefined,
+      params: force ? { [FORCE_PARAM]: FORCE_VALUE } : undefined,
     }),
 };
 

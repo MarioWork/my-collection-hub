@@ -1,35 +1,53 @@
-import { SectionUtil } from '@app-types/utility';
-import { badRequest, conflict } from '@mocks/mockResponses';
+import { BookFormatUtil, SectionUtil } from '@app-types/utility';
+import { isAllowedValue, isWholeNumberIn, referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
+import { badRequest, conflict, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
-import type { MockSectionRow } from '@mocks/mockStore.type';
 import type { UpdateBook } from '@services/bookService/bookService.type';
+import { ISBN_INPUT_MAX_LENGTH, ISBN_PATTERN, normalizeIsbn } from '@utils/bookUtils';
 
-type ReferenceIds = Pick<UpdateBook, 'categoryId' | 'authorId' | 'seriesId'>;
+// The API's range for a volume number (api/src/modules/books/books.type.ts): from 1 to the database's integer cap.
+const BOOK_VOLUME_MIN = 1;
+const BOOK_VOLUME_MAX = 2_147_483_647;
 
-type MockReferenceRow = MockSectionRow & { id: number };
+const BOOK_FORMATS = Object.values(BookFormatUtil);
 
-type ReferenceCheck = { label: string; rows: () => MockReferenceRow[] };
-
-const REFERENCE_CHECKS: Record<keyof ReferenceIds, ReferenceCheck> = {
+const BOOK_REFERENCE_CHECKS: MockReferenceChecks<UpdateBook> = {
   categoryId: { label: 'Category', rows: () => mockStore.categories },
   authorId: { label: 'Author', rows: () => mockStore.authors },
   seriesId: { label: 'Series', rows: () => mockStore.series },
 };
 
-// The API's 400 when a body points at a category, author or series that is not one of the Books section's.
-export function bookReferenceRefusal(ids: ReferenceIds): Response | undefined {
-  for (const [field, check] of Object.entries(REFERENCE_CHECKS) as [keyof ReferenceIds, ReferenceCheck][]) {
-    const id = ids[field];
-    const isSet = id !== undefined && id !== null;
-    const exists = check.rows().some((row) => row.id === id && row.section === SectionUtil.BOOKS);
+// An ISBN as the API's schema takes it: left out, null, or 10 or 13 digits once its hyphens and spaces are gone.
+function isIsbnAccepted(isbn: unknown): boolean {
+  if (isbn === undefined || isbn === null) return true;
+  if (typeof isbn !== 'string') return false;
 
-    if (isSet && !exists) return badRequest(`${check.label} ${id} does not exist in the book's section (Books)`);
-  }
+  const isShortEnough = isbn.trim().length <= ISBN_INPUT_MAX_LENGTH;
 
-  return undefined;
+  return isShortEnough && ISBN_PATTERN.test(normalizeIsbn(isbn));
 }
 
-// The API's 409 in words when another book already has the ISBN (the web sends it without hyphens).
+// The API's 400s for a book body: a format, volume number or ISBN its schema refuses (validation), or a category,
+// author or series that is not one of the Books section's.
+export function bookRefusal(body: UpdateBook): Response | undefined {
+  const isValid =
+    isAllowedValue(body.format, BOOK_FORMATS) &&
+    isWholeNumberIn(body.volumeNumber, BOOK_VOLUME_MIN, BOOK_VOLUME_MAX) &&
+    isIsbnAccepted(body.isbn);
+
+  if (!isValid) return badRequest(VALIDATION_MESSAGE);
+
+  return referenceRefusal(SectionUtil.BOOKS, body, BOOK_REFERENCE_CHECKS);
+}
+
+// The body with its ISBN stored the API's way: without hyphens or spaces ("978-0-552-12848-3" → "9780552128483").
+export function withStoredIsbn<Body extends UpdateBook>(body: Body): Body {
+  if (typeof body.isbn !== 'string') return body;
+
+  return { ...body, isbn: normalizeIsbn(body.isbn) };
+}
+
+// The API's 409 in words when another book already has the ISBN (compared as stored).
 export function bookIsbnRefusal(isbn: string | null | undefined, bookId?: number): Response | undefined {
   if (!isbn) return undefined;
 

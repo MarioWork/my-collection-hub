@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { axiosActions } from '@api/axiosActions';
+import { FORCE_PARAM, FORCE_VALUE } from '@api/forceDeleteParams';
 import type { StatueApiModel, StatueDetailApiModel, StatueId } from '@app-types/models';
 import {
   ApiUrlParamsUtil,
@@ -12,8 +13,6 @@ import {
 import type { CreateStatue, DeleteStatueOptions, UpdateStatue } from './statueService.type';
 
 const BASE_STATUES_URL = '/statues';
-const FORCE_PARAM = 'force';
-const FORCE_VALUE = 'true';
 
 export default {
   // `q` searches name, category, maker, scale, collection and tag; the ids narrow one field each.

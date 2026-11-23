@@ -13,7 +13,8 @@ export default (baseUrl: string) => [
     async ({ request }): Promise<HttpResponse<ResponseWithPaginationUtil<ImageListEntryApiModel>>> => {
       await delay(MOCK_DELAY);
 
-      const entries = allImageEntries();
+      // In key order first, so the rows a sort ties keep it, as the API breaks every tie by key.
+      const entries = allImageEntries().sort((first, second) => first.key.localeCompare(second.key));
 
       return HttpResponse.json(
         paginateMockList(request, entries, {

@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
+import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { notFound, toBookDetail } from '@mocks/mockResponses';
+import { entryNotFound, toBookDetail } from '@mocks/mockResponses';
 import { findBook } from './bookMockUtils';
 
 export default (baseUrl: string) => [
@@ -10,6 +11,6 @@ export default (baseUrl: string) => [
 
     const row = findBook(params.bookId);
 
-    return row ? HttpResponse.json(toBookDetail(row)) : notFound('Book', String(params.bookId));
+    return row ? HttpResponse.json(toBookDetail(row)) : entryNotFound(SectionUtil.BOOKS, String(params.bookId));
   }),
 ];

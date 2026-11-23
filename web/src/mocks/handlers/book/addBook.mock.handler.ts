@@ -2,28 +2,34 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { validEntryName } from '@mocks/mockEntryBodies';
 import { nextEntryId } from '@mocks/mockEntries';
-import { badRequest, created, toBookModel } from '@mocks/mockResponses';
+import { badRequest, created, toBookModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockBookRow } from '@mocks/mockStore.type';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { CreateBook } from '@services/bookService/bookService.type';
-import { bookIsbnRefusal, bookReferenceRefusal } from './bookMockUtils';
+import { bookIsbnRefusal, bookRefusal, withStoredIsbn } from './bookMockUtils';
 
-// Only the name is required; a category, author or series must be a Books one (400 otherwise), and the ISBN no other
-// book's (409), like the API.
+// Only the name is required; the format, volume and ISBN as the schema takes them and a category, author or series a
+// Books one (400 otherwise), and the ISBN no other book's (409), like the API.
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/books`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    const body = (await request.json()) as Partial<CreateBook>;
-    const name = body.name?.trim() ?? '';
+    const sent = (await request.json()) as Partial<CreateBook>;
+    const name = validEntryName(sent.name);
 
-    if (name.length === 0) return badRequest('Request validation failed');
+    if (name === undefined) return badRequest(VALIDATION_MESSAGE);
 
-    const refusal = bookReferenceRefusal(body) ?? bookIsbnRefusal(body.isbn);
+    const invalid = bookRefusal(sent);
 
-    if (refusal) return refusal;
+    if (invalid) return invalid;
+
+    const body = withStoredIsbn(sent);
+    const taken = bookIsbnRefusal(body.isbn);
+
+    if (taken) return taken;
 
     const row: MockBookRow = {
       id: nextEntryId(),

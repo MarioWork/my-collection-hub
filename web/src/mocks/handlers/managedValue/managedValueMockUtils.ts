@@ -1,10 +1,12 @@
 // The managed lists the API serves through one module (/makers, /scales, /platforms, /authors): each list's rows in
 // the store, the entry column that uses it, and its words. A new list adds its entry here.
+import type { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
 import type { MockManagedValueRow } from '@mocks/mockStore.type';
 import { ManagedValueApiLists } from '@services/managedValueService/managedValueService';
+import { MANAGED_VALUE_NAME_MAX_LENGTH } from '@utils/managedValueUtils';
 
-type MockManagedList = {
+export type MockManagedList = {
   path: string;
   entity: string;
   noun: string;
@@ -58,3 +60,18 @@ export const MOCK_MANAGED_LISTS: Record<ManagedValueApiLists, MockManagedList> =
 };
 
 export const MANAGED_LIST_KEYS = Object.values(ManagedValueApiLists);
+
+// The name as the API's schema keeps it (trimmed), or undefined when it refuses it: missing, blank, or too long.
+export function validManagedValueName(name: unknown): string | undefined {
+  if (typeof name !== 'string') return undefined;
+
+  const trimmed = name.trim();
+  const isInRange = trimmed.length > 0 && trimmed.length <= MANAGED_VALUE_NAME_MAX_LENGTH;
+
+  return isInRange ? trimmed : undefined;
+}
+
+// Whether another value of the section already has the name (the API's unique index); `ownId` is the one renamed.
+export function isNameTaken(list: MockManagedList, section: SectionUtil, name: string, ownId?: number): boolean {
+  return list.rows().some((row) => row.id !== ownId && row.section === section && row.name === name);
+}
