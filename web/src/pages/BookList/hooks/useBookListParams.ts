@@ -2,9 +2,7 @@ import { ApiUrlParamsUtil } from '@app-types/utility';
 import type { SortOption } from '@components/SortSelect';
 import { useListParams } from '@hooks/useListParams';
 import { BookApiSearchFields } from '@services/bookService/bookService';
-import { BOOK_FILTER_FIELDS } from '../bookListUtils';
-
-type BookFilterField = (typeof BOOK_FILTER_FIELDS)[number];
+import { BOOK_FILTER_FIELDS, type BookFilterField } from '../bookListUtils';
 
 // The book list's search, filters and sort in the URL: reading them, and changing one (which goes back to page 1).
 export function useBookListParams() {

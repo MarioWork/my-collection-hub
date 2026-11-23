@@ -2,9 +2,7 @@ import { ApiUrlParamsUtil } from '@app-types/utility';
 import type { SortOption } from '@components/SortSelect';
 import { useListParams } from '@hooks/useListParams';
 import { StatueApiSearchFields } from '@services/statueService/statueService';
-import { STATUE_FILTER_FIELDS } from '../statueListUtils';
-
-type StatueFilterField = (typeof STATUE_FILTER_FIELDS)[number];
+import { STATUE_FILTER_FIELDS, type StatueFilterField } from '../statueListUtils';
 
 // The statue list's search, filters and sort in the URL: reading them, and changing one (which goes back to page 1).
 export function useStatueListParams() {

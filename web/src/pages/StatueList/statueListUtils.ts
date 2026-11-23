@@ -23,6 +23,8 @@ export const STATUE_FILTER_FIELDS = [
   StatueApiSearchFields.SCALE_ID,
 ] as const;
 
+export type StatueFilterField = (typeof STATUE_FILTER_FIELDS)[number];
+
 export const STATUE_SORT_FIELDS: SortField[] = [
   {
     field: StatueApiSortingFields.NAME,
@@ -38,7 +40,7 @@ export const STATUE_SORT_FIELDS: SortField[] = [
   },
 ];
 
-export type StatueListState = {
+type StatueListState = {
   fields: GetStatuesFields;
   sort: SortOption;
   page: number;

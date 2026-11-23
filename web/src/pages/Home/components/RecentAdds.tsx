@@ -4,9 +4,10 @@ import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
 import EntryGrid from '@components/EntryGrid';
-import { bookSeriesLine } from '@utils/bookUtils';
+import { bookCardDetails } from '@utils/bookUtils';
 import { legoSetCardDetails } from '@utils/legoSetUtils';
 import { mediaTitleCardDetails } from '@utils/mediaUtils';
+import { statueCardDetails } from '@utils/statueUtils';
 import type { RecentAdd, RecentAddItems, RecentAddOf } from '../types';
 
 type Props = {
@@ -24,7 +25,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
     <EntryCard
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.STATUES).catalogue.detail(String(id))}
-      details={[maker?.name, scale?.name]}
+      details={statueCardDetails({ maker, scale })}
       density={EntryGridDensityUtil.COMPACT}
     />
   ),
@@ -48,7 +49,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
     <EntryCard
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.BOOKS).catalogue.detail(String(id))}
-      details={[author?.name, bookSeriesLine({ series, volumeNumber })]}
+      details={bookCardDetails({ author, series, volumeNumber })}
       density={EntryGridDensityUtil.COMPACT}
     />
   ),
