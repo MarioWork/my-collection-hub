@@ -41,7 +41,7 @@ describe('GET /stats', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
-      funkoCount: 1,
+      entryCount: 1,
       categoryCount: 1,
       tagCount: 1,
       imageCount: 0,
@@ -50,11 +50,11 @@ describe('GET /stats', () => {
         { id: owned.id, name: 'Owned', isDefault: true, itemCount: 1, totalQuantity: 2, totalSpentCents: 2000 },
         { id: wishlist.id, name: 'Wishlist', isDefault: false, itemCount: 0, totalQuantity: 0, totalSpentCents: 0 },
       ],
-      byCategory: [{ id: marvel.id, name: 'Pop! Marvel', funkoCount: 1 }],
+      byCategory: [{ id: marvel.id, name: 'Pop! Marvel', entryCount: 1 }],
     });
   });
 
-  it('totals the section named by ?section=, leaving the other sections out', async () => {
+  it('totals only that section when ?section= names one', async () => {
     const funkoOwned = await createCollection({ name: 'Owned', isDefault: true });
     await createItem(funkoOwned.id, (await createFunko()).id, { purchasePriceCents: 1500 });
     const booksOwned = await createCollection({ name: 'Owned', section: 'BOOKS', isDefault: true });
@@ -67,7 +67,7 @@ describe('GET /stats', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({
-      funkoCount: 1,
+      entryCount: 1,
       tagCount: 1,
       collections: [
         { id: booksOwned.id, name: 'Owned', isDefault: true, itemCount: 1, totalQuantity: 3, totalSpentCents: 2700 },
@@ -83,7 +83,7 @@ describe('GET /stats', () => {
     });
   });
 
-  it('answers 400 for a section that does not exist', async () => {
+  it('returns 400 when the section does not exist', async () => {
     const response = await api.inject({ method: 'GET', url: '/stats?section=COMICS' });
 
     expect(response.statusCode).toBe(400);

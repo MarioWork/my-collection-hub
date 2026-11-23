@@ -33,7 +33,7 @@ it('asks the API for the Funko section’s totals by name', async () => {
       requestedSection = new URL(request.url).searchParams.get('section');
 
       return HttpResponse.json({
-        funkoCount: 0,
+        entryCount: 0,
         categoryCount: 0,
         tagCount: 0,
         imageCount: 0,

@@ -66,7 +66,7 @@ export const ImageApiSearchFields = {
   // Contains, in the funko's name or the file name.
   QUERY: 'q',
   // "false": only loose files no funko uses.
-  HAS_FUNKO: 'hasFunko',
+  HAS_ENTRY: 'hasEntry',
 } as const;
 export type ImageApiSearchFields = (typeof ImageApiSearchFields)[keyof typeof ImageApiSearchFields];
 

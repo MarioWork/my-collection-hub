@@ -7,7 +7,7 @@ import SelectFilter from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
 import { useImageListParams } from '../hooks/useImageListParams';
 import { ImageViewUtil } from '@app-types/utility';
-import { HAS_FUNKO_OPTIONS, IMAGE_SORT_FIELDS } from '../imageListUtils';
+import { HAS_ENTRY_OPTIONS, IMAGE_SORT_FIELDS } from '../imageListUtils';
 
 const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
   {
@@ -22,7 +22,7 @@ const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
 // Search, sort, the one filter (being used or not) and the view (every image, or grouped by funko); then the
 // applied filter as a chip.
 function ImageListToolbar() {
-  const { data, query, hasFunko, chips, setQuery, setHasFunko, setView, setSort, clearFilters } = useImageListParams();
+  const { data, query, hasEntry, chips, setQuery, setHasEntry, setView, setSort, clearFilters } = useImageListParams();
 
   return (
     <div className="flex flex-col gap-3">
@@ -45,9 +45,9 @@ function ImageListToolbar() {
             id="filter-has-funko"
             label="Funko"
             anyLabel="Any"
-            value={hasFunko}
-            options={HAS_FUNKO_OPTIONS}
-            onChange={setHasFunko}
+            value={hasEntry}
+            options={HAS_ENTRY_OPTIONS}
+            onChange={setHasEntry}
           />
         </FilterPanel>
         <div className="flex items-center gap-2 @md:ml-auto">

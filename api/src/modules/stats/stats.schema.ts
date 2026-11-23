@@ -18,12 +18,12 @@ const CollectionStatsSchema = z.object({
 const CategoryStatsSchema = z.object({
   id: z.number().int(),
   name: z.string(),
-  funkoCount: z.number().int(),
+  entryCount: z.number().int(),
 });
 
 export const StatsResponseSchema = z
   .object({
-    funkoCount: z.number().int(),
+    entryCount: z.number().int(),
     categoryCount: z.number().int(),
     tagCount: z.number().int(),
     imageCount: z.number().int(),

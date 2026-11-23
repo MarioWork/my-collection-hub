@@ -32,8 +32,8 @@ describe('GET /categories', () => {
     const response = await api.inject({ method: 'GET', url: URL });
 
     expect(response.statusCode).toBe(200);
-    const body = response.json<{ data: { name: string; funkoCount: number }[]; totalResultNumber: number }>();
-    expect(body.data.map((category) => [category.name, category.funkoCount])).toEqual([
+    const body = response.json<{ data: { name: string; entryCount: number }[]; totalResultNumber: number }>();
+    expect(body.data.map((category) => [category.name, category.entryCount])).toEqual([
       ['Pop! Animation', 0],
       ['Pop! Marvel', 2],
     ]);
@@ -82,7 +82,7 @@ describe('GET /categories/:categoryId', () => {
     const response = await api.inject({ method: 'GET', url: `${URL}/${created.id}` });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toMatchObject({ id: created.id, name: 'Pop! Star Wars', funkoCount: 0 });
+    expect(response.json()).toMatchObject({ id: created.id, name: 'Pop! Star Wars', entryCount: 0 });
   });
 
   it('returns 400 when the id is not a positive integer', async () => {
@@ -105,7 +105,7 @@ describe('POST /categories', () => {
     const response = await api.inject({ method: 'POST', url: URL, payload: { name: '  Pop! Games  ' } });
 
     expect(response.statusCode).toBe(201);
-    expect(response.json()).toMatchObject({ name: 'Pop! Games', funkoCount: 0 });
+    expect(response.json()).toMatchObject({ name: 'Pop! Games', entryCount: 0 });
   });
 
   it('returns 400 when the name is empty', async () => {

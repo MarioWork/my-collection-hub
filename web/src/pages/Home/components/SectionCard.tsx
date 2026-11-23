@@ -59,7 +59,7 @@ function SectionFigures({ stats }: SectionFiguresProps) {
 
   return (
     <dl className="grid grid-cols-2 gap-3 tabular-nums">
-      <SectionFigure label="In your collections" value={String(stats.funkoCount)} />
+      <SectionFigure label="In your collections" value={String(stats.entryCount)} />
       <SectionFigure label="Value" value={formatCents(valueCents)} />
     </dl>
   );

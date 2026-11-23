@@ -19,7 +19,7 @@ describe('getImages', () => {
       sortingField: ImageApiSortingFields.SIZE,
       direction: SortingDirectionUtil.DESC,
       [ImageApiSearchFields.QUERY]: 'eleven',
-      [ImageApiSearchFields.HAS_FUNKO]: 'false',
+      [ImageApiSearchFields.HAS_ENTRY]: 'false',
     });
 
     expect(Object.fromEntries(receivedQuery)).toEqual({
@@ -28,14 +28,14 @@ describe('getImages', () => {
       sorting_fields: 'SIZE',
       direction: 'DESC',
       q: 'eleven',
-      hasFunko: 'false',
+      hasEntry: 'false',
     });
   });
 
   it('lists the mock images, the loose file included', async () => {
     const response = await imageService.getImages({
       pagination: { page: '1', size: '100' },
-      [ImageApiSearchFields.HAS_FUNKO]: 'false',
+      [ImageApiSearchFields.HAS_ENTRY]: 'false',
     });
 
     expect(response.data).toHaveLength(1);
@@ -59,7 +59,7 @@ describe('getImageGroups', () => {
       sortingField: ImageApiSortingFields.NAME,
       direction: SortingDirectionUtil.ASC,
       [ImageApiSearchFields.QUERY]: 'vader',
-      [ImageApiSearchFields.HAS_FUNKO]: 'true',
+      [ImageApiSearchFields.HAS_ENTRY]: 'true',
     });
 
     expect(Object.fromEntries(receivedQuery)).toEqual({
@@ -68,7 +68,7 @@ describe('getImageGroups', () => {
       sorting_fields: 'NAME',
       direction: 'ASC',
       q: 'vader',
-      hasFunko: 'true',
+      hasEntry: 'true',
     });
   });
 

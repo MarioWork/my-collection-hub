@@ -63,7 +63,7 @@ export const DUPLICATE_CONFLICT_MESSAGE = 'A record with these values already ex
 
 // The count is of entries of any section, like the API's.
 export function toCategoryModel(row: MockCategoryRow): CategoryApiModel {
-  return { ...row, funkoCount: entryRows().filter((entry) => entry.categoryId === row.id).length };
+  return { ...row, entryCount: entryRows().filter((entry) => entry.categoryId === row.id).length };
 }
 
 // A maker, scale or platform, with how many entries use it (`usedIds`: the value each entry points at).
@@ -78,7 +78,7 @@ export function toSeriesModel(row: MockSeriesRow): SeriesApiModel {
   const entries = [...mockStore.funkos, ...mockStore.books];
 
   // Funkos or books, like the API's count (the name predates sections).
-  return { ...row, funkoCount: entries.filter((entry) => entry.seriesId === row.id).length };
+  return { ...row, entryCount: entries.filter((entry) => entry.seriesId === row.id).length };
 }
 
 export function toTagModel(row: MockTagRow): TagApiModel {

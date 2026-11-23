@@ -10,10 +10,10 @@ export type ImageSortField = (typeof IMAGE_SORT_FIELDS)[number];
 export const ListImagesQuerySchema = PaginationQuerySchema.extend({
   sorting_fields: z.enum(IMAGE_SORT_FIELDS).default('SIZE'),
   direction: z.enum(SORT_DIRECTIONS).default('DESC'),
-  // Contains, in the funko's name or the file name.
+  // Contains, in the entry's name or the file name.
   q: ContainsQuerySchema,
-  // false: only files on disk that no funko image row points at (what `yarn images:prune` would delete).
-  hasFunko: BooleanQuerySchema.optional(),
+  // false: only files on disk that no image row points at (what `yarn images:prune` would delete); true: only the rows.
+  hasEntry: BooleanQuerySchema.optional(),
 });
 
 // The entry an image belongs to (a funko, a statue...), with its section so a link opens the right page; `number` is a
@@ -39,7 +39,7 @@ export const ImageListEntrySchema = z
     sizeBytes: z.number().int(),
     // How many of the three sizes are on disk (3 when all is well).
     sizeCount: z.number().int(),
-    // Its funko's main image (the first one).
+    // Its entry's main image (the first one).
     isMain: z.boolean(),
     // Rows: when it was uploaded. Loose files: when the file was last written.
     createdAt: z.iso.datetime(),
@@ -54,7 +54,7 @@ export const ImageListResponseSchema = paginatedResponseSchema(ImageListEntrySch
 
 export const ImageGroupSchema = z
   .object({
-    // The funko id, or "loose" for the files no funko uses.
+    // The entry id, or "loose" for the files no entry uses.
     key: z.string(),
     entry: ImageEntrySchema.nullable(),
     imageCount: z.number().int(),
