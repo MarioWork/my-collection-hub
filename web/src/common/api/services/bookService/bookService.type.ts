@@ -1,9 +1,5 @@
 import { object, type InferType } from 'yup';
-import {
-  bookFormatSchema,
-  bookIsbnSchema,
-  bookVolumeNumberSchema,
-} from '@utils/bookUtils';
+import { bookFormatSchema, bookIsbnSchema, bookVolumeNumberSchema } from '@utils/bookUtils';
 import { entryNameSchema, optionalIdSchema } from '@utils/entryUtils';
 
 // Only the name is required; the others are null when left empty (a patch clears them with null).

@@ -3,8 +3,11 @@ import { EntryGridDensityUtil } from '@app-types/utility';
 import EntryCardFrame from '@components/EntryCardFrame';
 import { cn } from '@utils/classNameUtils';
 
+// What the card shows of an entry: its name and its image.
+type CardEntry = Pick<EntrySummaryApiModel, 'name' | 'primaryImage'>;
+
 type Props = {
-  entry: Pick<EntrySummaryApiModel, 'name' | 'primaryImage'>;
+  entry: CardEntry;
   // The entry's own page.
   to: string;
   // The short facts under the name ("Sideshow · 1:4"); empty ones are left out.

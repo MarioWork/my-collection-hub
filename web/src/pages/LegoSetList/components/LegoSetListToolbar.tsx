@@ -1,10 +1,10 @@
 import { useLoaderData } from 'react-router';
-import type { NamedApiModel } from '@app-types/models';
 import type { LoaderDataUtil } from '@app-types/utility';
 import FilterPanel from '@components/FilterPanel';
 import SearchInput from '@components/SearchInput';
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
+import { toFilterOptions } from '@utils/filterOptionUtils';
 import { LegoSetApiSearchFields } from '@services/legoSetService/legoSetService';
 import { useLegoSetListParams } from '../hooks/useLegoSetListParams';
 import type { loader } from '../legoSetListLoader';
@@ -18,10 +18,6 @@ const FILTER_COPY: Record<LegoSetFilterField, FilterCopy> = {
   [LegoSetApiSearchFields.TAG_ID]: { label: 'Tag', anyLabel: 'Any tag' },
 };
 
-function toOptions(rows: NamedApiModel[]): FilterOption[] {
-  return rows.map((row) => ({ value: String(row.id), label: row.name }));
-}
-
 // The search box, the sort, and the filters drawer with a dropdown per filter (theme, collection, tag), like the
 // Statues list.
 function LegoSetListToolbar() {
@@ -29,9 +25,9 @@ function LegoSetListToolbar() {
   const { query, filterValues, setQuery, setFilter, setSort } = useLegoSetListParams();
   const activeCount = LEGO_SET_FILTER_FIELDS.filter((field) => filterValues[field] !== undefined).length;
   const optionsByField: Record<LegoSetFilterField, FilterOption[]> = {
-    [LegoSetApiSearchFields.CATEGORY_ID]: toOptions(options.categories),
-    [LegoSetApiSearchFields.COLLECTION_ID]: toOptions(options.collections),
-    [LegoSetApiSearchFields.TAG_ID]: toOptions(options.tags),
+    [LegoSetApiSearchFields.CATEGORY_ID]: toFilterOptions(options.categories),
+    [LegoSetApiSearchFields.COLLECTION_ID]: toFilterOptions(options.collections),
+    [LegoSetApiSearchFields.TAG_ID]: toFilterOptions(options.tags),
   };
 
   return (

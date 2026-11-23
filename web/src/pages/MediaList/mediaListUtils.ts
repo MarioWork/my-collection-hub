@@ -24,6 +24,8 @@ export const MEDIA_FILTER_FIELDS = [
   MediaApiSearchFields.PLATFORM_ID,
 ] as const;
 
+export type MediaFilterField = (typeof MEDIA_FILTER_FIELDS)[number];
+
 export const MEDIA_SORT_FIELDS: SortField[] = [
   {
     field: MediaApiSortingFields.NAME,
@@ -45,7 +47,7 @@ export const MEDIA_SORT_FIELDS: SortField[] = [
   },
 ];
 
-export type MediaListState = {
+type MediaListState = {
   fields: GetMediaTitlesFields;
   sort: SortOption;
   page: number;

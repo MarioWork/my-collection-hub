@@ -1,9 +1,4 @@
-import type {
-  CategoryApiModel,
-  CollectionApiModel,
-  SeriesApiModel,
-  TagApiModel,
-} from '@app-types/models';
+import type { CategoryApiModel, CollectionApiModel, SeriesApiModel, TagApiModel } from '@app-types/models';
 import SelectFilter from '@components/SelectFilter';
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
 import { toFilterOptions } from '@utils/filterOptionUtils';
