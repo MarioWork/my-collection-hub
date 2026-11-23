@@ -25,7 +25,7 @@ function StatsGrid({ stats }: Props) {
       <StatTile
         icon={Package}
         label="Funkos"
-        value={String(stats.funkoCount)}
+        value={String(stats.entryCount)}
         hint={`${stats.categoryCount} categories`}
         to={funkosInOwnCollectionsPath()}
       />

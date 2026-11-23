@@ -1,7 +1,7 @@
 import { buildApp, type App } from '../../../app.ts';
 import { resetTestDb } from '../../../testDb.ts';
 import {
-  funkoFolderExists,
+  entryFolderExists,
   readStoredFileMetadata,
   storedFileExists,
   storedFileSize,
@@ -310,7 +310,7 @@ describe('DELETE /entries/:entryId/images/:imageId', () => {
     }
     const detail = await api.inject({ method: 'GET', url: `/funkos/${funko.id}` });
     expect(detail.json<{ images: unknown[] }>().images).toEqual([]);
-    expect(await funkoFolderExists(funko.id)).toBe(true);
+    expect(await entryFolderExists(funko.id)).toBe(true);
   });
 
   it('returns 400 when the image id is not a positive integer', async () => {

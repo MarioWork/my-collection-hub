@@ -28,7 +28,7 @@ it('returns the totals of the Funko collections in the mock store', async () => 
   const stats = await statsService.getStats(SectionUtil.FUNKO);
 
   expect(stats).toMatchObject({
-    funkoCount: OWN_FUNKO_COUNT,
+    entryCount: OWN_FUNKO_COUNT,
     categoryCount: CATEGORY_COUNT,
     tagCount: TAG_COUNT,
     imageCount: OWN_IMAGE_COUNT,

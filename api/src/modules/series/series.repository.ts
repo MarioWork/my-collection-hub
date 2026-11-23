@@ -5,8 +5,8 @@ import { deletedIdOrUndefined, prisma, reloadIfUpdated } from '../../lib/prisma.
 import type { Section } from '../../lib/sections.ts';
 import type { CreateSeries, SeriesSortField, ListSeriesQuery, UpdateSeries } from './series.schema.ts';
 
-// The count of entries using it (funkos, or books for a Books series; the wire name predates sections) comes along,
-// so a series nobody uses still lists with 0.
+// The count of entries using it (funkos, or books for a Books series) comes along, so a series nobody uses still lists
+// with 0.
 const SERIES_SELECT = {
   id: true,
   section: true,
@@ -23,10 +23,10 @@ const SORT_FIELD_MAP: Record<SeriesSortField, keyof Prisma.SeriesOrderByWithRela
 
 type SelectedSeries = Prisma.SeriesGetPayload<{ select: typeof SERIES_SELECT }>;
 
-export type SeriesRow = Omit<SelectedSeries, '_count'> & { funkoCount: number };
+export type SeriesRow = Omit<SelectedSeries, '_count'> & { entryCount: number };
 
 function toRow({ _count, ...series }: SelectedSeries): SeriesRow {
-  return { ...series, funkoCount: _count.funkoDetails + _count.bookDetails };
+  return { ...series, entryCount: _count.funkoDetails + _count.bookDetails };
 }
 
 function buildListFilter({ section, name }: ListSeriesQuery): Prisma.SeriesWhereInput {

@@ -4,7 +4,7 @@ export interface CategoryApiModel {
   id: number;
   section: SectionUtil;
   name: string;
-  funkoCount: number;
+  entryCount: number;
   createdAt: string;
   updatedAt: string;
 }

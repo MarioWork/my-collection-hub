@@ -1,6 +1,6 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { copyFunkoFile, funkoFolderExists, listFunkoFolder } from '../../lib/imageStorage.ts';
+import { copyEntryFile, entryFolderExists, listEntryFolder } from '../../lib/imageStorage.ts';
 import {
   createFunko,
   forgetImageRows,
@@ -31,16 +31,16 @@ beforeEach(async () => {
   api = await signIn(app);
 });
 
-async function uploadImage(funkoId: number): Promise<void> {
+async function uploadImage(entryId: number): Promise<void> {
   await api.inject({
     method: 'POST',
-    url: `/entries/${funkoId}/images`,
+    url: `/entries/${entryId}/images`,
     payload: toFormData([{ buffer: await makeImage({ width: 64 }) }]),
   });
 }
 
-async function firstLargeFile(funkoId: number): Promise<string> {
-  const files = await listFunkoFolder(funkoId);
+async function firstLargeFile(entryId: number): Promise<string> {
+  const files = await listEntryFolder(entryId);
 
   return files.find((file) => !file.includes('.md.') && !file.includes('.sm.')) ?? '';
 }
@@ -50,13 +50,13 @@ describe('deleteOrphanImageFiles', () => {
     const groot = await createFunko({ name: 'Groot' });
     await uploadImage(groot.id);
     const largeFile = await firstLargeFile(groot.id);
-    await copyFunkoFile(groot.id, largeFile, LOOSE_FILE_NAME);
-    await copyFunkoFile(groot.id, largeFile, STRAY_FILE_NAME);
+    await copyEntryFile(groot.id, largeFile, LOOSE_FILE_NAME);
+    await copyEntryFile(groot.id, largeFile, STRAY_FILE_NAME);
 
     const removed = await deleteOrphanImageFiles();
 
     expect(removed).toBe(2);
-    expect(await listFunkoFolder(groot.id)).toHaveLength(SIZES_PER_IMAGE);
+    expect(await listEntryFolder(groot.id)).toHaveLength(SIZES_PER_IMAGE);
   });
 
   it("removes a funko's whole folder when all its image rows are gone", async () => {
@@ -69,8 +69,8 @@ describe('deleteOrphanImageFiles', () => {
     const removed = await deleteOrphanImageFiles();
 
     expect(removed).toBe(SIZES_PER_IMAGE);
-    expect(await funkoFolderExists(eleven.id)).toBe(false);
-    expect(await funkoFolderExists(groot.id)).toBe(true);
+    expect(await entryFolderExists(eleven.id)).toBe(false);
+    expect(await entryFolderExists(groot.id)).toBe(true);
   });
 
   it('removes nothing when every file belongs to a row', async () => {

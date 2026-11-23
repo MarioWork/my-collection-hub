@@ -11,7 +11,7 @@ type CollectionTotalsRow = {
   totalSpentCents: number;
 };
 
-type CategoryTotalsRow = { id: number; name: string; funkoCount: number };
+type CategoryTotalsRow = { id: number; name: string; entryCount: number };
 
 // A section's home counts its collections and the entries in them, not the whole catalogue.
 function inACollection(section: Section): Prisma.EntryWhereInput {
@@ -30,7 +30,7 @@ function categoryTotalsSelect(section: Section) {
 export const statsRepository = {
   counts: async (section: Section) => {
     const inSectionCollection = inACollection(section);
-    const [funkoCount, categoryCount, tagCount, imageTotals] = await prisma.$transaction([
+    const [entryCount, categoryCount, tagCount, imageTotals] = await prisma.$transaction([
       prisma.entry.count({ where: inSectionCollection }),
       prisma.category.count({ where: { section, entries: { some: inSectionCollection } } }),
       prisma.tag.count({ where: { section } }),
@@ -42,7 +42,7 @@ export const statsRepository = {
     ]);
 
     return {
-      funkoCount,
+      entryCount,
       categoryCount,
       tagCount,
       imageCount: imageTotals._count._all,
@@ -74,6 +74,6 @@ export const statsRepository = {
       orderBy: { name: 'asc' },
     });
 
-    return categories.map(({ _count, ...category }) => ({ ...category, funkoCount: _count.entries }));
+    return categories.map(({ _count, ...category }) => ({ ...category, entryCount: _count.entries }));
   },
 };

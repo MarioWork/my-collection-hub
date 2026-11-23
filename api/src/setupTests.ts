@@ -22,4 +22,4 @@ await createDatabase(serverUrl, database, TEMPLATE_DATABASE);
 // These are the only writes to process.env outside config/env.ts (node-ts-core §5): they have to land before
 // env.ts parses, and no other channel reaches every worker.
 process.env.DATABASE_URL = withDatabase(serverUrl, database);
-process.env.UPLOADS_DIR = mkdtempSync(join(tmpdir(), 'funko-uploads-'));
+process.env.UPLOADS_DIR = mkdtempSync(join(tmpdir(), 'entry-uploads-'));

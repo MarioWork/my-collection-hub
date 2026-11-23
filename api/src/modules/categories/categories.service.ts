@@ -17,7 +17,7 @@ function toResponse(row: CategoryRow): CategoryResponse {
     id: row.id,
     section: row.section,
     name: row.name,
-    funkoCount: row.funkoCount,
+    entryCount: row.entryCount,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -52,8 +52,7 @@ export async function updateCategory(id: number, data: UpdateCategory): Promise<
   return toResponse(row);
 }
 
-// Every funko has a category, so one that entries use is refused by the database (`onDelete: Restrict`), answered here
-// in words.
+// A category any entry uses is refused by the database (`onDelete: Restrict`), answered here in words.
 export async function deleteCategory(id: number): Promise<void> {
   const deleted = await deleteOrExplain(id);
 
@@ -82,7 +81,8 @@ async function deleteOrExplain(id: number): Promise<{ id: number } | undefined> 
   }
 }
 
-// For funkos: whether an entry of that section may point at this category (it exists and is in that section).
+// For the section modules: whether an entry of that section may point at this category (it exists and is in that
+// section).
 export async function categoryExistsInSection(id: number, section: Section): Promise<boolean> {
   return categoriesRepository.existsInSection(id, section);
 }

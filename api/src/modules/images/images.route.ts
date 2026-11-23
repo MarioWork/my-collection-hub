@@ -12,7 +12,7 @@ export const imagesRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: 'List every stored image, including files no funko uses',
+        summary: 'List every stored image, including files no entry uses',
         querystring: ListImagesQuerySchema,
         response: { 200: ImageListResponseSchema, 400: ErrorResponseSchema },
       },
@@ -25,7 +25,7 @@ export const imagesRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags: TAGS,
-        summary: "The same images grouped by funko, with each group's count and total size (loose files last)",
+        summary: "The same images grouped by entry, with each group's count and total size (loose files last)",
         querystring: ListImagesQuerySchema,
         response: { 200: ImageGroupListResponseSchema, 400: ErrorResponseSchema },
       },

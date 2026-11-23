@@ -2,7 +2,7 @@ import type { CategoryStatsApiModel } from './categoryStatsApiModel.type';
 import type { CollectionStatsApiModel } from './collectionStatsApiModel.type';
 
 export interface StatsApiModel {
-  funkoCount: number;
+  entryCount: number;
   categoryCount: number;
   tagCount: number;
   imageCount: number;

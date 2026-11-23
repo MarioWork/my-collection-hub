@@ -41,7 +41,7 @@ export const IMAGE_SORT_FIELDS: SortField[] = [
   },
 ];
 
-export const HAS_FUNKO_OPTIONS: FilterOption[] = [
+export const HAS_ENTRY_OPTIONS: FilterOption[] = [
   { value: TRUE_VALUE, label: 'Being used' },
   { value: FALSE_VALUE, label: 'Not being used' },
 ];

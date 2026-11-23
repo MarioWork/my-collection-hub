@@ -42,7 +42,7 @@ describe('getCategories', () => {
     });
 
     expect(response.totalResultNumber).toBe(5);
-    expect(response.data.find((category) => category.name === 'Pop! Marvel')?.funkoCount).toBe(8);
+    expect(response.data.find((category) => category.name === 'Pop! Marvel')?.entryCount).toBe(8);
   });
 });
 
@@ -50,7 +50,7 @@ describe('addCategory', () => {
   it('returns the new category with no funkos', async () => {
     const result = await categoryService.addCategory({ section: SectionUtil.FUNKO, name: 'Pop! Movies' });
 
-    expect(result).toMatchObject({ success: true, data: { name: 'Pop! Movies', funkoCount: 0 } });
+    expect(result).toMatchObject({ success: true, data: { name: 'Pop! Movies', entryCount: 0 } });
   });
 
   it('returns the 409 envelope for a taken name', async () => {
@@ -64,7 +64,7 @@ describe('updateCategory', () => {
   it('returns the renamed category', async () => {
     const result = await categoryService.updateCategory(MARVEL_CATEGORY_ID, { name: 'Marvel' });
 
-    expect(result).toMatchObject({ success: true, data: { id: MARVEL_CATEGORY_ID, name: 'Marvel', funkoCount: 8 } });
+    expect(result).toMatchObject({ success: true, data: { id: MARVEL_CATEGORY_ID, name: 'Marvel', entryCount: 8 } });
   });
 
   it('returns the 404 envelope for an unknown category', async () => {

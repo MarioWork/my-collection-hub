@@ -64,16 +64,16 @@ export function hashImage(buffer: Buffer): string {
   return createHash('sha256').update(buffer).digest('hex');
 }
 
-function funkoFolder(funkoId: number): string {
-  return join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER, String(funkoId));
+function entryFolder(entryId: number): string {
+  return join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER, String(entryId));
 }
 
 export function sizeFileName(fileKey: string, size: ImageSize): string {
   return `${fileKey}${SIZE_SPECS[size].suffix}`;
 }
 
-export function sizeUrl(funkoId: number, fileKey: string, size: ImageSize): string {
-  return `${UPLOADS_URL_PREFIX}/${FUNKOS_UPLOAD_FOLDER}/${funkoId}/${sizeFileName(fileKey, size)}`;
+export function sizeUrl(entryId: number, fileKey: string, size: ImageSize): string {
+  return `${UPLOADS_URL_PREFIX}/${FUNKOS_UPLOAD_FOLDER}/${entryId}/${sizeFileName(fileKey, size)}`;
 }
 
 // Called once by the uploads plugin: caps sharp's threads and cache, and creates the folder.
@@ -141,10 +141,10 @@ async function removeQuietly(path: string): Promise<void> {
 }
 
 // One decode, three WebP files plus the placeholder, written under a fresh uuid key. Cleans up after itself on failure.
-export async function processImage(funkoId: number, buffer: Buffer): Promise<StoredImage> {
+export async function processImage(entryId: number, buffer: Buffer): Promise<StoredImage> {
   const pipeline = await decode(buffer);
   const fileKey = randomUUID();
-  const folder = funkoFolder(funkoId);
+  const folder = entryFolder(entryId);
   const writtenPaths: string[] = [];
 
   await mkdir(folder, { recursive: true });
@@ -185,27 +185,27 @@ export async function processImage(funkoId: number, buffer: Buffer): Promise<Sto
 }
 
 // Reads the stored large size back as bytes, for a rotate that regenerates every size.
-export async function readLargeFile(funkoId: number, fileKey: string): Promise<Buffer> {
-  return readFile(join(funkoFolder(funkoId), sizeFileName(fileKey, 'large')));
+export async function readLargeFile(entryId: number, fileKey: string): Promise<Buffer> {
+  return readFile(join(entryFolder(entryId), sizeFileName(fileKey, 'large')));
 }
 
 export type JpegImage = { content: Buffer; width: number; height: number };
 
 // A stored size as JPEG, for files that cannot hold WebP (spreadsheets). Undefined when the file is missing.
 export async function readSizeAsJpeg(
-  funkoId: number,
+  entryId: number,
   fileKey: string,
   size: ImageSize,
 ): Promise<JpegImage | undefined> {
   try {
-    const source = await readFile(join(funkoFolder(funkoId), sizeFileName(fileKey, size)));
+    const source = await readFile(join(entryFolder(entryId), sizeFileName(fileKey, size)));
     const { data, info } = await sharp(source)
       .jpeg({ quality: EXPORT_JPEG_QUALITY })
       .toBuffer({ resolveWithObject: true });
 
     return { content: data, width: info.width, height: info.height };
   } catch (error: unknown) {
-    log.warn({ err: error, funkoId }, 'image for export not readable');
+    log.warn({ err: error, entryId }, 'image for export not readable');
 
     return undefined;
   }
@@ -216,8 +216,8 @@ export async function rotateBuffer(buffer: Buffer, degrees: number): Promise<Buf
 }
 
 // Best effort: a missing file is not an error worth failing the request for, but it is worth a line in the log.
-export async function removeImageFiles(funkoId: number, fileKey: string): Promise<void> {
-  const folder = funkoFolder(funkoId);
+export async function removeImageFiles(entryId: number, fileKey: string): Promise<void> {
+  const folder = entryFolder(entryId);
 
   forgetStoredFiles();
 
@@ -225,25 +225,25 @@ export async function removeImageFiles(funkoId: number, fileKey: string): Promis
     try {
       await unlink(join(folder, sizeFileName(fileKey, size)));
     } catch (error: unknown) {
-      log.warn({ err: error, funkoId, fileKey, size }, 'could not remove image file');
+      log.warn({ err: error, entryId, fileKey, size }, 'could not remove image file');
     }
   }
 }
 
-// Any section's entry: every entry's photos live under the `funkos` folder, by entry id.
-export async function removeEntryFolder(funkoId: number): Promise<void> {
+// Any section's entry: every entry's images live under the `funkos` folder, by entry id.
+export async function removeEntryFolder(entryId: number): Promise<void> {
   forgetStoredFiles();
 
   try {
-    await rm(funkoFolder(funkoId), { recursive: true, force: true });
+    await rm(entryFolder(entryId), { recursive: true, force: true });
   } catch (error: unknown) {
-    log.warn({ err: error, funkoId }, 'could not remove funko image folder');
+    log.warn({ err: error, entryId }, 'could not remove entry image folder');
   }
 }
 
 // Every image's files as they sit on disk, grouped by file key: what the Images page lists, rows or not.
 export type StoredImageFiles = {
-  // The folder under funkos/: the funko id the files were saved for.
+  // The folder under funkos/: the entry id the files were saved for.
   folder: string;
   fileKey: string;
   sizes: ImageSize[];
@@ -293,8 +293,8 @@ async function listFolderImages(folder: string): Promise<StoredImageFiles[]> {
   return [...byKey.values()];
 }
 
-// The funko folders under funkos/; none yet when nothing was ever uploaded.
-async function readFunkoFolderNames(): Promise<string[]> {
+// The entry folders under funkos/; none yet when nothing was ever uploaded.
+async function readEntryFolderNames(): Promise<string[]> {
   const root = join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER);
 
   try {
@@ -309,7 +309,7 @@ async function readFunkoFolderNames(): Promise<string[]> {
 }
 
 async function readStoredImageFiles(): Promise<StoredImageFiles[]> {
-  const folders = await readFunkoFolderNames();
+  const folders = await readEntryFolderNames();
   const perFolder = await Promise.all(folders.map(listFolderImages));
 
   return perFolder.flat();
@@ -387,9 +387,9 @@ export async function clearUploads(): Promise<void> {
   forgetStoredFiles();
 }
 
-// The `<funkoId>/<fileKey>` key of one stored image, the form `pruneOrphanFiles` takes.
-export function storedFileKey(funkoId: number | string, fileKey: string): string {
-  return `${funkoId}/${fileKey}`;
+// The `<entryId>/<fileKey>` key of one stored image, the form `pruneOrphanFiles` takes.
+export function storedFileKey(entryId: number | string, fileKey: string): string {
+  return `${entryId}/${fileKey}`;
 }
 
 async function pruneFolder(folder: string, knownKeys: Set<string>): Promise<number> {
@@ -414,12 +414,12 @@ async function pruneFolder(folder: string, knownKeys: Set<string>): Promise<numb
   return removed;
 }
 
-// Deletes every file no row points at (`knownKeys` holds `storedFileKey(funkoId, fileKey)` for each row) and the
+// Deletes every file no row points at (`knownKeys` holds `storedFileKey(entryId, fileKey)` for each row) and the
 // folders left empty. Returns how many files went.
 export async function pruneOrphanFiles(knownKeys: Set<string>): Promise<number> {
   let removed = 0;
 
-  for (const folder of await readFunkoFolderNames()) {
+  for (const folder of await readEntryFolderNames()) {
     removed += await pruneFolder(folder, knownKeys);
   }
 
@@ -500,17 +500,17 @@ export async function readStoredFileMetadata(url: string): Promise<StoredFileMet
   return { width: metadata.width, height: metadata.height, hasExif: metadata.exif !== undefined };
 }
 
-export async function funkoFolderExists(funkoId: number): Promise<boolean> {
-  return pathExists(funkoFolder(funkoId));
+export async function entryFolderExists(entryId: number): Promise<boolean> {
+  return pathExists(entryFolder(entryId));
 }
 
-export async function listFunkoFolder(funkoId: number): Promise<string[]> {
-  return readdir(funkoFolder(funkoId));
+export async function listEntryFolder(entryId: number): Promise<string[]> {
+  return readdir(entryFolder(entryId));
 }
 
-// Copies one file inside a funko's folder, e.g. to leave a file behind that no row points at.
-export async function copyFunkoFile(funkoId: number, fromName: string, toName: string): Promise<void> {
-  const folder = funkoFolder(funkoId);
+// Copies one file inside an entry's folder, e.g. to leave a file behind that no row points at.
+export async function copyEntryFile(entryId: number, fromName: string, toName: string): Promise<void> {
+  const folder = entryFolder(entryId);
 
   await copyFile(join(folder, fromName), join(folder, toName));
   forgetStoredFiles();

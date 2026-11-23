@@ -43,7 +43,7 @@ describe('getSeriesList', () => {
     });
 
     expect(response.totalResultNumber).toBe(SEEDED_SERIES_COUNT);
-    expect(response.data.find((series) => series.name === 'Stranger Things')?.funkoCount).toBe(4);
+    expect(response.data.find((series) => series.name === 'Stranger Things')?.entryCount).toBe(4);
   });
 });
 
@@ -51,7 +51,7 @@ describe('addSeries', () => {
   it('returns the new series with no funkos', async () => {
     const result = await seriesService.addSeries({ section: SectionUtil.FUNKO, name: 'Andor' });
 
-    expect(result).toMatchObject({ success: true, data: { name: 'Andor', funkoCount: 0 } });
+    expect(result).toMatchObject({ success: true, data: { name: 'Andor', entryCount: 0 } });
   });
 
   it('returns the 409 envelope for a taken name', async () => {
@@ -67,7 +67,7 @@ describe('updateSeries', () => {
 
     expect(result).toMatchObject({
       success: true,
-      data: { id: STRANGER_THINGS_SERIES_ID, name: 'Stranger Things 5', funkoCount: 4 },
+      data: { id: STRANGER_THINGS_SERIES_ID, name: 'Stranger Things 5', entryCount: 4 },
     });
   });
 

@@ -32,7 +32,7 @@ export const CategoryResponseSchema = z
     id: z.number().int(),
     section: SectionSchema,
     name: z.string(),
-    funkoCount: z.number().int(),
+    entryCount: z.number().int(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })

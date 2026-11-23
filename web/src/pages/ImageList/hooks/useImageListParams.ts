@@ -7,7 +7,7 @@ import { ImageApiSearchFields } from '@services/imageService/imageService';
 import type { loader } from '../imageListLoader';
 import { useLocalStorage } from '@hooks/useLocalStorage';
 import { DEFAULT_IMAGE_VIEW, IMAGE_VIEW_STORAGE_KEY } from '@utils/layoutUtils';
-import { HAS_FUNKO_OPTIONS, IMAGE_VIEW_PARAM } from '../imageListUtils';
+import { HAS_ENTRY_OPTIONS, IMAGE_VIEW_PARAM } from '../imageListUtils';
 
 // The Images page's URL state, typed: the view, the search, the "being used" filter, the sort and its chip.
 export function useImageListParams() {
@@ -15,21 +15,21 @@ export function useImageListParams() {
   const { getParam, setParams } = useListParams();
   const [, setStoredView] = useLocalStorage<ImageViewUtil>(IMAGE_VIEW_STORAGE_KEY, DEFAULT_IMAGE_VIEW);
   const query = getParam(ImageApiSearchFields.QUERY) ?? '';
-  const hasFunko = getParam(ImageApiSearchFields.HAS_FUNKO);
-  const hasFunkoLabel = HAS_FUNKO_OPTIONS.find((option) => option.value === hasFunko)?.label;
+  const hasEntry = getParam(ImageApiSearchFields.HAS_ENTRY);
+  const hasEntryLabel = HAS_ENTRY_OPTIONS.find((option) => option.value === hasEntry)?.label;
 
-  const setHasFunko = (value: string | undefined) => setParams({ [ImageApiSearchFields.HAS_FUNKO]: value });
-  const chips: FilterChip[] = hasFunkoLabel
-    ? [{ key: ImageApiSearchFields.HAS_FUNKO, label: hasFunkoLabel, onRemove: () => setHasFunko(undefined) }]
+  const setHasEntry = (value: string | undefined) => setParams({ [ImageApiSearchFields.HAS_ENTRY]: value });
+  const chips: FilterChip[] = hasEntryLabel
+    ? [{ key: ImageApiSearchFields.HAS_ENTRY, label: hasEntryLabel, onRemove: () => setHasEntry(undefined) }]
     : [];
 
   return {
     data,
     query,
-    hasFunko,
+    hasEntry,
     chips,
     setQuery: (value: string) => setParams({ [ImageApiSearchFields.QUERY]: value }, { isTyping: true }),
-    setHasFunko,
+    setHasEntry,
     // Picking a view saves it as this device's default (like the other lists' layouts) and puts it in the URL.
     setView: (view: ImageViewUtil) => {
       setStoredView(view);
@@ -37,6 +37,6 @@ export function useImageListParams() {
     },
     setSort: ({ field, direction }: SortOption) =>
       setParams({ [ApiUrlParamsUtil.sorting_fields]: field, [ApiUrlParamsUtil.sortingDirection]: direction }),
-    clearFilters: () => setHasFunko(undefined),
+    clearFilters: () => setHasEntry(undefined),
   };
 }
