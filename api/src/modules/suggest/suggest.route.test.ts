@@ -58,10 +58,53 @@ describe('GET /suggest', () => {
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'mandalorian' } });
 
     const body = response.json<{ funkos: { name: string; series: unknown }[]; series: unknown[] }>();
-    expect(body.series).toEqual([{ id: mandalorian.id, name: 'The Mandalorian' }]);
+    expect(body.series).toEqual([{ id: mandalorian.id, section: 'FUNKO', name: 'The Mandalorian' }]);
     expect(body.funkos).toEqual([
       expect.objectContaining({ name: 'Grogu', series: { id: mandalorian.id, name: 'The Mandalorian' } }),
     ]);
+  });
+
+  it('searches every section named in ?section=, each result saying its section', async () => {
+    await createCollection({ name: 'Marvel shelf' });
+    await createCollection({ name: 'Marvel shelf', section: 'BOOKS' });
+    await createCategory('Marvel', 'BOOKS');
+    await createTag('Marvel box', 'LEGO');
+    await createFunko({ name: 'Captain Marvel' });
+
+    const response = await api.inject({
+      method: 'GET',
+      url: '/suggest',
+      query: { q: 'marvel', section: 'FUNKO,BOOKS' },
+    });
+
+    expect(response.statusCode).toBe(200);
+    const body = response.json<{
+      funkos: { name: string }[];
+      categories: { section: string; name: string }[];
+      collections: { section: string; name: string }[];
+      tags: unknown[];
+    }>();
+    expect(body.funkos.map((funko) => funko.name)).toEqual(['Captain Marvel']);
+    expect(body.collections.map(({ section, name }) => [section, name])).toEqual([
+      ['FUNKO', 'Marvel shelf'],
+      ['BOOKS', 'Marvel shelf'],
+    ]);
+    expect(body.categories).toEqual([expect.objectContaining({ section: 'BOOKS', name: 'Marvel' })]);
+    expect(body.tags).toEqual([]);
+  });
+
+  it('leaves the funkos out when the sections do not include Funko', async () => {
+    await createFunko({ name: 'Captain Marvel' });
+
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'marvel', section: 'BOOKS' } });
+
+    expect(response.json<{ funkos: unknown[] }>().funkos).toEqual([]);
+  });
+
+  it('returns 400 for a section that does not exist', async () => {
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'marvel', section: 'COMICS' } });
+
+    expect(response.statusCode).toBe(400);
   });
 
   it('returns 400 when q is missing', async () => {
