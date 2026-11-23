@@ -27,7 +27,7 @@ const EMPTY_COPY_MAP: Record<EmptyKey, EmptyCopy> = {
   [UNFILTERED_KEY]: {
     pose: 'waiting',
     title: 'No images yet',
-    description: 'Images you add to funkos show here.',
+    description: 'Images you add to entries show here.',
   },
 };
 

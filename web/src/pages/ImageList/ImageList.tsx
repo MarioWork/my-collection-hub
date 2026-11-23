@@ -33,10 +33,10 @@ const groupsPageOf = (loaderData: unknown) => (loaderData as ImageLoaderData)?.g
 
 type TotalDescriber = (total: number, isFiltered: boolean) => string;
 
-// "120 images stored" / "40 groups, one per funko".
+// "120 images stored" / "40 groups, one per entry".
 const TOTAL_DESCRIBER_MAP: Record<ImageViewUtil, TotalDescriber> = {
   [ImageViewUtil.IMAGES]: (total, isFiltered) => `${total} images ${isFiltered ? 'matching' : 'stored'}`,
-  [ImageViewUtil.FUNKOS]: (total, isFiltered) => `${total} ${isFiltered ? 'matching ' : ''}groups, one per funko`,
+  [ImageViewUtil.FUNKOS]: (total, isFiltered) => `${total} ${isFiltered ? 'matching ' : ''}groups, one per entry`,
 };
 
 // Every stored image as a list of facts (whose it is, dimensions, size, date), searchable and sortable, with the

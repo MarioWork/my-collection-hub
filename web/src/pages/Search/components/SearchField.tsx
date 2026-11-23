@@ -20,7 +20,7 @@ function SearchField({ value, onChange }: Props) {
         type="text"
         inputMode="search"
         enterKeyHint="search"
-        aria-label="Search funkos, categories, series, collections and tags"
+        aria-label="Search entries, categories, series, collections and tags in every section"
         placeholder="Name, number, series, box…"
         value={value}
         onChange={(event) => onChange(event.target.value)}
