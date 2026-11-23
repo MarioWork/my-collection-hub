@@ -1,8 +1,11 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
-import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
+import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
 
 // The mock seed's Funko section: 20 funkos in a collection, and what was paid for those in Owned.
 const FUNKO_COUNT_IN_COLLECTIONS = 20;
+// The mock seed's Statues section: one statue in its Owned.
+const STATUE_COUNT_IN_COLLECTIONS = 1;
 
 const routes = [
   { path: BASE_ROUTES_PATHS.HOME, lazy: () => import('./Home.route') },
@@ -17,13 +20,21 @@ it('shows one card per live section, with its count and value, linking to the se
   const sections = await screen.findByRole('region', { name: 'Sections' });
   const cards = within(sections).getAllByRole('article');
 
-  expect(cards).toHaveLength(1);
+  expect(cards).toHaveLength(2);
 
   const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
 
   expect(within(funkoCard).getByRole('link', { name: 'Funko' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
   expect(funkoCard).toHaveTextContent(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
   expect(funkoCard).toHaveTextContent(/Value.*€/);
+
+  const statuesCard = within(sections).getByRole('article', { name: 'Statues' });
+
+  expect(within(statuesCard).getByRole('link', { name: 'Statues' })).toHaveAttribute(
+    'href',
+    sectionRoutesPaths(SectionUtil.STATUES).HOME,
+  );
+  expect(statuesCard).toHaveTextContent(`In your collections${STATUE_COUNT_IN_COLLECTIONS}`);
 });
 
 it('leaves out the sections that are not built yet', async () => {
@@ -31,15 +42,19 @@ it('leaves out the sections that are not built yet', async () => {
 
   const sections = await screen.findByRole('region', { name: 'Sections' });
 
-  for (const name of ['Statues', 'Books', 'Media', 'Lego']) {
+  for (const name of ['Books', 'Media', 'Lego']) {
     expect(within(sections).queryByRole('article', { name })).not.toBeInTheDocument();
   }
 });
 
-it('shows the recent adds and has no Add button', async () => {
+it('shows the recent adds of every live section and has no Add button', async () => {
   renderHome();
 
   expect(await screen.findByRole('heading', { name: 'Recently added' })).toBeVisible();
+  expect(screen.getByRole('link', { name: /Groot/ })).toHaveAttribute(
+    'href',
+    expect.stringContaining(sectionRoutesPaths(SectionUtil.STATUES).catalogue.BASE),
+  );
   expect(screen.queryByRole('link', { name: /^Add/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();
 });

@@ -1,1 +1,1 @@
-export { default } from './FunkoCardFrame';
+export { default } from './EntryCardFrame';

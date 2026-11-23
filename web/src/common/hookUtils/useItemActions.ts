@@ -20,7 +20,7 @@ const SUCCESS_MESSAGE_MAP: Record<PendingKind, (name: string) => string> = {
 // Everything the removed item had, so Undo re-adds it as it was.
 function toSnapshot(item: CollectionItemApiModel): CreateCollectionItem {
   return {
-    funkoId: item.funko.id,
+    entryId: item.entry.id,
     quantity: item.quantity,
     condition: item.condition,
     purchasePriceCents: item.purchasePriceCents,
@@ -65,7 +65,7 @@ export function useItemActions() {
   };
 
   useActionToast(fetcher, {
-    successMessage: () => (pending ? SUCCESS_MESSAGE_MAP[pending.kind](pending.item.funko.name) : 'Done'),
+    successMessage: () => (pending ? SUCCESS_MESSAGE_MAP[pending.kind](pending.item.entry.name) : 'Done'),
     undo: pending?.kind === 'remove' ? { onUndo: () => restore(pending.item) } : undefined,
   });
 

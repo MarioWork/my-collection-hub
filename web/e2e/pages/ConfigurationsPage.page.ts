@@ -1,10 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
-import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 
-// A section's Configurations page: its managed lists (for Funko, categories and series), each a titled region.
+// A section's Configurations page: its managed lists (for Funko, categories and series; for Statues, categories,
+// makers and scales), each a titled region.
 export class ConfigurationsPage {
   readonly categories: Locator;
   readonly series: Locator;
+  readonly makers: Locator;
+  readonly scales: Locator;
 
   private readonly page: Page;
 
@@ -12,16 +16,31 @@ export class ConfigurationsPage {
     this.page = page;
     this.categories = page.getByRole('region', { name: 'Categories' });
     this.series = page.getByRole('region', { name: 'Series' });
+    this.makers = page.getByRole('region', { name: 'Makers' });
+    this.scales = page.getByRole('region', { name: 'Scales' });
   }
 
-  async goto() {
-    await this.page.goto(FUNKO_SECTION_PATHS.configurations.BASE);
+  async goto(section: SectionUtil = SectionUtil.FUNKO) {
+    await this.page.goto(sectionRoutesPaths(section).configurations.BASE);
   }
 
   // The New form is a dialog on desktop and its own page on phones; either way it is the only Name field on screen.
   async addSeries(name: string) {
-    await this.series.getByRole('link', { name: 'New series' }).click();
+    await this.addTo(this.series, 'series', name);
+  }
+
+  async addMaker(name: string) {
+    await this.addTo(this.makers, 'maker', name);
+  }
+
+  async deleteValue(list: Locator, name: string) {
+    await list.getByRole('button', { name: `Delete ${name}`, exact: true }).click();
+    await this.page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
+  }
+
+  private async addTo(list: Locator, noun: string, name: string) {
+    await list.getByRole('link', { name: `New ${noun}` }).click();
     await this.page.getByLabel('Name', { exact: true }).fill(name);
-    await this.page.getByRole('button', { name: 'Add series' }).click();
+    await this.page.getByRole('button', { name: `Add ${noun}` }).click();
   }
 }

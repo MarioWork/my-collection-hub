@@ -27,6 +27,11 @@ export class HomePage {
     await search.getByRole('button', { name: 'Search' }).click();
   }
 
+  // On the Search page it leads to: one hit of a result group ("Funkos", "Statues"...).
+  async openSearchResult(group: string, name: RegExp) {
+    await this.page.getByRole('region', { name: group }).getByRole('link', { name }).click();
+  }
+
   async openSection(name: string) {
     await this.sectionCard(name).getByRole('link', { name }).click();
   }

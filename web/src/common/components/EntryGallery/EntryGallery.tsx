@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FunkoDetailApiModel, FunkoImageApiModel } from '@app-types/models';
+import type { EntryImageApiModel } from '@app-types/models';
 import DisabledReason from '@components/DisabledReason';
 import FunkoImage from '@components/FunkoImage';
 import Lightbox from '@components/Lightbox';
@@ -8,12 +8,13 @@ import { reasonWhen } from '@utils/disabledReasonUtils';
 import ImageDownloadButton from '@components/ImageDownloadButton';
 
 type Props = {
-  funko: FunkoDetailApiModel;
+  // Any section's entry with its photos.
+  entry: { name: string; images: EntryImageApiModel[] };
 };
 
 type FrameProps = {
   funkoName: string;
-  hero: FunkoImageApiModel | undefined;
+  hero: EntryImageApiModel | undefined;
   heroIndex: number;
   imageCount: number;
   onOpen: () => void;
@@ -61,10 +62,10 @@ function GalleryFrame({ funkoName, hero, heroIndex, imageCount, onOpen }: FrameP
 // The big frame, the thumbnail strip and the viewer, in a tile like the page's other sections (so the grey no-photo
 // placeholder stands out from the page). A thumbnail only previews its photo in the frame; the main photo
 // stays as it is (it changes in Edit). The frame opens the photo on show full size.
-function FunkoGallery({ funko }: Props) {
+function EntryGallery({ entry }: Props) {
   const [shownIndex, setShownIndex] = useState(MAIN_PHOTO_INDEX);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const { images } = funko;
+  const { images } = entry;
   // A photo deleted in Edit can leave the index past the end: fall back to the main photo.
   const isShownIndexValid = shownIndex < images.length;
   const heroIndex = isShownIndexValid ? shownIndex : MAIN_PHOTO_INDEX;
@@ -74,7 +75,7 @@ function FunkoGallery({ funko }: Props) {
   return (
     <section aria-label="Images" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <GalleryFrame
-        funkoName={funko.name}
+        funkoName={entry.name}
         hero={hero}
         heroIndex={heroIndex}
         imageCount={images.length}
@@ -95,9 +96,9 @@ function FunkoGallery({ funko }: Props) {
           ))}
         </ul>
       ) : null}
-      <Lightbox images={images} openIndex={openIndex} title={funko.name} onClose={() => setOpenIndex(null)} />
+      <Lightbox images={images} openIndex={openIndex} title={entry.name} onClose={() => setOpenIndex(null)} />
     </section>
   );
 }
 
-export default FunkoGallery;
+export default EntryGallery;

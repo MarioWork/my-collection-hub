@@ -1,12 +1,11 @@
 import { Link } from 'react-router';
 import type { CollectionItemApiModel } from '@app-types/models';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import FunkoImage from '@components/FunkoImage';
 import { Badge } from '@components/ui/badge';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import { getItemFacts } from '../itemsListUtils';
 import ItemRowMenu from './ItemRowMenu';
-import { funkosInCategoryPath } from '@utils/funkoLinkUtils';
+import { entriesInCategoryPath, entryDetailPath } from '@utils/entryLinkUtils';
 import { cn } from '@utils/classNameUtils';
 import { DIMMED_CLASS, FADE_IN_CLASS } from '@utils/motionUtils';
 import { LINK_FOCUS_CLASS } from '@utils/focusUtils';
@@ -31,7 +30,7 @@ function ItemCard({ item }: Props) {
       )}
     >
       <FunkoImage
-        image={item.funko.primaryImage}
+        image={item.entry.primaryImage}
         alt=""
         sizes={THUMB_SIZES}
         className="aspect-3/4 w-16 shrink-0 rounded-lg"
@@ -39,20 +38,22 @@ function ItemCard({ item }: Props) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
           viewTransition
-          to={FUNKO_ROUTES_PATHS.detail(String(item.funko.id))}
+          to={entryDetailPath(item.entry)}
           className={cn('truncate text-sm font-medium underline-offset-4 hover:underline', LINK_FOCUS_CLASS)}
         >
-          {item.funko.name}
+          {item.entry.name}
         </Link>
         <p className="truncate text-xs text-muted-foreground">
-          #{item.funko.number} ·{' '}
-          <Link
-            viewTransition
-            to={funkosInCategoryPath(item.funko.category.id)}
-            className={cn('underline-offset-4 hover:text-foreground hover:underline', LINK_FOCUS_CLASS)}
-          >
-            {item.funko.category.name}
-          </Link>
+          {item.funko ? `#${item.funko.number} · ` : ''}
+          {item.entry.category ? (
+            <Link
+              viewTransition
+              to={entriesInCategoryPath(item.entry.section, item.entry.category.id)}
+              className={cn('underline-offset-4 hover:text-foreground hover:underline', LINK_FOCUS_CLASS)}
+            >
+              {item.entry.category.name}
+            </Link>
+          ) : null}
           {hasCollectionFilter ? ` · ${item.collection.name}` : ''}
         </p>
         <p className="text-xs text-muted-foreground">{getItemFacts(item).join(' · ')}</p>

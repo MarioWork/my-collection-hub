@@ -13,7 +13,7 @@ import {
 } from '@components/ui/dropdown-menu';
 import exportService from '@services/exportService/exportService';
 import { DISABLED_REASONS, reasonWhen } from '@utils/disabledReasonUtils';
-import { useFunkoMemberships } from '../hooks/useFunkoMemberships';
+import { useEntryMemberships } from '@hooks/useEntryMemberships';
 import FunkoDeleteMenuGroup from './FunkoDeleteMenuGroup';
 import FunkoEditMenuItem from './FunkoEditMenuItem';
 
@@ -28,7 +28,7 @@ type ListsSubmenuProps = Pick<Props, 'funko' | 'collections' | 'items'>;
 
 // Every collection as a checkbox: ticked while the funko is in it, a tap adds or removes it.
 function ListsSubmenu({ funko, collections, items }: ListsSubmenuProps) {
-  const { memberIds, isBusy, toggle } = useFunkoMemberships({ funko, items });
+  const { memberIds, isBusy, toggle } = useEntryMemberships({ entryId: funko.id, items });
   const reason = reasonWhen(isBusy, DISABLED_REASONS.WORKING);
 
   return (

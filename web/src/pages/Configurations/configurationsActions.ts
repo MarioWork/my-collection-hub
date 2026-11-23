@@ -1,5 +1,5 @@
 import type { ActionFunctionArgs } from 'react-router';
-import type { ManagedValueApiModel } from '@app-types/models';
+import type { NamedApiModel } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
 import { MANAGED_LIST_APIS } from '@api/managedLists';
 import { sectionContext } from '@application/routes/sectionMiddleware';
@@ -22,9 +22,7 @@ async function nameOf(request: Request): Promise<string> {
 }
 
 // The New form and the pickers that create inline post here: the value joins its list in the open section.
-export const createManagedValueAction = async (
-  args: ActionFunctionArgs,
-): Promise<JSONResponseUtil<ManagedValueApiModel>> => {
+export const createManagedValueAction = async (args: ActionFunctionArgs): Promise<JSONResponseUtil<NamedApiModel>> => {
   const api = managedListApiOf(args);
 
   if (!api) return { success: false };
@@ -34,7 +32,7 @@ export const createManagedValueAction = async (
   return failWhenInvalid(() => api.add(args.context.get(sectionContext), name));
 };
 
-const renameManagedValueAction = async (args: ActionFunctionArgs): Promise<JSONResponseUtil<ManagedValueApiModel>> => {
+const renameManagedValueAction = async (args: ActionFunctionArgs): Promise<JSONResponseUtil<NamedApiModel>> => {
   const api = managedListApiOf(args);
 
   if (!api) return { success: false };

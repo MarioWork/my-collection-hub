@@ -27,7 +27,7 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 ## Product rules
 
 - No external Funko APIs at runtime. Entry is manual; photos are the user's own. Do not propose catalog lookups.
-- Images are stored on disk under `data/uploads/funkos/<id>/`: the user uploads one photo, the server makes three
+- Images (of any section's entry) are stored on disk under `data/uploads/funkos/<entry id>/`: the user uploads one photo, the server makes three
   WebP sizes (2000 / 1200 / 480 px) plus a blur placeholder. Keep them sharp; never shrink below these sizes.
 - One search endpoint: `GET /funkos?q=` searches every field, named params narrow one field. No separate `/search`.
 - One user (`docs/adr/0003-single-user.md`): the catalogue, collections, items and tags are the app's, with no owner
@@ -68,6 +68,12 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 - A funko is an entry (issue #59): a `FUNKO` row in `entries` (section, name, category) plus its `funko_details` row
   (number, type, series, chase, exclusive), same id. Images (`entry_images`) and items point at the entry;
   upload folders stay `uploads/funkos/<id>/`. The raw lists read funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`).
+- A new section is built from the shared entry pieces (issue #61, Statues first; checklists in `api/README.md` and
+  `web/README.md`, "Adding a section"): photos at `/entries/:id/images`, items by `entryId` (each item answers an
+  `entry` summary, plus `funko` facts or null), `deleteEntry` / `getEntryExtras` in `modules/entries/entries.service.ts`,
+  list filters in `lib/entryFilters.ts`, managed lists in `modules/managedLists/` (409 in words on a used value). Only
+  its details table, schema, filters and pages are its own. An entry's category is optional except for a funko (a
+  check constraint). Do not copy the funko code instead.
   Funko repositories call the entry id `funkoId`, so the `/funkos` API is unchanged. The funko identity
   (category, number, name, chase, exclusive) spans both tables, so only the service's duplicate guard checks it.
 - Every funko has a series (issue #40). `funko_details.series_id` is NOT NULL with `ON DELETE RESTRICT`:
@@ -123,7 +129,7 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `yarn postgres:stop`. Each test file gets its own copy of a migrated template database.
 - Prisma (decided 2026-10-31): the generated client (`src/generated/prisma`, git-ignored) is imported by
   repositories, `lib/prisma.ts`, `lib/databaseErrors.ts`, the `Prisma.sql` helpers in `lib/likePatterns.ts` and
-  `lib/sqlFragments.ts`, and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
+  `lib/sqlFragments.ts`, the shared list `where` in `lib/entryFilters.ts`, and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
   list (numeric `number` sort, relevance) and collection totals (price × quantity). DB errors map by Postgres
   SQLSTATE (`lib/databaseErrors.ts`), not Prisma code. Ids are capped at 2^31 − 1 (`lib/ids.ts`). Prisma's
   `contains` does not escape `%`/`_`: always use `containsText()`. Check constraints, the one-default

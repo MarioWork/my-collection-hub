@@ -91,7 +91,7 @@ export function toFunkoFields(funko: MockFunkoRow) {
     type: funko.type,
     isChase: funko.isChase,
     exclusive: funko.exclusive,
-    imageUrls: mockStore.images.filter((image) => image.funkoId === funko.id).map((image) => image.url),
+    imageUrls: mockStore.images.filter((image) => image.entryId === funko.id).map((image) => image.url),
   };
 }
 
@@ -148,7 +148,7 @@ export type ExportLine = { funko: MockFunkoRow; item: MockItemRow | null };
 // One line per funko and item; with a category or series filter (or none), a funko in no collection gets one line.
 function linesFor(reader: ScopeReader | undefined, id: number): ExportLine[] {
   return mockStore.funkos.flatMap((funko): ExportLine[] => {
-    const items = mockStore.items.filter((item) => item.funkoId === funko.id);
+    const items = mockStore.items.filter((item) => item.entryId === funko.id);
 
     if (reader?.isItemIncluded) {
       return items.filter((item) => reader.isItemIncluded?.(item, id)).map((item) => ({ funko, item }));

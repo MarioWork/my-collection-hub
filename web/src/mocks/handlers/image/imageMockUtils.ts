@@ -1,4 +1,5 @@
 import type { ImageListEntryApiModel } from '@app-types/models';
+import { findEntryRow } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import type { MockImageRow } from '@mocks/mockStore.type';
 import { looseImageMock } from './models/imageMockModel.mock';
@@ -7,12 +8,13 @@ const STORED_SIZES = 3;
 export const MAIN_POSITION = 0;
 
 function toListEntry(image: MockImageRow): ImageListEntryApiModel {
-  const funko = mockStore.funkos.find((row) => row.id === image.funkoId);
+  const entry = findEntryRow(image.entryId);
+  const funko = mockStore.funkos.find((row) => row.id === image.entryId);
 
   return {
-    key: `${image.funkoId}/${image.id}`,
+    key: `${image.entryId}/${image.id}`,
     id: image.id,
-    funko: funko ? { id: funko.id, name: funko.name, number: funko.number } : null,
+    funko: entry ? { id: entry.id, section: entry.section, name: entry.name, number: funko?.number ?? '' } : null,
     fileName: `image-${image.id}.webp`,
     width: image.width,
     height: image.height,

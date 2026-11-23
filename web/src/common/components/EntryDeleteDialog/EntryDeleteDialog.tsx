@@ -1,14 +1,15 @@
 import { useFetcher } from 'react-router';
-import type { CollectionItemApiModel, FunkoDetailApiModel } from '@app-types/models';
+import type { CollectionItemApiModel, EntryId } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import ConfirmDialog from '@components/ConfirmDialog';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData } from '@utils/formDataUtils';
 import { CONFLICT_STATUS } from '@utils/httpStatusUtils';
 
 type Props = {
-  funko: FunkoDetailApiModel;
+  // Any section's entry: it posts to the open section's delete action.
+  entry: { id: EntryId; name: string };
   items: CollectionItemApiModel[];
   isOpen: boolean;
   onClose: () => void;
@@ -30,7 +31,8 @@ function failureMessage(answer: JSONResponseUtil | undefined): string | undefine
 
 // Deleting is not undoable (photos go too), so it confirms. When it is in collections
 // the checkbox maps to ?force=true.
-function FunkoDeleteDialog({ funko, items, isOpen, onClose }: Props) {
+function EntryDeleteDialog({ entry, items, isOpen, onClose }: Props) {
+  const { catalogue } = useSectionPaths();
   const fetcher = useFetcher<JSONResponseUtil>();
   const collectionNames = [...new Set(items.map((item) => item.collection.name))];
   const isInCollections = collectionNames.length > 0;
@@ -39,13 +41,13 @@ function FunkoDeleteDialog({ funko, items, isOpen, onClose }: Props) {
   const confirm = ({ isChecked }: ConfirmChoice) =>
     void fetcher.submit(createFormData({ force: isChecked }), {
       method: HttpVerbsUtil.DELETE,
-      action: FUNKO_ROUTES_PATHS.delete(String(funko.id)),
+      action: catalogue.delete(String(entry.id)),
     });
 
   return (
     <ConfirmDialog
       isOpen={isOpen}
-      title={`Delete ${funko.name}?`}
+      title={`Delete ${entry.name}?`}
       description="Its images are deleted too. This cannot be undone."
       errorMessage={errorMessage}
       confirmLabel="Delete"
@@ -58,4 +60,4 @@ function FunkoDeleteDialog({ funko, items, isOpen, onClose }: Props) {
   );
 }
 
-export default FunkoDeleteDialog;
+export default EntryDeleteDialog;

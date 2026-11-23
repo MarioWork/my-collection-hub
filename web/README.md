@@ -110,8 +110,8 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 
 ## Pages
 
-The app is split into sections (`docs/adr/0004-fixed-sections.md`). Only Funko is built; the other four are not shown
-anywhere yet. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of live sections: the routes, the
+The app is split into sections (`docs/adr/0004-fixed-sections.md`). Funko and Statues are built; the other three are
+not shown anywhere yet. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of live sections: the routes, the
 navigation, the Home cards, the global search and the recent adds are all built from it.
 
 - **Paths.** `sectionRoutesPaths(section)` (`application/routes/routesUtils.ts`) builds every path of a section from its
@@ -126,6 +126,36 @@ navigation, the Home cards, the global search and the recent adds are all built 
 - **Making a section live:** add it to `LIVE_SECTIONS`, give it `SECTION_OWN_ROUTES`, `SECTION_MANAGED_LISTS`, a
   reader in `SECTION_RECENT_ADDS` and a card in `RECENT_ADD_CARDS` (`pages/Home`). The compiler asks for each.
 
+### Adding a section
+
+Statues was the first section built from the shared entry pieces; Books, Media and Lego follow the same steps (do the
+API side first, `api/README.md` "Adding a section"). Copy the Statues files and rename; only what is the section's own
+changes.
+
+1. **Types and service.** `types/models/<entry>ApiModel.type.ts` + `<entry>DetailApiModel.type.ts` (exported from
+   the barrel), `common/api/services/<entry>Service/` (`get<Plural>`, `get<Entry>`, `add`, `update`, `delete` with
+   `force`; `*ApiSortingFields` NAME / CREATION_DATE, `*ApiSearchFields` q + its filters) with its `.type.ts` (yup:
+   only the name required) and a wire-name test. A new managed list goes in `ManagedValueApiLists`
+   (`managedValueService`) and `ManagedListUtil`.
+2. **Section wiring** (the compiler asks for each once the section is in `LIVE_SECTIONS`): `SECTION_OWN_ROUTES`
+   (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: index redirects to the catalogue, Add, catalogue,
+   detail with its Edit and item sheet, delete; membership and photos use `@api/entryActions`),
+   `SECTION_MANAGED_LISTS`, `SECTION_RECENT_ADDS` + the `RecentAdd` member and its card (`pages/Home`),
+   `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES`
+   (`pages/Configurations/configurationsUtils.ts`; categories reworded for the section, no export menus outside Funko).
+3. **Pages** (`pages/<Entry>List`, `<Entry>Add`, `<Entry>Detail` with `components/<Entry>Edit`): the list reads its
+   URL state with `read<Entry>ListState` and draws `EntryCard`s with `ListPagination`; the form is a
+   `<Entry>FormFields` component (`TextField` + one `OptionalSelectField` per managed list); the detail page is
+   `EntryGallery`, its summary, `EntryCollectionToggles`, `EntryMemberships`, `EntryDeleteDialog`, and Edit holds
+   `EntryPhotoManager`.
+4. **For free**: items in collections and All items (`item.entry`; `item.funko` is null outside Funko), the Home card
+   and stats, the global search (`EntryGroup`, from `suggestions.entries`), Tags, Collections, the image list.
+5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
+   seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
+   (`mocks/handlers/<entry>/`, copy `statue/`), a new list in `MOCK_MANAGED_LISTS`, and its block in the export mock.
+6. **Tests**: page tests (list, add, detail + edit, delete), a Configurations block for its lists (the refused delete
+   included), and an e2e file with its page object (`e2e/pages/StatuesPage.page.ts`).
+
 The old addresses (`/funkos/...`, `/collections/...`, `/items`, `/add`, `/tags/...`, `/categories`, `/series`)
 redirect to their Funko pages, query kept (`featureRoutes/legacyRoutes.tsx`).
 
@@ -133,6 +163,10 @@ redirect to their Funko pages, query kept (`featureRoutes/legacyRoutes.tsx`).
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/home`                                        | The overview: a card per live section (count in its collections, value of its default collection), recent adds, a search across every section (opens `/search`). No Add |
 | `/funko`                                       | The Funko section's home: its stats, a catalogue search, recent funkos, its collections, by category, Add funko                                                         |
+| `/statues`                                     | The Statues section: its home is its catalogue                                                                                                                          |
+| `/statues/catalogue`, `/statues/catalogue/:id` | Statues: search, filters (category, collection, tag, maker, scale), sort (name, date added), pages; detail with photos, collections, Edit, Delete                       |
+| `/statues/add`                                 | Add a statue: name (required), category, maker, scale, its collections; saving opens its page                                                                           |
+| `/statues/configurations`                      | Its managed lists: categories, makers and scales (a value in use cannot be deleted)                                                                                     |
 | `/funko/catalogue`, `/funko/catalogue/:id`     | The catalogue: grid or table, search + filters + sort, detail with gallery                                                                                              |
 | `/funko/add`                                   | Add page: images, details, a card per collection (own copy)                                                                                                             |
 | `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                          |

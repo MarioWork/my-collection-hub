@@ -1,6 +1,7 @@
 import type { FunkoApiModel, FunkoSummaryApiModel } from '@app-types/models';
 import { FUNKO_MATCH_FIELD_LABELS, FunkoGridDensityUtil, FunkoMatchFieldUtil } from '@app-types/utility';
-import FunkoCardFrame from '@components/FunkoCardFrame';
+import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
+import EntryCardFrame from '@components/EntryCardFrame';
 import { Badge } from '@components/ui/badge';
 
 // A funko summary, plus what a search hit or a collection list adds to it.
@@ -33,14 +34,19 @@ function ChaseAndExclusive({ funko }: CornerProps) {
   );
 }
 
-// Image first, two badges at most, the whole card is the link (FunkoCardFrame). Matched-by caption only when a
+// Image first, two badges at most, the whole card is the link (EntryCardFrame). Matched-by caption only when a
 // search hit it.
 function FunkoCard({ funko, quantity, density = FunkoGridDensityUtil.COMFORTABLE }: Props) {
   const matchedBy = (funko.matchedOn ?? []).filter((field) => !SELF_EVIDENT_MATCHES.includes(field));
   const isCompact = density === FunkoGridDensityUtil.COMPACT;
 
   return (
-    <FunkoCardFrame funko={funko} quantity={quantity} photoCorner={<ChaseAndExclusive funko={funko} />}>
+    <EntryCardFrame
+      entry={funko}
+      to={FUNKO_ROUTES_PATHS.detail(String(funko.id))}
+      quantity={quantity}
+      photoCorner={<ChaseAndExclusive funko={funko} />}
+    >
       <span className={isCompact ? 'truncate text-sm font-medium' : 'line-clamp-2 text-sm font-medium'}>
         {funko.name}
       </span>
@@ -52,7 +58,7 @@ function FunkoCard({ funko, quantity, density = FunkoGridDensityUtil.COMFORTABLE
           Matched by {matchedBy.map((field) => FUNKO_MATCH_FIELD_LABELS[field]).join(', ')}
         </span>
       ) : null}
-    </FunkoCardFrame>
+    </EntryCardFrame>
   );
 }
 

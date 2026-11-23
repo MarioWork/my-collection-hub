@@ -47,7 +47,7 @@ describe('getCollectionItems', () => {
     });
 
     expect(response.totalResultNumber).toBe(4);
-    expect(response.data.map((item) => item.funko.name)).toEqual(
+    expect(response.data.map((item) => item.entry.name)).toEqual(
       expect.arrayContaining(['Iron Man', 'Deadpool', 'Darth Vader', 'Pikachu']),
     );
   });
@@ -69,7 +69,7 @@ describe('getItems', () => {
 describe('addCollectionItem', () => {
   it('creates the item with its tags and answers 409 with the existing id on a repeat', async () => {
     const created = await collectionItemService.addCollectionItem(2, {
-      funkoId: 1,
+      entryId: 1,
       quantity: 1,
       condition: null,
       purchasePriceCents: null,
@@ -79,7 +79,7 @@ describe('addCollectionItem', () => {
       tagIds: [1],
     });
     const repeated = await collectionItemService.addCollectionItem(2, {
-      funkoId: 1,
+      entryId: 1,
       quantity: 1,
       condition: null,
       purchasePriceCents: null,

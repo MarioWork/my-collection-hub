@@ -9,6 +9,7 @@ import {
   refuseTags,
   toItemModel,
 } from '@mocks/mockResponses';
+import { findEntryRow } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow } from '@mocks/mockStore.type';
 import { nextId, nowIso } from '@mocks/mockStoreUtils';
@@ -25,9 +26,9 @@ export default (baseUrl: string) => [
 
     const body = (await request.json()) as CreateCollectionItem;
 
-    const entry = mockStore.funkos.find((funko) => funko.id === body.funkoId);
+    const entry = findEntryRow(body.entryId);
 
-    if (!entry) return notFound('Funko', body.funkoId);
+    if (!entry) return notFound('Entry', body.entryId);
 
     const otherSection = refuseCollectionOfOtherSection(collection, entry);
 
@@ -40,15 +41,15 @@ export default (baseUrl: string) => [
     if (refusedTags) return refusedTags;
 
     const existing = mockStore.items.find(
-      (item) => item.collectionId === collection.id && item.funkoId === body.funkoId,
+      (item) => item.collectionId === collection.id && item.entryId === body.entryId,
     );
 
-    if (existing) return conflict('This funko is already in the collection', existing.id);
+    if (existing) return conflict('This entry is already in the collection', existing.id);
 
     const row: MockItemRow = {
       id: nextId(mockStore.items),
       collectionId: collection.id,
-      funkoId: body.funkoId,
+      entryId: body.entryId,
       quantity: body.quantity,
       condition: body.condition ?? null,
       purchasePriceCents: body.purchasePriceCents ?? null,

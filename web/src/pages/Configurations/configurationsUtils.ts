@@ -1,14 +1,22 @@
 import type { ManagedValueApiModel } from '@app-types/models';
-import { ExportFunkosScopeUtil, ExportListKindUtil, ManagedListUtil } from '@app-types/utility';
+import {
+  ExportFunkosScopeUtil,
+  ExportListKindUtil,
+  ManagedListUtil,
+  SectionUtil,
+  type LiveSectionUtil,
+} from '@app-types/utility';
 import type { ManageRow } from '@components/ManageList';
 import { PAGE_ICONS } from '@utils/navigationUtils';
+import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 import type { ManagedListCopy } from './types';
 
 // The row's meta line for a value nothing uses yet.
 const NOT_USED_META = 'Not used yet';
 
-// What the page says about each managed list. A new list (makers, scales...) adds its copy here.
-export const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
+// What the page says about each managed list, as Funko knows it. A new list (authors, platforms...) adds its copy
+// here; a section that words a shared list differently overrides it in SECTION_COPY_OVERRIDES.
+const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
   [ManagedListUtil.CATEGORIES]: {
     icon: PAGE_ICONS.CATEGORIES,
     title: 'Categories',
@@ -36,20 +44,65 @@ export const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     exportKind: ExportListKindUtil.SERIES,
     exportScope: ExportFunkosScopeUtil.SERIES,
   },
+  [ManagedListUtil.MAKERS]: {
+    icon: PAGE_ICONS.MAKERS,
+    title: 'Makers',
+    description: 'Who made the statue, like Sideshow. A maker statues still use cannot be deleted.',
+    noun: 'maker',
+    pluralNoun: 'makers',
+    addDescription: 'The studio behind a statue: Sideshow, Prime 1 Studio, Iron Studios…',
+    emptyTitle: 'No makers yet',
+    emptyDescription: 'Add the first maker; new statues pick from this list.',
+    deleteDescription: 'No statue uses this maker. This cannot be undone.',
+  },
+  [ManagedListUtil.SCALES]: {
+    icon: PAGE_ICONS.SCALES,
+    title: 'Scales',
+    description: 'How big the statue is next to the real thing, like 1:4. A scale statues still use cannot be deleted.',
+    noun: 'scale',
+    pluralNoun: 'scales',
+    addDescription: 'A statue size: 1:4, 1:6, 1:10…',
+    emptyTitle: 'No scales yet',
+    emptyDescription: 'Add the first scale; new statues pick from this list.',
+    deleteDescription: 'No statue uses this scale. This cannot be undone.',
+  },
 };
 
+// A shared list worded for one section. Outside Funko the export menus are left out: they export funkos.
+const SECTION_COPY_OVERRIDES: Partial<
+  Record<LiveSectionUtil, Partial<Record<ManagedListUtil, Partial<ManagedListCopy>>>>
+> = {
+  [SectionUtil.STATUES]: {
+    [ManagedListUtil.CATEGORIES]: {
+      description: 'A grouping of statues, like Marvel or DC. A category statues still use cannot be deleted.',
+      addDescription: 'A grouping of statues: Marvel, DC, Star Wars…',
+      emptyDescription: 'Add the first category; new statues pick from this list.',
+      deleteDescription: 'No statue uses this category. This cannot be undone.',
+      exportKind: undefined,
+      exportScope: undefined,
+    },
+  },
+};
+
+// What the page says about one list in one section.
+export function managedListCopy(section: LiveSectionUtil, kind: ManagedListUtil): ManagedListCopy {
+  return { ...MANAGED_LIST_COPY[kind], ...SECTION_COPY_OVERRIDES[section]?.[kind] };
+}
+
 // One value as a row: a value still in use cannot be deleted, and has nothing to export until it is used.
-export function toManagedRow(value: ManagedValueApiModel, copy: ManagedListCopy): ManageRow {
-  const isInUse = value.funkoCount > 0;
+export function toManagedRow(value: ManagedValueApiModel, copy: ManagedListCopy, section: LiveSectionUtil): ManageRow {
+  const isInUse = value.entryCount > 0;
+  const entryWord = SECTION_ENTRY_LABELS[section].toLowerCase();
+  const entryNoun = SECTION_ENTRY_NOUNS[section];
 
   return {
     id: value.id,
     name: value.name,
     notes: null,
-    meta: isInUse ? `${value.funkoCount} funkos` : NOT_USED_META,
+    meta: isInUse ? `${value.entryCount} ${entryWord}` : NOT_USED_META,
     isDeletable: !isInUse,
     exportScope: copy.exportScope,
-    exportDisabledReason: isInUse ? undefined : `No funko is in ${value.name} yet.`,
+    exportDisabledReason: isInUse ? undefined : `No ${entryNoun} is in ${value.name} yet.`,
     deleteDescription: copy.deleteDescription,
   };
 }

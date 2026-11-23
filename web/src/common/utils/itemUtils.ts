@@ -45,4 +45,5 @@ export const itemTagIdsSchema = array()
   .max(MAX_TAGS_PER_ITEM, `At most ${MAX_TAGS_PER_ITEM} tags`)
   .notRequired();
 
-export const itemFunkoIdSchema = number().typeError('Pick a funko').integer().positive().required('Pick a funko');
+// The entry (of any section) an item is a copy of.
+export const itemEntryIdSchema = number().typeError('Pick an entry').integer().positive().required('Pick an entry');

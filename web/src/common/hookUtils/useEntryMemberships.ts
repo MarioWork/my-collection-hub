@@ -1,12 +1,12 @@
 import { useFetcher } from 'react-router';
-import type { CollectionApiModel, CollectionItemApiModel, FunkoDetailApiModel } from '@app-types/models';
+import type { CollectionApiModel, CollectionItemApiModel, EntryId } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { useActionToast } from '@hooks/useActionToast';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 import { createFormData } from '@utils/formDataUtils';
 
 type Options = {
-  funko: FunkoDetailApiModel;
+  entryId: EntryId;
   items: CollectionItemApiModel[];
 };
 
@@ -33,12 +33,13 @@ function optimisticMemberIds(savedIds: Set<number>, pendingFormData: FormData | 
   return memberIds;
 }
 
-// Which collections the funko is in, and one write that adds it to or removes it from one: the Owned / Wishlist
+// Which collections the entry (of the open section) is in, and one write that adds it to or removes it from one: the Owned / Wishlist
 // toggles and the Lists menu both use it. Each caller owns its fetcher, so each shows its own busy state. The
 // membership shows as changed at once (optimistic), not after the server answers.
-export function useFunkoMemberships({ funko, items }: Options) {
+export function useEntryMemberships({ entryId, items }: Options) {
   const fetcher = useFetcher<JSONResponseUtil>();
-  const membershipPath = FUNKO_ROUTES_PATHS.membership(String(funko.id));
+  const { catalogue } = useSectionPaths();
+  const membershipPath = catalogue.membership(String(entryId));
   const savedIds = new Set(items.map((item) => item.collection.id));
   const memberIds = optimisticMemberIds(savedIds, fetcher.formData, fetcher.formMethod);
 

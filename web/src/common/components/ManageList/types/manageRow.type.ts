@@ -8,8 +8,8 @@ export type ManageRow = {
   meta: string;
   isDeletable: boolean;
   // What its Export menu downloads the funkos of (the row's id within it); `exportDisabledReason` says why there
-  // is nothing to export yet.
-  exportScope: ExportFunkosScopeUtil;
+  // is nothing to export yet. A list with no export (a statue's maker) has no menu.
+  exportScope?: ExportFunkosScopeUtil;
   exportDisabledReason?: string;
   deleteDescription: string;
 };

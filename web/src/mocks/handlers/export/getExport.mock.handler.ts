@@ -12,6 +12,33 @@ const ITEMS_CSV_FILE_NAME = 'items.csv';
 const ITEMS_CSV_HEADER =
   'collection,funko_id,name,number,category,series,type,is_chase,exclusive,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes';
 
+const named = ({ id, name }: { id: number; name: string }) => ({ id, name });
+
+// The items of one section's collections.
+function itemsIn(section: SectionUtil) {
+  const collectionIds = new Set(inSection(mockStore.collections, section).map((collection) => collection.id));
+
+  return mockStore.items.filter((item) => collectionIds.has(item.collectionId));
+}
+
+// The Statues section's block of the full backup, like the API's.
+function statuesSection() {
+  return {
+    categories: inSection(mockStore.categories, SectionUtil.STATUES).map(named),
+    makers: inSection(mockStore.makers, SectionUtil.STATUES).map(named),
+    scales: inSection(mockStore.scales, SectionUtil.STATUES).map(named),
+    statues: mockStore.statues.map(({ section: _section, ...statue }) => ({
+      ...statue,
+      images: mockStore.images
+        .filter((image) => image.entryId === statue.id)
+        .map(({ id, url, position }) => ({ id, fileKey: url, position })),
+    })),
+    collections: inSection(mockStore.collections, SectionUtil.STATUES),
+    tags: inSection(mockStore.tags, SectionUtil.STATUES),
+    items: itemsIn(SectionUtil.STATUES),
+  };
+}
+
 export default (baseUrl: string) => [
   http.get(`${baseUrl}/export`, async () => {
     await delay(MOCK_DELAY);
@@ -19,11 +46,12 @@ export default (baseUrl: string) => [
     return HttpResponse.json(
       {
         exportedAt: nowIso(),
-        categories: inSection(mockStore.categories, SectionUtil.FUNKO).map(({ id, name }) => ({ id, name })),
+        categories: inSection(mockStore.categories, SectionUtil.FUNKO).map(named),
         funkos: mockStore.funkos.map(({ section: _section, ...funko }) => funko),
         collections: inSection(mockStore.collections, SectionUtil.FUNKO),
         tags: inSection(mockStore.tags, SectionUtil.FUNKO),
-        items: mockStore.items,
+        items: itemsIn(SectionUtil.FUNKO),
+        statues: statuesSection(),
       },
       { headers: { 'content-disposition': attachment(FULL_EXPORT_FILE_NAME) } },
     );

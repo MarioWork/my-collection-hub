@@ -9,6 +9,7 @@ import {
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from './mockImageUtils';
 import type { MockCollectionRow, MockFunkoRow, MockImageRow, MockItemRow, MockStore } from './mockStore.type';
+import { createStatuesSeed } from './mockStatuesSeed';
 import { mockDate, mockEnv } from './mockStoreUtils';
 
 type MockSeedData = Omit<MockStore, 'auth'>;
@@ -290,7 +291,7 @@ function createExtraImages(funkos: MockFunkoRow[], startId: number): MockImageRo
 
       return {
         id,
-        funkoId: funko.id,
+        entryId: funko.id,
         position,
         sizeBytes: EXTRA_BASE_IMAGE_BYTES + sizeSpread * EXTRA_IMAGE_BYTES_STEP,
         createdAt: funko.createdAt,
@@ -310,7 +311,7 @@ function createExtraItems(funkos: MockFunkoRow[], startId: number): MockItemRow[
   return memberships.map(({ funko, collectionId }, offset) => ({
     id: startId + offset,
     collectionId,
-    funkoId: funko.id,
+    entryId: funko.id,
     quantity: 1,
     condition: null,
     purchasePriceCents: null,
@@ -334,7 +335,7 @@ function createImages(funkos: MockFunkoRow[]): MockImageRow[] {
 
       return {
         id,
-        funkoId: funko.id,
+        entryId: funko.id,
         position,
         sizeBytes: MOCK_IMAGE_SIZE_BYTES,
         createdAt: mockDate(index),
@@ -433,7 +434,7 @@ export function createSeedData(): MockSeedData {
   const items: MockItemRow[] = SEED_ITEMS.map((seed, index) => ({
     id: index + 1,
     collectionId: seed.collectionId,
-    funkoId: seed.funkoId,
+    entryId: seed.funkoId,
     quantity: seed.quantity ?? 1,
     condition: seed.condition ?? null,
     purchasePriceCents: seed.priceCents ?? null,
@@ -449,13 +450,24 @@ export function createSeedData(): MockSeedData {
   const extraFunkos = createExtraFunkos(funkos.length + 1, funkos.length);
   const extraImages = createExtraImages(extraFunkos, seedImages.length + 1);
   const extraItems = createExtraItems(extraFunkos, items.length + 1);
+  const statuesSeed = createStatuesSeed({
+    entryId: funkos.length + extraFunkos.length + 1,
+    categoryId: categories.length + 1,
+    itemId: items.length + extraItems.length + 1,
+    ownedCollectionId: WISHLIST_COLLECTION_ID + 1,
+    dateIndex: funkos.length,
+  });
+
   return {
-    categories,
+    categories: [...categories, ...statuesSeed.categories],
     series,
     tags,
     collections,
     funkos: [...funkos, ...extraFunkos],
+    statues: statuesSeed.statues,
+    makers: statuesSeed.makers,
+    scales: statuesSeed.scales,
     images: [...seedImages, ...extraImages],
-    items: [...items, ...extraItems],
+    items: [...items, ...extraItems, ...statuesSeed.items],
   };
 }

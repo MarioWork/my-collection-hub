@@ -33,14 +33,14 @@ export const funkoRoutes: RouteObject[] = [
   },
   {
     path: catalogue.membership(),
-    lazy: { action: async () => (await import('@pages/FunkoDetail/funkoDetailActions')).membershipAction },
+    lazy: { action: async () => (await import('@api/entryActions')).entryMembershipAction },
   },
   {
     path: catalogue.images(),
-    lazy: { action: async () => (await import('@pages/FunkoDetail/funkoDetailActions')).funkoImagesAction },
+    lazy: { action: async () => (await import('@api/entryActions')).entryImagesAction },
   },
   {
     path: catalogue.image(),
-    lazy: { action: async () => (await import('@pages/FunkoDetail/funkoDetailActions')).funkoImageAction },
+    lazy: { action: async () => (await import('@api/entryActions')).entryImageAction },
   },
 ];

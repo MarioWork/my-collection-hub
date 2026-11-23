@@ -1,8 +1,9 @@
 import type { CollectionItemApiModel } from '@app-types/models';
 import { FunkoGridDensityUtil } from '@app-types/utility';
-import FunkoCardFrame from '@components/FunkoCardFrame';
+import EntryCardFrame from '@components/EntryCardFrame';
 import { Badge } from '@components/ui/badge';
 import { cn } from '@utils/classNameUtils';
+import { entryDetailPath } from '@utils/entryLinkUtils';
 import { DIMMABLE_CLASS, DIMMED_CLASS, FADE_IN_CLASS } from '@utils/motionUtils';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import { getAllItemsCardLines } from '../itemsListUtils';
@@ -41,8 +42,9 @@ function AllItemsGridCard({ item, density }: Props) {
 
   return (
     <li className={cn('relative', FADE_IN_CLASS, DIMMABLE_CLASS, isBusy && DIMMED_CLASS)}>
-      <FunkoCardFrame
-        funko={item.funko}
+      <EntryCardFrame
+        entry={item.entry}
+        to={entryDetailPath(item.entry)}
         quantity={item.quantity}
         photoCorner={<CollectionTag name={item.collection.name} />}
       >
@@ -52,7 +54,7 @@ function AllItemsGridCard({ item, density }: Props) {
             {detail}
           </span>
         ))}
-      </FunkoCardFrame>
+      </EntryCardFrame>
       <div className="absolute top-2 right-2">
         <ItemRowMenu item={item} isOnPhoto />
       </div>

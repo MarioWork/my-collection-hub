@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { useFetcher } from 'react-router';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
 import ConfirmDialog from '@components/ConfirmDialog';
-import ExportMenu from '@components/ExportMenu';
-import exportService from '@services/exportService/exportService';
 import InlineAlert from '@components/InlineAlert';
 import { useActionToast } from '@hooks/useActionToast';
 import { createFormData, isSamePayload } from '@utils/formDataUtils';
@@ -11,6 +9,7 @@ import ManageForm, { type ManageEntityFormData, type ManageFormValues } from '@c
 import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import type { ManageRow } from '../types';
 import ManageRowEditButtons from './ManageRowEditButtons';
+import RowExportMenu from './RowExportMenu';
 import { cn } from '@utils/classNameUtils';
 import { FADE_IN_CLASS } from '@utils/motionUtils';
 
@@ -94,11 +93,7 @@ function ManageRowItem({ row, rowPath, hasNotes, noun }: Props) {
           {row.notes ? <span className="truncate text-sm text-muted-foreground">{row.notes}</span> : null}
           <span className="text-xs text-muted-foreground">{row.meta}</span>
         </div>
-        <ExportMenu
-          label={`Export ${row.name}`}
-          hrefFor={(format) => exportService.getFunkosExportUrl(format, row.exportScope, row.id)}
-          disabledReason={row.exportDisabledReason}
-        />
+        {row.exportScope ? <RowExportMenu row={row} exportScope={row.exportScope} /> : null}
         <ManageRowEditButtons
           row={row}
           isBusy={isBusy}

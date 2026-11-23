@@ -9,7 +9,7 @@ import FunkoFormFields, {
   toFunkoPayload,
   type FunkoFormValues,
 } from '@components/FunkoFormFields';
-import FunkoPhotoManager from '@components/FunkoPhotoManager';
+import EntryPhotoManager from '@components/EntryPhotoManager';
 import SubmitButton from '@components/SubmitButton';
 import { FieldDescription, FieldLegend, FieldSeparator, FieldSet } from '@components/ui/field';
 import { useFormCompat } from '@hooks/useFormCompat';
@@ -62,7 +62,7 @@ function FunkoEditForm({
       <FieldSet className="gap-3">
         <FieldLegend variant="label">Images</FieldLegend>
         <FieldDescription>Changes to images apply right away.</FieldDescription>
-        <FunkoPhotoManager funko={funko} />
+        <EntryPhotoManager entry={funko} />
       </FieldSet>
       {errorMessage ? <FunkoFormError message={errorMessage} existingFunkoId={existingFunkoId} /> : null}
       <div className="sticky bottom-[calc(var(--bottom-nav-height,0px)+env(safe-area-inset-bottom))] -mx-4 -mb-4 border-t bg-card p-4 lg:static lg:m-0 lg:border-0 lg:p-0">

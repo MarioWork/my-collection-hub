@@ -9,13 +9,13 @@ import { FUNKO_ITEMS_PAGE_SIZE } from './funkoDetailUtils';
 // The funko with its images, every collection (for the Lists menu) and this funko's items (per-collection blocks).
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
-  const funkoId = Number(params.funkoId);
+  const funkoId = Number(params.entryId);
   const pagination = { page: DEFAULT_FIRST_PAGE, size: FUNKO_ITEMS_PAGE_SIZE };
 
   const [funko, collections, itemsResponse] = await Promise.all([
     funkoService.getFunko(funkoId),
     getAllCollections(section),
-    collectionItemService.getItems({ pagination, [ItemApiSearchFields.FUNKO_ID]: String(funkoId) }),
+    collectionItemService.getItems({ pagination, [ItemApiSearchFields.ENTRY_ID]: String(funkoId) }),
   ]);
 
   return { funko, collections, items: itemsResponse.data };

@@ -1,7 +1,6 @@
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import type { CollectionItemApiModel } from '@app-types/models';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import IconButton from '@components/IconButton';
 import {
   DropdownMenu,
@@ -12,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu';
 import { Spinner } from '@components/ui/spinner';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 import { DISABLED_REASONS } from '@utils/disabledReasonUtils';
 
 type Props = {
@@ -49,7 +49,8 @@ function MembershipActionsContent({ item, editPath, onRemove }: MembershipAction
 // The row's ⋯: Edit (the item sheet over this page) and Remove from the collection (undoable from the toast). The
 // button spins while a removal runs.
 function MembershipActions({ item, isBusy, onRemove }: Props) {
-  const editPath = FUNKO_ROUTES_PATHS.editItem(String(item.funko.id), String(item.collection.id), String(item.id));
+  const { catalogue } = useSectionPaths();
+  const editPath = catalogue.editItem(String(item.entry.id), String(item.collection.id), String(item.id));
 
   return (
     <DropdownMenu>

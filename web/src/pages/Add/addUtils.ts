@@ -14,6 +14,6 @@ export type AddResult = {
 };
 
 // One copy going into one collection on Save: which collection, and what you know about that copy.
-export type AddItem = Omit<CreateCollectionItem, 'funkoId'> & { collectionId: CollectionId };
+export type AddItem = Omit<CreateCollectionItem, 'entryId'> & { collectionId: CollectionId };
 
 export const collectionIdSchema = number().integer().positive().required();

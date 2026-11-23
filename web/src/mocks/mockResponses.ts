@@ -3,9 +3,13 @@ import type {
   CategoryApiModel,
   CollectionApiModel,
   CollectionItemApiModel,
+  EntrySummaryApiModel,
+  ManagedListValueApiModel,
+  StatueApiModel,
+  StatueDetailApiModel,
   FunkoApiModel,
   FunkoDetailApiModel,
-  FunkoImageApiModel,
+  EntryImageApiModel,
   FunkoSummaryApiModel,
   NamedApiModel,
   SeriesApiModel,
@@ -20,13 +24,17 @@ import {
   NO_CONTENT_STATUS,
   NOT_FOUND_STATUS,
 } from '@utils/httpStatusUtils';
+import { findEntryRow } from './mockEntries';
 import { toPrimaryImage } from './mockImageUtils';
 import { mockStore } from './mockStore';
 import type {
   MockCategoryRow,
   MockSeriesRow,
   MockCollectionRow,
+  MockEntryRow,
   MockFunkoRow,
+  MockManagedValueRow,
+  MockStatueRow,
   MockImageRow,
   MockItemRow,
   MockNamedRow,
@@ -44,8 +52,19 @@ const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
 // What the API answers when a unique name is taken.
 export const DUPLICATE_CONFLICT_MESSAGE = 'A record with these values already exists';
 
+// The count is of entries of any section, like the API's.
 export function toCategoryModel(row: MockCategoryRow): CategoryApiModel {
-  return { ...row, funkoCount: mockStore.funkos.filter((funko) => funko.categoryId === row.id).length };
+  const entries = [...mockStore.funkos, ...mockStore.statues];
+
+  return { ...row, funkoCount: entries.filter((entry) => entry.categoryId === row.id).length };
+}
+
+// A maker or a scale, with how many statues use it (`read` picks the statue's column).
+export function toManagedListValueModel(
+  row: MockManagedValueRow,
+  read: (statue: MockStatueRow) => number | null,
+): ManagedListValueApiModel {
+  return { ...row, entryCount: mockStore.statues.filter((statue) => read(statue) === row.id).length };
 }
 
 export function toSeriesModel(row: MockSeriesRow): SeriesApiModel {
@@ -71,11 +90,62 @@ function named(row: MockNamedRow | undefined): NamedApiModel {
   return row ? { id: row.id, name: row.name } : { id: 0, name: 'Unknown' };
 }
 
-export function toFunkoSummary(row: MockFunkoRow): FunkoSummaryApiModel {
+function primaryImageOf(entryId: number) {
   const primary = mockStore.images
-    .filter((image) => image.funkoId === row.id)
+    .filter((image) => image.entryId === entryId)
     .sort((first, second) => first.position - second.position || first.id - second.id)[0];
 
+  return toPrimaryImage(primary);
+}
+
+function namedOrNull(row: MockNamedRow | undefined): NamedApiModel | null {
+  return row ? { id: row.id, name: row.name } : null;
+}
+
+function collectionsOf(entryId: number): NamedApiModel[] {
+  const collectionIds = new Set(
+    mockStore.items.filter((item) => item.entryId === entryId).map((item) => item.collectionId),
+  );
+
+  return mockStore.collections.filter((collection) => collectionIds.has(collection.id)).map(named);
+}
+
+export function toEntrySummary(row: MockEntryRow): EntrySummaryApiModel {
+  return {
+    id: row.id,
+    section: row.section,
+    name: row.name,
+    category: namedOrNull(mockStore.categories.find((category) => category.id === row.categoryId)),
+    primaryImage: primaryImageOf(row.id),
+  };
+}
+
+export function toStatueModel(row: MockStatueRow): StatueApiModel {
+  return {
+    id: row.id,
+    name: row.name,
+    category: namedOrNull(mockStore.categories.find((category) => category.id === row.categoryId)),
+    maker: namedOrNull(mockStore.makers.find((maker) => maker.id === row.makerId)),
+    scale: namedOrNull(mockStore.scales.find((scale) => scale.id === row.scaleId)),
+    primaryImage: primaryImageOf(row.id),
+    collections: collectionsOf(row.id),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+export function toStatueDetail(row: MockStatueRow): StatueDetailApiModel {
+  return { ...toStatueModel(row), images: imagesOf(row.id) };
+}
+
+function imagesOf(entryId: number): EntryImageApiModel[] {
+  return mockStore.images
+    .filter((image) => image.entryId === entryId)
+    .sort((first, second) => first.position - second.position || first.id - second.id)
+    .map(toEntryImageModel);
+}
+
+export function toFunkoSummary(row: MockFunkoRow): FunkoSummaryApiModel {
   return {
     id: row.id,
     name: row.name,
@@ -85,47 +155,43 @@ export function toFunkoSummary(row: MockFunkoRow): FunkoSummaryApiModel {
     exclusive: row.exclusive,
     category: named(mockStore.categories.find((category) => category.id === row.categoryId)),
     series: named(mockStore.series.find((series) => series.id === row.seriesId)),
-    primaryImage: toPrimaryImage(primary),
+    primaryImage: primaryImageOf(row.id),
   };
 }
 
 export function toFunkoModel(row: MockFunkoRow): FunkoApiModel {
-  const collectionIds = new Set(
-    mockStore.items.filter((item) => item.funkoId === row.id).map((item) => item.collectionId),
-  );
-
   return {
     ...toFunkoSummary(row),
-    collections: mockStore.collections.filter((collection) => collectionIds.has(collection.id)).map(named),
+    collections: collectionsOf(row.id),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
 }
 
-// An image row as the funko endpoints answer it: without the column only the store keeps.
-export function toFunkoImageModel({ funkoId: _funkoId, ...image }: MockImageRow): FunkoImageApiModel {
+// An image row as the entry endpoints answer it: without the column only the store keeps.
+export function toEntryImageModel({ entryId: _entryId, ...image }: MockImageRow): EntryImageApiModel {
   return image;
 }
 
 export function toFunkoDetail(row: MockFunkoRow): FunkoDetailApiModel {
   return {
     ...toFunkoModel(row),
-    images: mockStore.images
-      .filter((image) => image.funkoId === row.id)
-      .sort((first, second) => first.position - second.position || first.id - second.id)
-      .map(toFunkoImageModel),
+    images: imagesOf(row.id),
   };
 }
 
 export function toItemModel(row: MockItemRow): CollectionItemApiModel | undefined {
-  const funko = mockStore.funkos.find((candidate) => candidate.id === row.funkoId);
+  const entry = findEntryRow(row.entryId);
 
-  if (!funko) return undefined;
+  if (!entry) return undefined;
+
+  const funko = mockStore.funkos.find((candidate) => candidate.id === row.entryId);
 
   return {
     id: row.id,
     collection: named(mockStore.collections.find((collection) => collection.id === row.collectionId)),
-    funko: toFunkoSummary(funko),
+    entry: toEntrySummary(entry),
+    funko: funko ? toFunkoSummary(funko) : null,
     quantity: row.quantity,
     condition: row.condition,
     purchasePriceCents: row.purchasePriceCents,
@@ -177,7 +243,7 @@ export function refuseTags(tagIds: number[], section: SectionUtil): Response | u
 // The 400 the API answers when an item's collection is in another section than its entry; undefined when they match.
 export function refuseCollectionOfOtherSection(
   collection: MockCollectionRow,
-  entry: MockFunkoRow,
+  entry: MockEntryRow,
 ): Response | undefined {
   const isSameSection = collection.section === entry.section;
 
@@ -190,7 +256,7 @@ export function conflict(message: string, existingId?: number): Response {
   return errorResponse(CONFLICT_STATUS, CONFLICT_ERROR_CODE, message, existingId);
 }
 
-// The 409 for a funko still in collections.
+// The 409 for an entry still in collections.
 export function inCollections(message: string): Response {
   return HttpResponse.json({ code: IN_COLLECTIONS_ERROR_CODE, message }, { status: CONFLICT_STATUS });
 }
