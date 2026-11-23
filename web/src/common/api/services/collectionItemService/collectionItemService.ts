@@ -101,13 +101,15 @@ export type ItemApiSortingFields = (typeof ItemApiSortingFields)[keyof typeof It
 
 export const ItemApiSearchFields = {
   NAME: 'name',
-  FUNKO_ID: 'funkoId',
+  ENTRY_ID: 'entryId',
   TAG_ID: 'tagId',
   CATEGORY_ID: 'categoryId',
   CONDITION: 'condition',
   PURCHASED_FROM: 'purchasedFrom',
   PURCHASED_TO: 'purchasedTo',
   COLLECTION_ID: 'collectionId',
+  // `GET /items` only: whose items (Funko when absent).
+  SECTION: 'section',
 } as const;
 export type ItemApiSearchFields = (typeof ItemApiSearchFields)[keyof typeof ItemApiSearchFields];
 

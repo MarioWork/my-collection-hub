@@ -1,7 +1,7 @@
-import addFunkoImagesHandler from './addFunkoImages.mock.handler';
-import updateFunkoImagesHandler from './updateFunkoImages.mock.handler';
+import addEntryImagesHandler from './addEntryImages.mock.handler';
+import updateEntryImagesHandler from './updateEntryImages.mock.handler';
 
-export const funkoImageMockHandlers = (baseUrl: string) => [
-  ...addFunkoImagesHandler(baseUrl),
-  ...updateFunkoImagesHandler(baseUrl),
+export const entryImageMockHandlers = (baseUrl: string) => [
+  ...addEntryImagesHandler(baseUrl),
+  ...updateEntryImagesHandler(baseUrl),
 ];

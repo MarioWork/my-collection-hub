@@ -1,15 +1,15 @@
 import { Bookmark, Heart, type LucideIcon } from 'lucide-react';
-import type { CollectionApiModel, CollectionItemApiModel, FunkoDetailApiModel } from '@app-types/models';
+import type { CollectionApiModel, CollectionItemApiModel, EntryId } from '@app-types/models';
 import DisabledReason from '@components/DisabledReason';
 import { Toggle } from '@components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip';
 import { cn } from '@utils/classNameUtils';
 import { WISHLIST_COLLECTION_NAME } from '@utils/collectionUtils';
 import { DISABLED_REASONS } from '@utils/disabledReasonUtils';
-import { useFunkoMemberships } from '../hooks/useFunkoMemberships';
+import { useEntryMemberships } from '@hooks/useEntryMemberships';
 
 type Props = {
-  funko: FunkoDetailApiModel;
+  entryId: EntryId;
   collections: CollectionApiModel[];
   items: CollectionItemApiModel[];
 };
@@ -61,10 +61,10 @@ function CollectionToggle({ collection, icon: Icon, isMember, isBusy, onToggle }
   );
 }
 
-// The two collections a funko moves between most, as one-tap icons beside its name: the default one (Owned, a
+// The two collections an entry moves between most, as one-tap icons beside its name: the default one (Owned, a
 // bookmark) and the Wishlist (a heart). Every other collection is in ⋯ → Lists.
-function FunkoCollectionToggles({ funko, collections, items }: Props) {
-  const { memberIds, isBusy, toggle } = useFunkoMemberships({ funko, items });
+function EntryCollectionToggles({ entryId, collections, items }: Props) {
+  const { memberIds, isBusy, toggle } = useEntryMemberships({ entryId, items });
   const defaultCollection = collections.find((collection) => collection.isDefault);
   const wishlist = collections.find(
     (collection) => collection.name === WISHLIST_COLLECTION_NAME && !collection.isDefault,
@@ -90,4 +90,4 @@ function FunkoCollectionToggles({ funko, collections, items }: Props) {
   );
 }
 
-export default FunkoCollectionToggles;
+export default EntryCollectionToggles;

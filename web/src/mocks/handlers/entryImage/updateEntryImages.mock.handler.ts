@@ -2,42 +2,42 @@ import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { createMockImageUrls } from '@mocks/mockImageUtils';
-import { badRequest, noContent, notFound, toFunkoImageModel } from '@mocks/mockResponses';
-import { findFunko } from '@mocks/handlers/funko/funkoMockUtils';
+import { badRequest, noContent, notFound, toEntryImageModel } from '@mocks/mockResponses';
+import { findEntryRow } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import { nextId } from '@mocks/mockStoreUtils';
-import type { ReorderImages, RotateImage } from '@services/funkoImageService/funkoImageService.type';
+import type { ReorderImages, RotateImage } from '@services/entryImageService/entryImageService.type';
 
 // Turns that swap the picture's width and height.
 const QUARTER_TURN_DEGREES: number[] = [90, 270];
 
 export default (baseUrl: string) => [
-  http.patch(`${baseUrl}/funkos/:funkoId/images/order`, async ({ params, request }) => {
+  http.patch(`${baseUrl}/entries/:entryId/images/order`, async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
-    const target = findFunko(String(params.funkoId));
+    const entry = findEntryRow(String(params.entryId));
 
-    if ('refusal' in target) return target.refusal;
+    if (!entry) return notFound('Entry', String(params.entryId));
 
-    const images = mockStore.images.filter((image) => String(image.funkoId) === params.funkoId);
+    const images = mockStore.images.filter((image) => String(image.entryId) === params.entryId);
     const { imageIds } = (await request.json()) as ReorderImages;
     const isSameSet = images.length === imageIds.length && images.every((image) => imageIds.includes(image.id));
 
-    if (!isSameSet) return badRequest('imageIds must list every image of this funko exactly once');
+    if (!isSameSet) return badRequest('imageIds must list every image of this entry exactly once');
 
     for (const image of images) image.position = imageIds.indexOf(image.id);
 
-    return HttpResponse.json(images.sort((first, second) => first.position - second.position).map(toFunkoImageModel));
+    return HttpResponse.json(images.sort((first, second) => first.position - second.position).map(toEntryImageModel));
   }),
-  http.post(`${baseUrl}/funkos/:funkoId/images/:imageId/rotate`, async ({ params, request }) => {
+  http.post(`${baseUrl}/entries/:entryId/images/:imageId/rotate`, async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
-    const target = findFunko(String(params.funkoId));
+    const entry = findEntryRow(String(params.entryId));
 
-    if ('refusal' in target) return target.refusal;
+    if (!entry) return notFound('Entry', String(params.entryId));
 
     const image = mockStore.images.find(
-      (candidate) => String(candidate.id) === params.imageId && String(candidate.funkoId) === params.funkoId,
+      (candidate) => String(candidate.id) === params.imageId && String(candidate.entryId) === params.entryId,
     );
 
     if (!image) return notFound('Image', String(params.imageId));
@@ -49,17 +49,17 @@ export default (baseUrl: string) => [
     // New URLs, as the API does: image files are immutable, so a changed picture needs a new key.
     Object.assign(image, createMockImageUrls(`r${degrees}`, nextId(mockStore.images) + image.id), rotatedSize);
 
-    return HttpResponse.json(toFunkoImageModel(image));
+    return HttpResponse.json(toEntryImageModel(image));
   }),
-  http.delete(`${baseUrl}/funkos/:funkoId/images/:imageId`, async ({ params }) => {
+  http.delete(`${baseUrl}/entries/:entryId/images/:imageId`, async ({ params }) => {
     await delay(MOCK_DELAY);
 
-    const target = findFunko(String(params.funkoId));
+    const entry = findEntryRow(String(params.entryId));
 
-    if ('refusal' in target) return target.refusal;
+    if (!entry) return notFound('Entry', String(params.entryId));
 
     const index = mockStore.images.findIndex(
-      (image) => String(image.id) === params.imageId && String(image.funkoId) === params.funkoId,
+      (image) => String(image.id) === params.imageId && String(image.entryId) === params.entryId,
     );
 
     if (index === -1) return notFound('Image', String(params.imageId));

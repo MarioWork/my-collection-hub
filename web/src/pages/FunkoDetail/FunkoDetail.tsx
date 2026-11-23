@@ -3,14 +3,14 @@ import { Outlet, useLoaderData } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import type { LoaderDataUtil } from '@app-types/utility';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
+import EntryCollectionToggles from '@components/EntryCollectionToggles';
+import EntryDeleteDialog from '@components/EntryDeleteDialog';
+import EntryGallery from '@components/EntryGallery';
+import EntryMemberships from '@components/EntryMemberships';
 import { Button } from '@components/ui/button';
 import { useGoBack } from '@hooks/useGoBack';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import FunkoActionsMenu from './components/FunkoActionsMenu';
-import FunkoCollectionToggles from './components/FunkoCollectionToggles';
-import FunkoDeleteDialog from './components/FunkoDeleteDialog';
-import FunkoGallery from './components/FunkoGallery';
-import FunkoMemberships from './components/FunkoMemberships';
 import FunkoSummary from './components/FunkoSummary';
 import type { loader } from './funkoDetailLoader';
 
@@ -35,7 +35,7 @@ function FunkoDetail() {
         Back
       </Button>
       <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
-        <FunkoGallery funko={funko} />
+        <EntryGallery entry={funko} />
         {/* Beside the gallery, this column ends at the screen's bottom (less the top bar, back link and padding), so
             a long Collections list scrolls in its tile rather than the page. */}
         <div className="flex flex-col gap-4 @3xl:max-h-[calc(100dvh-9rem)]">
@@ -43,7 +43,7 @@ function FunkoDetail() {
             funko={funko}
             actions={
               <>
-                <FunkoCollectionToggles funko={funko} collections={collections} items={items} />
+                <EntryCollectionToggles entryId={funko.id} collections={collections} items={items} />
                 <FunkoActionsMenu
                   funko={funko}
                   collections={collections}
@@ -53,10 +53,10 @@ function FunkoDetail() {
               </>
             }
           />
-          <FunkoMemberships items={items} />
+          <EntryMemberships items={items} />
         </div>
       </div>
-      <FunkoDeleteDialog funko={funko} items={items} isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
+      <EntryDeleteDialog entry={funko} items={items} isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
       <Outlet />
     </div>
   );

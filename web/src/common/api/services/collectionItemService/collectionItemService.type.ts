@@ -1,8 +1,8 @@
 import { number, object, type InferType } from 'yup';
 import {
   itemConditionSchema,
+  itemEntryIdSchema,
   itemCurrencySchema,
-  itemFunkoIdSchema,
   itemNotesSchema,
   itemPriceCentsSchema,
   itemPurchasedAtSchema,
@@ -11,7 +11,7 @@ import {
 } from '@utils/itemUtils';
 
 export const CreateCollectionItemSchema = object({
-  funkoId: itemFunkoIdSchema,
+  entryId: itemEntryIdSchema,
   quantity: itemQuantitySchema,
   condition: itemConditionSchema,
   purchasePriceCents: itemPriceCentsSchema,
@@ -21,8 +21,8 @@ export const CreateCollectionItemSchema = object({
   tagIds: itemTagIdsSchema,
 });
 
-// A patch never changes the funko: move the item or add another instead.
-export const UpdateCollectionItemSchema = CreateCollectionItemSchema.omit(['funkoId']).partial();
+// A patch never changes the entry: move the item or add another instead.
+export const UpdateCollectionItemSchema = CreateCollectionItemSchema.omit(['entryId']).partial();
 
 export const MoveCollectionItemSchema = object({
   toCollectionId: number().integer().positive().required(),

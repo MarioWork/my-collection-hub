@@ -29,8 +29,11 @@ type AllItemsCardLines = {
   details: string[];
 };
 
-// The text under an All items card: the funko's number and name, then its series, chase and exclusive lines.
-export function getAllItemsCardLines({ funko }: CollectionItemApiModel): AllItemsCardLines {
+// The text under an All items card: the funko's number and name, then its series, chase and exclusive lines. Another
+// section's entry shows its name and category.
+export function getAllItemsCardLines({ entry, funko }: CollectionItemApiModel): AllItemsCardLines {
+  if (!funko) return { title: entry.name, details: entry.category ? [entry.category.name] : [] };
+
   const chase = funko.isChase ? CHASE_LINE : null;
   const exclusive = funko.exclusive ? `Exclusive: ${funko.exclusive}` : null;
 

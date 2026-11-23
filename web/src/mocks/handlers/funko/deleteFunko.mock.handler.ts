@@ -3,26 +3,16 @@ import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { isTrueParam } from '@mocks/mockListUtils';
 import { inCollections, noContent } from '@mocks/mockResponses';
+import { forgetEntryRows, inCollectionsMessage } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow } from '@mocks/mockStore.type';
 import { FORCE_PARAM } from '@services/funkoService/funkoService';
 import { findFunko } from './funkoMockUtils';
 
-// The collections it is in, by name, as the API words its 409.
-function inCollectionsMessage(funkoId: number): string {
-  const collectionIds = new Set(
-    mockStore.items.filter((item) => item.funkoId === funkoId).map((item) => item.collectionId),
-  );
-  const places = mockStore.collections
-    .filter((collection) => collectionIds.has(collection.id))
-    .map((collection) => `"${collection.name}"`);
-
-  return `The funko is in ${places.join(', ')}. Send force=true to remove it from them and delete it`;
-}
+const FUNKO_NOUN = 'funko';
 
 function deleteRows(row: MockFunkoRow): void {
-  mockStore.items = mockStore.items.filter((item) => item.funkoId !== row.id);
-  mockStore.images = mockStore.images.filter((image) => image.funkoId !== row.id);
+  forgetEntryRows(row.id);
   mockStore.funkos.splice(mockStore.funkos.indexOf(row), 1);
 }
 
@@ -37,9 +27,9 @@ export default (baseUrl: string) => [
 
     const row = target.funko;
     const isForced = isTrueParam(new URL(request.url).searchParams.get(FORCE_PARAM));
-    const isInCollections = mockStore.items.some((item) => item.funkoId === row.id);
+    const isInCollections = mockStore.items.some((item) => item.entryId === row.id);
 
-    if (isInCollections && !isForced) return inCollections(inCollectionsMessage(row.id));
+    if (isInCollections && !isForced) return inCollections(inCollectionsMessage(row.id, FUNKO_NOUN));
 
     deleteRows(row);
 

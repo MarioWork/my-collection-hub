@@ -10,6 +10,7 @@ import {
   refuseTags,
   toItemModel,
 } from '@mocks/mockResponses';
+import { findEntryRow } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type {
@@ -34,9 +35,9 @@ export default (baseUrl: string) => [
 
     const { tagIds, ...fields } = (await request.json()) as UpdateCollectionItem;
 
-    const entry = mockStore.funkos.find((funko) => funko.id === row.funkoId);
+    const entry = findEntryRow(row.entryId);
 
-    if (!entry) return notFound('Funko', row.funkoId);
+    if (!entry) return notFound('Entry', row.entryId);
 
     const refusedTags = refuseTags(tagIds ?? [], entry.section);
 
@@ -60,17 +61,17 @@ export default (baseUrl: string) => [
 
     if (!target) return notFound('Collection', toCollectionId);
 
-    const entry = mockStore.funkos.find((funko) => funko.id === row.funkoId);
+    const entry = findEntryRow(row.entryId);
 
-    if (!entry) return notFound('Funko', row.funkoId);
+    if (!entry) return notFound('Entry', row.entryId);
 
     const otherSection = refuseCollectionOfOtherSection(target, entry);
 
     if (otherSection) return otherSection;
 
-    const clash = mockStore.items.find((item) => item.collectionId === toCollectionId && item.funkoId === row.funkoId);
+    const clash = mockStore.items.find((item) => item.collectionId === toCollectionId && item.entryId === row.entryId);
 
-    if (clash) return conflict('This funko is already in the collection', clash.id);
+    if (clash) return conflict('This entry is already in the collection', clash.id);
 
     row.collectionId = toCollectionId;
     row.updatedAt = nowIso();

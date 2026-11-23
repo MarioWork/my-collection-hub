@@ -1,1 +1,1 @@
-export { default } from './FunkoPhotoManager';
+export { default } from './EntryPhotoManager';

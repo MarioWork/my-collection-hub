@@ -45,7 +45,7 @@ export const itemToFormValues = (item: CollectionItemApiModel): ItemFormValues =
 });
 
 // Every field set, so it serves a new item as well as a change to one.
-export const toItemPayload = (values: ItemFormValues): Omit<CreateCollectionItem, 'funkoId'> => ({
+export const toItemPayload = (values: ItemFormValues): Omit<CreateCollectionItem, 'entryId'> => ({
   quantity: values.quantity,
   condition: values.condition === '' ? null : values.condition,
   purchasePriceCents: values.price === '' ? null : unitsToCents(values.price.replace(',', '.')),

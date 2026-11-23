@@ -12,7 +12,7 @@ const WISHLIST_NAME = 'Wishlist';
 function funkoOffTheWishlist() {
   const wishlist = mockStore.collections.find((collection) => collection.name === WISHLIST_NAME);
   const wishedIds = new Set(
-    mockStore.items.filter((item) => item.collectionId === wishlist?.id).map((item) => item.funkoId),
+    mockStore.items.filter((item) => item.collectionId === wishlist?.id).map((item) => item.entryId),
   );
 
   return mockStore.funkos.find((funko) => !wishedIds.has(funko.id));
@@ -97,7 +97,7 @@ it('links to the funko that already exists when an edit makes it a copy of one',
 it('folds each collection to a quick look and unfolds it to every labelled detail, notes included', async () => {
   const itemWithNotes = mockStore.items.find((item) => item.notes !== null);
   const collection = mockStore.collections.find((candidate) => candidate.id === itemWithNotes?.collectionId);
-  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(itemWithNotes?.funkoId))] });
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(itemWithNotes?.entryId))] });
 
   const toggle = await screen.findByRole('button', { name: collection?.name, expanded: false });
 

@@ -13,7 +13,7 @@ import { ItemsListContext } from './ItemsListContext';
 import ItemsEmpty from './components/ItemsEmpty';
 import ItemsResults from './components/ItemsResults';
 import ItemsToolbar from './components/ItemsToolbar';
-import ListPagination from './components/ListPagination';
+import ListPagination from '@components/ListPagination';
 
 type Props = {
   // The page's title, back link and actions; the toolbar (search, sort, filters, layout) goes inside that tile.

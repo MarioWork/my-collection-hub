@@ -1,27 +1,29 @@
 import { useState } from 'react';
 import { useFetcher } from 'react-router';
-import type { FunkoDetailApiModel, FunkoImageId } from '@app-types/models';
+import type { EntryImageApiModel, EntryImageId, EntryId } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import Lightbox from '@components/Lightbox';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 import PhotoUploader from './components/PhotoUploader';
 import { createFormData } from '@utils/formDataUtils';
 import EditablePhotoThumbnail from './components/EditablePhotoThumbnail';
 import type { MoveDirection } from './types';
 
 type Props = {
-  funko: FunkoDetailApiModel;
+  // Any section's entry with its photos (a funko, a statue).
+  entry: { id: EntryId; name: string; images: EntryImageApiModel[] };
 };
 
 // The photos while editing: each one's ⋯ menu (main photo, order, rotate, delete) and the uploader. These changes
 // apply right away, as each one is saved on its own; order changes go through one PATCH.
-function FunkoPhotoManager({ funko }: Props) {
+function EntryPhotoManager({ entry }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const orderFetcher = useFetcher<JSONResponseUtil>();
-  const { images } = funko;
-  const imagesPath = FUNKO_ROUTES_PATHS.images(String(funko.id));
+  const { catalogue } = useSectionPaths();
+  const { images } = entry;
+  const imagesPath = catalogue.images(String(entry.id));
 
-  const submitOrder = (imageIds: FunkoImageId[]) =>
+  const submitOrder = (imageIds: EntryImageId[]) =>
     void orderFetcher.submit(createFormData({ imageIds }), { method: HttpVerbsUtil.PATCH, action: imagesPath });
 
   const move = (index: number, direction: MoveDirection) => {
@@ -51,7 +53,7 @@ function FunkoPhotoManager({ funko }: Props) {
               image={image}
               index={index}
               count={images.length}
-              funkoId={funko.id}
+              entryId={entry.id}
               isPrimary={index === 0}
               onOpen={() => setOpenIndex(index)}
               onMove={(direction) => move(index, direction)}
@@ -61,9 +63,9 @@ function FunkoPhotoManager({ funko }: Props) {
         </ul>
       ) : null}
       <PhotoUploader actionPath={imagesPath} />
-      <Lightbox images={images} openIndex={openIndex} title={funko.name} onClose={() => setOpenIndex(null)} />
+      <Lightbox images={images} openIndex={openIndex} title={entry.name} onClose={() => setOpenIndex(null)} />
     </div>
   );
 }
 
-export default FunkoPhotoManager;
+export default EntryPhotoManager;

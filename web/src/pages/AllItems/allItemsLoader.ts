@@ -1,7 +1,7 @@
 import { getAllCategories, getAllCollections, getAllTags } from '@api/optionLists';
 import { sectionContext } from '@application/routes/sectionMiddleware';
 import type { LoaderFunctionArgs } from 'react-router';
-import collectionItemService from '@services/collectionItemService/collectionItemService';
+import collectionItemService, { ItemApiSearchFields } from '@services/collectionItemService/collectionItemService';
 import { readItemListState } from '@utils/itemListUtils';
 
 export async function loader({ context, request }: LoaderFunctionArgs) {
@@ -9,7 +9,7 @@ export async function loader({ context, request }: LoaderFunctionArgs) {
   const state = readItemListState(new URL(request.url).searchParams);
 
   const [itemsResponse, categories, tags, collections] = await Promise.all([
-    collectionItemService.getItems(state.fields),
+    collectionItemService.getItems({ ...state.fields, [ItemApiSearchFields.SECTION]: section }),
     getAllCategories(section),
     getAllTags(section),
     getAllCollections(section),

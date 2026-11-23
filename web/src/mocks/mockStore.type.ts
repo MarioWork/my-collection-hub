@@ -1,5 +1,5 @@
 // The rows of the in-memory mock store (mockStore.ts), shaped like the API's tables.
-import type { FunkoImageApiModel, PasskeyApiModel } from '@app-types/models';
+import type { EntryImageApiModel, PasskeyApiModel } from '@app-types/models';
 import type {
   AuthStateUtil as AuthState,
   FunkoTypeUtil as FunkoType,
@@ -45,11 +45,34 @@ export type MockFunkoRow = {
   createdAt: string;
   updatedAt: string;
 };
-export type MockImageRow = FunkoImageApiModel & { funkoId: number };
+// A statue is an entry of the Statues section; only the name is required.
+export type MockStatueRow = {
+  id: number;
+  section: Section;
+  name: string;
+  categoryId: number | null;
+  makerId: number | null;
+  scaleId: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+// What every section's entry has, read from a funko or a statue row (mockEntries.ts).
+export type MockEntryRow = {
+  id: number;
+  section: Section;
+  name: string;
+  categoryId: number | null;
+  createdAt: string;
+};
+// One value of a managed list (a maker, a scale): its section and name, unique within it.
+export type MockManagedValueRow = { id: number; section: Section; name: string; createdAt: string; updatedAt: string };
+// A photo of an entry of any section.
+export type MockImageRow = EntryImageApiModel & { entryId: number };
 export type MockItemRow = {
   id: number;
   collectionId: number;
-  funkoId: number;
+  // The entry (of any section) it is a copy of.
+  entryId: number;
   quantity: number;
   condition: ItemCondition | null;
   purchasePriceCents: number | null;
@@ -81,6 +104,9 @@ export type MockStore = {
   tags: MockTagRow[];
   collections: MockCollectionRow[];
   funkos: MockFunkoRow[];
+  statues: MockStatueRow[];
+  makers: MockManagedValueRow[];
+  scales: MockManagedValueRow[];
   images: MockImageRow[];
   items: MockItemRow[];
 };

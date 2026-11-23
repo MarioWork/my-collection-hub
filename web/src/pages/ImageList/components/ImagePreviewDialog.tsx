@@ -1,10 +1,10 @@
 import { Package } from 'lucide-react';
 import type { ImageListEntryApiModel } from '@app-types/models';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import ImageDownloadButton from '@components/ImageDownloadButton';
 import LinkButton from '@components/LinkButton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@components/ui/dialog';
 import { formatBytes } from '@utils/byteUtils';
+import { entryDetailPath } from '@utils/entryLinkUtils';
 import { imageDimensions, imageTitle, imageUploadText } from '../imageListUtils';
 
 type Props = {
@@ -43,7 +43,7 @@ function PreviewBody({ image }: BodyProps) {
       )}
       <div className="flex items-center justify-end gap-2">
         {image.funko ? (
-          <LinkButton to={FUNKO_ROUTES_PATHS.detail(String(image.funko.id))} variant="outline">
+          <LinkButton to={entryDetailPath(image.funko)} variant="outline">
             <Package data-icon="inline-start" aria-hidden="true" />
             Open funko
           </LinkButton>

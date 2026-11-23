@@ -57,8 +57,27 @@ Every entry of one section; "the catalogue" alone means the Funko one.
 _Avoid_: Database, library, collection
 
 **Image**:
-A picture of a funko, taken by the user. A funko can have several, in a chosen order.
+A picture of an entry (a funko, a statue...), taken by the user. An entry can have several, in a chosen order.
 _Avoid_: Photo, picture
+
+### The statue
+
+**Statue**:
+An entry of the Statues section: one statue as its maker sells it. Only its name is required.
+_Avoid_: Figure, bust, model
+
+**Maker**:
+Who made a statue, such as "Sideshow" or "Prime 1 Studio". A managed list of the Statues section.
+_Avoid_: Brand, manufacturer, studio
+
+**Scale**:
+How big a statue is next to the real thing, such as "1:4" or "1:6". A managed list of the Statues section.
+_Avoid_: Size, ratio
+
+**Managed list**:
+A section's own list of names its entries pick from (categories, series, makers, scales), edited on the section's
+Configurations page. Names are unique within the list; a value entries still use cannot be deleted.
+_Avoid_: Lookup, dropdown values, taxonomy
 
 ### The lists
 

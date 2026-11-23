@@ -21,7 +21,7 @@ const collectionIdsSchema = array().of(number().integer().positive().required())
 async function syncCollections(funkoId: number, collectionIds: number[]): Promise<boolean> {
   const current = await collectionItemService.getItems({
     pagination: { page: DEFAULT_FIRST_PAGE, size: FUNKO_ITEMS_PAGE_SIZE },
-    [ItemApiSearchFields.FUNKO_ID]: String(funkoId),
+    [ItemApiSearchFields.ENTRY_ID]: String(funkoId),
   });
   const currentIds = current.data.map((item) => item.collection.id);
   const toAdd = collectionIds.filter((collectionId) => !currentIds.includes(collectionId));
@@ -40,7 +40,7 @@ export const editFunkoAction = async ({
   request,
   params,
 }: ActionFunctionArgs): Promise<JSONResponseUtil<FunkoApiModel>> => {
-  const funkoId = Number(params.funkoId);
+  const funkoId = Number(params.entryId);
   const { funko, collectionIds } = parseFormData<EditFunkoFormData>(await request.formData());
 
   return failWhenInvalid(async () => {

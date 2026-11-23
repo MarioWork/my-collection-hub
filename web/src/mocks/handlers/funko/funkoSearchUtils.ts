@@ -16,7 +16,7 @@ function contains(haystack: string | null, needle: string): boolean {
 }
 
 function itemsOf(funkoId: number) {
-  return mockStore.items.filter((item) => item.funkoId === funkoId);
+  return mockStore.items.filter((item) => item.entryId === funkoId);
 }
 
 function categoryName(row: MockFunkoRow): string {
@@ -100,7 +100,7 @@ export function filterFunkos(params: URLSearchParams): MockFunkoRow[] {
     const items = itemsOf(row.id);
     const rowTagIds = new Set(items.flatMap((item) => item.tagIds));
     const rowCollectionIds = new Set(items.map((item) => item.collectionId));
-    const imageCount = mockStore.images.filter((image) => image.funkoId === row.id).length;
+    const imageCount = mockStore.images.filter((image) => image.entryId === row.id).length;
 
     const checks = [
       words.every((word) => matchedFields(row, [word]).length > 0),

@@ -53,7 +53,7 @@ function EditItemSheet() {
 
   return (
     <FormPanel
-      title={`${item.funko.name} in ${item.collection.name}`}
+      title={`${item.entry.name} in ${item.collection.name}`}
       description="Your copy: how many, in what state, what you paid, where it is."
       onClose={close}
       isWide

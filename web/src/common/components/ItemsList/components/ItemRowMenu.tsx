@@ -22,7 +22,7 @@ function ItemRowMenu({ item, isOnPhoto = false }: Props) {
       <DropdownMenuTrigger
         render={
           <IconButton
-            aria-label={`Actions for ${item.funko.name}`}
+            aria-label={`Actions for ${item.entry.name}`}
             variant={isOnPhoto ? 'secondary' : 'ghost'}
             size={isOnPhoto ? 'sm' : 'md'}
             disabled={isBusy}

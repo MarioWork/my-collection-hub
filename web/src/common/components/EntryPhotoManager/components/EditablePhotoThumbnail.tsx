@@ -1,8 +1,7 @@
 import { MoreHorizontal } from 'lucide-react';
 import { useFetcher } from 'react-router';
-import type { FunkoId, FunkoImageApiModel } from '@app-types/models';
+import type { EntryId, EntryImageApiModel } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
-import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import IconButton from '@components/IconButton';
 import { DropdownMenu, DropdownMenuTrigger } from '@components/ui/dropdown-menu';
 import { cn } from '@utils/classNameUtils';
@@ -10,12 +9,13 @@ import { createFormData } from '@utils/formDataUtils';
 import PhotoMenu from './PhotoMenu';
 import PhotoThumbnail from '@components/PhotoThumbnail';
 import type { MoveDirection } from '../types';
+import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
-  image: FunkoImageApiModel;
+  image: EntryImageApiModel;
   index: number;
   count: number;
-  funkoId: FunkoId;
+  entryId: EntryId;
   isPrimary: boolean;
   onOpen: () => void;
   onMove: (direction: MoveDirection) => void;
@@ -26,9 +26,10 @@ const QUARTER_TURN = 90;
 
 // A photo in the edit strip: opens the viewer, and its ⋯ menu changes it right away (rotate and delete here, order
 // through the parent's single PATCH).
-function EditablePhotoThumbnail({ image, index, count, funkoId, isPrimary, onOpen, onMove, onMakePrimary }: Props) {
+function EditablePhotoThumbnail({ image, index, count, entryId, isPrimary, onOpen, onMove, onMakePrimary }: Props) {
   const fetcher = useFetcher<JSONResponseUtil>();
-  const imagePath = FUNKO_ROUTES_PATHS.image(String(funkoId), String(image.id));
+  const { catalogue } = useSectionPaths();
+  const imagePath = catalogue.image(String(entryId), String(image.id));
   const isBusy = fetcher.state !== 'idle';
 
   const rotate = () =>

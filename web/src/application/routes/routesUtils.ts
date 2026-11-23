@@ -25,7 +25,7 @@ const SECTION_SEGMENTS: Record<SectionUtil, string> = {
 // A section's entries: its catalogue and each entry's page, with the dialogs and actions below it.
 function cataloguePaths(sectionPath: string) {
   const base = `${sectionPath}/catalogue`;
-  const entry = (entryId?: string) => `${base}/${entryId ?? ':funkoId'}`;
+  const entry = (entryId?: string) => `${base}/${entryId ?? ':entryId'}`;
 
   return {
     BASE: base,
@@ -35,12 +35,12 @@ function cataloguePaths(sectionPath: string) {
     editItem: (entryId?: string, collectionId?: string, itemId?: string) =>
       entryId && collectionId && itemId
         ? `${base}/${entryId}/collections/${collectionId}/items/${itemId}/edit`
-        : `${base}/:funkoId/collections/:collectionId/items/:itemId/edit`,
+        : `${base}/:entryId/collections/:collectionId/items/:itemId/edit`,
     delete: (entryId?: string) => `${entry(entryId)}/delete`,
     images: (entryId?: string) => `${entry(entryId)}/images`,
     membership: (entryId?: string) => `${entry(entryId)}/membership`,
     image: (entryId?: string, imageId?: string) =>
-      entryId && imageId ? `${base}/${entryId}/images/${imageId}` : `${base}/:funkoId/images/:imageId`,
+      entryId && imageId ? `${base}/${entryId}/images/${imageId}` : `${base}/:entryId/images/:imageId`,
   };
 }
 

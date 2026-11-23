@@ -84,7 +84,7 @@ it('gives each collection its own details when the funko goes into several', asy
     newItem(WISHLIST_ID),
   ]);
   const itemIn = (collectionId: number) =>
-    mockStore.items.find((item) => item.collectionId === collectionId && item.funkoId === result.data?.funko.id);
+    mockStore.items.find((item) => item.collectionId === collectionId && item.entryId === result.data?.funko.id);
 
   expect(itemIn(OWNED_ID)).toMatchObject({ quantity: 2, purchasePriceCents: PAID_CENTS });
   expect(itemIn(WISHLIST_ID)).toMatchObject({ quantity: 1, purchasePriceCents: null });
@@ -98,7 +98,7 @@ it('saves nothing when a collection card carries a bad value', async () => {
 });
 
 it('deletes the new funko again and says why when the photo upload fails', async () => {
-  server.use(http.post(`${TEST_BASE_API_URL}/funkos/:funkoId/images`, failWith500));
+  server.use(http.post(`${TEST_BASE_API_URL}/entries/:entryId/images`, failWith500));
 
   const result = await submitNewFunko();
 

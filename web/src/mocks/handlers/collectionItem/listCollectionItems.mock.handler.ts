@@ -6,6 +6,7 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { idList, paginateMockList } from '@mocks/mockListUtils';
 import { notFound, toItemModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
+import { requestedSection } from '@mocks/mockStoreUtils';
 import type { MockItemRow } from '@mocks/mockStore.type';
 import { ItemApiSearchFields, ItemApiSortingFields } from '@services/collectionItemService/collectionItemService';
 
@@ -14,19 +15,19 @@ function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginatio
   const tagIds = idList(params.get(ItemApiSearchFields.TAG_ID));
   const collectionIds = idList(params.get(ItemApiSearchFields.COLLECTION_ID));
   const categoryIds = idList(params.get(ItemApiSearchFields.CATEGORY_ID));
-  const funkoIds = idList(params.get(ItemApiSearchFields.FUNKO_ID));
+  const entryIds = idList(params.get(ItemApiSearchFields.ENTRY_ID));
 
   const narrowed = rows
     .filter((row) => !tagIds || tagIds.some((tagId) => row.tagIds.includes(tagId)))
     .filter((row) => !collectionIds || collectionIds.includes(row.collectionId))
-    .filter((row) => !funkoIds || funkoIds.includes(row.funkoId))
+    .filter((row) => !entryIds || entryIds.includes(row.entryId))
     .map(toItemModel)
     .filter((item): item is CollectionItemApiModel => item !== undefined)
-    .filter((item) => !categoryIds || categoryIds.includes(item.funko.category.id));
+    .filter((item) => !categoryIds || (item.entry.category !== null && categoryIds.includes(item.entry.category.id)));
 
   return paginateMockList(request, narrowed, {
     filters: {
-      [ItemApiSearchFields.NAME]: (item) => item.funko.name,
+      [ItemApiSearchFields.NAME]: (item) => item.entry.name,
       [ItemApiSearchFields.CONDITION]: (item) => item.condition ?? '',
     },
     ranges: [
@@ -37,8 +38,8 @@ function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginatio
       },
     ],
     sorts: {
-      [ItemApiSortingFields.NAME]: (item) => item.funko.name,
-      [ItemApiSortingFields.NUMBER]: (item) => Number.parseInt(item.funko.number, 10) || 0,
+      [ItemApiSortingFields.NAME]: (item) => item.entry.name,
+      [ItemApiSortingFields.NUMBER]: (item) => Number.parseInt(item.funko?.number ?? '', 10) || 0,
       [ItemApiSortingFields.CREATION_DATE]: (item) => item.createdAt,
       [ItemApiSortingFields.UPDATE_DATE]: (item) => item.updatedAt,
       [ItemApiSortingFields.PURCHASE_DATE]: (item) => item.purchasedAt ?? '',
@@ -65,6 +66,17 @@ export default (baseUrl: string) => [
   http.get(`${baseUrl}/items`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    return HttpResponse.json(listItems(request, mockStore.items));
+    // One section's items (Funko when absent), like the API.
+    const section = requestedSection(request);
+    const sectionCollectionIds = new Set(
+      mockStore.collections.filter((collection) => collection.section === section).map((collection) => collection.id),
+    );
+
+    return HttpResponse.json(
+      listItems(
+        request,
+        mockStore.items.filter((item) => sectionCollectionIds.has(item.collectionId)),
+      ),
+    );
   }),
 ];

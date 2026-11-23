@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { FunkoGridDensityUtil, SectionUtil, type LiveSectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
 import FunkoGrid from '@components/FunkoGrid';
 import type { RecentAdd } from '../types';
@@ -11,8 +13,27 @@ type Props = {
 const HEADING_ID = 'recent-adds-heading';
 
 // Each section's card for one of its entries. A new section adds its card here.
+// The card of one recent add, drawn by its own section.
+function recentAddCard(recentAdd: RecentAdd): ReactNode {
+  if (recentAdd.section === SectionUtil.FUNKO) {
+    return <FunkoCard funko={recentAdd.funko} density={FunkoGridDensityUtil.COMPACT} />;
+  }
+
+  const { statue } = recentAdd;
+
+  return (
+    <EntryCard
+      entry={statue}
+      to={sectionRoutesPaths(SectionUtil.STATUES).catalogue.detail(String(statue.id))}
+      details={[statue.maker?.name, statue.scale?.name]}
+      density={FunkoGridDensityUtil.COMPACT}
+    />
+  );
+}
+
 const RECENT_ADD_CARDS: Record<LiveSectionUtil, (recentAdd: RecentAdd) => ReactNode> = {
-  [SectionUtil.FUNKO]: ({ funko }) => <FunkoCard funko={funko} density={FunkoGridDensityUtil.COMPACT} />,
+  [SectionUtil.FUNKO]: recentAddCard,
+  [SectionUtil.STATUES]: recentAddCard,
 };
 
 // The cards, each drawn by its own section.
