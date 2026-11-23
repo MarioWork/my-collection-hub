@@ -32,6 +32,17 @@ enum FunkoType {
   @@map("funko_type")
 }
 
+// The fixed sections of the app. Every entry belongs to one.
+enum Section {
+  FUNKO
+  STATUES
+  BOOKS
+  MEDIA
+  LEGO
+
+  @@map("section")
+}
+
 enum ItemCondition {
   MINT_IN_BOX
   BOX_DAMAGED
@@ -63,7 +74,7 @@ model Category {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  funkos Funko[]
+  entries Entry[]
 
   @@index([createdAt], map: "categories_created_at_idx")
   @@map("categories")
@@ -76,67 +87,83 @@ model Series {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  funkos Funko[]
+  funkoDetails FunkoDetails[]
 
   @@index([createdAt], map: "series_created_at_idx")
   @@map("series")
 }
 
-// One figure in the catalog. Numbers repeat across lines, and the same number exists as a normal, a chase and a
-// sticker exclusive, so the natural key is (category, number, name, isChase, exclusive).
-model Funko {
-  id         Int       @id @default(autoincrement())
+// One thing in the catalogue of a section: what every section has. What only one section has lives in that
+// section's details table (`funko_details` for a funko), keyed by the entry's id.
+model Entry {
+  id         Int      @id @default(autoincrement())
+  section    Section
   name       String
-  // Text on purpose: boxes carry "01", "1300" and "SE".
-  number     String
-  type       FunkoType @default(POP)
-  categoryId Int       @map("category_id")
-  // Required: the series it belongs to. A series a funko uses cannot be deleted.
-  seriesId   Int       @map("series_id")
-  isChase    Boolean   @default(false) @map("is_chase")
-  // "SDCC 2024", "Hot Topic"; empty string means a regular release (not null, so it can be part of a unique index).
-  exclusive  String    @default("")
-  // The UPC/EAN printed on the box, when known, in its 13-digit form. Many funkos may have none.
-  barcode    String?   @unique(map: "funkos_barcode_uidx")
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  categoryId Int      @map("category_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  series          Series           @relation(fields: [seriesId], references: [id], onDelete: Restrict)
-  images          FunkoImage[]
+  funkoDetails    FunkoDetails?
+  images          EntryImage[]
   collectionItems CollectionItem[]
 
-  @@unique([categoryId, number, name, isChase, exclusive], map: "funkos_identity_uidx")
-  @@index([seriesId], map: "funkos_series_id_idx")
-  @@index([name], map: "funkos_name_idx")
-  @@index([createdAt], map: "funkos_created_at_idx")
-  @@map("funkos")
+  @@index([section, name], map: "entries_section_name_idx")
+  @@index([categoryId], map: "entries_category_id_idx")
+  @@index([createdAt], map: "entries_created_at_idx")
+  @@map("entries")
 }
 
-// One uploaded photo. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`, `<key>.sm.webp`.
-// `createdAt` is when it was uploaded.
-model FunkoImage {
-  id           Int      @id @default(autoincrement())
-  funkoId      Int      @map("funko_id")
-  fileKey      String   @unique(map: "funko_images_file_key_uidx") @map("file_key")
+// What only a funko has, one row per Funko entry. Numbers repeat across lines, and the same number exists as a
+// normal, a chase and a sticker exclusive, so a funko's natural key is (category, number, name, isChase, exclusive),
+// across this table and `entries`: the funkos service guards it, since one index cannot span two tables.
+model FunkoDetails {
+  entryId   Int       @id @map("entry_id")
+  // Text on purpose: boxes carry "01", "1300" and "SE".
+  number    String
+  type      FunkoType @default(POP)
+  // Required: the series it belongs to. A series a funko uses cannot be deleted.
+  seriesId  Int       @map("series_id")
+  isChase   Boolean   @default(false) @map("is_chase")
+  // "SDCC 2024", "Hot Topic"; empty string means a regular release.
+  exclusive String    @default("")
+  // The UPC/EAN printed on the box, when known, in its 13-digit form. Many funkos may have none.
+  barcode   String?   @unique(map: "funko_details_barcode_uidx")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entry  Entry  @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  series Series @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+
+  @@index([seriesId], map: "funko_details_series_id_idx")
+  @@index([number], map: "funko_details_number_idx")
+  @@map("funko_details")
+}
+
+// One uploaded photo of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,
+// `<key>.sm.webp`, in the entry's folder (`uploads/funkos/<entry id>/`). `createdAt` is when it was uploaded.
+model EntryImage {
+  id          Int      @id @default(autoincrement())
+  entryId     Int      @map("entry_id")
+  fileKey     String   @unique(map: "entry_images_file_key_uidx") @map("file_key")
   // Dimensions of the large size.
-  width        Int
-  height       Int
+  width       Int
+  height      Int
   // Sum of the three files.
-  sizeBytes    Int      @map("size_bytes")
-  // sha256 of the uploaded bytes, hex: the same photo twice on one funko is refused.
-  contentHash  String   @map("content_hash")
+  sizeBytes   Int      @map("size_bytes")
+  // sha256 of the uploaded bytes, hex: the same photo twice on one entry is refused.
+  contentHash String   @map("content_hash")
   // A tiny base64 WebP data URI shown while the real file loads.
-  placeholder  String
-  position     Int      @default(0)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  placeholder String
+  position    Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  funko Funko @relation(fields: [funkoId], references: [id], onDelete: Cascade)
+  entry Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
 
-  @@unique([funkoId, contentHash], map: "funko_images_funko_id_content_hash_uidx")
-  @@index([funkoId, position], map: "funko_images_funko_id_position_idx")
-  @@map("funko_images")
+  @@unique([entryId, contentHash], map: "entry_images_entry_id_content_hash_uidx")
+  @@index([entryId, position], map: "entry_images_entry_id_position_idx")
+  @@map("entry_images")
 }
 
 // A list: "Owned", "Wishlist", "For sale". One is the default (at most one: a partial unique index in the migration,
@@ -155,11 +182,11 @@ model Collection {
   @@map("collections")
 }
 
-// One funko inside one collection. Doubles are `quantity`, not a second row.
+// One entry (a funko, for now) inside one collection: a copy. Doubles are `quantity`, not a second row.
 model CollectionItem {
   id                 Int            @id @default(autoincrement())
   collectionId       Int            @map("collection_id")
-  funkoId            Int            @map("funko_id")
+  entryId            Int            @map("entry_id")
   quantity           Int            @default(1)
   // Nullable: a wishlist row has no box yet.
   condition          ItemCondition?
@@ -173,11 +200,11 @@ model CollectionItem {
   updatedAt          DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   collection Collection          @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  funko      Funko               @relation(fields: [funkoId], references: [id], onDelete: Restrict)
+  entry      Entry               @relation(fields: [entryId], references: [id], onDelete: Restrict)
   itemTags   CollectionItemTag[]
 
-  @@unique([collectionId, funkoId], map: "collection_items_collection_id_funko_id_uidx")
-  @@index([funkoId], map: "collection_items_funko_id_idx")
+  @@unique([collectionId, entryId], map: "collection_items_collection_id_entry_id_uidx")
+  @@index([entryId], map: "collection_items_entry_id_idx")
   @@index([createdAt], map: "collection_items_created_at_idx")
   @@map("collection_items")
 }

@@ -44,19 +44,37 @@ export async function createFunko(
   const categoryId = overrides.categoryId ?? (await createCategory()).id;
   const seriesId = overrides.seriesId ?? (await createSeries()).id;
 
-  return prisma.funko.create({
+  // A funko is a Funko-section entry with its details row.
+  const entry = await prisma.entry.create({
     data: {
+      section: 'FUNKO',
       name: overrides.name ?? nextName('Funko'),
-      number: overrides.number ?? String(sequence),
       categoryId,
-      seriesId,
-      type: overrides.type ?? 'POP',
-      isChase: overrides.isChase ?? false,
-      exclusive: overrides.exclusive ?? '',
-      // Stored the way the service stores it, so lookups by either barcode form find the row.
-      barcode: overrides.barcode ? normaliseBarcode(overrides.barcode) : null,
+      funkoDetails: {
+        create: {
+          number: overrides.number ?? String(sequence),
+          seriesId,
+          type: overrides.type ?? 'POP',
+          isChase: overrides.isChase ?? false,
+          exclusive: overrides.exclusive ?? '',
+          // Stored the way the service stores it, so lookups by either barcode form find the row.
+          barcode: overrides.barcode ? normaliseBarcode(overrides.barcode) : null,
+        },
+      },
     },
-    select: { id: true, name: true, categoryId: true, seriesId: true },
+    select: { id: true, name: true, categoryId: true },
+  });
+
+  return { ...entry, seriesId };
+}
+
+// An entry of a section other than Funko: no funko details, so the funko routes must not see it.
+export async function createOtherSectionEntry(name = nextName('Entry')): Promise<{ id: number; name: string }> {
+  const category = await createCategory();
+
+  return prisma.entry.create({
+    data: { section: 'BOOKS', name, categoryId: category.id },
+    select: { id: true, name: true },
   });
 }
 
@@ -100,7 +118,7 @@ export async function createItem(
   const item = await prisma.collectionItem.create({
     data: {
       collectionId,
-      funkoId,
+      entryId: funkoId,
       quantity: overrides.quantity ?? 1,
       condition: overrides.condition ?? null,
       purchasePriceCents: overrides.purchasePriceCents ?? null,
@@ -125,7 +143,7 @@ const DEFAULT_IMAGE_HEIGHT = 48;
 
 // Drops a funko's image rows but leaves their files on disk: the state a crash between the two would leave.
 export async function forgetImageRows(funkoId: number): Promise<void> {
-  await prisma.funkoImage.deleteMany({ where: { funkoId } });
+  await prisma.entryImage.deleteMany({ where: { entryId: funkoId } });
 }
 
 // A generated image; `noise: true` makes it incompressible, for size-limit tests.

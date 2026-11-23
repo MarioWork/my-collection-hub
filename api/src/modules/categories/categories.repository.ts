@@ -10,7 +10,7 @@ const CATEGORY_SELECT = {
   name: true,
   createdAt: true,
   updatedAt: true,
-  _count: { select: { funkos: true } },
+  _count: { select: { entries: true } },
 } as const satisfies Prisma.CategorySelect;
 
 const SORT_FIELD_MAP: Record<CategorySortField, keyof Prisma.CategoryOrderByWithRelationInput> = {
@@ -23,7 +23,7 @@ type SelectedCategory = Prisma.CategoryGetPayload<{ select: typeof CATEGORY_SELE
 export type CategoryRow = Omit<SelectedCategory, '_count'> & { funkoCount: number };
 
 function toRow({ _count, ...category }: SelectedCategory): CategoryRow {
-  return { ...category, funkoCount: _count.funkos };
+  return { ...category, funkoCount: _count.entries };
 }
 
 function buildListFilter({ name }: ListCategoriesQuery): Prisma.CategoryWhereInput {

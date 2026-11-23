@@ -58,11 +58,16 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   `GET /suggest` keep their verb URLs.
 - Passkeys are bound to the host name in `APP_ORIGIN` (`x-app-address` in `compose.yaml`): never an IP address, and
   changing it orphans every passkey (`yarn auth:reset` then makes new ones).
-- Every funko has a series (issue #40); the barcode stays optional (and unique). `funkos.series_id` is NOT NULL with
-  `ON DELETE RESTRICT`: `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 in words while any funko
-  uses it (caught by SQLSTATE with `isRestrictViolation()`; the mock handlers say the same). No made-up "Unknown"
-  series. Create and update never leave a funko without one; the web forms, yup schemas and mock handlers refuse it
-  too.
+- A funko is an entry (issue #59): a `FUNKO` row in `entries` (section, name, category) plus its `funko_details` row
+  (number, type, series, chase, exclusive, barcode), same id. Images (`entry_images`) and items point at the entry;
+  upload folders stay `uploads/funkos/<id>/`. The raw lists read funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`).
+  Funko repositories call the entry id `funkoId`, so the `/funkos` API is unchanged. The funko identity
+  (category, number, name, chase, exclusive) spans both tables, so only the service's duplicate guard checks it.
+- Every funko has a series (issue #40); the barcode stays optional (and unique). `funko_details.series_id` is NOT
+  NULL with `ON DELETE RESTRICT`: `DELETE /series/:id`, like `DELETE /categories/:id`, answers 409 in words while any
+  funko uses it (caught by SQLSTATE with `isRestrictViolation()`; the mock handlers say the same). No made-up
+  "Unknown" series. Create and update never leave a funko without one; the web forms, yup schemas and mock handlers
+  refuse it too.
 - Barcodes are stored and looked up in the 13-digit EAN form: a 12-digit UPC-A gets a leading zero on both sides
   (`api/src/lib/barcode.ts`, `web/src/common/utils/barcodeUtils.ts`). Keep them in step.
 

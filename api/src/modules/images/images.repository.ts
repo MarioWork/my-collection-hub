@@ -1,8 +1,9 @@
+import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
 
 const LINKED_IMAGE_SELECT = {
   id: true,
-  funkoId: true,
+  entryId: true,
   fileKey: true,
   width: true,
   height: true,
@@ -10,17 +11,26 @@ const LINKED_IMAGE_SELECT = {
   placeholder: true,
   position: true,
   createdAt: true,
-  funko: { select: { name: true, number: true } },
-} as const;
+  entry: { select: { name: true, funkoDetails: { select: { number: true } } } },
+} as const satisfies Prisma.EntryImageSelect;
+
+// A funko's number; an entry with no funko details (none yet) has none.
+const NO_NUMBER = '';
 
 export type LinkedImageRow = Awaited<ReturnType<typeof imagesRepository.listLinked>>[number];
 
 export const imagesRepository = {
-  // Every image row with its funko. One user's collection: a few hundred rows, so the service filters, sorts and
-  // pages them together with the loose files on disk.
+  // Every image row with its entry (a funko). One user's collection: a few hundred rows, so the service filters,
+  // sorts and pages them together with the loose files on disk. Every entry's images are listed, so none of them is
+  // ever taken for a loose file.
   listLinked: async () => {
-    const images = await prisma.funkoImage.findMany({ select: LINKED_IMAGE_SELECT });
+    const images = await prisma.entryImage.findMany({ select: LINKED_IMAGE_SELECT });
 
-    return images.map(({ funko, ...image }) => ({ ...image, funkoName: funko.name, funkoNumber: funko.number }));
+    return images.map(({ entry, entryId, ...image }) => ({
+      ...image,
+      funkoId: entryId,
+      funkoName: entry.name,
+      funkoNumber: entry.funkoDetails?.number ?? NO_NUMBER,
+    }));
   },
 };

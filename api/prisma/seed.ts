@@ -260,8 +260,8 @@ if (env.NODE_ENV === 'production') {
 await prisma.$transaction([
   prisma.collectionItemTag.deleteMany(),
   prisma.collectionItem.deleteMany(),
-  prisma.funkoImage.deleteMany(),
-  prisma.funko.deleteMany(),
+  prisma.entryImage.deleteMany(),
+  prisma.entry.deleteMany(),
   prisma.series.deleteMany(),
   prisma.collection.deleteMany({ where: { name: { notIn: REFERENCE_COLLECTION_NAMES } } }),
   prisma.tag.deleteMany(),
@@ -292,25 +292,33 @@ const seriesRows = await prisma.series.createManyAndReturn({
 });
 const seriesIds = new Map(seriesRows.map((row) => [row.name, row.id]));
 
-// A funko row's columns, with its category and series looked up by name.
-function basicColumnsOf(funko: SeedFunko) {
+// A funko: an entry of the Funko section and its details, with its category and series looked up by name.
+function funkoEntryOf(funko: SeedFunko) {
   return {
+    section: 'FUNKO',
     name: funko.name,
-    number: funko.number,
     categoryId: idFor(categoryIds, 'category', funko.category),
-    seriesId: idFor(seriesIds, 'series', funko.series),
-  };
+    funkoDetails: {
+      create: {
+        number: funko.number,
+        seriesId: idFor(seriesIds, 'series', funko.series),
+        type: funko.type ?? 'POP',
+        isChase: funko.isChase ?? false,
+        exclusive: funko.exclusive ?? '',
+      },
+    },
+  } as const;
 }
 
-const funkoRows = await prisma.funko.createManyAndReturn({
-  data: FUNKOS.map((funko) => ({
-    ...basicColumnsOf(funko),
-    type: funko.type ?? 'POP',
-    isChase: funko.isChase ?? false,
-    exclusive: funko.exclusive ?? '',
-  })),
-  select: { id: true, name: true, isChase: true },
-});
+// One insert per funko: an entry and its details row go in together, which a bulk insert cannot do.
+const funkoRows: { id: number; name: string; isChase: boolean }[] = [];
+
+for (const funko of FUNKOS) {
+  const row = await prisma.entry.create({ data: funkoEntryOf(funko), select: { id: true, name: true } });
+
+  funkoRows.push({ ...row, isChase: funko.isChase ?? false });
+}
+
 // Items reference the regular (non-chase) figure by name.
 const funkoIds = new Map(funkoRows.filter((row) => !row.isChase).map((row) => [row.name, row.id]));
 
@@ -351,7 +359,7 @@ for (const item of ITEMS) {
   await prisma.collectionItem.create({
     data: {
       collectionId: idFor(collectionIds, 'collection', item.collection),
-      funkoId: idFor(funkoIds, 'funko', item.funko),
+      entryId: idFor(funkoIds, 'funko', item.funko),
       quantity: item.quantity ?? 1,
       condition: item.condition ?? null,
       purchasePriceCents: item.priceCents ?? null,
@@ -378,7 +386,7 @@ for (const [index, row] of funkoRows.entries()) {
     const hue = (index * HUE_STEP + position * (HUE_MAX / IMAGES_PER_FUNKO)) % HUE_MAX;
     const stored = await processImage(row.id, await seedImage(hue));
 
-    await prisma.funkoImage.create({ data: { funkoId: row.id, position, ...stored } });
+    await prisma.entryImage.create({ data: { entryId: row.id, position, ...stored } });
     imageCount += 1;
   }
 }
