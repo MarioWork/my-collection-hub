@@ -1,17 +1,12 @@
 import { boolean, number, string } from 'yup';
-import { FunkoTypeUtil } from '@app-types/utility';
+import { FUNKO_TYPE_LABELS, FunkoTypeUtil } from '@app-types/utility';
+import { fixedSetOptions } from './fixedSetUtils';
 
-const FUNKO_NAME_MAX_LENGTH = 150;
+// As the API caps them.
 const FUNKO_NUMBER_MAX_LENGTH = 20;
 const FUNKO_EXCLUSIVE_MAX_LENGTH = 100;
-// As the API caps it.
 const CHASE_LABEL = 'Chase';
 const EXCLUSIVE_LABEL = 'Exclusive';
-
-export const funkoNameSchema = string()
-  .trim()
-  .required('Name is required')
-  .max(FUNKO_NAME_MAX_LENGTH, `Name must be at most ${FUNKO_NAME_MAX_LENGTH} characters`);
 
 export const funkoNumberSchema = string()
   .trim()
@@ -21,6 +16,9 @@ export const funkoNumberSchema = string()
 export const funkoTypeSchema = string<FunkoTypeUtil>()
   .oneOf(Object.values(FunkoTypeUtil), 'Pick a type')
   .required('Type is required');
+
+// The types as the form's dropdown and the list's filter offer them.
+export const FUNKO_TYPE_OPTIONS = fixedSetOptions(FUNKO_TYPE_LABELS);
 
 export const FUNKO_SERIES_REQUIRED_MESSAGE = 'Series is required';
 const PICK_A_SERIES_MESSAGE = 'Pick a series';

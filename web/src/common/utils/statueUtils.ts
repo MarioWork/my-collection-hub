@@ -1,15 +1,12 @@
-import { number, string } from 'yup';
-
-// The API's cap on every entry's name.
-export const STATUE_NAME_MAX_LENGTH = 150;
+import type { StatueApiModel } from '@app-types/models';
 
 // How many statues a catalogue page holds.
 export const STATUE_PAGE_SIZE = '24';
 
-export const statueNameSchema = string()
-  .trim()
-  .required('Name is required')
-  .max(STATUE_NAME_MAX_LENGTH, `Name must be at most ${STATUE_NAME_MAX_LENGTH} characters`);
+// The facts a statue's card shows under its name.
+type StatueCardFacts = Pick<StatueApiModel, 'maker' | 'scale'>;
 
-// A category, maker or scale: optional, null when left empty.
-export const statueOptionalIdSchema = number().integer().positive().nullable().defined();
+// What a statue's card shows under its name: its maker and its scale ("Sideshow · 1:4"), whichever it has.
+export function statueCardDetails({ maker, scale }: StatueCardFacts): (string | null)[] {
+  return [maker?.name ?? null, scale?.name ?? null];
+}

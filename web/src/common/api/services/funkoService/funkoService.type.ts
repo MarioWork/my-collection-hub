@@ -4,13 +4,13 @@ import {
   funkoSeriesIdSchema,
   funkoExclusiveSchema,
   funkoIsChaseSchema,
-  funkoNameSchema,
   funkoNumberSchema,
   funkoTypeSchema,
 } from '@utils/funkoUtils';
+import { entryNameSchema } from '@utils/entryUtils';
 
 export const CreateFunkoSchema = object({
-  name: funkoNameSchema,
+  name: entryNameSchema,
   number: funkoNumberSchema,
   type: funkoTypeSchema,
   categoryId: funkoCategoryIdSchema,
