@@ -24,6 +24,8 @@ export const BOOK_FILTER_FIELDS = [
   BookApiSearchFields.FORMAT,
 ] as const;
 
+export type BookFilterField = (typeof BOOK_FILTER_FIELDS)[number];
+
 export const BOOK_SORT_FIELDS: SortField[] = [
   {
     field: BookApiSortingFields.NAME,

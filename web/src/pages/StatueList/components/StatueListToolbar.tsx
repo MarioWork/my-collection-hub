@@ -1,16 +1,14 @@
 import { useLoaderData } from 'react-router';
-import type { NamedApiModel } from '@app-types/models';
 import type { LoaderDataUtil } from '@app-types/utility';
 import FilterPanel from '@components/FilterPanel';
 import SearchInput from '@components/SearchInput';
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
+import { toFilterOptions } from '@utils/filterOptionUtils';
 import { StatueApiSearchFields } from '@services/statueService/statueService';
 import { useStatueListParams } from '../hooks/useStatueListParams';
 import type { loader } from '../statueListLoader';
-import { STATUE_FILTER_FIELDS, STATUE_SORT_FIELDS } from '../statueListUtils';
-
-type StatueFilterField = (typeof STATUE_FILTER_FIELDS)[number];
+import { STATUE_FILTER_FIELDS, STATUE_SORT_FIELDS, type StatueFilterField } from '../statueListUtils';
 
 type FilterCopy = { label: string; anyLabel: string };
 
@@ -22,22 +20,18 @@ const FILTER_COPY: Record<StatueFilterField, FilterCopy> = {
   [StatueApiSearchFields.SCALE_ID]: { label: 'Scale', anyLabel: 'Any scale' },
 };
 
-function toOptions(rows: NamedApiModel[]): FilterOption[] {
-  return rows.map((row) => ({ value: String(row.id), label: row.name }));
-}
-
 // The search box, the sort, and the filters drawer with a dropdown per filter (category, collection, tag, maker,
-// scale), like the Funko list.
+// scale).
 function StatueListToolbar() {
   const { options, sort, statuesResponse } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { query, filterValues, setQuery, setFilter, setSort } = useStatueListParams();
   const activeCount = STATUE_FILTER_FIELDS.filter((field) => filterValues[field] !== undefined).length;
   const optionsByField: Record<StatueFilterField, FilterOption[]> = {
-    [StatueApiSearchFields.CATEGORY_ID]: toOptions(options.categories),
-    [StatueApiSearchFields.COLLECTION_ID]: toOptions(options.collections),
-    [StatueApiSearchFields.TAG_ID]: toOptions(options.tags),
-    [StatueApiSearchFields.MAKER_ID]: toOptions(options.makers),
-    [StatueApiSearchFields.SCALE_ID]: toOptions(options.scales),
+    [StatueApiSearchFields.CATEGORY_ID]: toFilterOptions(options.categories),
+    [StatueApiSearchFields.COLLECTION_ID]: toFilterOptions(options.collections),
+    [StatueApiSearchFields.TAG_ID]: toFilterOptions(options.tags),
+    [StatueApiSearchFields.MAKER_ID]: toFilterOptions(options.makers),
+    [StatueApiSearchFields.SCALE_ID]: toFilterOptions(options.scales),
   };
 
   return (

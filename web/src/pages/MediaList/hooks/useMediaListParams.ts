@@ -2,9 +2,7 @@ import { ApiUrlParamsUtil } from '@app-types/utility';
 import type { SortOption } from '@components/SortSelect';
 import { useListParams } from '@hooks/useListParams';
 import { MediaApiSearchFields } from '@services/mediaService/mediaService';
-import { MEDIA_FILTER_FIELDS } from '../mediaListUtils';
-
-type MediaFilterField = (typeof MEDIA_FILTER_FIELDS)[number];
+import { MEDIA_FILTER_FIELDS, type MediaFilterField } from '../mediaListUtils';
 
 // The title list's search, filters and sort in the URL: reading them, and changing one (which goes back to page 1).
 export function useMediaListParams() {

@@ -1,17 +1,15 @@
 import { useLoaderData } from 'react-router';
 import type { LoaderDataUtil } from '@app-types/utility';
 import FilterPanel from '@components/FilterPanel';
-import type { OptionalSelectOption } from '@components/OptionalSelectField';
 import SearchInput from '@components/SearchInput';
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
+import { toFilterOptions } from '@utils/filterOptionUtils';
 import { MediaApiSearchFields } from '@services/mediaService/mediaService';
 import { MEDIA_FORMAT_OPTIONS, MEDIA_TYPE_OPTIONS } from '@utils/mediaUtils';
 import { useMediaListParams } from '../hooks/useMediaListParams';
 import type { loader } from '../mediaListLoader';
-import { MEDIA_FILTER_FIELDS, MEDIA_SORT_FIELDS } from '../mediaListUtils';
-
-type MediaFilterField = (typeof MEDIA_FILTER_FIELDS)[number];
+import { MEDIA_FILTER_FIELDS, MEDIA_SORT_FIELDS, type MediaFilterField } from '../mediaListUtils';
 
 type FilterCopy = { label: string; anyLabel: string };
 
@@ -24,24 +22,19 @@ const FILTER_COPY: Record<MediaFilterField, FilterCopy> = {
   [MediaApiSearchFields.PLATFORM_ID]: { label: 'Platform', anyLabel: 'Any platform' },
 };
 
-// A managed list's values or a fixed set's choices, as the filter's options.
-function toOptions(rows: OptionalSelectOption[]): FilterOption[] {
-  return rows.map((row) => ({ value: String(row.id), label: row.name }));
-}
-
 // The search box, the sort, and the filters drawer with a dropdown per filter (category, collection, tag, type,
-// format, platform), like the Funko list.
+// format, platform).
 function MediaListToolbar() {
   const { options, sort, titlesResponse } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { query, filterValues, setQuery, setFilter, setSort } = useMediaListParams();
   const activeCount = MEDIA_FILTER_FIELDS.filter((field) => filterValues[field] !== undefined).length;
   const optionsByField: Record<MediaFilterField, FilterOption[]> = {
-    [MediaApiSearchFields.CATEGORY_ID]: toOptions(options.categories),
-    [MediaApiSearchFields.COLLECTION_ID]: toOptions(options.collections),
-    [MediaApiSearchFields.TAG_ID]: toOptions(options.tags),
-    [MediaApiSearchFields.TYPE]: toOptions(MEDIA_TYPE_OPTIONS),
-    [MediaApiSearchFields.FORMAT]: toOptions(MEDIA_FORMAT_OPTIONS),
-    [MediaApiSearchFields.PLATFORM_ID]: toOptions(options.platforms),
+    [MediaApiSearchFields.CATEGORY_ID]: toFilterOptions(options.categories),
+    [MediaApiSearchFields.COLLECTION_ID]: toFilterOptions(options.collections),
+    [MediaApiSearchFields.TAG_ID]: toFilterOptions(options.tags),
+    [MediaApiSearchFields.TYPE]: toFilterOptions(MEDIA_TYPE_OPTIONS),
+    [MediaApiSearchFields.FORMAT]: toFilterOptions(MEDIA_FORMAT_OPTIONS),
+    [MediaApiSearchFields.PLATFORM_ID]: toFilterOptions(options.platforms),
   };
 
   return (
