@@ -6,11 +6,14 @@ import {
   catalogueUrl,
   filterCatalogueBy,
   renderSectionPage,
-  shownEntryNames,
+  shownCardTexts,
   sortParams,
 } from '@pages/sectionPageTestUtils';
 
 const SECTION = SectionUtil.BOOKS;
+
+// How many entries the mock seed holds in the section.
+const SEED_BOOK_COUNT = 3;
 
 const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
 
@@ -18,9 +21,9 @@ it('lists the seeded books by name, each with its author and series', async () =
   renderList();
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Books' })).toBeVisible();
-  const names = await shownEntryNames(SECTION);
+  const names = await shownCardTexts(SECTION);
 
-  expect(names).toHaveLength(3);
+  expect(names).toHaveLength(SEED_BOOK_COUNT);
   expect(names[0]).toContain('Dune');
   expect(names[2]).toContain('The Colour of Magic');
   expect(names[2]).toContain('Terry Pratchett · Discworld, vol. 1');
@@ -37,7 +40,7 @@ it('narrows to one author with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Author', 'Eiichiro Oda');
 
-  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Romance Dawn')]));
+  await waitFor(async () => expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Romance Dawn')]));
 });
 
 it('narrows to one series with its filter in the filters panel', async () => {
@@ -46,7 +49,7 @@ it('narrows to one series with its filter in the filters panel', async () => {
   await filterCatalogueBy(SECTION, 'Series', 'Discworld');
 
   await waitFor(async () =>
-    expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('The Colour of Magic')]),
+    expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('The Colour of Magic')]),
   );
 });
 
@@ -55,7 +58,7 @@ it('narrows to one format with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Book format', 'Hardcover');
 
-  await waitFor(async () => expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Dune')]));
+  await waitFor(async () => expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Dune')]));
 });
 
 it('searches by series and sorts by date added', async () => {
@@ -66,7 +69,7 @@ it('searches by series and sorts by date added', async () => {
     }),
   );
 
-  expect(await shownEntryNames(SECTION)).toEqual([
+  expect(await shownCardTexts(SECTION)).toEqual([
     expect.stringContaining('Dune'),
     expect.stringContaining('Romance Dawn'),
     expect.stringContaining('The Colour of Magic'),
@@ -76,7 +79,7 @@ it('searches by series and sorts by date added', async () => {
 it('searches by ISBN, typed with hyphens or not', async () => {
   renderList(catalogueUrl(SECTION, { [BookApiSearchFields.QUERY]: '978-1-56931-901-7' }));
 
-  expect(await shownEntryNames(SECTION)).toEqual([expect.stringContaining('Romance Dawn')]);
+  expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Romance Dawn')]);
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {
@@ -86,5 +89,5 @@ it('says so and offers to clear the filters when nothing matches', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-  expect(await shownEntryNames(SECTION)).toHaveLength(3);
+  expect(await shownCardTexts(SECTION)).toHaveLength(SEED_BOOK_COUNT);
 });

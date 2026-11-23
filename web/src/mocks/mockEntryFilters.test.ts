@@ -15,13 +15,19 @@ const FIELDS: MockEntryFilterFields = {
 // What a word may hit in a statue besides the shared fields, as the Statues list handler reads it.
 const makerName = (statue: MockStatueRow) => [nameOf(mockStore.makers, statue.makerId)];
 
-function namesFor(params: Record<string, string>, matchesWord?: (statue: MockStatueRow, word: string) => boolean) {
+// A section's extra way for a word to hit a statue.
+type StatueWordMatch = (statue: MockStatueRow, word: string) => boolean;
+
+// A Statues row with a name: a category or collection.
+type StatuesNamedRow = { id: number; name: string; section: SectionUtil };
+
+function namesFor(params: Record<string, string>, matchesWord?: StatueWordMatch) {
   return filterEntries(mockStore.statues, new URLSearchParams(params), FIELDS, makerName, matchesWord).map(
     (statue) => statue.name,
   );
 }
 
-function idOf(rows: { id: number; name: string; section: SectionUtil }[], name: string): number {
+function statuesIdOf(rows: StatuesNamedRow[], name: string): number {
   const row = rows.find((candidate) => candidate.name === name && candidate.section === SectionUtil.STATUES);
 
   if (!row) throw new Error(`The seed's Statues "${name}" is missing`);
@@ -47,19 +53,19 @@ describe('filterEntries', () => {
   });
 
   it('lets a word hit some other way when the section says so', () => {
-    const isGrootCode = (statue: MockStatueRow, word: string) => word === 'g-1' && statue.name === 'Groot';
+    const isGrootCode: StatueWordMatch = (statue, word) => word === 'g-1' && statue.name === 'Groot';
 
     expect(namesFor({ [FIELDS.query]: 'g-1' }, isGrootCode)).toEqual(['Groot']);
   });
 
   it('narrows to any of the category ids sent', () => {
-    const marvelId = idOf(mockStore.categories, 'Marvel');
+    const marvelId = statuesIdOf(mockStore.categories, 'Marvel');
 
     expect(namesFor({ [FIELDS.categoryId]: String(marvelId) })).toEqual(['Iron Man Mark III', 'Groot']);
   });
 
   it('narrows to the entries with an item in any of the collections sent', () => {
-    const ownedId = idOf(mockStore.collections, 'Owned');
+    const ownedId = statuesIdOf(mockStore.collections, 'Owned');
 
     expect(namesFor({ [FIELDS.collectionId]: `${ownedId},999` })).toEqual(['Iron Man Mark III']);
   });

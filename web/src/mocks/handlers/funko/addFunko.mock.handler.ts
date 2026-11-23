@@ -8,7 +8,7 @@ import type { MockFunkoRow } from '@mocks/mockStore.type';
 import { nextEntryId } from '@mocks/mockEntries';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { CreateFunko } from '@services/funkoService/funkoService.type';
-import { DUPLICATE_FUNKO_MESSAGE, findDuplicate, missingSeriesRefusal, referenceRefusal } from './funkoMockUtils';
+import { DUPLICATE_FUNKO_MESSAGE, findDuplicate, missingSeriesRefusal, funkoReferenceRefusal } from './funkoMockUtils';
 
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/funkos`, async ({ request }) => {
@@ -32,7 +32,7 @@ export default (baseUrl: string) => [
       createdAt: nowIso(),
       updatedAt: nowIso(),
     };
-    const refusal = referenceRefusal(row);
+    const refusal = funkoReferenceRefusal(row);
 
     if (refusal) return refusal;
 

@@ -3,6 +3,9 @@ import { SectionUtil } from '@app-types/utility';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
+// How many entries the mock seed holds in the section.
+const SEED_STATUE_COUNT = 3;
+
 test('adds a statue with its maker and scale, then edits it', async ({ page }) => {
   const statues = new SectionPage(page, SectionUtil.STATUES);
 
@@ -23,7 +26,7 @@ test('filters the catalogue by maker and opens a statue', async ({ page }) => {
   const statues = new SectionPage(page, SectionUtil.STATUES);
 
   await statues.gotoCatalogue();
-  await expect(statues.grid.getByRole('link')).toHaveCount(3);
+  await expect(statues.grid.getByRole('link')).toHaveCount(SEED_STATUE_COUNT);
 
   await statues.filterBy('Maker', 'Iron Studios');
 
