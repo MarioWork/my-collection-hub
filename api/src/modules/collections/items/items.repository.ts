@@ -1,11 +1,10 @@
 import { ilikeContains } from '../../../lib/likePatterns.ts';
-import { allOf, FUNKO_ROWS, inList, numberSortKey, sortDirection } from '../../../lib/sqlFragments.ts';
+import { allOf, inList, numberSortKey, sortDirection } from '../../../lib/sqlFragments.ts';
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { toSkipTake } from '../../../lib/pagination.ts';
 import { deletedIdOrUndefined, ID_SELECT, prisma, reloadIfUpdated, type DbExecutor } from '../../../lib/prisma.ts';
-import type { ItemSortField, ListAllItemsQuery, UpdateCollectionItem } from './items.schema.ts';
+import type { ItemListFilters, ItemSortField, UpdateCollectionItem } from './items.schema.ts';
 import type { ItemCondition } from '../collections.type.ts';
-import type { Section } from '../../../lib/sections.ts';
 
 const ITEM_SELECT = {
   id: true,
@@ -31,7 +30,7 @@ export type ItemRow = {
   id: number;
   collectionId: number;
   collectionName: string;
-  funkoId: number;
+  entryId: number;
   quantity: number;
   condition: ItemCondition | null;
   purchasePriceCents: number | null;
@@ -44,19 +43,22 @@ export type ItemRow = {
 
 export type TagRow = { id: number; name: string };
 
-// An item points at an entry; every entry an item holds today is a funko, so the row calls it `funkoId`.
-type ItemInsert = Omit<
-  Prisma.CollectionItemUncheckedCreateInput,
-  'id' | 'entryId' | 'createdAt' | 'updatedAt' | 'itemTags'
-> & { funkoId: number };
+type ItemInsert = Omit<Prisma.CollectionItemUncheckedCreateInput, 'id' | 'createdAt' | 'updatedAt' | 'itemTags'>;
 type ItemUpdate = Omit<UpdateCollectionItem, 'tagIds'>;
 
 type CountRow = { total: number };
 
-// The list is raw SQL: Prisma cannot sort by a funko number's numeric value. `i` is the item, `f` its funko.
+// The list is raw SQL: Prisma cannot sort by a funko number's numeric value. `i` is the item, `c` its collection,
+// `e` its entry (any section) and `d` the entry's funko details (none for another section's entry, which sorts as no
+// number).
+const ITEMS_FROM = Prisma.sql`collection_items i
+  join collections c on c.id = i.collection_id
+  join entries e on e.id = i.entry_id
+  left join funko_details d on d.entry_id = e.id`;
+
 const SORT_FIELD_MAP: Record<ItemSortField, Prisma.Sql> = {
-  NAME: Prisma.sql`f.name`,
-  NUMBER: numberSortKey(Prisma.sql`f.number`),
+  NAME: Prisma.sql`e.name`,
+  NUMBER: numberSortKey(Prisma.sql`d.number`),
   CREATION_DATE: Prisma.sql`i.created_at`,
   UPDATE_DATE: Prisma.sql`i.updated_at`,
   PURCHASE_DATE: Prisma.sql`i.purchased_at`,
@@ -69,26 +71,23 @@ function hasAnyTag(tagIds: number[]): Prisma.Sql {
   )`;
 }
 
-function buildListFilter(query: ListAllItemsQuery): Prisma.Sql {
+function buildListFilter(query: ItemListFilters): Prisma.Sql {
   return allOf([
+    query.section ? Prisma.sql`c.section = ${query.section}::section` : undefined,
     query.collectionId ? inList(Prisma.sql`i.collection_id`, query.collectionId) : undefined,
-    query.name ? ilikeContains(Prisma.sql`f.name`, query.name) : undefined,
-    query.funkoId ? inList(Prisma.sql`i.entry_id`, query.funkoId) : undefined,
+    query.name ? ilikeContains(Prisma.sql`e.name`, query.name) : undefined,
+    query.entryId ? inList(Prisma.sql`i.entry_id`, query.entryId) : undefined,
     query.tagId ? hasAnyTag(query.tagId) : undefined,
-    query.categoryId ? inList(Prisma.sql`f.category_id`, query.categoryId) : undefined,
-    query.seriesId ? inList(Prisma.sql`f.series_id`, query.seriesId) : undefined,
+    query.categoryId ? inList(Prisma.sql`e.category_id`, query.categoryId) : undefined,
+    query.seriesId ? inList(Prisma.sql`d.series_id`, query.seriesId) : undefined,
     query.condition ? Prisma.sql`i.condition = ${query.condition}::item_condition` : undefined,
     query.purchasedFrom ? Prisma.sql`i.purchased_at >= ${query.purchasedFrom}` : undefined,
     query.purchasedTo ? Prisma.sql`i.purchased_at <= ${query.purchasedTo}` : undefined,
   ]);
 }
 
-function toRow({
-  collection,
-  entryId,
-  ...item
-}: Prisma.CollectionItemGetPayload<{ select: typeof ITEM_SELECT }>): ItemRow {
-  return { ...item, funkoId: entryId, collectionName: collection.name };
+function toRow({ collection, ...item }: Prisma.CollectionItemGetPayload<{ select: typeof ITEM_SELECT }>): ItemRow {
+  return { ...item, collectionName: collection.name };
 }
 
 async function findRow(where: Prisma.CollectionItemWhereInput, executor: DbExecutor): Promise<ItemRow | undefined> {
@@ -109,17 +108,13 @@ export const itemsRepository = {
   findById: (collectionId: number, itemId: number): Promise<ItemRow | undefined> =>
     findRow({ collectionId, id: itemId }, prisma),
 
-  // The section of the entry an item would hold, or undefined when there is no such entry.
-  entrySection: async (entryId: number): Promise<Section | undefined> =>
-    (await prisma.entry.findUnique({ where: { id: entryId }, select: { section: true } }))?.section,
-
-  findIdByFunko: async (collectionId: number, funkoId: number) =>
+  findIdByEntry: async (collectionId: number, entryId: number) =>
     (await prisma.collectionItem.findUnique({
-      where: { collectionId_entryId: { collectionId, entryId: funkoId } },
+      where: { collectionId_entryId: { collectionId, entryId } },
       select: ID_SELECT,
     })) ?? undefined,
 
-  list: async (query: ListAllItemsQuery) => {
+  list: async (query: ItemListFilters) => {
     const filter = buildListFilter(query);
     const sortColumn = SORT_FIELD_MAP[query.sorting_fields];
     const { skip, take } = toSkipTake(query);
@@ -130,7 +125,7 @@ export const itemsRepository = {
           i.id,
           i.collection_id as "collectionId",
           c.name as "collectionName",
-          i.entry_id as "funkoId",
+          i.entry_id as "entryId",
           i.quantity,
           i.condition::text as condition,
           i.purchase_price_cents as "purchasePriceCents",
@@ -139,17 +134,13 @@ export const itemsRepository = {
           i.notes,
           i.created_at as "createdAt",
           i.updated_at as "updatedAt"
-        from collection_items i
-        join collections c on c.id = i.collection_id
-        join ${FUNKO_ROWS} f on f.id = i.entry_id
+        from ${ITEMS_FROM}
         where ${filter}
         order by ${sortColumn} ${sortDirection(query.direction)}, i.id asc
         limit ${take} offset ${skip}`,
       prisma.$queryRaw<CountRow[]>`
         select count(*)::int as total
-        from collection_items i
-        join collections c on c.id = i.collection_id
-        join ${FUNKO_ROWS} f on f.id = i.entry_id
+        from ${ITEMS_FROM}
         where ${filter}`,
     ]);
 
@@ -177,9 +168,9 @@ export const itemsRepository = {
   },
 
   // Row and tags in one transaction: an item never appears with half its tags.
-  create: ({ funkoId, ...data }: ItemInsert, tagIds: number[]): Promise<ItemRow | undefined> =>
+  create: (data: ItemInsert, tagIds: number[]): Promise<ItemRow | undefined> =>
     prisma.$transaction(async (tx) => {
-      const created = await tx.collectionItem.create({ data: { ...data, entryId: funkoId }, select: ID_SELECT });
+      const created = await tx.collectionItem.create({ data, select: ID_SELECT });
 
       await replaceTags(tx, created.id, tagIds);
 

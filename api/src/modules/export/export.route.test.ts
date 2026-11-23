@@ -5,6 +5,8 @@ import {
   createCollection,
   createFunko,
   createItem,
+  createMaker,
+  createStatue,
   createSeries,
   createTag,
   makeImage,
@@ -68,6 +70,27 @@ describe('GET /export', () => {
     expect(body.categories).toHaveLength(1);
     expect(body.collections).toHaveLength(2);
     expect(body.tags).toHaveLength(1);
+  });
+  it('carries the Statues section in its own block', async () => {
+    const maker = await createMaker('Sideshow');
+    const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
+    const groot = await createStatue({ name: 'Groot', makerId: maker.id });
+    await createItem(owned.id, groot.id);
+
+    const response = await api.inject({ method: 'GET', url: '/export' });
+
+    const body = response.json<{
+      funkos: unknown[];
+      statues: {
+        makers: { id: number; name: string }[];
+        statues: { id: number; name: string; makerId: number | null }[];
+        items: { entryId: number }[];
+      };
+    }>();
+    expect(body.funkos).toEqual([]);
+    expect(body.statues.makers).toEqual([{ id: maker.id, name: 'Sideshow' }]);
+    expect(body.statues.statues).toEqual([expect.objectContaining({ id: groot.id, name: 'Groot', makerId: maker.id })]);
+    expect(body.statues.items).toEqual([expect.objectContaining({ entryId: groot.id })]);
   });
 });
 
@@ -372,7 +395,7 @@ describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
     const images = [await makeImage({ width: 600, height: 800 }), await makeImage({ width: 800, height: 600 })];
     await api.inject({
       method: 'POST',
-      url: `/funkos/${funko.id}/images`,
+      url: `/entries/${funko.id}/images`,
       payload: toFormData(images.map((buffer) => ({ buffer }))),
     });
 
@@ -468,7 +491,7 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
     const { funko } = await seed();
     await api.inject({
       method: 'POST',
-      url: `/funkos/${funko.id}/images`,
+      url: `/entries/${funko.id}/images`,
       payload: toFormData([{ buffer: await makeImage({ width: 600, height: 800 }) }]),
     });
 
@@ -486,7 +509,7 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
     const { funko } = await seed();
     await api.inject({
       method: 'POST',
-      url: `/funkos/${funko.id}/images`,
+      url: `/entries/${funko.id}/images`,
       payload: toFormData([{ buffer: await makeImage() }, { buffer: await makeImage({ width: 70 }) }]),
     });
 

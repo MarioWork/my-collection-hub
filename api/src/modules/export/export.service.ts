@@ -2,6 +2,8 @@ import { env } from '../../config/env.ts';
 import { readSizeAsJpeg } from '../../lib/imageStorage.ts';
 import { getAllImages } from '../images/images.service.ts';
 import type { ImageListEntry } from '../images/images.type.ts';
+import { STATUES_SECTION } from '../../lib/sections.ts';
+import { exportRepository } from './export.repository.ts';
 import { toCsv, toFunkoTree, toImagesCsv, toListCsv } from './export.formats.ts';
 import {
   buildLookups,
@@ -21,6 +23,7 @@ import type {
   ExportListKind,
   ExportListQuery,
   ExportResponse,
+  ExportStatuesSection,
   FunkoExportLine,
   FunkosExportResponse,
   ImageExport,
@@ -62,6 +65,44 @@ export async function getExport(): Promise<ExportResponse> {
     collections: data.collections,
     tags: data.tags,
     items,
+    statues: await loadStatuesSection(tagIdsByItem),
+  };
+}
+
+type ItemTagsByItem = Map<number, { itemId: number; tagId: number }[]>;
+
+// The Statues section's block of the full backup.
+async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportStatuesSection> {
+  const [categories, makers, scales, statues, images, collections, tags, items] = await Promise.all([
+    exportRepository.categories(STATUES_SECTION),
+    exportRepository.makers(STATUES_SECTION),
+    exportRepository.scales(STATUES_SECTION),
+    exportRepository.statues(),
+    exportRepository.statueImages(),
+    exportRepository.collections(STATUES_SECTION),
+    exportRepository.tags(STATUES_SECTION),
+    exportRepository.statueItems(),
+  ]);
+  const imagesByStatue = groupBy(images, (image) => image.entryId);
+
+  return {
+    categories,
+    makers,
+    scales,
+    statues: statues.map((statue) => ({
+      ...statue,
+      images: (imagesByStatue.get(statue.id) ?? []).map(({ id, fileKey, position }) => ({ id, fileKey, position })),
+      createdAt: statue.createdAt.toISOString(),
+      updatedAt: statue.updatedAt.toISOString(),
+    })),
+    collections,
+    tags,
+    items: items.map((item) => ({
+      ...item,
+      tagIds: (tagIdsByItem.get(item.id) ?? []).map((itemTag) => itemTag.tagId),
+      createdAt: item.createdAt.toISOString(),
+      updatedAt: item.updatedAt.toISOString(),
+    })),
   };
 }
 

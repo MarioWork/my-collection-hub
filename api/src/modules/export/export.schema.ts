@@ -48,6 +48,33 @@ const ExportItemSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
+const ExportNamedSchema = z.object({ id: z.number().int(), name: z.string() });
+
+const ExportStatueSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  categoryId: z.number().int().nullable(),
+  makerId: z.number().int().nullable(),
+  scaleId: z.number().int().nullable(),
+  images: z.array(ExportImageSchema),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+// An item of any section other than Funko names its entry.
+const ExportEntryItemSchema = ExportItemSchema.omit({ funkoId: true }).extend({ entryId: z.number().int() });
+
+// The Statues section, in the full backup: its own lists, statues, collections, tags and items.
+const ExportStatuesSectionSchema = z.object({
+  categories: z.array(ExportNamedSchema),
+  makers: z.array(ExportNamedSchema),
+  scales: z.array(ExportNamedSchema),
+  statues: z.array(ExportStatueSchema),
+  collections: z.array(ExportCollectionSchema),
+  tags: z.array(ExportTagSchema),
+  items: z.array(ExportEntryItemSchema),
+});
+
 export const ExportResponseSchema = z
   .object({
     exportedAt: z.iso.datetime(),
@@ -57,6 +84,8 @@ export const ExportResponseSchema = z
     collections: z.array(ExportCollectionSchema),
     tags: z.array(ExportTagSchema),
     items: z.array(ExportItemSchema),
+    // Every other built section has a block of its own.
+    statues: ExportStatuesSectionSchema,
   })
   .meta({ id: 'Export' });
 
@@ -151,6 +180,7 @@ export type ListExportResponse = z.infer<typeof ListExportResponseSchema>;
 export type ExportResponse = z.infer<typeof ExportResponseSchema>;
 export type ExportFunko = z.infer<typeof ExportFunkoSchema>;
 export type ExportItem = z.infer<typeof ExportItemSchema>;
+export type ExportStatuesSection = z.infer<typeof ExportStatuesSectionSchema>;
 
 // One stored image as the image export lists it: no file, only what it is and links to it.
 const ImageExportSchema = z.object({

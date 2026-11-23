@@ -5,8 +5,9 @@ import { FUNKO_SECTION, type Section } from '../../../lib/sections.ts';
 import { categoryExistsInSection } from '../../categories/categories.service.ts';
 import { seriesExistsInSection } from '../../series/series.service.ts';
 import { funkosRepository, type CollectionSummaryRow } from '../funkos.repository.ts';
-import type { FunkoIdentity, FunkoRow, FunkoSummary, PrimaryImageSummary } from '../funkos.type.ts';
-import { getImages } from '../images/images.service.ts';
+import type { FunkoIdentity, FunkoRow, FunkoSummary } from '../funkos.type.ts';
+import { getEntryImages } from '../../entries/entries.service.ts';
+import type { PrimaryImageSummary } from '../../entries/entries.type.ts';
 import { basicsRepository, type ListedFunkoRow, type PrimaryImageRow } from './basics.repository.ts';
 import type {
   CreateFunko,
@@ -134,7 +135,7 @@ export async function getFunko(id: number): Promise<FunkoDetailResponse> {
 
   if (!row) throw new NotFoundError(ENTITY, id);
 
-  const [response, images] = await Promise.all([toSingleResponse(row), getImages(id)]);
+  const [response, images] = await Promise.all([toSingleResponse(row), getEntryImages(id)]);
 
   return { ...response, images };
 }
