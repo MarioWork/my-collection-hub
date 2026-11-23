@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import type { ApiError, CollectionApiModel, CollectionId } from '@app-types/models';
-import AddFailureAlert from '@components/AddFailureAlert';
+import SaveFailureAlert from '@components/SaveFailureAlert';
 import CollectionChecklist from '@components/CollectionChecklist';
 import SubmitButton from '@components/SubmitButton';
 
@@ -51,7 +51,7 @@ function EntryAddForm({
         onChange={onCollectionsChange}
         idPrefix={`${formId}-collection`}
       />
-      <AddFailureAlert failure={failure} existingEntryPath={existingEntryPath} />
+      <SaveFailureAlert failure={failure} existingEntryPath={existingEntryPath} />
       <SubmitButton isSubmitting={isSubmitting} className="self-end">
         {submitLabel}
       </SubmitButton>

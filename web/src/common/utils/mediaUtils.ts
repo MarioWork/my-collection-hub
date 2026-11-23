@@ -1,6 +1,12 @@
 import { mixed, number } from 'yup';
 import type { MediaTitleApiModel } from '@app-types/models';
-import { MEDIA_FORMAT_LABELS, MEDIA_TYPE_LABELS, MediaFormatUtil, MediaTypeUtil } from '@app-types/utility';
+import {
+  MEDIA_FORMAT_LABELS,
+  MEDIA_TYPE_LABELS,
+  MediaFormatUtil,
+  MediaTypeUtil,
+  type CardDetailsUtil,
+} from '@app-types/utility';
 import { fixedSetOptions } from './fixedSetUtils';
 
 // How many titles a catalogue page holds.
@@ -27,7 +33,7 @@ export const mediaYearSchema = number()
 type MediaTitleCardFacts = Pick<MediaTitleApiModel, 'year' | 'format'>;
 
 // A title's short facts on its cards: the year and the format ("1979 · 4K"); empty ones are left out by the card.
-export function mediaTitleCardDetails({ year, format }: MediaTitleCardFacts): (string | null)[] {
+export function mediaTitleCardDetails({ year, format }: MediaTitleCardFacts): CardDetailsUtil {
   return [year === null ? null : String(year), format === null ? null : MEDIA_FORMAT_LABELS[format]];
 }
 

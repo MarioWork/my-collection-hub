@@ -4,7 +4,7 @@ import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
 import { toFilterOptions } from '@utils/filterOptionUtils';
 import { FUNKO_TYPE_OPTIONS } from '@utils/funkoUtils';
 import { FALSE_VALUE, TRUE_VALUE } from '@utils/listParamsUtils';
-import type { FunkoFilterField, FunkoFilterUpdates } from '../hooks/useFunkoListParams';
+import type { FunkoFilterField, FunkoFilterUpdates } from '../funkoListUtils';
 import OptionalFilter from './OptionalFilter';
 
 type Props = {

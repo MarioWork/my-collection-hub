@@ -2,14 +2,11 @@ import type { CategoryId, EntryId, SeriesId } from '@app-types/models';
 import type { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 
-// The search params every section's catalogue reads the same way (each section's service lists its own on top).
-export const EntryApiSearchFields = {
-  QUERY: 'q',
+// The search params every section's catalogue reads the same way for its category and series filters.
+const CATALOGUE_PARAMS = {
   CATEGORY_ID: 'categoryId',
   SERIES_ID: 'seriesId',
 } as const;
-
-export type EntryApiSearchFields = (typeof EntryApiSearchFields)[keyof typeof EntryApiSearchFields];
 
 type LinkedEntry = { id: EntryId; section: SectionUtil };
 
@@ -20,10 +17,10 @@ export function entryDetailPath({ id, section }: LinkedEntry): string {
 
 // A section's catalogue narrowed to one category.
 export function entriesInCategoryPath(section: SectionUtil, categoryId: CategoryId): string {
-  return `${sectionRoutesPaths(section).catalogue.BASE}?${EntryApiSearchFields.CATEGORY_ID}=${categoryId}`;
+  return `${sectionRoutesPaths(section).catalogue.BASE}?${CATALOGUE_PARAMS.CATEGORY_ID}=${categoryId}`;
 }
 
 // A section's catalogue narrowed to one series.
 export function entriesInSeriesPath(section: SectionUtil, seriesId: SeriesId): string {
-  return `${sectionRoutesPaths(section).catalogue.BASE}?${EntryApiSearchFields.SERIES_ID}=${seriesId}`;
+  return `${sectionRoutesPaths(section).catalogue.BASE}?${CATALOGUE_PARAMS.SERIES_ID}=${seriesId}`;
 }

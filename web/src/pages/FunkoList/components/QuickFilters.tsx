@@ -1,5 +1,5 @@
 import { Toggle } from '@components/ui/toggle';
-import type { FunkoFilterField } from '../hooks/useFunkoListParams';
+import type { FunkoFilterField } from '../funkoListUtils';
 import type { QuickFilter } from '../funkoListUtils';
 
 type Props = {

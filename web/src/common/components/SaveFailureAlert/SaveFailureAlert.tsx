@@ -7,8 +7,9 @@ type Props = {
   // The failed save's error, or undefined while there is none.
   failure: ApiError | undefined;
   // The page of the entry the error points at (`existingId`): the duplicate, or the entry saved without some of its
-  // collections.
-  existingEntryPath: (entryId: string) => string;
+  // collections. Without it, the alert has no link.
+  existingEntryPath?: (entryId: string) => string;
+  className?: string;
 };
 
 type OpenExistingLinkProps = {
@@ -24,18 +25,19 @@ function OpenExistingLink({ to }: OpenExistingLinkProps) {
   );
 }
 
-// Why an Add form's save failed, with "Open it" when the error names an entry that already exists.
-function AddFailureAlert({ failure, existingEntryPath }: Props) {
+// Why an entry form's save failed, with "Open it" when the error names an entry that already exists.
+function SaveFailureAlert({ failure, existingEntryPath, className }: Props) {
   if (!failure) return null;
 
-  const hasExisting = failure.existingId !== undefined;
+  const existingPath =
+    existingEntryPath && failure.existingId !== undefined ? existingEntryPath(String(failure.existingId)) : undefined;
 
   return (
-    <InlineAlert tone="error">
+    <InlineAlert tone="error" className={className}>
       {failure.message ?? GENERIC_WRITE_ERROR}
-      {hasExisting ? <OpenExistingLink to={existingEntryPath(String(failure.existingId))} /> : null}
+      {existingPath ? <OpenExistingLink to={existingPath} /> : null}
     </InlineAlert>
   );
 }
 
-export default AddFailureAlert;
+export default SaveFailureAlert;

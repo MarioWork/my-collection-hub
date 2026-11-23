@@ -1,6 +1,6 @@
 import { mixed, number, string } from 'yup';
 import type { BookApiModel } from '@app-types/models';
-import { BOOK_FORMAT_LABELS, BookFormatUtil } from '@app-types/utility';
+import { BOOK_FORMAT_LABELS, BookFormatUtil, type CardDetailsUtil } from '@app-types/utility';
 import { fixedSetOptions } from './fixedSetUtils';
 
 // How many books a catalogue page holds.
@@ -47,7 +47,7 @@ export function bookSeriesLine({ series, volumeNumber }: BookSeriesFacts): strin
 type BookCardFacts = Pick<BookApiModel, 'author' | 'series' | 'volumeNumber'>;
 
 // What a book's card shows under its name: its author and its series line ("Terry Pratchett · Discworld, vol. 1").
-export function bookCardDetails({ author, series, volumeNumber }: BookCardFacts): (string | null)[] {
+export function bookCardDetails({ author, series, volumeNumber }: BookCardFacts): CardDetailsUtil {
   return [author?.name ?? null, bookSeriesLine({ series, volumeNumber }) ?? null];
 }
 

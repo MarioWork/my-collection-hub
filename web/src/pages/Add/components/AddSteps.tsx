@@ -12,6 +12,8 @@ type Props = {
   destinationState: ReturnType<typeof useAddDestination>;
 };
 
+type SavedStepProps = Pick<Props, 'flow'>;
+
 // The form step: a fresh form, filled with where the last funko went.
 function FormStep({ flow, destinationState }: Props) {
   return (
@@ -29,7 +31,7 @@ function FormStep({ flow, destinationState }: Props) {
 }
 
 // The saved step: the saved card, once there is one.
-function SavedStep({ flow }: Props) {
+function SavedStep({ flow }: SavedStepProps) {
   if (!flow.saved) return null;
 
   return <SavedCard result={flow.saved} onAddAnother={flow.addAnother} />;
