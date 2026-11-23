@@ -92,9 +92,9 @@ export const LIST_COLUMNS: Record<ExportListKind, ListColumn[]> = {
 type ImageColumn = SheetColumn & { csvHeader: string; valueOf: (image: ImageExport) => CellValue };
 
 export const IMAGE_COLUMNS: ImageColumn[] = [
-  { csvHeader: 'funko_id', title: 'Funko id', width: 9, valueOf: (image) => image.funkoId },
-  { csvHeader: 'funko_name', title: 'Funko', width: 28, valueOf: (image) => image.funkoName },
-  { csvHeader: 'funko_number', title: 'Number', width: 9, valueOf: (image) => image.funkoNumber },
+  { csvHeader: 'entry_id', title: 'Entry id', width: 9, valueOf: (image) => image.entryId },
+  { csvHeader: 'entry_name', title: 'Entry', width: 28, valueOf: (image) => image.entryName },
+  { csvHeader: 'entry_number', title: 'Number', width: 9, valueOf: (image) => image.entryNumber },
   { csvHeader: 'file_name', title: 'File', width: 40, valueOf: (image) => image.fileName },
   { csvHeader: 'is_main', title: 'Main', width: 7, valueOf: (image) => image.isMain },
   { csvHeader: 'width', title: 'Width', width: 8, valueOf: (image) => image.width },

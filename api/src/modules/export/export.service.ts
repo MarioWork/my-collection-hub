@@ -347,9 +347,9 @@ function absoluteUrl(url: string | null): string | null {
 
 function toImageExport(image: ImageListEntry): ImageExport {
   return {
-    funkoId: image.entry?.id ?? null,
-    funkoName: image.entry?.name ?? null,
-    funkoNumber: image.entry?.number ?? null,
+    entryId: image.entry?.id ?? null,
+    entryName: image.entry?.name ?? null,
+    entryNumber: image.entry?.number ?? null,
     fileName: image.fileName,
     isMain: image.isMain,
     width: image.width,
