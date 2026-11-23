@@ -84,7 +84,7 @@ async function seedShelf() {
 }
 
 describe('POST /media', () => {
-  it('creates a title with only a name', async () => {
+  it('creates a title when only the name is sent', async () => {
     const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Alien' } });
 
     expect(response.statusCode).toBe(201);
@@ -100,7 +100,7 @@ describe('POST /media', () => {
     });
   });
 
-  it('creates a title with its category, type, format, platform and year', async () => {
+  it('creates a title when its category, type, format, platform and year are sent', async () => {
     const games = await createCategory('Adventure', 'MEDIA');
     const switchConsole = await createPlatform('Switch');
 
@@ -174,7 +174,7 @@ describe('POST /media', () => {
 });
 
 describe('GET /media', () => {
-  it('lists titles by name with their collections, and no funko', async () => {
+  it('lists only the titles, by name with their collections, when funkos exist too', async () => {
     const { owned } = await seedShelf();
     await createFunko({ name: 'Aaron' });
 
@@ -186,7 +186,7 @@ describe('GET /media', () => {
     expect(body.data[1]?.collections).toEqual([{ id: owned.id, name: 'Owned' }]);
   });
 
-  it('searches the name, category, platform, collection and tag with q', async () => {
+  it('finds a title when q matches its name, category, platform, collection or tag', async () => {
     await seedShelf();
 
     expect(await listNames({ q: 'abbey' })).toEqual(['Abbey Road']);
@@ -196,7 +196,7 @@ describe('GET /media', () => {
     expect(await listNames({ q: 'shelf' })).toEqual(['Alien']);
   });
 
-  it('narrows by category, collection, tag, type, format and platform', async () => {
+  it('keeps only the matching titles when a category, collection, tag, type, format or platform is given', async () => {
     const { sciFi, owned, shelf, switchConsole } = await seedShelf();
 
     expect(await listNames({ categoryId: String(sciFi.id) })).toEqual(['Alien']);
@@ -207,7 +207,7 @@ describe('GET /media', () => {
     expect(await listNames({ platformId: String(switchConsole.id) })).toEqual(['Zelda: Tears of the Kingdom']);
   });
 
-  it('sorts by year, titles with no year last', async () => {
+  it('puts titles with no year last when sorted by YEAR', async () => {
     await seedShelf();
     await createMediaTitle({ name: 'Undated' });
 
@@ -225,7 +225,7 @@ describe('GET /media', () => {
     ]);
   });
 
-  it('sorts by date added, newest first', async () => {
+  it('lists the newest first when sorted by CREATION_DATE DESC', async () => {
     await seedShelf();
 
     expect(await listNames({ sorting_fields: 'CREATION_DATE', direction: 'DESC' })).toEqual([
@@ -257,7 +257,7 @@ describe('GET /media', () => {
 });
 
 describe('GET /media/:titleId', () => {
-  it('returns the title with its images', async () => {
+  it('returns the title with its images when it has one', async () => {
     const { abbeyRoad } = await seedShelf();
     await api.inject({
       method: 'POST',
@@ -273,7 +273,7 @@ describe('GET /media/:titleId', () => {
     expect(body.primaryImage?.smallUrl).toContain(`/uploads/funkos/${abbeyRoad.id}/`);
   });
 
-  it('returns 404 for a funko id', async () => {
+  it('returns 404 when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'GET', url: `${URL}/${funko.id}` });
@@ -283,7 +283,7 @@ describe('GET /media/:titleId', () => {
 });
 
 describe('PATCH /media/:titleId', () => {
-  it('changes the name, format and year, and clears the type with null', async () => {
+  it('changes the name, format and year, and clears the type, when they are sent or null', async () => {
     const { alien } = await seedShelf();
 
     const response = await api.inject({
@@ -333,7 +333,7 @@ describe('PATCH /media/:titleId', () => {
 });
 
 describe('DELETE /media/:titleId', () => {
-  it('returns 409 IN_COLLECTIONS while it sits in a collection, and deletes it with force=true', async () => {
+  it('returns 409 IN_COLLECTIONS when it sits in a collection, and deletes it when force=true', async () => {
     const { alien } = await seedShelf();
 
     const refused = await api.inject({ method: 'DELETE', url: `${URL}/${alien.id}` });
@@ -346,12 +346,35 @@ describe('DELETE /media/:titleId', () => {
     expect((await api.inject({ method: 'GET', url: `${URL}/${alien.id}` })).statusCode).toBe(404);
   });
 
-  it('returns 404 for a funko, which stays', async () => {
+  it('returns 404 and keeps the funko when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${funko.id}` });
 
     expect(response.statusCode).toBe(404);
     expect((await api.inject({ method: 'GET', url: `/funkos/${funko.id}` })).statusCode).toBe(200);
+  });
+});
+
+describe('/media/:titleId with bad input', () => {
+  it.each([
+    { method: 'GET' as const },
+    { method: 'PATCH' as const, payload: { name: 'X' } },
+    { method: 'DELETE' as const },
+  ])(
+    'returns 400 with VALIDATION_ERROR when $method gets a title id that is not a number',
+    async ({ method, payload }) => {
+      const response = await api.inject({ method, url: `${URL}/abc`, payload });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+    },
+  );
+
+  it('returns 400 with VALIDATION_ERROR when force is neither true nor false', async () => {
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}`, query: { force: 'yes' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 });

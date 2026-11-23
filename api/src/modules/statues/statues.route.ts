@@ -15,7 +15,7 @@ import { addStatue, deleteStatue, getStatue, getStatues, updateStatue } from './
 
 const TAGS = ['statues'];
 
-// The Statues section's one job, under /statues. A statue's photos are an entry's (`/entries/:entryId/images`), its
+// The Statues section's one job, under /statues. A statue's images are an entry's (`/entries/:entryId/images`), its
 // copies are collection items, and its maker and scale are managed lists (/makers, /scales).
 
 export const statuesRoutes: FastifyPluginAsyncZod = async (app) => {

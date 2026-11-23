@@ -1,6 +1,6 @@
 import { BadRequestError, NotFoundError } from '../../lib/httpErrors.ts';
 import { logger } from '../../lib/logger.ts';
-import { STATUES_SECTION, type Section } from '../../lib/sections.ts';
+import { STATUES_SECTION, SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
 import { deleteEntry, getEntryExtras, getEntryExtrasOf, getEntryImages } from '../entries/entries.service.ts';
 import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../entries/entries.type.ts';
@@ -15,7 +15,7 @@ import type {
   UpdateStatue,
 } from './statues.schema.ts';
 
-const ENTITY = 'Statue';
+const ENTITY = SECTION_ENTRY_NOUNS[STATUES_SECTION];
 
 const log = logger.child({ module: 'statues' });
 

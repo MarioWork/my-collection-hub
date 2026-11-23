@@ -75,7 +75,7 @@ describe.each(LISTS)('managed list $path', ({ path, section: listSection, useVal
     return api.inject({ method: 'POST', url: path, payload: { section, name } });
   }
 
-  it('lists the section values by name with how many entries use each', async () => {
+  it('lists the section’s values by name with how many entries use each when some are in use', async () => {
     const used = (await add(first)).json<ValueBody>();
     await add(second);
     await add('Elsewhere', OTHER_SECTION);
@@ -109,7 +109,7 @@ describe.each(LISTS)('managed list $path', ({ path, section: listSection, useVal
     expect(elsewhere.statusCode).toBe(201);
   });
 
-  it('renames a value', async () => {
+  it('renames a value when a new name is sent', async () => {
     const value = (await add(first)).json<ValueBody>();
 
     const response = await api.inject({ method: 'PATCH', url: `${path}/${value.id}`, payload: { name: second } });
@@ -118,7 +118,7 @@ describe.each(LISTS)('managed list $path', ({ path, section: listSection, useVal
     expect(response.json<ValueBody>().name).toBe(second);
   });
 
-  it('deletes an unused value', async () => {
+  it('deletes a value when no entry uses it', async () => {
     const value = (await add(first)).json<ValueBody>();
 
     const response = await api.inject({ method: 'DELETE', url: `${path}/${value.id}` });
@@ -127,7 +127,7 @@ describe.each(LISTS)('managed list $path', ({ path, section: listSection, useVal
     expect((await api.inject({ method: 'GET', url: `${path}/${value.id}` })).statusCode).toBe(404);
   });
 
-  it('refuses to delete a value an entry uses, with 409 in words', async () => {
+  it('returns 409 in words when an entry uses the value', async () => {
     const value = (await add(first)).json<ValueBody>();
     await useValue(value.id);
 

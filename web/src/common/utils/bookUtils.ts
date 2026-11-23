@@ -12,7 +12,7 @@ export const BOOK_PAGE_SIZE = '24';
 const ISBN_INPUT_MAX_LENGTH = 30;
 
 // ISBNs are sent and compared without hyphens or spaces, with an ISBN-10's X in upper case. Keep in step with
-// api/src/lib/isbn.ts.
+// api/src/modules/books/books.isbn.ts.
 const ISBN_SEPARATORS = /[\s-]/g;
 
 // Ten characters (nine digits and a digit or X) or thirteen digits.

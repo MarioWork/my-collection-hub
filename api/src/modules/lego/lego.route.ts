@@ -15,7 +15,7 @@ import { addLegoSet, deleteLegoSet, getLegoSet, getLegoSets, updateLegoSet } fro
 
 const TAGS = ['lego'];
 
-// The Lego section's one job, under /lego. A set's photos are an entry's (`/entries/:entryId/images`), its copies are
+// The Lego section's one job, under /lego. A set's images are an entry's (`/entries/:entryId/images`), its copies are
 // collection items, and its theme is a category of the section (/categories?section=LEGO).
 
 export const legoRoutes: FastifyPluginAsyncZod = async (app) => {
