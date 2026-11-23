@@ -4,7 +4,9 @@ import type { SuggestApiModel } from '@app-types/models';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { filterFunkos, relevance } from '@mocks/handlers/funko/funkoSearchUtils';
 import { toFunkoSummary } from '@mocks/mockResponses';
+import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
+import { inSection } from '@mocks/mockStoreUtils';
 import type { MockNamedRow } from '@mocks/mockStore.type';
 import { SUGGEST_QUERY_PARAM } from '@services/suggestService/suggestService';
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
@@ -33,10 +35,10 @@ export default (baseUrl: string) => [
         )
         .slice(0, FUNKO_LIMIT)
         .map(toFunkoSummary),
-      categories: byName(mockStore.categories),
-      series: byName(mockStore.series),
-      collections: byName(mockStore.collections),
-      tags: byName(mockStore.tags),
+      categories: byName(inSection(mockStore.categories, SectionUtil.FUNKO)),
+      series: byName(inSection(mockStore.series, SectionUtil.FUNKO)),
+      collections: byName(inSection(mockStore.collections, SectionUtil.FUNKO)),
+      tags: byName(inSection(mockStore.tags, SectionUtil.FUNKO)),
     });
   }),
 ];
