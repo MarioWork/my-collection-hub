@@ -1,5 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
+import { FUNKO_SECTION } from '../funkos/funkos.type.ts';
 
 type CollectionTotalsRow = {
   id: number;
@@ -13,7 +14,11 @@ type CollectionTotalsRow = {
 type CategoryTotalsRow = { id: number; name: string; funkoCount: number };
 
 // The home page counts the collections and the funkos (Funko entries) in them, not the whole catalogue.
-const IN_A_COLLECTION: Prisma.EntryWhereInput = { section: 'FUNKO', collectionItems: { some: {} } };
+const IN_A_COLLECTION: Prisma.EntryWhereInput = {
+  section: FUNKO_SECTION,
+  funkoDetails: { isNot: null },
+  collectionItems: { some: {} },
+};
 
 // A category with how many funkos in a collection it holds.
 const CATEGORY_TOTALS_SELECT = {

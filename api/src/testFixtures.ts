@@ -9,7 +9,7 @@ import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
 import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
-import type { FunkoType } from './modules/funkos/funkos.type.ts';
+import { FUNKO_SECTION, type FunkoType } from './modules/funkos/funkos.type.ts';
 
 let sequence = 0;
 
@@ -47,7 +47,7 @@ export async function createFunko(
   // A funko is a Funko-section entry with its details row.
   const entry = await prisma.entry.create({
     data: {
-      section: 'FUNKO',
+      section: FUNKO_SECTION,
       name: overrides.name ?? nextName('Funko'),
       categoryId,
       funkoDetails: {
