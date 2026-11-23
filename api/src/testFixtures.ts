@@ -6,11 +6,10 @@ import { generateImage, type GeneratedImageOptions } from './lib/imageStorage.ts
 import type { SignInMethod } from './generated/prisma/client.ts';
 import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
-import { DEFAULT_SECTION, type Section } from './lib/sections.ts';
+import { DEFAULT_SECTION, FUNKO_SECTION, type Section } from './lib/sections.ts';
 import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
-import { type FunkoType } from './modules/funkos/funkos.type.ts';
-import { FUNKO_SECTION } from './lib/sections.ts';
+import type { FunkoType } from './modules/funkos/funkos.type.ts';
 
 let sequence = 0;
 
