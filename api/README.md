@@ -69,7 +69,7 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `categories`           | A Funko line as printed on the box: "Pop! Marvel", "Pop! Star Wars" (name unique)               |
 | `series`               | The show, film or game a figure comes from: "Daredevil: Born Again" (name unique)               |
 | `entries`              | One catalogue thing of a section (all `FUNKO` for now): section, name, category                 |
-| `funko_details`        | What only a funko has, keyed by its entry: number, type, series, chase / exclusive             |
+| `funko_details`        | What only a funko has, keyed by its entry: number, type, series, chase / exclusive              |
 | `entry_images`         | A photo of an entry: position, byte size, three WebP sizes + blur placeholder, upload time      |
 | `collections`          | A list (name unique): "Owned" (the one default), "Wishlist"                                     |
 | `collection_items`     | One entry in one collection: quantity, condition, price, currency, date, notes                  |
