@@ -57,4 +57,5 @@ export const MANAGED_LIST_APIS: Record<ManagedListUtil, ManagedListApi> = {
   [ManagedListUtil.MAKERS]: managedValueListApi(ManagedValueApiLists.MAKERS),
   [ManagedListUtil.SCALES]: managedValueListApi(ManagedValueApiLists.SCALES),
   [ManagedListUtil.PLATFORMS]: managedValueListApi(ManagedValueApiLists.PLATFORMS),
+  [ManagedListUtil.AUTHORS]: managedValueListApi(ManagedValueApiLists.AUTHORS),
 };

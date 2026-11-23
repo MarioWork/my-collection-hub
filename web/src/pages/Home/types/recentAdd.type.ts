@@ -1,12 +1,19 @@
-import type { LegoSetApiModel, FunkoApiModel, MediaTitleApiModel, StatueApiModel } from '@app-types/models';
+import type {
+  BookApiModel,
+  FunkoApiModel,
+  LegoSetApiModel,
+  MediaTitleApiModel,
+  StatueApiModel,
+} from '@app-types/models';
 import type { LiveSectionUtil, SectionUtil } from '@app-types/utility';
 
-// What each live section's recent add carries for its card: a funko for Funko, a statue for Statues. A new section
+// What each live section's recent add carries for its card: a funko for Funko, a statue for Statues, a book for Books. A new section
 // adds its entry here (the mapped types below fail to compile until it does).
 export type RecentAddItems = {
   [SectionUtil.FUNKO]: FunkoApiModel;
   [SectionUtil.STATUES]: StatueApiModel;
   [SectionUtil.MEDIA]: MediaTitleApiModel;
+  [SectionUtil.BOOKS]: BookApiModel;
   [SectionUtil.LEGO]: LegoSetApiModel;
 };
 

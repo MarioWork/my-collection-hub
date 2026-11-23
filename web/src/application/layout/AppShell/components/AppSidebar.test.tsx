@@ -46,7 +46,7 @@ it('lists Home and Search, the Funko section with its pages, and Images', async 
   expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
 });
 
-it('shows no section that is not built yet', async () => {
+it('shows a group for each of the five sections', async () => {
   renderSidebar(BASE_ROUTES_PATHS.HOME);
 
   await screen.findByRole('group', { name: 'Funko' });
@@ -54,10 +54,7 @@ it('shows no section that is not built yet', async () => {
   expect(screen.getByRole('group', { name: 'Statues' })).toBeVisible();
   expect(screen.getByRole('group', { name: 'Media' })).toBeVisible();
   expect(screen.getByRole('group', { name: 'Lego' })).toBeVisible();
-
-  for (const name of ['Books']) {
-    expect(screen.queryByRole('group', { name })).not.toBeInTheDocument();
-  }
+  expect(screen.getByRole('group', { name: 'Books' })).toBeVisible();
 });
 
 it('marks only the page on screen inside the section, not its Overview', async () => {

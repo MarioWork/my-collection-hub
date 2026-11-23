@@ -2,6 +2,7 @@ import { object, string, type InferType } from 'yup';
 import type { MediaTitleApiModel, NamedApiModel } from '@app-types/models';
 import { MediaFormatUtil, MediaTypeUtil } from '@app-types/utility';
 import type { CreateMediaTitle } from '@services/mediaService/mediaService.type';
+import { fixedOrNull } from '@utils/fixedSetUtils';
 import { MEDIA_YEAR_MAX, MEDIA_YEAR_MIN, MEDIA_YEAR_RANGE_MESSAGE, mediaTitleNameSchema } from '@utils/mediaUtils';
 
 const NONE = '';
@@ -43,11 +44,6 @@ function numberOrNull(value: string): number | null {
 
 function idValue(row: NamedApiModel | null): string {
   return row ? String(row.id) : NONE;
-}
-
-// A select value back to one of the fixed set, or null for none (the API refuses anything else).
-function fixedOrNull<Value extends string>(value: string, allowed: Record<string, Value>): Value | null {
-  return Object.values(allowed).find((option) => option === value) ?? null;
 }
 
 // Empty for Add, the title's own values for Edit.

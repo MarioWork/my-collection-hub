@@ -10,6 +10,8 @@ const STATUE_COUNT_IN_COLLECTIONS = 1;
 const MEDIA_COUNT_IN_COLLECTIONS = 1;
 // The mock seed's Lego section: one set in its Owned.
 const LEGO_SET_COUNT_IN_COLLECTIONS = 1;
+// The mock seed's Books section: one book in its Owned.
+const BOOK_COUNT_IN_COLLECTIONS = 1;
 
 const routes = [
   { path: BASE_ROUTES_PATHS.HOME, lazy: () => import('./Home.route') },
@@ -18,13 +20,13 @@ const routes = [
 
 const renderHome = () => renderRoutes(routes, { initialEntries: [BASE_ROUTES_PATHS.HOME] });
 
-it('shows one card per live section, with its count and value, linking to the section’s home', async () => {
+it('shows a card for each of the five sections, with its count and value, linking to the section’s home', async () => {
   renderHome();
 
   const sections = await screen.findByRole('region', { name: 'Sections' });
   const cards = within(sections).getAllByRole('article');
 
-  expect(cards).toHaveLength(4);
+  expect(cards).toHaveLength(5);
 
   const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
 
@@ -55,16 +57,14 @@ it('shows one card per live section, with its count and value, linking to the se
     sectionRoutesPaths(SectionUtil.LEGO).HOME,
   );
   expect(legoCard).toHaveTextContent(`In your collections${LEGO_SET_COUNT_IN_COLLECTIONS}`);
-});
 
-it('leaves out the sections that are not built yet', async () => {
-  renderHome();
+  const booksCard = within(sections).getByRole('article', { name: 'Books' });
 
-  const sections = await screen.findByRole('region', { name: 'Sections' });
-
-  for (const name of ['Books']) {
-    expect(within(sections).queryByRole('article', { name })).not.toBeInTheDocument();
-  }
+  expect(within(booksCard).getByRole('link', { name: 'Books' })).toHaveAttribute(
+    'href',
+    sectionRoutesPaths(SectionUtil.BOOKS).HOME,
+  );
+  expect(booksCard).toHaveTextContent(`In your collections${BOOK_COUNT_IN_COLLECTIONS}`);
 });
 
 it('shows the recent adds of every live section and has no Add button', async () => {

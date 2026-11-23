@@ -29,3 +29,4 @@ export type { LiveSectionUtil } from './liveSectionUtil.type';
 export type { SectionRouteHandleUtil } from './sectionRouteHandleUtil.type';
 export { MEDIA_TYPE_LABELS, MediaTypeUtil } from './mediaTypeUtil.type';
 export { MEDIA_FORMAT_LABELS, MediaFormatUtil } from './mediaFormatUtil.type';
+export { BOOK_FORMAT_LABELS, BookFormatUtil } from './bookFormatUtil.type';

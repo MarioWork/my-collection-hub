@@ -1,7 +1,7 @@
 import { mixed, number, string } from 'yup';
 import type { MediaTitleApiModel } from '@app-types/models';
 import { MEDIA_FORMAT_LABELS, MEDIA_TYPE_LABELS, MediaFormatUtil, MediaTypeUtil } from '@app-types/utility';
-import type { OptionalSelectOption } from '@components/OptionalSelectField';
+import { fixedSetOptions } from './fixedSetUtils';
 
 // The API's cap on every entry's name.
 export const MEDIA_TITLE_NAME_MAX_LENGTH = 150;
@@ -40,11 +40,6 @@ export function mediaTitleCardDetails({
   format,
 }: Pick<MediaTitleApiModel, 'year' | 'format'>): (string | null)[] {
   return [year === null ? null : String(year), format === null ? null : MEDIA_FORMAT_LABELS[format]];
-}
-
-// A fixed set's choices, in its order, each named by its label: the form's dropdowns and the list's filters.
-function fixedSetOptions<Value extends string>(labels: Record<Value, string>): OptionalSelectOption[] {
-  return (Object.keys(labels) as Value[]).map((value) => ({ id: value, name: labels[value] }));
 }
 
 export const MEDIA_TYPE_OPTIONS = fixedSetOptions(MEDIA_TYPE_LABELS);

@@ -35,10 +35,3 @@ it('returns the totals of the Funko collections in the mock store', async () => 
   });
   expect(stats.collections.map((collection) => collection.name)).toEqual(['Owned', 'Wishlist']);
 });
-
-it('returns a section with no entries yet as zeros and its own Owned and Wishlist', async () => {
-  const stats = await statsService.getStats(SectionUtil.BOOKS);
-
-  expect(stats).toMatchObject({ funkoCount: 0, categoryCount: 0, imageCount: 0, byCategory: [] });
-  expect(stats.collections.map((collection) => collection.name)).toEqual(['Owned', 'Wishlist']);
-});

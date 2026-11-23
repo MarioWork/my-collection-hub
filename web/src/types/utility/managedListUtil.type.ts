@@ -6,5 +6,6 @@ export const ManagedListUtil = {
   MAKERS: 'makers',
   SCALES: 'scales',
   PLATFORMS: 'platforms',
+  AUTHORS: 'authors',
 } as const;
 export type ManagedListUtil = (typeof ManagedListUtil)[keyof typeof ManagedListUtil];

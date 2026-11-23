@@ -137,7 +137,8 @@ changes.
    `force`; `*ApiSortingFields` NAME / CREATION_DATE, `*ApiSearchFields` q + its filters) with its `.type.ts` (yup:
    only the name required) and a wire-name test. A new managed list goes in `ManagedValueApiLists`
    (`managedValueService`), `ManagedListUtil` and `PAGE_ICONS`. A fixed value set (Media's type and format) is a
-   `*Util` type with its labels in `types/utility/`, mirroring the API's list.
+   `*Util` type with its labels in `types/utility/`, mirroring the API's list; its options for the form and the list's
+   filter come from `fixedSetOptions` (`@utils/fixedSetUtils`).
 2. **Section wiring** (the compiler asks for each once the section is in `LIVE_SECTIONS`): `SECTION_OWN_ROUTES`
    (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: index redirects to the catalogue, Add, catalogue,
    detail with its Edit and item sheet, then the delete, membership, images and image actions from the detail page's
@@ -161,7 +162,8 @@ changes.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
    (`mocks/handlers/<entry>/`, copy `statue/`; the list handler filters with `filterEntries` from
-   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), and its block in the export mock.
+   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), and its block in the export mock. A section whose entries use series also counts them in `toSeriesModel` and the
+   series delete handler (Books).
 6. **Tests**: page tests (list, add, detail + edit, delete), a Configurations block for its lists (the refused delete
    included), the Home and sidebar tests' live-section lists (`Home.test.tsx`, `AppSidebar.test.tsx`,
    `home.e2e.test.ts`), and an e2e file with its page object (`e2e/pages/StatuesPage.page.ts`).
@@ -185,6 +187,10 @@ redirect to their Funko pages, query kept (`featureRoutes/legacyRoutes.tsx`).
 | `/lego/catalogue`, `/lego/catalogue/:id`       | Lego sets: search, filters (theme, collection, tag), sort (name, date added, set number, year), pages; detail with photos, collections, Edit, Delete                    |
 | `/lego/add`                                    | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                            |
 | `/lego/configurations`                         | Its one managed list: themes (its categories; a theme in use cannot be deleted)                                                                                         |
+| `/books`                                       | The Books section: its home is its catalogue                                                                                                                            |
+| `/books/catalogue`, `/books/catalogue/:id`     | Books: search (ISBN too), filters (category, collection, tag, author, series, format), sort (name, date added), pages; detail                                           |
+| `/books/add`                                   | Add a book: name (required), category, author, series, volume, format, ISBN (unique), its collections                                                                   |
+| `/books/configurations`                        | Its managed lists: categories, authors and series (a value in use cannot be deleted)                                                                                    |
 | `/funko/catalogue`, `/funko/catalogue/:id`     | The catalogue: grid or table, search + filters + sort, detail with gallery                                                                                              |
 | `/funko/add`                                   | Add page: images, details, a card per collection (own copy)                                                                                                             |
 | `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                          |

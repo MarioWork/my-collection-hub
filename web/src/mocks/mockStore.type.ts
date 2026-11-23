@@ -2,6 +2,7 @@
 import type { EntryImageApiModel, PasskeyApiModel } from '@app-types/models';
 import type {
   AuthStateUtil as AuthState,
+  BookFormatUtil as BookFormat,
   FunkoTypeUtil as FunkoType,
   ItemConditionUtil as ItemCondition,
   MediaFormatUtil as MediaFormat,
@@ -83,7 +84,21 @@ export type MockLegoSetRow = {
   createdAt: string;
   updatedAt: string;
 };
-// What every section's entry has, read from a funko or a statue row (mockEntries.ts).
+// A book is an entry of the Books section; only the name is required. The ISBN is stored without hyphens.
+export type MockBookRow = {
+  id: number;
+  section: Section;
+  name: string;
+  categoryId: number | null;
+  authorId: number | null;
+  seriesId: number | null;
+  isbn: string | null;
+  format: BookFormat | null;
+  volumeNumber: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+// What every section's entry has, read from any section's entry row (mockEntries.ts).
 export type MockEntryRow = {
   id: number;
   section: Section;
@@ -136,6 +151,8 @@ export type MockStore = {
   scales: MockManagedValueRow[];
   mediaTitles: MockMediaTitleRow[];
   platforms: MockManagedValueRow[];
+  books: MockBookRow[];
+  authors: MockManagedValueRow[];
   legoSets: MockLegoSetRow[];
   images: MockImageRow[];
   items: MockItemRow[];

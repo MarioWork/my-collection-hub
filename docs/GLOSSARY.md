@@ -37,7 +37,7 @@ A grouping of entries within one section; for funkos, Funko's own line printed o
 _Avoid_: Line, franchise, collection
 
 **Series**:
-The show, film or game an entry comes from, such as "Spider-Man: No Way Home" (category "Pop! Marvel"). It belongs to one section. Every funko has exactly one, so a series funkos still use cannot be deleted.
+The show, film or game an entry comes from, such as "Spider-Man: No Way Home" (category "Pop! Marvel"). It belongs to one section. Every funko has exactly one, so a series funkos still use cannot be deleted. In Books it is a run of books, such as "Discworld", and a book may have none.
 _Avoid_: Show, franchise, category
 
 **Variant**:
@@ -92,7 +92,7 @@ API it is the set's category.
 _Avoid_: Line, series (a series is something else)
 
 **Managed list**:
-A section's own list of names its entries pick from (categories, series, makers, scales, platforms), edited on the section's
+A section's own list of names its entries pick from (categories, series, makers, scales, platforms, authors), edited on the section's
 Configurations page. Names are unique within the list; a value entries still use cannot be deleted.
 _Avoid_: Lookup, dropdown values, taxonomy
 
@@ -119,6 +119,29 @@ _Avoid_: Console, system, device
 **Year**:
 The year a title was released.
 _Avoid_: Date, release date
+
+### The book
+
+**Book**:
+An entry of the Books section: one edition of a book, comic or manga volume. Only its name is required.
+_Avoid_: Title (that is a Media entry), publication, volume
+
+**Author**:
+Who wrote a book, such as "Terry Pratchett". A managed list of the Books section.
+_Avoid_: Writer, creator
+
+**ISBN**:
+The number printed on a book that tells its edition apart. Two books never share one; typed with or without hyphens,
+it is the same number.
+_Avoid_: Barcode, EAN
+
+**Book format**:
+What kind of book it is: hardcover, paperback, comic or manga. A fixed choice, not a managed list.
+_Avoid_: Format alone (that is a title's), binding, type
+
+**Volume number**:
+Where a book sits in its series: 1 for the first.
+_Avoid_: Issue, number, tome
 
 ### The lists
 
