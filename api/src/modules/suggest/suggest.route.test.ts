@@ -4,6 +4,7 @@ import {
   createCategory,
   createCollection,
   createFunko,
+  createMediaTitle,
   createSeries,
   createStatue,
   createTag,
@@ -129,5 +130,15 @@ describe('GET /suggest across sections', () => {
     ]);
     expect(both.json<Body>().funkos.map((funko) => funko.name)).toEqual(['Iron Man']);
     expect(funkoOnly.json<Body>().entries).toEqual([]);
+  });
+
+  it('returns the matching Media titles as entries when Media is asked for', async () => {
+    await createMediaTitle({ name: 'Alien' });
+    await createStatue({ name: 'Alien Queen' });
+
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'alien', section: 'MEDIA' } });
+
+    type Body = { entries: { name: string; section: string }[] };
+    expect(response.json<Body>().entries).toEqual([expect.objectContaining({ name: 'Alien', section: 'MEDIA' })]);
   });
 });

@@ -32,6 +32,11 @@ export function idList(value: string | null): number[] | undefined {
   return value ? value.split(ID_SEPARATOR).map(Number) : undefined;
 }
 
+// A comma-separated list of fixed values (`type=MOVIE,GAME`); undefined when the request does not send it.
+export function valueList(value: string | null): string[] | undefined {
+  return value ? value.split(ID_SEPARATOR) : undefined;
+}
+
 // A boolean query param, read the way the API reads it: only `true` is true.
 export function isTrueParam(value: string | null): boolean {
   return value === TRUE_PARAM_VALUE;
