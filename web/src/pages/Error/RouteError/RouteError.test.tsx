@@ -34,3 +34,9 @@ it('shows the empty shelf with a way home when the address is unknown', async ()
   expect(await screen.findByRole('heading', { level: 1, name: 'This shelf is empty' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Back to home' })).toBeVisible();
 });
+
+it('names the logo link after the app', async () => {
+  renderRoutes(routes, { initialEntries: [UNKNOWN_PATH] });
+
+  expect(await screen.findByRole('link', { name: 'MyCollectionHub home' })).toBeVisible();
+});

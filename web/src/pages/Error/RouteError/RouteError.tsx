@@ -7,6 +7,7 @@ import FunkoFigureArt from '@components/FunkoFigureArt';
 import LinkButton from '@components/LinkButton';
 import { Badge } from '@components/ui/badge';
 import { Button } from '@components/ui/button';
+import { APP_NAME } from '@utils/navigationUtils';
 import type { ErrorCopy, ErrorKind } from './types';
 import { ERROR_COPY, errorKindOf } from './routeErrorUtils';
 
@@ -93,7 +94,7 @@ function RouteError() {
       <header className="p-4">
         <Link
           to={BASE_ROUTES_PATHS.HOME}
-          aria-label="My Funko Collection, home"
+          aria-label={`${APP_NAME} home`}
           className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <AppLogo />

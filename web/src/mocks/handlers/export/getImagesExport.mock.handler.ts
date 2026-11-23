@@ -15,7 +15,7 @@ import {
   type Cell,
 } from './funkosExportMockUtils';
 
-const FILE_BASE = 'my-funko-collection-images';
+const FILE_BASE = 'my-collection-hub-images';
 const CSV_HEADER = [
   'funko_id',
   'funko_name',

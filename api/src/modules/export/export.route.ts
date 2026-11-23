@@ -33,8 +33,8 @@ const LIST_NOUNS: Record<ExportListKind, string> = {
   tags: 'tag',
 };
 const SpreadsheetFileSchema = z.instanceof(Buffer).meta({ type: 'string', format: 'binary' });
-const JSON_FILE_NAME = 'my-funko-collection.json';
-const CSV_FILE_NAME = 'my-funko-collection-items.csv';
+const JSON_FILE_NAME = 'my-collection-hub.json';
+const CSV_FILE_NAME = 'my-collection-hub-items.csv';
 const CSV_CONTENT_TYPE = 'text/csv; charset=utf-8';
 const XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
