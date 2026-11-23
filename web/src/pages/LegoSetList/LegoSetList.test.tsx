@@ -8,7 +8,7 @@ import {
   renderSectionPage,
   shownCardTexts,
   sortParams,
-} from '@pages/sectionPageTestUtils';
+} from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.LEGO;
 // The seed's set with no set number and no year.

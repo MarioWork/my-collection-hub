@@ -1,7 +1,11 @@
 import { SectionUtil } from '@app-types/utility';
-import { referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
+import { hasOnlyFields, referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
+import { badRequest, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { UpdateStatue } from '@services/statueService/statueService.type';
+
+// The fields a statue body may send (api/src/modules/statues/statues.schema.ts).
+const STATUE_FIELDS = ['name', 'categoryId', 'makerId', 'scaleId'] as const;
 
 const STATUE_REFERENCE_CHECKS: MockReferenceChecks<UpdateStatue> = {
   categoryId: { label: 'Category', rows: () => mockStore.categories },
@@ -9,8 +13,11 @@ const STATUE_REFERENCE_CHECKS: MockReferenceChecks<UpdateStatue> = {
   scaleId: { label: 'Scale', rows: () => mockStore.scales },
 };
 
-// The API's 400 when a body points at a category, maker or scale that is not one of the Statues section's.
-export function statueReferenceRefusal(body: UpdateStatue): Response | undefined {
+// The API's 400s for a statue body: a field it does not know (validation), or a category, maker or scale that is
+// not one of the Statues section's.
+export function statueRefusal(body: UpdateStatue): Response | undefined {
+  if (!hasOnlyFields(body, STATUE_FIELDS)) return badRequest(VALIDATION_MESSAGE);
+
   return referenceRefusal(SectionUtil.STATUES, body, STATUE_REFERENCE_CHECKS);
 }
 

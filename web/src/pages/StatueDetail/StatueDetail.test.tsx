@@ -1,7 +1,7 @@
 import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
-import { renderEntryDetail, seedRow } from '@pages/sectionPageTestUtils';
+import { renderEntryDetail, rowNamed } from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.STATUES;
 
@@ -28,7 +28,7 @@ it('edits the maker and clears the scale', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Groot' })).not.toBeInTheDocument());
-  expect(seedRow(mockStore.statues, 'Groot')).toMatchObject({ scaleId: null });
+  expect(rowNamed(mockStore.statues, 'Groot')).toMatchObject({ scaleId: null });
   expect(await screen.findByText('Sideshow')).toBeVisible();
 });
 

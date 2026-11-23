@@ -21,7 +21,7 @@ const alias = {
   '@components': path.resolve(import.meta.dirname, 'src/common/components'),
   '@hooks': path.resolve(import.meta.dirname, 'src/common/hookUtils'),
   '@mocks': path.resolve(import.meta.dirname, 'src/mocks'),
-  '@test-utils': path.resolve(import.meta.dirname, 'src/testUtils.tsx'),
+  '@test-utils': path.resolve(import.meta.dirname, 'src/testUtils'),
 };
 
 // One worker per core thrashes on a heavy render tree. The cap also covers CI, which reports the host's cores.
@@ -98,8 +98,7 @@ export default defineConfig(({ mode }) => {
           'src/**/index.ts',
           'src/mocks/**',
           'src/setupTests.ts',
-          'src/testUtils.tsx',
-          'src/pages/sectionPageTestUtils.ts',
+          'src/testUtils/**',
           'src/main.tsx',
         ],
       },

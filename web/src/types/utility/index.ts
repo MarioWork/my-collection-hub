@@ -1,4 +1,4 @@
-export { ApiUrlParamsUtil } from './apiUrlParamsUtil.type';
+export { ApiUrlParamsUtil, FORCE_DELETE_VALUE } from './apiUrlParamsUtil.type';
 export { HttpVerbsUtil } from './httpVerbsUtil.type';
 export type { JSONResponseUtil } from './jsonResponseUtil.type';
 export type { LoaderDataUtil } from './loaderDataUtil.type';

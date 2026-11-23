@@ -2,7 +2,7 @@ import { screen, userEvent, within } from '@test-utils';
 import { BookFormatUtil, SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
-import { renderSectionPage } from '@pages/sectionPageTestUtils';
+import { renderSectionPage } from '@test-utils/sectionPage';
 import { BOOK_VOLUME_MESSAGE } from '@utils/bookUtils';
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);

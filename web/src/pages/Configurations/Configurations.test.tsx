@@ -6,7 +6,7 @@ import { DUPLICATE_CONFLICT_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import { SECTION_QUERY_PARAM } from '@mocks/mockStoreUtils';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
-import { renderSectionPage, seedRow } from '@pages/sectionPageTestUtils';
+import { renderSectionPage, rowNamed } from '@test-utils/sectionPage';
 
 // What the handler sees of a request, and the part of a create body the test reads.
 type HandlerArgs = { request: Request };
@@ -217,6 +217,22 @@ describe('the Statues section', () => {
     expect(sentSection()).toBe(SectionUtil.STATUES);
   });
 
+  it('says so, and keeps the form open, when the new maker is already in the list', async () => {
+    renderConfigurations(SectionUtil.STATUES);
+
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+
+    await userEvent.click(within(makers).getByRole('link', { name: 'New maker' }));
+
+    const addForm = await screen.findByRole('dialog', { name: 'New maker' });
+
+    await userEvent.type(within(addForm).getByRole('textbox', { name: 'Name' }), 'Sideshow');
+    await userEvent.click(within(addForm).getByRole('button', { name: 'Add maker' }));
+
+    expect(await within(addForm).findByText(DUPLICATE_CONFLICT_MESSAGE)).toBeVisible();
+    expect(within(makers).getAllByText('Sideshow')).toHaveLength(1);
+  });
+
   it('renames a scale inline', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
@@ -241,7 +257,7 @@ describe('the Statues section', () => {
     await addValue(makers, 'maker', 'Hot Toys');
 
     // Another tab gives a statue this maker while the page still shows it unused.
-    seedRow(mockStore.statues, 'Groot').makerId = seedRow(mockStore.makers, 'Hot Toys').id;
+    rowNamed(mockStore.statues, 'Groot').makerId = rowNamed(mockStore.makers, 'Hot Toys').id;
 
     await deleteValue(makers, 'Hot Toys');
 
@@ -295,7 +311,7 @@ describe('the Media section', () => {
     const platforms = await screen.findByRole('region', { name: 'Platforms' });
 
     // Another tab gives a title this platform while the page still shows it unused.
-    seedRow(mockStore.mediaTitles, 'Alien').platformId = seedRow(mockStore.platforms, 'PlayStation 5').id;
+    rowNamed(mockStore.mediaTitles, 'Alien').platformId = rowNamed(mockStore.platforms, 'PlayStation 5').id;
 
     await deleteValue(platforms, 'PlayStation 5');
 
@@ -350,7 +366,7 @@ describe('the Lego section', () => {
     await addValue(themes, 'theme', 'Technic');
 
     // Another tab gives a set this theme while the page still shows it unused.
-    seedRow(mockStore.legoSets, 'Loose Bricks').categoryId = seedRow(mockStore.categories, 'Technic').id;
+    rowNamed(mockStore.legoSets, 'Loose Bricks').categoryId = rowNamed(mockStore.categories, 'Technic').id;
 
     await deleteValue(themes, 'Technic');
 
@@ -410,7 +426,7 @@ describe('the Books section', () => {
     await addValue(authors, 'author', 'Neil Gaiman');
 
     // Another tab gives a book this author while the page still shows it unused.
-    seedRow(mockStore.books, 'Dune').authorId = seedRow(mockStore.authors, 'Neil Gaiman').id;
+    rowNamed(mockStore.books, 'Dune').authorId = rowNamed(mockStore.authors, 'Neil Gaiman').id;
 
     await deleteValue(authors, 'Neil Gaiman');
 

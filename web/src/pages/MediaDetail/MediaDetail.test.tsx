@@ -1,7 +1,7 @@
 import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
-import { renderEntryDetail, seedRow } from '@pages/sectionPageTestUtils';
+import { renderEntryDetail, rowNamed } from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.MEDIA;
 
@@ -32,7 +32,7 @@ it('edits the format and year and clears the type', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Edit Abbey Road' })).not.toBeInTheDocument());
-  expect(seedRow(mockStore.mediaTitles, 'Abbey Road')).toMatchObject({
+  expect(rowNamed(mockStore.mediaTitles, 'Abbey Road')).toMatchObject({
     type: null,
     format: 'CD',
     year: 1987,

@@ -2,7 +2,7 @@
 import { BookFormatUtil, SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import type { MockBookRow, MockCategoryRow, MockItemRow, MockManagedValueRow, MockSeriesRow } from './mockStore.type';
-import { idOfName, mockDate } from './mockStoreUtils';
+import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
 
 const CATEGORY_NAMES = ['Fantasy', 'Manga'];
 const AUTHOR_NAMES = ['Terry Pratchett', 'Eiichiro Oda', 'Frank Herbert'];
@@ -61,20 +61,10 @@ type BooksSeed = {
   items: MockItemRow[];
 };
 
-function valueRows(names: string[], firstId: number): MockManagedValueRow[] {
-  return names.map((name, index) => ({
-    id: firstId + index,
-    section: SectionUtil.BOOKS,
-    name,
-    createdAt: mockDate(index),
-    updatedAt: mockDate(index),
-  }));
-}
-
 export function createBooksSeed(start: BooksSeedStart): BooksSeed {
-  const categories: MockCategoryRow[] = valueRows(CATEGORY_NAMES, start.categoryId);
-  const authors = valueRows(AUTHOR_NAMES, 1);
-  const series: MockSeriesRow[] = valueRows(SERIES_NAMES, start.seriesId);
+  const categories: MockCategoryRow[] = sectionValueRows(SectionUtil.BOOKS, CATEGORY_NAMES, start.categoryId);
+  const authors = sectionValueRows(SectionUtil.BOOKS, AUTHOR_NAMES, 1);
+  const series: MockSeriesRow[] = sectionValueRows(SectionUtil.BOOKS, SERIES_NAMES, start.seriesId);
   const books: MockBookRow[] = SEED_BOOKS.map((seed, index) => ({
     id: start.entryId + index,
     section: SectionUtil.BOOKS,

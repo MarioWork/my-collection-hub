@@ -1,5 +1,11 @@
 import { BookFormatUtil, SectionUtil } from '@app-types/utility';
-import { isAllowedValue, isWholeNumberIn, referenceRefusal, type MockReferenceChecks } from '@mocks/mockEntryBodies';
+import {
+  hasOnlyFields,
+  isAllowedValue,
+  isWholeNumberIn,
+  referenceRefusal,
+  type MockReferenceChecks,
+} from '@mocks/mockEntryBodies';
 import { badRequest, conflict, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { UpdateBook } from '@services/bookService/bookService.type';
@@ -8,6 +14,9 @@ import { ISBN_INPUT_MAX_LENGTH, ISBN_PATTERN, normalizeIsbn } from '@utils/bookU
 // The API's range for a volume number (api/src/modules/books/books.type.ts): from 1 to the database's integer cap.
 const BOOK_VOLUME_MIN = 1;
 const BOOK_VOLUME_MAX = 2_147_483_647;
+
+// The fields a book body may send (api/src/modules/books/books.schema.ts).
+const BOOK_FIELDS = ['name', 'categoryId', 'authorId', 'seriesId', 'isbn', 'format', 'volumeNumber'] as const;
 
 const BOOK_FORMATS = Object.values(BookFormatUtil);
 
@@ -27,10 +36,11 @@ function isIsbnAccepted(isbn: unknown): boolean {
   return isShortEnough && ISBN_PATTERN.test(normalizeIsbn(isbn));
 }
 
-// The API's 400s for a book body: a format, volume number or ISBN its schema refuses (validation), or a category,
+// The API's 400s for a book body: a field it does not know, a format, volume number or ISBN its schema refuses (validation), or a category,
 // author or series that is not one of the Books section's.
 export function bookRefusal(body: UpdateBook): Response | undefined {
   const isValid =
+    hasOnlyFields(body, BOOK_FIELDS) &&
     isAllowedValue(body.format, BOOK_FORMATS) &&
     isWholeNumberIn(body.volumeNumber, BOOK_VOLUME_MIN, BOOK_VOLUME_MAX) &&
     isIsbnAccepted(body.isbn);
