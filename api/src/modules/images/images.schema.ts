@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PaginationQuerySchema, SORT_DIRECTIONS, paginatedResponseSchema } from '../../lib/pagination.ts';
 import { BooleanQuerySchema, ContainsQuerySchema } from '../../lib/queryParams.ts';
+import { SectionSchema } from '../../lib/sections.ts';
 
 export const IMAGE_SORT_FIELDS = ['CREATION_DATE', 'SIZE', 'NAME'] as const;
 
@@ -15,7 +16,14 @@ export const ListImagesQuerySchema = PaginationQuerySchema.extend({
   hasFunko: BooleanQuerySchema.optional(),
 });
 
-const ImageFunkoSchema = z.object({ id: z.number().int(), name: z.string(), number: z.string() });
+// The entry an image belongs to (a funko, a statue...), with its section so a link opens the right page; `number` is a
+// funko's and empty for any other entry.
+const ImageFunkoSchema = z.object({
+  id: z.number().int(),
+  section: SectionSchema,
+  name: z.string(),
+  number: z.string(),
+});
 
 export const ImageListEntrySchema = z
   .object({
