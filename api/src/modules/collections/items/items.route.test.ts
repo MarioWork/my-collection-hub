@@ -527,7 +527,7 @@ describe('DELETE /collections/:collectionId/items/:itemId', () => {
 });
 
 describe('items of a statue', () => {
-  it('adds a statue to a Statues collection, with the entry summary and no funko facts', async () => {
+  it('returns the entry summary and no funko facts when a statue is added to a Statues collection', async () => {
     const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
     const groot = await createStatue({ name: 'Groot' });
 
@@ -549,7 +549,7 @@ describe('items of a statue', () => {
     expect(response.statusCode).toBe(400);
   });
 
-  it('lists one section across its collections with GET /items?section=', async () => {
+  it('lists one section across its collections when GET /items has ?section=', async () => {
     const statuesOwned = await createCollection({ name: 'Owned', section: 'STATUES' });
     const funkoOwned = await createCollection({ name: 'Owned' });
     const groot = await createStatue({ name: 'Groot' });

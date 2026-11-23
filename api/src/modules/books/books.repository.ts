@@ -1,16 +1,20 @@
 // A book is an entry of the Books section (`entries`) with its `book_details` row; inside this module its entry id is
 // called the book id.
 import type { Prisma } from '../../generated/prisma/client.ts';
-import { entryListOrderBy, entryListWhere, type SectionWordConditions } from '../../lib/entryFilters.ts';
-import { normalizeIsbn } from '../../lib/isbn.ts';
+import {
+  entryListOrderBy,
+  entryListWhere,
+  NAMED_SELECT,
+  type NamedRow,
+  type SectionWordConditions,
+} from '../../lib/entryFilters.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { BOOKS_SECTION } from '../../lib/sections.ts';
+import { normalizeIsbn } from './books.isbn.ts';
 import type { CreateBook, ListBooksQuery, UpdateBook } from './books.schema.ts';
-import { BOOK_ENTRY_WHERE, type BookFormat } from './books.type.ts';
-
-const NAMED_SELECT = { select: { id: true, name: true } } as const;
+import { BOOKS_ENTRY_WHERE, type BookFormat } from './books.type.ts';
 
 const BOOK_SELECT = {
   id: true,
@@ -24,8 +28,6 @@ const BOOK_SELECT = {
 } as const satisfies Prisma.EntrySelect;
 
 type SelectedBook = Prisma.EntryGetPayload<{ select: typeof BOOK_SELECT }>;
-
-type NamedRow = { id: number; name: string };
 
 export type BookRow = {
   id: number;
@@ -82,11 +84,11 @@ function detailFilters({ authorId, seriesId, format }: ListBooksQuery): Prisma.E
 function buildListWhere(query: ListBooksQuery): Prisma.EntryWhereInput {
   const shared = entryListWhere({ ...query, section: BOOKS_SECTION }, bookWordConditions);
 
-  return { AND: [shared, BOOK_ENTRY_WHERE, ...detailFilters(query)] };
+  return { AND: [shared, BOOKS_ENTRY_WHERE, ...detailFilters(query)] };
 }
 
 async function findById(id: number): Promise<BookRow | undefined> {
-  const book = await prisma.entry.findFirst({ where: { id, ...BOOK_ENTRY_WHERE }, select: BOOK_SELECT });
+  const book = await prisma.entry.findFirst({ where: { id, ...BOOKS_ENTRY_WHERE }, select: BOOK_SELECT });
 
   return book ? toRow(book) : undefined;
 }
@@ -134,7 +136,7 @@ export const booksRepository = {
 
     const write = await prisma.$transaction(async (tx) => {
       const entryWrite = await tx.entry.updateMany({
-        where: { id, ...BOOK_ENTRY_WHERE },
+        where: { id, ...BOOKS_ENTRY_WHERE },
         data: { name, categoryId, updatedAt: new Date() },
       });
 

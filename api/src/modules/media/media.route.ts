@@ -15,7 +15,7 @@ import { addMediaTitle, deleteMediaTitle, getMediaTitle, getMediaTitles, updateM
 
 const TAGS = ['media'];
 
-// The Media section's one job, under /media: its titles (films, series, games, music). A title's photos are an
+// The Media section's one job, under /media: its titles (films, series, games, music). A title's images are an
 // entry's (`/entries/:entryId/images`), its copies are collection items, and its platform is a managed list
 // (/platforms).
 

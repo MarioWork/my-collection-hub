@@ -19,10 +19,6 @@ const ENTITY = SECTION_ENTRY_NOUNS[LEGO_SECTION];
 
 const log = logger.child({ module: 'lego' });
 
-function setNumberTakenMessage(setNumber: string): string {
-  return `Another set already has the set number ${setNumber}`;
-}
-
 function toResponse(row: LegoSetRow, extras: EntryExtras): LegoSetResponse {
   return {
     id: row.id,
@@ -51,25 +47,31 @@ async function assertCategory(categoryId: number | null | undefined): Promise<vo
   }
 }
 
-// A set number another set already has is a 409 naming it; `ownId` is the set being updated (it may keep its own).
-async function assertSetNumberFree(setNumber: string | null | undefined, ownId?: number): Promise<void> {
-  if (!setNumber) return;
-
-  const holderId = await legoRepository.findIdBySetNumber(setNumber);
-  const isTakenByAnother = holderId !== undefined && holderId !== ownId;
-
-  if (isTakenByAnother) throw new ConflictError(setNumberTakenMessage(setNumber), holderId);
+function setNumberTakenError(setNumber: string, existingId: number | undefined): ConflictError {
+  return new ConflictError(`Another set already has the set number ${setNumber}`, existingId);
 }
 
-// The check above runs before the write; two writes at the same moment still meet the unique index, and the second
-// gets the same words.
+// A set number another set already has is a 409 that names it; `setId` is the set being updated (it may keep its own).
+async function assertSetNumberFree(setNumber: string | null | undefined, setId?: number): Promise<void> {
+  if (!setNumber) return;
+
+  const existingId = await legoRepository.findIdBySetNumber(setNumber);
+  const isOtherSet = existingId !== undefined && existingId !== setId;
+
+  if (isOtherSet) throw setNumberTakenError(setNumber, existingId);
+}
+
+// The write, with the partial unique index as the last word: another set that took the set number after the check
+// above (two saves at once) gets the same 409 in words, not the generic one.
 async function withSetNumberGuard<Row>(setNumber: string | null | undefined, write: () => Promise<Row>): Promise<Row> {
   try {
     return await write();
   } catch (error: unknown) {
-    if (setNumber && isUniqueViolation(error)) {
-      throw new ConflictError(setNumberTakenMessage(setNumber));
-    }
+    // The set number index is the only unique one an entry and its Lego details have.
+    const isUniqueClash = isUniqueViolation(error);
+
+    if (setNumber && isUniqueClash)
+      throw setNumberTakenError(setNumber, await legoRepository.findIdBySetNumber(setNumber));
 
     throw error;
   }

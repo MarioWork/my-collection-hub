@@ -1,11 +1,11 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type { Section } from '../../lib/sections.ts';
-import { BOOK_ENTRY_WHERE } from '../books/books.type.ts';
+import { BOOKS_ENTRY_WHERE } from '../books/books.type.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 import { LEGO_ENTRY_WHERE } from '../lego/lego.type.ts';
 import { MEDIA_ENTRY_WHERE } from '../media/media.type.ts';
-import { STATUE_ENTRY_WHERE } from '../statues/statues.type.ts';
+import { STATUES_ENTRY_WHERE } from '../statues/statues.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
 
@@ -144,7 +144,7 @@ export const exportRepository = {
 
   // One flat row per statue: the entry's columns and its details'.
   statues: async () => {
-    const entries = await prisma.entry.findMany({ where: STATUE_ENTRY_WHERE, select: STATUE_SELECT, orderBy: BY_ID });
+    const entries = await prisma.entry.findMany({ where: STATUES_ENTRY_WHERE, select: STATUE_SELECT, orderBy: BY_ID });
 
     return entries.map(({ statueDetails, ...entry }) => ({
       ...entry,
@@ -155,13 +155,13 @@ export const exportRepository = {
 
   statueImages: () =>
     prisma.entryImage.findMany({
-      where: { entry: STATUE_ENTRY_WHERE },
+      where: { entry: STATUES_ENTRY_WHERE },
       select: IMAGE_SELECT,
       orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
     }),
 
   statueItems: () =>
-    prisma.collectionItem.findMany({ where: { entry: STATUE_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
+    prisma.collectionItem.findMany({ where: { entry: STATUES_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   platforms: (section: Section) =>
     prisma.platform.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
@@ -197,7 +197,7 @@ export const exportRepository = {
 
   // One flat row per book: the entry's columns and its details'.
   books: async () => {
-    const entries = await prisma.entry.findMany({ where: BOOK_ENTRY_WHERE, select: BOOK_SELECT, orderBy: BY_ID });
+    const entries = await prisma.entry.findMany({ where: BOOKS_ENTRY_WHERE, select: BOOK_SELECT, orderBy: BY_ID });
 
     return entries.map(({ bookDetails, ...entry }) => ({
       ...entry,
@@ -211,13 +211,13 @@ export const exportRepository = {
 
   bookImages: () =>
     prisma.entryImage.findMany({
-      where: { entry: BOOK_ENTRY_WHERE },
+      where: { entry: BOOKS_ENTRY_WHERE },
       select: IMAGE_SELECT,
       orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
     }),
 
   bookItems: () =>
-    prisma.collectionItem.findMany({ where: { entry: BOOK_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
+    prisma.collectionItem.findMany({ where: { entry: BOOKS_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   // One flat row per Lego set: the entry's columns and its details'.
   legoSets: async () => {

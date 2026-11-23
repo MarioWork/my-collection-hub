@@ -15,7 +15,7 @@ import { addBook, deleteBook, getBook, getBooks, updateBook } from './books.serv
 
 const TAGS = ['books'];
 
-// The Books section's one job, under /books. A book's photos are an entry's (`/entries/:entryId/images`), its
+// The Books section's one job, under /books. A book's images are an entry's (`/entries/:entryId/images`), its
 // copies are collection items, and its author is a managed list (/authors) and its series a Books series (/series).
 
 export const booksRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -69,7 +69,7 @@ export const booksRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags: TAGS,
-        summary: 'Update a book (null clears an optional field)',
+        summary: 'Update a book (null clears an optional field; 409 when another book has the ISBN)',
         params: BookParamsSchema,
         body: UpdateBookSchema,
         response: {

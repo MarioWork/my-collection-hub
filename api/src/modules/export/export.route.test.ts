@@ -76,7 +76,7 @@ describe('GET /export', () => {
     expect(body.collections).toHaveLength(2);
     expect(body.tags).toHaveLength(1);
   });
-  it('carries the Statues section in its own block', async () => {
+  it('carries the Statues section in its own block when statues exist', async () => {
     const maker = await createMaker('Sideshow');
     const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
     const groot = await createStatue({ name: 'Groot', makerId: maker.id });
@@ -98,7 +98,7 @@ describe('GET /export', () => {
     expect(body.statues.items).toEqual([expect.objectContaining({ entryId: groot.id })]);
   });
 
-  it('carries the Media section in its own block', async () => {
+  it('carries the Media section in its own block when titles exist', async () => {
     const platform = await createPlatform('Switch');
     const owned = await createCollection({ name: 'Owned', section: 'MEDIA' });
     const zelda = await createMediaTitle({ name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 });
@@ -120,7 +120,7 @@ describe('GET /export', () => {
     expect(body.media.items).toEqual([expect.objectContaining({ entryId: zelda.id })]);
   });
 
-  it('carries the Lego section in its own block', async () => {
+  it('carries the Lego section in its own block when sets exist', async () => {
     const starWars = await createCategory('Star Wars', 'LEGO');
     const owned = await createCollection({ name: 'Owned', section: 'LEGO' });
     const falcon = await createLegoSet({ name: 'Millennium Falcon', categoryId: starWars.id, setNumber: '75192' });
@@ -140,7 +140,7 @@ describe('GET /export', () => {
     expect(body.lego.items).toEqual([expect.objectContaining({ entryId: falcon.id })]);
   });
 
-  it('carries the Books section in its own block', async () => {
+  it('carries the Books section in its own block when books exist', async () => {
     const author = await createAuthor('Terry Pratchett');
     const series = await createSeries('Discworld', 'BOOKS');
     const owned = await createCollection({ name: 'Owned', section: 'BOOKS' });

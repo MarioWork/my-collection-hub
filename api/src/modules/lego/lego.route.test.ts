@@ -1,6 +1,7 @@
 // The Lego section's catalogue (issue #64): a section built from the shared entry pieces, like Statues.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
+import { legoRepository } from './lego.repository.ts';
 import {
   createCategory,
   createCollection,
@@ -76,7 +77,7 @@ async function seedShelf() {
 }
 
 describe('POST /lego', () => {
-  it('creates a set with only a name', async () => {
+  it('creates a set when only the name is sent', async () => {
     const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Bonsai Tree' } });
 
     expect(response.statusCode).toBe(201);
@@ -91,7 +92,7 @@ describe('POST /lego', () => {
     });
   });
 
-  it('creates a set with its theme, set number, piece count and year', async () => {
+  it('creates a set when its theme, set number, piece count and year are sent', async () => {
     const starWars = await createCategory('Star Wars', 'LEGO');
 
     const response = await api.inject({
@@ -132,7 +133,25 @@ describe('POST /lego', () => {
     });
   });
 
-  it('creates several sets without a set number', async () => {
+  it('returns the same 409 in words when the set number is taken between the check and the save', async () => {
+    const { falcon } = await seedShelf();
+    // Another save took the set number after this one looked: the check sees it free, the unique index refuses it.
+    vi.spyOn(legoRepository, 'findIdBySetNumber').mockResolvedValueOnce(undefined);
+
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { name: 'Falcon again', setNumber: '75192' },
+    });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json<ErrorBody>()).toMatchObject({
+      message: 'Another set already has the set number 75192',
+      existingId: falcon.id,
+    });
+  });
+
+  it('creates several sets when none has a set number', async () => {
     await api.inject({ method: 'POST', url: URL, payload: { name: 'First' } });
 
     const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Second', setNumber: null } });
@@ -172,7 +191,7 @@ describe('POST /lego', () => {
 });
 
 describe('GET /lego', () => {
-  it('lists sets by name with their collections, and no funko', async () => {
+  it('lists only the sets, by name with their collections, when funkos exist too', async () => {
     const { owned } = await seedShelf();
     await createFunko({ name: 'Aaron' });
 
@@ -188,7 +207,7 @@ describe('GET /lego', () => {
     expect(body.data[2]?.collections).toEqual([{ id: owned.id, name: 'Owned' }]);
   });
 
-  it('searches the name, theme, set number, collection and tag with q', async () => {
+  it('finds a set when q matches its name, theme, set number, collection or tag', async () => {
     await seedShelf();
 
     expect(await listNames({ q: 'bons' })).toEqual(['Bonsai Tree']);
@@ -198,7 +217,7 @@ describe('GET /lego', () => {
     expect(await listNames({ q: 'shelf' })).toEqual(['Millennium Falcon']);
   });
 
-  it('narrows by category, collection and tag', async () => {
+  it('keeps only the matching sets when a category, collection or tag is given', async () => {
     const { starWars, owned, shelf } = await seedShelf();
 
     expect(await listNames({ categoryId: String(starWars.id) })).toEqual(['Millennium Falcon']);
@@ -206,7 +225,7 @@ describe('GET /lego', () => {
     expect(await listNames({ tagId: String(shelf.id) })).toEqual(['Millennium Falcon']);
   });
 
-  it('sorts by set number and by year, sets without one last', async () => {
+  it('puts sets without the value last when sorted by SET_NUMBER or YEAR', async () => {
     await seedShelf();
 
     expect(await listNames({ sorting_fields: 'SET_NUMBER' })).toEqual([
@@ -221,7 +240,7 @@ describe('GET /lego', () => {
     ]);
   });
 
-  it('sorts by date added, newest first', async () => {
+  it('lists the newest first when sorted by CREATION_DATE DESC', async () => {
     await seedShelf();
 
     expect(await listNames({ sorting_fields: 'CREATION_DATE', direction: 'DESC' })).toEqual([
@@ -229,6 +248,13 @@ describe('GET /lego', () => {
       'Chevrolet Camaro Z28',
       'Millennium Falcon',
     ]);
+  });
+
+  it('returns 400 with VALIDATION_ERROR when a filter id is not a number', async () => {
+    const response = await api.inject({ method: 'GET', url: URL, query: { categoryId: 'abc' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
   it('returns 400 with VALIDATION_ERROR when the sort field is not one a set list knows', async () => {
@@ -240,7 +266,7 @@ describe('GET /lego', () => {
 });
 
 describe('GET /lego/:setId', () => {
-  it('returns the set with its images', async () => {
+  it('returns the set with its images when it has one', async () => {
     const { bonsai } = await seedShelf();
     await api.inject({
       method: 'POST',
@@ -256,7 +282,7 @@ describe('GET /lego/:setId', () => {
     expect(body.primaryImage?.smallUrl).toContain(`/uploads/funkos/${bonsai.id}/`);
   });
 
-  it('returns 404 for a funko id', async () => {
+  it('returns 404 when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'GET', url: `${URL}/${funko.id}` });
@@ -266,7 +292,7 @@ describe('GET /lego/:setId', () => {
 });
 
 describe('PATCH /lego/:setId', () => {
-  it('changes the name and piece count, and clears the year with null', async () => {
+  it('changes the name and piece count, and clears the year, when they are sent or null', async () => {
     const { falcon } = await seedShelf();
 
     const response = await api.inject({
@@ -311,6 +337,20 @@ describe('PATCH /lego/:setId', () => {
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
+  it('returns 400 when the category is a Funko one', async () => {
+    const { bonsai } = await seedShelf();
+    const funkoCategory = await createCategory('Pop! Movies');
+
+    const response = await api.inject({
+      method: 'PATCH',
+      url: `${URL}/${bonsai.id}`,
+      payload: { categoryId: funkoCategory.id },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<ErrorBody>().message).toContain('Category');
+  });
+
   it('returns 404 when it does not exist', async () => {
     const response = await api.inject({ method: 'PATCH', url: `${URL}/${MISSING_ID}`, payload: { name: 'X' } });
 
@@ -319,7 +359,7 @@ describe('PATCH /lego/:setId', () => {
 });
 
 describe('DELETE /lego/:setId', () => {
-  it('returns 409 IN_COLLECTIONS while it sits in a collection, and deletes it with force=true', async () => {
+  it('returns 409 IN_COLLECTIONS when it sits in a collection, and deletes it when force=true', async () => {
     const { falcon } = await seedShelf();
 
     const refused = await api.inject({ method: 'DELETE', url: `${URL}/${falcon.id}` });
@@ -332,7 +372,7 @@ describe('DELETE /lego/:setId', () => {
     expect((await api.inject({ method: 'GET', url: `${URL}/${falcon.id}` })).statusCode).toBe(404);
   });
 
-  it('frees the set number for a new set once deleted', async () => {
+  it('lets a new set take the set number when the old set is deleted', async () => {
     const { camaro } = await seedShelf();
     await api.inject({ method: 'DELETE', url: `${URL}/${camaro.id}` });
 
@@ -341,12 +381,35 @@ describe('DELETE /lego/:setId', () => {
     expect(response.statusCode).toBe(201);
   });
 
-  it('returns 404 for a funko, which stays', async () => {
+  it('returns 404 and keeps the funko when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${funko.id}` });
 
     expect(response.statusCode).toBe(404);
     expect((await api.inject({ method: 'GET', url: `/funkos/${funko.id}` })).statusCode).toBe(200);
+  });
+});
+
+describe('/lego/:setId with bad input', () => {
+  it.each([
+    { method: 'GET' as const },
+    { method: 'PATCH' as const, payload: { name: 'X' } },
+    { method: 'DELETE' as const },
+  ])(
+    'returns 400 with VALIDATION_ERROR when $method gets a set id that is not a number',
+    async ({ method, payload }) => {
+      const response = await api.inject({ method, url: `${URL}/abc`, payload });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+    },
+  );
+
+  it('returns 400 with VALIDATION_ERROR when force is neither true nor false', async () => {
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}`, query: { force: 'yes' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 });

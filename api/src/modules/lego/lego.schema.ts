@@ -3,18 +3,22 @@ import { IdParamSchema, IdSchema } from '../../lib/ids.ts';
 import { paginatedResponseSchema } from '../../lib/pagination.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
+  ENTRY_SORT_FIELDS,
   EntryImageResponseSchema,
   EntryListQuerySchema,
   NamedRefSchema,
   PrimaryImageSchema,
 } from '../entries/entries.type.ts';
-import { LEGO_YEAR_MAX, LEGO_YEAR_MIN, PIECE_COUNT_MAX, PIECE_COUNT_MIN } from './lego.type.ts';
+import {
+  LEGO_PIECE_COUNT_MAX,
+  LEGO_PIECE_COUNT_MIN,
+  LEGO_SET_NUMBER_MAX_LENGTH,
+  LEGO_YEAR_MAX,
+  LEGO_YEAR_MIN,
+} from './lego.type.ts';
 
-// The set number as printed on the box: "75192", "10294-1". Text, so a suffix or a leading zero stays as typed.
-const SET_NUMBER_MAX_LENGTH = 20;
-
-// How the Lego catalogue sorts: the shared two, plus its own.
-const LEGO_SORT_FIELDS = ['NAME', 'CREATION_DATE', 'SET_NUMBER', 'YEAR'] as const;
+// The shared sorts, plus the set number and the year (sets without one last).
+export const LEGO_SORT_FIELDS = [...ENTRY_SORT_FIELDS, 'SET_NUMBER', 'YEAR'] as const;
 export type LegoSortField = (typeof LEGO_SORT_FIELDS)[number];
 
 export const LegoSetParamsSchema = z.object({
@@ -25,8 +29,8 @@ export const LegoSetParamsSchema = z.object({
 export const CreateLegoSetSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
   categoryId: IdSchema.nullable().optional(),
-  setNumber: z.string().trim().min(1).max(SET_NUMBER_MAX_LENGTH).nullable().optional(),
-  pieceCount: z.number().int().min(PIECE_COUNT_MIN).max(PIECE_COUNT_MAX).nullable().optional(),
+  setNumber: z.string().trim().min(1).max(LEGO_SET_NUMBER_MAX_LENGTH).nullable().optional(),
+  pieceCount: z.number().int().min(LEGO_PIECE_COUNT_MIN).max(LEGO_PIECE_COUNT_MAX).nullable().optional(),
   year: z.number().int().min(LEGO_YEAR_MIN).max(LEGO_YEAR_MAX).nullable().optional(),
 });
 
