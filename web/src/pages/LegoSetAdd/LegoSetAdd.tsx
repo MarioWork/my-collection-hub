@@ -4,8 +4,7 @@ import { useFetcher, useLoaderData } from 'react-router';
 import type { CollectionId } from '@app-types/models';
 import { HttpVerbsUtil, SectionUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
-import CollectionChecklist from '@components/CollectionChecklist';
-import InlineAlert from '@components/InlineAlert';
+import EntryAddForm from '@components/EntryAddForm';
 import LegoSetFormFields from '@components/LegoSetFormFields';
 import {
   getInitialLegoSetValues,
@@ -13,22 +12,17 @@ import {
   toLegoSetPayload,
 } from '@components/LegoSetFormFields/legoSetFormUtils';
 import PageHeader from '@components/PageHeader';
-import SubmitButton from '@components/SubmitButton';
-import TextLink from '@components/TextLink';
 import { useFormCompat } from '@hooks/useFormCompat';
-import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData } from '@utils/formDataUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
 import type { loader } from './legoSetAddLoader';
 
 const FORM_ID = 'add-lego-set';
-// The form's accessible name (a form landmark needs one).
 const FORM_LABEL = 'New set';
-const COLLECTION_ID_PREFIX = `${FORM_ID}-collection`;
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
 // Add a set: its name (the one required field), theme, set number, pieces and year, and which collections it goes
-// in. Saving opens its page, where photos are added. A set number another set has is refused with a link to that set.
+// in. Saving opens its page, where images are added. A set number another set has is refused with a link to that set.
 function LegoSetAdd() {
   const { options, collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const fetcher = useFetcher<JSONResponseUtil>();
@@ -56,35 +50,19 @@ function LegoSetAdd() {
         backTo={LEGO_PATHS.catalogue.BASE}
         backLabel="Sets"
       />
-      <form
-        id={FORM_ID}
-        aria-label={FORM_LABEL}
+      <EntryAddForm
+        formId={FORM_ID}
+        label={FORM_LABEL}
+        fields={<LegoSetFormFields control={control} idPrefix={FORM_ID} options={options} />}
+        collections={collections}
+        checkedCollectionIds={collectionIds}
+        onCollectionsChange={setCollectionIds}
+        failure={failure}
+        existingEntryPath={LEGO_PATHS.catalogue.detail}
+        isSubmitting={isSubmitting}
+        submitLabel="Save set"
         onSubmit={(event) => void onSubmit(event)}
-        noValidate
-        className="flex flex-col gap-6 rounded-xl border bg-card p-4"
-      >
-        <LegoSetFormFields control={control} idPrefix={FORM_ID} options={options} />
-        <CollectionChecklist
-          collections={collections}
-          checkedIds={collectionIds}
-          onChange={setCollectionIds}
-          idPrefix={COLLECTION_ID_PREFIX}
-        />
-        {failure ? (
-          <InlineAlert tone="error">
-            {failure.message ?? GENERIC_WRITE_ERROR}
-            {failure.existingId ? (
-              <>
-                {' '}
-                <TextLink to={LEGO_PATHS.catalogue.detail(String(failure.existingId))}>Open it</TextLink>
-              </>
-            ) : null}
-          </InlineAlert>
-        ) : null}
-        <SubmitButton isSubmitting={isSubmitting} className="self-end">
-          Save set
-        </SubmitButton>
-      </form>
+      />
     </div>
   );
 }
