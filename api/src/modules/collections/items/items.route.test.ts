@@ -480,7 +480,7 @@ describe('items and sections', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({
-      message: `Collection ${statuesOwned.id} is in another section than the funko`,
+      message: `Collection ${statuesOwned.id} is in another section than the entry`,
     });
   });
 

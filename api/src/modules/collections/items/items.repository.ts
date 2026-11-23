@@ -5,6 +5,7 @@ import { toSkipTake } from '../../../lib/pagination.ts';
 import { deletedIdOrUndefined, ID_SELECT, prisma, reloadIfUpdated, type DbExecutor } from '../../../lib/prisma.ts';
 import type { ItemSortField, ListAllItemsQuery, UpdateCollectionItem } from './items.schema.ts';
 import type { ItemCondition } from '../collections.type.ts';
+import type { Section } from '../../../lib/sections.ts';
 
 const ITEM_SELECT = {
   id: true,
@@ -107,6 +108,10 @@ async function replaceTags(executor: DbExecutor, itemId: number, tagIds: number[
 export const itemsRepository = {
   findById: (collectionId: number, itemId: number): Promise<ItemRow | undefined> =>
     findRow({ collectionId, id: itemId }, prisma),
+
+  // The section of the entry an item would hold, or undefined when there is no such entry.
+  entrySection: async (entryId: number): Promise<Section | undefined> =>
+    (await prisma.entry.findUnique({ where: { id: entryId }, select: { section: true } }))?.section,
 
   findIdByFunko: async (collectionId: number, funkoId: number) =>
     (await prisma.collectionItem.findUnique({

@@ -31,8 +31,10 @@ export type MockCollectionRow = {
   createdAt: string;
   updatedAt: string;
 };
+// A funko is an entry of the Funko section, like the API's `entries` row.
 export type MockFunkoRow = {
   id: number;
+  section: Section;
   name: string;
   number: string;
   type: FunkoType;

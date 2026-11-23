@@ -60,7 +60,7 @@ describe('addFunko', () => {
     await expect(attempt).rejects.toMatchObject({
       code: 'VALIDATION_ERROR',
       statusCode: 400,
-      message: `Category ${CATEGORY_ID} does not exist in the Funko section`,
+      message: `Category ${CATEGORY_ID} does not exist in the funko's section (Funko)`,
     });
     expect(categoryExistsInSection).toHaveBeenCalledWith(CATEGORY_ID, 'FUNKO');
     expect(basicsRepository.findIdByIdentity).not.toHaveBeenCalled();

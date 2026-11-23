@@ -5,7 +5,8 @@ import { toSkipTake } from '../../../lib/pagination.ts';
 import { ID_SELECT, prisma, reloadIfUpdated } from '../../../lib/prisma.ts';
 import { z } from 'zod';
 import { FUNKO_SELECT, findRow, groupByFunkoId, toRow, toRows } from '../funkos.repository.ts';
-import { FUNKO_ENTRY_WHERE, FUNKO_SECTION, FUNKO_TYPES, type FunkoIdentity, type FunkoRow } from '../funkos.type.ts';
+import { FUNKO_ENTRY_WHERE, FUNKO_TYPES, type FunkoIdentity, type FunkoRow } from '../funkos.type.ts';
+import { FUNKO_SECTION } from '../../../lib/sections.ts';
 import {
   FUNKO_MATCH_FIELDS,
   type CreateFunko,
