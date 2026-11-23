@@ -3,7 +3,7 @@ import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { conflict, notFound, toCollectionModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
-import { nowIso } from '@mocks/mockStoreUtils';
+import { inSection, nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateCollection } from '@services/collectionService/collectionService.type';
 
 export default (baseUrl: string) => [
@@ -20,7 +20,9 @@ export default (baseUrl: string) => [
       return conflict('Set another collection as default instead of unsetting this one');
     }
 
-    if (body.isDefault) for (const collection of mockStore.collections) collection.isDefault = false;
+    // One default per section: only this section's flag moves.
+    if (body.isDefault)
+      for (const collection of inSection(mockStore.collections, row.section)) collection.isDefault = false;
 
     Object.assign(row, body, { updatedAt: nowIso() });
 

@@ -11,6 +11,7 @@ import type {
   SeriesApiModel,
   TagApiModel,
 } from '@app-types/models';
+import { SectionUtil } from '@app-types/utility';
 import { HttpResponse } from 'msw/http';
 import {
   BAD_REQUEST_STATUS,
@@ -154,13 +155,32 @@ export function notFound(entity: string, id: string | number): Response {
   return errorResponse(NOT_FOUND_STATUS, NOT_FOUND_ERROR_CODE, `${entity} ${id} not found`);
 }
 
-// The 404 the API answers when an item write names a tag that does not exist; undefined when every id is one.
-export function tagsNotFound(tagIds: number[]): Response | undefined {
-  const missingIds = [...new Set(tagIds)].filter((tagId) => !mockStore.tags.some((tag) => tag.id === tagId));
+// What the API answers when an item write names tags it cannot carry: 404 for a tag that does not exist, 400 for one
+// of another section than the item's collection. Undefined when every tag fits.
+export function refuseTags(tagIds: number[], section: SectionUtil): Response | undefined {
+  const uniqueIds = [...new Set(tagIds)];
+  const missingIds = uniqueIds.filter((tagId) => !mockStore.tags.some((tag) => tag.id === tagId));
 
-  if (missingIds.length === 0) return undefined;
+  if (missingIds.length > 0) return notFound('Tag', missingIds.join(', '));
 
-  return notFound('Tag', missingIds.join(', '));
+  const otherSectionIds = uniqueIds.filter((tagId) =>
+    mockStore.tags.some((tag) => tag.id === tagId && tag.section !== section),
+  );
+
+  if (otherSectionIds.length > 0) {
+    return badRequest(`Tag ${otherSectionIds.join(', ')} belongs to another section than the item`);
+  }
+
+  return undefined;
+}
+
+// The 400 the API answers when a funko would go in a collection of another section; undefined for a Funko one.
+export function refuseNonFunkoCollection(collection: MockCollectionRow): Response | undefined {
+  const isFunkoCollection = collection.section === SectionUtil.FUNKO;
+
+  if (isFunkoCollection) return undefined;
+
+  return badRequest(`Collection ${collection.id} is in another section than the funko`);
 }
 
 export function conflict(message: string, existingId?: number): Response {

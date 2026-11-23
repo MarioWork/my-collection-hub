@@ -6,6 +6,7 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { paginateMockList } from '@mocks/mockListUtils';
 import { toTagModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
+import { inSection, requestedSection } from '@mocks/mockStoreUtils';
 import { TagApiSearchFields, TagApiSortingFields } from '@services/tagService/tagService';
 
 export default (baseUrl: string) => [
@@ -13,7 +14,7 @@ export default (baseUrl: string) => [
     await delay(MOCK_DELAY);
 
     return HttpResponse.json(
-      paginateMockList(request, mockStore.tags.map(toTagModel), {
+      paginateMockList(request, inSection(mockStore.tags, requestedSection(request)).map(toTagModel), {
         filters: { [TagApiSearchFields.NAME]: (tag) => tag.name },
         sorts: {
           [TagApiSortingFields.NAME]: (tag) => tag.name,

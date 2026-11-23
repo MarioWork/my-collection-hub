@@ -2,7 +2,8 @@ import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { mockStore } from '@mocks/mockStore';
-import { nowIso } from '@mocks/mockStoreUtils';
+import { SectionUtil } from '@app-types/utility';
+import { inSection, nowIso } from '@mocks/mockStoreUtils';
 import { attachment, CSV_CONTENT_TYPE, CSV_LINE_BREAK } from './funkosExportMockUtils';
 
 const FULL_EXPORT_FILE_NAME = 'my-collection-hub.json';
@@ -18,10 +19,10 @@ export default (baseUrl: string) => [
     return HttpResponse.json(
       {
         exportedAt: nowIso(),
-        categories: mockStore.categories.map(({ id, name }) => ({ id, name })),
+        categories: inSection(mockStore.categories, SectionUtil.FUNKO).map(({ id, name }) => ({ id, name })),
         funkos: mockStore.funkos,
-        collections: mockStore.collections,
-        tags: mockStore.tags,
+        collections: inSection(mockStore.collections, SectionUtil.FUNKO),
+        tags: inSection(mockStore.tags, SectionUtil.FUNKO),
         items: mockStore.items,
       },
       { headers: { 'content-disposition': attachment(FULL_EXPORT_FILE_NAME) } },

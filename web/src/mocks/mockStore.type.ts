@@ -4,15 +4,27 @@ import type {
   AuthStateUtil as AuthState,
   FunkoTypeUtil as FunkoType,
   ItemConditionUtil as ItemCondition,
+  SectionUtil as Section,
 } from '@app-types/utility';
 
 export type MockRowWithId = { id: number };
+export type MockSectionRow = { section: Section };
+// The `section` a create body may carry; the web's own request types leave it out (the API then answers Funko).
+export type MockSectionBody = { section?: Section };
 export type MockNamedRow = { id: number; name: string };
-export type MockCategoryRow = { id: number; name: string; createdAt: string; updatedAt: string };
-export type MockSeriesRow = { id: number; name: string; createdAt: string; updatedAt: string };
-export type MockTagRow = { id: number; name: string; notes: string | null; createdAt: string; updatedAt: string };
+export type MockCategoryRow = { id: number; section: Section; name: string; createdAt: string; updatedAt: string };
+export type MockSeriesRow = { id: number; section: Section; name: string; createdAt: string; updatedAt: string };
+export type MockTagRow = {
+  id: number;
+  section: Section;
+  name: string;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
 export type MockCollectionRow = {
   id: number;
+  section: Section;
   name: string;
   notes: string | null;
   isDefault: boolean;

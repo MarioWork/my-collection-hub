@@ -1,7 +1,7 @@
 import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { conflict, created, notFound, tagsNotFound, toItemModel } from '@mocks/mockResponses';
+import { conflict, created, notFound, refuseNonFunkoCollection, refuseTags, toItemModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow } from '@mocks/mockStore.type';
 import { nextId, nowIso } from '@mocks/mockStoreUtils';
@@ -20,11 +20,15 @@ export default (baseUrl: string) => [
 
     if (!mockStore.funkos.some((funko) => funko.id === body.funkoId)) return notFound('Funko', body.funkoId);
 
+    const otherSection = refuseNonFunkoCollection(collection);
+
+    if (otherSection) return otherSection;
+
     const tagIds = [...new Set(body.tagIds ?? [])];
 
-    const missingTags = tagsNotFound(tagIds);
+    const refusedTags = refuseTags(tagIds, collection.section);
 
-    if (missingTags) return missingTags;
+    if (refusedTags) return refusedTags;
 
     const existing = mockStore.items.find(
       (item) => item.collectionId === collection.id && item.funkoId === body.funkoId,
