@@ -69,7 +69,7 @@ function toLinkedEntry(row: LinkedImageRow, files: StoredImageFiles | undefined,
   return {
     key: storageKey(folder, row.fileKey),
     id: row.id,
-    funko: { id: row.funkoId, name: row.funkoName, number: row.funkoNumber },
+    funko: { id: row.funkoId, section: row.funkoSection, name: row.funkoName, number: row.funkoNumber },
     fileName: sizeFileName(row.fileKey, 'large'),
     width: row.width,
     height: row.height,
