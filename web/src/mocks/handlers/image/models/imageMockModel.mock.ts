@@ -4,7 +4,7 @@ import { createMockImageUrls } from '@mocks/mockImageUtils';
 const LOOSE_FILE_SEED = 99;
 const LOOSE_FILE_SIZE_BYTES = 48_000;
 
-// A file left on disk that no funko uses (only the large size survived), as `yarn images:prune` would find.
+// A file left on disk that no entry uses (only the large size survived), as `yarn images:prune` would find.
 export const looseImageMock: ImageListEntryApiModel = {
   key: '12/leftover',
   id: null,

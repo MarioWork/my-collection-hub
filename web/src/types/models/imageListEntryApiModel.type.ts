@@ -1,6 +1,6 @@
 import type { ImageEntryApiModel } from './imageEntryApiModel.type';
 
-// One stored image as GET /images lists it: an image row with its funko, or a loose file on disk no funko uses.
+// One stored image as GET /images lists it: an image row with its entry, or a loose file on disk no entry uses.
 export interface ImageListEntryApiModel {
   // "<folder>/<fileKey>": unique for rows and loose files alike.
   key: string;

@@ -43,10 +43,10 @@ beforeEach(async () => {
   api = await signIn(app);
 });
 
-async function uploadImage(funkoId: number, width = 64, client = api): Promise<void> {
+async function uploadImage(entryId: number, width = 64, client = api): Promise<void> {
   await client.inject({
     method: 'POST',
-    url: `/entries/${funkoId}/images`,
+    url: `/entries/${entryId}/images`,
     payload: toFormData([{ buffer: await makeImage({ width, noise: true }) }]),
   });
 }
@@ -65,11 +65,11 @@ async function seedImages() {
 }
 
 // A copy of the funko's first full-size file under a name no row uses: a loose file.
-async function copyFirstLargeFile(funkoId: number): Promise<void> {
-  const files = await listEntryFolder(funkoId);
+async function copyFirstLargeFile(entryId: number): Promise<void> {
+  const files = await listEntryFolder(entryId);
   const [large] = files.filter((file) => !file.includes('.md.') && !file.includes('.sm.'));
 
-  await copyEntryFile(funkoId, large ?? '', LOOSE_FILE_NAME);
+  await copyEntryFile(entryId, large ?? '', LOOSE_FILE_NAME);
 }
 
 describe('GET /images', () => {

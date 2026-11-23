@@ -11,7 +11,7 @@ const BASE_IMAGES_URL = '/images';
 const GROUPS_SEGMENT = 'groups';
 
 export default {
-  // Read-only: every stored image, including loose files no funko uses. Writes go through a funko's images.
+  // Read-only: every stored image, including loose files no entry uses. Writes go through an entry's images.
   getImages: async ({
     pagination,
     sortingField,
@@ -63,9 +63,9 @@ export const ImageApiSortingFields = {
 export type ImageApiSortingFields = (typeof ImageApiSortingFields)[keyof typeof ImageApiSortingFields];
 
 export const ImageApiSearchFields = {
-  // Contains, in the funko's name or the file name.
+  // Contains, in the entry's name or the file name.
   QUERY: 'q',
-  // "false": only loose files no funko uses.
+  // "false": only loose files no entry uses; "true": only the rows.
   HAS_ENTRY: 'hasEntry',
 } as const;
 export type ImageApiSearchFields = (typeof ImageApiSearchFields)[keyof typeof ImageApiSearchFields];
