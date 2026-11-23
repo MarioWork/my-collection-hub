@@ -4,6 +4,7 @@ import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
 import FunkoGrid from '@components/FunkoGrid';
+import { mediaTitleCardDetails } from '@utils/mediaUtils';
 import type { RecentAdd, RecentAddItems, RecentAddOf } from '../types';
 
 type Props = {
@@ -22,6 +23,14 @@ const RECENT_ADD_CARDS: RecentAddCards = {
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.STATUES).catalogue.detail(String(id))}
       details={[maker?.name, scale?.name]}
+      density={FunkoGridDensityUtil.COMPACT}
+    />
+  ),
+  [SectionUtil.MEDIA]: ({ id, name, primaryImage, year, format }) => (
+    <EntryCard
+      entry={{ name, primaryImage }}
+      to={sectionRoutesPaths(SectionUtil.MEDIA).catalogue.detail(String(id))}
+      details={mediaTitleCardDetails({ year, format })}
       density={FunkoGridDensityUtil.COMPACT}
     />
   ),

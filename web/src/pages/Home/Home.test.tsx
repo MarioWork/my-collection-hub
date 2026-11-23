@@ -6,6 +6,8 @@ import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@app
 const FUNKO_COUNT_IN_COLLECTIONS = 20;
 // The mock seed's Statues section: one statue in its Owned.
 const STATUE_COUNT_IN_COLLECTIONS = 1;
+// The mock seed's Media section: one title in its Owned.
+const MEDIA_COUNT_IN_COLLECTIONS = 1;
 
 const routes = [
   { path: BASE_ROUTES_PATHS.HOME, lazy: () => import('./Home.route') },
@@ -20,7 +22,7 @@ it('shows one card per live section, with its count and value, linking to the se
   const sections = await screen.findByRole('region', { name: 'Sections' });
   const cards = within(sections).getAllByRole('article');
 
-  expect(cards).toHaveLength(2);
+  expect(cards).toHaveLength(3);
 
   const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
 
@@ -35,6 +37,14 @@ it('shows one card per live section, with its count and value, linking to the se
     sectionRoutesPaths(SectionUtil.STATUES).HOME,
   );
   expect(statuesCard).toHaveTextContent(`In your collections${STATUE_COUNT_IN_COLLECTIONS}`);
+
+  const mediaCard = within(sections).getByRole('article', { name: 'Media' });
+
+  expect(within(mediaCard).getByRole('link', { name: 'Media' })).toHaveAttribute(
+    'href',
+    sectionRoutesPaths(SectionUtil.MEDIA).HOME,
+  );
+  expect(mediaCard).toHaveTextContent(`In your collections${MEDIA_COUNT_IN_COLLECTIONS}`);
 });
 
 it('leaves out the sections that are not built yet', async () => {
@@ -42,7 +52,7 @@ it('leaves out the sections that are not built yet', async () => {
 
   const sections = await screen.findByRole('region', { name: 'Sections' });
 
-  for (const name of ['Books', 'Media', 'Lego']) {
+  for (const name of ['Books', 'Lego']) {
     expect(within(sections).queryByRole('article', { name })).not.toBeInTheDocument();
   }
 });
@@ -54,6 +64,10 @@ it('shows the recent adds of every live section and has no Add button', async ()
   expect(screen.getByRole('link', { name: /Groot/ })).toHaveAttribute(
     'href',
     expect.stringContaining(sectionRoutesPaths(SectionUtil.STATUES).catalogue.BASE),
+  );
+  expect(screen.getByRole('link', { name: /Abbey Road/ })).toHaveAttribute(
+    'href',
+    expect.stringContaining(sectionRoutesPaths(SectionUtil.MEDIA).catalogue.BASE),
   );
   expect(screen.queryByRole('link', { name: /^Add/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();

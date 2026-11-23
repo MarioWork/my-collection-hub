@@ -7,7 +7,7 @@ import { nextId, nowIso, sectionOrFunko } from '@mocks/mockStoreUtils';
 import type { CreateManagedValue } from '@services/managedValueService/managedValueService.type';
 import { MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS } from './managedValueMockUtils';
 
-// POST /makers, POST /scales: a name already in the section answers 409, like the API's unique index.
+// POST /makers (and /scales, /platforms): a name already in the section answers 409, like the API's unique index.
 export default (baseUrl: string) =>
   MANAGED_LIST_KEYS.map((key) => {
     const list = MOCK_MANAGED_LISTS[key];
@@ -32,6 +32,6 @@ export default (baseUrl: string) =>
 
       list.setRows([...rows, row]);
 
-      return created(toManagedListValueModel(row, list.usedBy));
+      return created(toManagedListValueModel(row, list.usedIds()));
     });
   });

@@ -21,6 +21,13 @@ function itemsIn(section: SectionUtil) {
   return mockStore.items.filter((item) => collectionIds.has(item.collectionId));
 }
 
+// An entry's photos, as the backup lists them.
+function imagesOf(entryId: number) {
+  return mockStore.images
+    .filter((image) => image.entryId === entryId)
+    .map(({ id, url, position }) => ({ id, fileKey: url, position }));
+}
+
 // The Statues section's block of the full backup, like the API's.
 function statuesSection() {
   return {
@@ -29,13 +36,23 @@ function statuesSection() {
     scales: inSection(mockStore.scales, SectionUtil.STATUES).map(named),
     statues: mockStore.statues.map(({ section: _section, ...statue }) => ({
       ...statue,
-      images: mockStore.images
-        .filter((image) => image.entryId === statue.id)
-        .map(({ id, url, position }) => ({ id, fileKey: url, position })),
+      images: imagesOf(statue.id),
     })),
     collections: inSection(mockStore.collections, SectionUtil.STATUES),
     tags: inSection(mockStore.tags, SectionUtil.STATUES),
     items: itemsIn(SectionUtil.STATUES),
+  };
+}
+
+// The Media section's block of the full backup, like the API's.
+function mediaSection() {
+  return {
+    categories: inSection(mockStore.categories, SectionUtil.MEDIA).map(named),
+    platforms: inSection(mockStore.platforms, SectionUtil.MEDIA).map(named),
+    titles: mockStore.mediaTitles.map(({ section: _section, ...title }) => ({ ...title, images: imagesOf(title.id) })),
+    collections: inSection(mockStore.collections, SectionUtil.MEDIA),
+    tags: inSection(mockStore.tags, SectionUtil.MEDIA),
+    items: itemsIn(SectionUtil.MEDIA),
   };
 }
 
@@ -52,6 +69,7 @@ export default (baseUrl: string) => [
         tags: inSection(mockStore.tags, SectionUtil.FUNKO),
         items: itemsIn(SectionUtil.FUNKO),
         statues: statuesSection(),
+        media: mediaSection(),
       },
       { headers: { 'content-disposition': attachment(FULL_EXPORT_FILE_NAME) } },
     );

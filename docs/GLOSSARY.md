@@ -75,9 +75,33 @@ How big a statue is next to the real thing, such as "1:4" or "1:6". A managed li
 _Avoid_: Size, ratio
 
 **Managed list**:
-A section's own list of names its entries pick from (categories, series, makers, scales), edited on the section's
+A section's own list of names its entries pick from (categories, series, makers, scales, platforms), edited on the section's
 Configurations page. Names are unique within the list; a value entries still use cannot be deleted.
 _Avoid_: Lookup, dropdown values, taxonomy
+
+### The media
+
+**Title**:
+An entry of the Media section: one film, TV series, game or album as it was released. Only its name is required. Owning
+two copies of it is still one title.
+_Avoid_: Media item, item, movie (for any title), release
+
+**Media type**:
+What a title is: a movie, a TV series, a game or music. A fixed choice, not a managed list.
+_Avoid_: Type alone (that is a funko's kind), genre, kind
+
+**Format**:
+What a title comes on: DVD, Blu-ray, 4K, CD, vinyl, game disc or cartridge. A fixed choice, not a managed list.
+_Avoid_: Medium, edition, version
+
+**Platform**:
+What a game runs on, such as "PlayStation 5" or "Switch". A managed list of the Media section; meant for games, though
+any title may name one.
+_Avoid_: Console, system, device
+
+**Year**:
+The year a title was released.
+_Avoid_: Date, release date
 
 ### The lists
 

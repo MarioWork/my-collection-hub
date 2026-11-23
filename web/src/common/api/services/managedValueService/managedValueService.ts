@@ -14,18 +14,21 @@ import type { CreateManagedValue, UpdateManagedValue } from './managedValueServi
 
 const BASE_MAKERS_URL = '/makers';
 const BASE_SCALES_URL = '/scales';
+const BASE_PLATFORMS_URL = '/platforms';
 
 // The lists the API serves through its one managed-list module, each under its own path. Books and Media add their
 // authors and platforms here.
 export const ManagedValueApiLists = {
   MAKERS: 'MAKERS',
   SCALES: 'SCALES',
+  PLATFORMS: 'PLATFORMS',
 } as const;
 export type ManagedValueApiLists = (typeof ManagedValueApiLists)[keyof typeof ManagedValueApiLists];
 
 const LIST_URLS: Record<ManagedValueApiLists, string> = {
   [ManagedValueApiLists.MAKERS]: BASE_MAKERS_URL,
   [ManagedValueApiLists.SCALES]: BASE_SCALES_URL,
+  [ManagedValueApiLists.PLATFORMS]: BASE_PLATFORMS_URL,
 };
 
 export default {

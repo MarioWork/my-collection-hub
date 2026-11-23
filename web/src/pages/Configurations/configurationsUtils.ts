@@ -66,6 +66,17 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first scale; new statues pick from this list.',
     deleteDescription: 'No statue uses this scale. This cannot be undone.',
   },
+  [ManagedListUtil.PLATFORMS]: {
+    icon: PAGE_ICONS.PLATFORMS,
+    title: 'Platforms',
+    description: 'What a game runs on, like PlayStation 5. A platform titles still use cannot be deleted.',
+    noun: 'platform',
+    pluralNoun: 'platforms',
+    addDescription: 'A console or system: PlayStation 5, Switch, PC…',
+    emptyTitle: 'No platforms yet',
+    emptyDescription: 'Add the first platform; new games pick from this list.',
+    deleteDescription: 'No title uses this platform. This cannot be undone.',
+  },
 };
 
 // A section's rewording of some of its lists.
@@ -79,6 +90,16 @@ const SECTION_COPY_OVERRIDES: Partial<Record<LiveSectionUtil, SectionCopyOverrid
       addDescription: 'A grouping of statues: Marvel, DC, Star Wars…',
       emptyDescription: 'Add the first category; new statues pick from this list.',
       deleteDescription: 'No statue uses this category. This cannot be undone.',
+      exportKind: undefined,
+      exportScope: undefined,
+    },
+  },
+  [SectionUtil.MEDIA]: {
+    [ManagedListUtil.CATEGORIES]: {
+      description: 'A grouping of titles, like Sci-fi or Adventure. A category titles still use cannot be deleted.',
+      addDescription: 'A grouping of titles: Sci-fi, Adventure, Jazz…',
+      emptyDescription: 'Add the first category; new titles pick from this list.',
+      deleteDescription: 'No title uses this category. This cannot be undone.',
       exportKind: undefined,
       exportScope: undefined,
     },

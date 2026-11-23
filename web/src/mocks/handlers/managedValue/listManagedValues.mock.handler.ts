@@ -10,7 +10,7 @@ import {
 } from '@services/managedValueService/managedValueService';
 import { MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS } from './managedValueMockUtils';
 
-// GET /makers, GET /scales: one section's values with how many statues use each.
+// GET /makers (and /scales, /platforms): one section's values with how many entries use each.
 export default (baseUrl: string) =>
   MANAGED_LIST_KEYS.map((key) => {
     const list = MOCK_MANAGED_LISTS[key];
@@ -19,7 +19,7 @@ export default (baseUrl: string) =>
       await delay(MOCK_DELAY);
 
       const values = inSection(list.rows(), requestedSection(request)).map((row) =>
-        toManagedListValueModel(row, list.usedBy),
+        toManagedListValueModel(row, list.usedIds()),
       );
 
       return HttpResponse.json(

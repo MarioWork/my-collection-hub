@@ -2,11 +2,10 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { conflict, noContent, notFound } from '@mocks/mockResponses';
-import { mockStore } from '@mocks/mockStore';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 import { MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS } from './managedValueMockUtils';
 
-// DELETE /makers/:valueId, DELETE /scales/:valueId: a value statues use is refused in words, as the API does.
+// DELETE /makers/:valueId (and /scales, /platforms): a value entries use is refused in words, as the API does.
 export default (baseUrl: string) =>
   MANAGED_LIST_KEYS.map((key) => {
     const list = MOCK_MANAGED_LISTS[key];
@@ -18,7 +17,7 @@ export default (baseUrl: string) =>
 
       if (!row) return notFound(list.entity, String(params.valueId));
 
-      const isInUse = mockStore.statues.some((statue) => list.usedBy(statue) === row.id);
+      const isInUse = list.usedIds().includes(row.id);
 
       if (isInUse) {
         return conflict(
