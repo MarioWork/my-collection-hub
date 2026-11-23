@@ -94,7 +94,7 @@ async function seedShelf() {
 }
 
 describe('POST /books', () => {
-  it('creates a book with only a name', async () => {
+  it('creates a book when only the name is sent', async () => {
     const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Dune' } });
 
     expect(response.statusCode).toBe(201);
@@ -111,7 +111,7 @@ describe('POST /books', () => {
     });
   });
 
-  it('creates a book with every field, storing the ISBN without hyphens', async () => {
+  it('creates a book, storing the ISBN without hyphens, when every field is sent', async () => {
     const fantasy = await createCategory('Fantasy', 'BOOKS');
     const pratchett = await createAuthor('Terry Pratchett');
     const discworld = await createSeries('Discworld', 'BOOKS');
@@ -208,7 +208,7 @@ describe('POST /books', () => {
 });
 
 describe('GET /books', () => {
-  it('lists books by name with their collections, and no funko', async () => {
+  it('lists only the books, by name with their collections, when funkos exist too', async () => {
     const { owned } = await seedShelf();
     await createFunko({ name: 'Aaron' });
 
@@ -220,7 +220,7 @@ describe('GET /books', () => {
     expect(body.data[2]?.collections).toEqual([{ id: owned.id, name: 'Owned' }]);
   });
 
-  it('searches the name, category, author, series, ISBN, collection and tag with q', async () => {
+  it('finds a book when q matches its name, category, author, series, ISBN, collection or tag', async () => {
     await seedShelf();
 
     expect(await listNames({ q: 'dune' })).toEqual(['Dune']);
@@ -233,7 +233,7 @@ describe('GET /books', () => {
     expect(await listNames({ q: 'shelf' })).toEqual(['The Colour of Magic']);
   });
 
-  it('narrows by category, collection, tag, author, series and format', async () => {
+  it('keeps only the matching books when a category, collection, tag, author, series or format is given', async () => {
     const { fantasy, owned, shelf, oda, discworld } = await seedShelf();
 
     expect(await listNames({ categoryId: String(fantasy.id) })).toEqual(['The Colour of Magic']);
@@ -257,7 +257,7 @@ describe('GET /books', () => {
     expect(response.statusCode).toBe(400);
   });
 
-  it('sorts by date added, newest first', async () => {
+  it('lists the newest first when sorted by CREATION_DATE DESC', async () => {
     await seedShelf();
 
     expect(await listNames({ sorting_fields: 'CREATION_DATE', direction: 'DESC' })).toEqual([
@@ -269,7 +269,7 @@ describe('GET /books', () => {
 });
 
 describe('GET /books/:bookId', () => {
-  it('returns the book with its images', async () => {
+  it('returns the book with its images when it has one', async () => {
     const { dune } = await seedShelf();
     await api.inject({
       method: 'POST',
@@ -285,7 +285,7 @@ describe('GET /books/:bookId', () => {
     expect(body.primaryImage?.smallUrl).toContain(`/uploads/funkos/${dune.id}/`);
   });
 
-  it('returns 404 for a funko id', async () => {
+  it('returns 404 when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'GET', url: `${URL}/${funko.id}` });
@@ -295,7 +295,7 @@ describe('GET /books/:bookId', () => {
 });
 
 describe('PATCH /books/:bookId', () => {
-  it('changes the name and author, and clears the series and ISBN with null', async () => {
+  it('changes the name and author, and clears the series and ISBN, when they are sent or null', async () => {
     const { colourOfMagic, oda } = await seedShelf();
 
     const response = await api.inject({
@@ -315,7 +315,7 @@ describe('PATCH /books/:bookId', () => {
     });
   });
 
-  it('keeps its own ISBN', async () => {
+  it('returns 200 when the book sends its own ISBN again', async () => {
     const { colourOfMagic } = await seedShelf();
 
     const response = await api.inject({
@@ -367,7 +367,7 @@ describe('PATCH /books/:bookId', () => {
 });
 
 describe('DELETE /books/:bookId', () => {
-  it('returns 409 IN_COLLECTIONS while it sits in a collection, and deletes it with force=true', async () => {
+  it('returns 409 IN_COLLECTIONS when it sits in a collection, and deletes it when force=true', async () => {
     const { colourOfMagic } = await seedShelf();
 
     const refused = await api.inject({ method: 'DELETE', url: `${URL}/${colourOfMagic.id}` });
@@ -384,12 +384,35 @@ describe('DELETE /books/:bookId', () => {
     expect((await api.inject({ method: 'GET', url: `${URL}/${colourOfMagic.id}` })).statusCode).toBe(404);
   });
 
-  it('returns 404 for a funko, which stays', async () => {
+  it('returns 404 and keeps the funko when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${funko.id}` });
 
     expect(response.statusCode).toBe(404);
     expect((await api.inject({ method: 'GET', url: `/funkos/${funko.id}` })).statusCode).toBe(200);
+  });
+});
+
+describe('/books/:bookId with bad input', () => {
+  it.each([
+    { method: 'GET' as const },
+    { method: 'PATCH' as const, payload: { name: 'X' } },
+    { method: 'DELETE' as const },
+  ])(
+    'returns 400 with VALIDATION_ERROR when $method gets a book id that is not a number',
+    async ({ method, payload }) => {
+      const response = await api.inject({ method, url: `${URL}/abc`, payload });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+    },
+  );
+
+  it('returns 400 with VALIDATION_ERROR when force is neither true nor false', async () => {
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}`, query: { force: 'yes' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 });

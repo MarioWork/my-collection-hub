@@ -67,7 +67,7 @@ describe('GET /suggest', () => {
     ]);
   });
 
-  it('searches every section named in ?section=, each result saying its section', async () => {
+  it('searches every section, each result saying its own, when ?section= names several', async () => {
     await createCollection({ name: 'Marvel shelf' });
     await createCollection({ name: 'Marvel shelf', section: 'BOOKS' });
     await createCategory('Marvel', 'BOOKS');
@@ -104,7 +104,7 @@ describe('GET /suggest', () => {
     expect(response.json<{ funkos: unknown[] }>().funkos).toEqual([]);
   });
 
-  it('returns 400 for a section that does not exist', async () => {
+  it('returns 400 when the section does not exist', async () => {
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'marvel', section: 'COMICS' } });
 
     expect(response.statusCode).toBe(400);

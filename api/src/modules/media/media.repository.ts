@@ -1,15 +1,19 @@
 // A title is an entry of the Media section (`entries`) with its `media_details` row; inside this module its entry id
 // is called the title id.
 import type { Prisma } from '../../generated/prisma/client.ts';
-import { entryListOrderBy, entryListWhere, type SectionWordConditions } from '../../lib/entryFilters.ts';
+import {
+  entryListWhere,
+  NAMED_SELECT,
+  sectionListOrderBy,
+  type NamedRow,
+  type SectionWordConditions,
+} from '../../lib/entryFilters.ts';
 import { containsText } from '../../lib/likePatterns.ts';
-import { toOrderDirection, toSkipTake } from '../../lib/pagination.ts';
+import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { MEDIA_SECTION } from '../../lib/sections.ts';
 import { MEDIA_ENTRY_WHERE, type MediaFormat, type MediaType } from './media.type.ts';
-import type { CreateMediaTitle, ListMediaTitlesQuery, UpdateMediaTitle } from './media.schema.ts';
-
-const NAMED_SELECT = { select: { id: true, name: true } } as const;
+import type { CreateMediaTitle, ListMediaTitlesQuery, MediaSortField, UpdateMediaTitle } from './media.schema.ts';
 
 const MEDIA_TITLE_SELECT = {
   id: true,
@@ -21,8 +25,6 @@ const MEDIA_TITLE_SELECT = {
 } as const satisfies Prisma.EntrySelect;
 
 type SelectedTitle = Prisma.EntryGetPayload<{ select: typeof MEDIA_TITLE_SELECT }>;
-
-type NamedRow = { id: number; name: string };
 
 export type MediaTitleRow = {
   id: number;
@@ -39,8 +41,12 @@ export type MediaTitleRow = {
 // The details columns, apart from the shared entry ones.
 type DetailFields = Pick<UpdateMediaTitle, 'type' | 'format' | 'platformId' | 'year'>;
 
-const NAME_ORDER = { name: 'asc' } as const;
-const ID_ORDER = { id: 'asc' } as const;
+// The detail columns a list can sort by.
+type DetailSortField = Extract<MediaSortField, 'YEAR'>;
+
+const DETAIL_SORT_COLUMNS: Record<DetailSortField, keyof Prisma.MediaDetailsOrderByWithRelationInput> = {
+  YEAR: 'year',
+};
 
 function toRow({ mediaDetails, ...entry }: SelectedTitle): MediaTitleRow {
   return {
@@ -73,13 +79,11 @@ function buildListWhere(query: ListMediaTitlesQuery): Prisma.EntryWhereInput {
   return { AND: [shared, MEDIA_ENTRY_WHERE, ...detailFilters(query)] };
 }
 
-// The year sort keeps titles with no year last in both directions, then goes by name.
+// Titles with no year go last either way (lib/entryFilters.ts).
 function buildListOrderBy({ sorting_fields, direction }: ListMediaTitlesQuery): Prisma.EntryOrderByWithRelationInput[] {
-  if (sorting_fields !== 'YEAR') return entryListOrderBy(sorting_fields, direction);
-
-  const yearOrder = { mediaDetails: { year: { sort: toOrderDirection(direction), nulls: 'last' } } } as const;
-
-  return [yearOrder, NAME_ORDER, ID_ORDER];
+  return sectionListOrderBy(sorting_fields, direction, (field: DetailSortField, order) => ({
+    mediaDetails: { [DETAIL_SORT_COLUMNS[field]]: order },
+  }));
 }
 
 async function findById(id: number): Promise<MediaTitleRow | undefined> {
@@ -107,9 +111,11 @@ export const mediaRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, type, format, platformId, year }: CreateMediaTitle): Promise<MediaTitleRow> => {
+  create: async ({ name, categoryId, ...details }: CreateMediaTitle): Promise<MediaTitleRow> => {
+    const detailFields: DetailFields = details;
+
     const created = await prisma.entry.create({
-      data: { section: MEDIA_SECTION, name, categoryId, mediaDetails: { create: { type, format, platformId, year } } },
+      data: { section: MEDIA_SECTION, name, categoryId, mediaDetails: { create: detailFields } },
       select: MEDIA_TITLE_SELECT,
     });
 

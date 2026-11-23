@@ -78,7 +78,7 @@ async function seedShelf() {
 }
 
 describe('POST /statues', () => {
-  it('creates a statue with only a name', async () => {
+  it('creates a statue when only the name is sent', async () => {
     const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Groot' } });
 
     expect(response.statusCode).toBe(201);
@@ -92,7 +92,7 @@ describe('POST /statues', () => {
     });
   });
 
-  it('creates a statue with its category, maker and scale', async () => {
+  it('creates a statue when its category, maker and scale are sent', async () => {
     const marvel = await createCategory('Marvel', 'STATUES');
     const sideshow = await createMaker('Sideshow');
     const quarter = await createScale('1:4');
@@ -140,7 +140,7 @@ describe('POST /statues', () => {
 });
 
 describe('GET /statues', () => {
-  it('lists statues by name with their collections, and no funko', async () => {
+  it('lists only the statues, by name with their collections, when funkos exist too', async () => {
     const { owned } = await seedShelf();
     await createFunko({ name: 'Aaron' });
 
@@ -152,7 +152,7 @@ describe('GET /statues', () => {
     expect(body.data[2]?.collections).toEqual([{ id: owned.id, name: 'Owned' }]);
   });
 
-  it('searches the name, category, maker, scale, collection and tag with q', async () => {
+  it('finds a statue when q matches its name, category, maker, scale, collection or tag', async () => {
     await seedShelf();
 
     expect(await listNames({ q: 'batm' })).toEqual(['Batman']);
@@ -163,7 +163,7 @@ describe('GET /statues', () => {
     expect(await listNames({ q: 'shelf' })).toEqual(['Iron Man Mark III']);
   });
 
-  it('narrows by category, collection, tag, maker and scale', async () => {
+  it('keeps only the matching statues when a category, collection, tag, maker or scale is given', async () => {
     const { marvel, owned, shelf, prime, sixth } = await seedShelf();
 
     expect(await listNames({ categoryId: String(marvel.id) })).toEqual(['Iron Man Mark III']);
@@ -186,7 +186,7 @@ describe('GET /statues', () => {
     expect(response.statusCode).toBe(400);
   });
 
-  it('sorts by date added, newest first', async () => {
+  it('lists the newest first when sorted by CREATION_DATE DESC', async () => {
     await seedShelf();
 
     expect(await listNames({ sorting_fields: 'CREATION_DATE', direction: 'DESC' })).toEqual([
@@ -198,7 +198,7 @@ describe('GET /statues', () => {
 });
 
 describe('GET /statues/:statueId', () => {
-  it('returns the statue with its images', async () => {
+  it('returns the statue with its images when it has one', async () => {
     const { groot } = await seedShelf();
     await api.inject({
       method: 'POST',
@@ -214,7 +214,7 @@ describe('GET /statues/:statueId', () => {
     expect(body.primaryImage?.smallUrl).toContain(`/uploads/funkos/${groot.id}/`);
   });
 
-  it('returns 404 for a funko id', async () => {
+  it('returns 404 when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'GET', url: `${URL}/${funko.id}` });
@@ -224,7 +224,7 @@ describe('GET /statues/:statueId', () => {
 });
 
 describe('PATCH /statues/:statueId', () => {
-  it('changes the name and maker, and clears the scale with null', async () => {
+  it('changes the name and maker, and clears the scale, when they are sent or null', async () => {
     const { ironMan, prime } = await seedShelf();
 
     const response = await api.inject({
@@ -273,7 +273,7 @@ describe('PATCH /statues/:statueId', () => {
 });
 
 describe('DELETE /statues/:statueId', () => {
-  it('returns 409 IN_COLLECTIONS while it sits in a collection, and deletes it with force=true', async () => {
+  it('returns 409 IN_COLLECTIONS when it sits in a collection, and deletes it when force=true', async () => {
     const { ironMan } = await seedShelf();
 
     const refused = await api.inject({ method: 'DELETE', url: `${URL}/${ironMan.id}` });
@@ -286,12 +286,35 @@ describe('DELETE /statues/:statueId', () => {
     expect((await api.inject({ method: 'GET', url: `${URL}/${ironMan.id}` })).statusCode).toBe(404);
   });
 
-  it('returns 404 for a funko, which stays', async () => {
+  it('returns 404 and keeps the funko when the id is a funko’s', async () => {
     const funko = await createFunko();
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${funko.id}` });
 
     expect(response.statusCode).toBe(404);
     expect((await api.inject({ method: 'GET', url: `/funkos/${funko.id}` })).statusCode).toBe(200);
+  });
+});
+
+describe('/statues/:statueId with bad input', () => {
+  it.each([
+    { method: 'GET' as const },
+    { method: 'PATCH' as const, payload: { name: 'X' } },
+    { method: 'DELETE' as const },
+  ])(
+    'returns 400 with VALIDATION_ERROR when $method gets a statue id that is not a number',
+    async ({ method, payload }) => {
+      const response = await api.inject({ method, url: `${URL}/abc`, payload });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
+    },
+  );
+
+  it('returns 400 with VALIDATION_ERROR when force is neither true nor false', async () => {
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}`, query: { force: 'yes' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 });

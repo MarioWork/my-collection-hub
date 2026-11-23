@@ -1,7 +1,7 @@
 import { isUniqueViolation } from '../../lib/databaseErrors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../lib/httpErrors.ts';
 import { logger } from '../../lib/logger.ts';
-import { BOOKS_SECTION, type Section } from '../../lib/sections.ts';
+import { BOOKS_SECTION, SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
 import { deleteEntry, getEntryExtras, getEntryExtrasOf, getEntryImages } from '../entries/entries.service.ts';
 import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../entries/entries.type.ts';
@@ -17,7 +17,7 @@ import type {
   UpdateBook,
 } from './books.schema.ts';
 
-const ENTITY = 'Book';
+const ENTITY = SECTION_ENTRY_NOUNS[BOOKS_SECTION];
 
 const log = logger.child({ module: 'books' });
 

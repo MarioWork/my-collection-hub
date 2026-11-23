@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { IdParamSchema, IdSchema, MAX_ID } from '../../lib/ids.ts';
-import { ISBN_PATTERN, normalizeIsbn } from '../../lib/isbn.ts';
+import { IdParamSchema, IdSchema } from '../../lib/ids.ts';
 import { paginatedResponseSchema } from '../../lib/pagination.ts';
 import { enumListQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts';
 import {
@@ -10,20 +9,18 @@ import {
   NamedRefSchema,
   PrimaryImageSchema,
 } from '../entries/entries.type.ts';
-import { BOOK_FORMATS } from './books.type.ts';
-
-// Room for an ISBN-13 typed with hyphens and spaces.
-const ISBN_INPUT_MAX_LENGTH = 30;
+import { ISBN_PATTERN, normalizeIsbn } from './books.isbn.ts';
+import { BOOK_FORMATS, BOOK_ISBN_INPUT_MAX_LENGTH, BOOK_VOLUME_MAX, BOOK_VOLUME_MIN } from './books.type.ts';
 
 export const BookParamsSchema = z.object({
   bookId: IdParamSchema,
 });
 
-// Typed with or without hyphens and spaces; stored without them (lib/isbn.ts).
+// Typed with or without hyphens and spaces; stored without them (books.isbn.ts).
 const IsbnSchema = z
   .string()
   .trim()
-  .max(ISBN_INPUT_MAX_LENGTH)
+  .max(BOOK_ISBN_INPUT_MAX_LENGTH)
   .transform(normalizeIsbn)
   .pipe(z.string().regex(ISBN_PATTERN, 'An ISBN is 10 or 13 digits (an ISBN-10 may end in X)'));
 
@@ -35,7 +32,7 @@ export const CreateBookSchema = z.strictObject({
   seriesId: IdSchema.nullable().optional(),
   isbn: IsbnSchema.nullable().optional(),
   format: z.enum(BOOK_FORMATS).nullable().optional(),
-  volumeNumber: z.number().int().min(1).max(MAX_ID).nullable().optional(),
+  volumeNumber: z.number().int().min(BOOK_VOLUME_MIN).max(BOOK_VOLUME_MAX).nullable().optional(),
 });
 
 export const UpdateBookSchema = CreateBookSchema.partial();

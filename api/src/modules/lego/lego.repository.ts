@@ -1,15 +1,19 @@
 // A Lego set is an entry of the Lego section (`entries`) with its `lego_details` row; inside this module its entry id
 // is called the set id.
 import type { Prisma } from '../../generated/prisma/client.ts';
-import { entryListOrderBy, entryListWhere, type SectionWordConditions } from '../../lib/entryFilters.ts';
+import {
+  entryListWhere,
+  NAMED_SELECT,
+  sectionListOrderBy,
+  type NamedRow,
+  type SectionWordConditions,
+} from '../../lib/entryFilters.ts';
 import { containsText } from '../../lib/likePatterns.ts';
-import { toOrderDirection, toSkipTake, type SortDirection } from '../../lib/pagination.ts';
+import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { LEGO_SECTION } from '../../lib/sections.ts';
 import { LEGO_ENTRY_WHERE } from './lego.type.ts';
 import type { CreateLegoSet, ListLegoSetsQuery, LegoSortField, UpdateLegoSet } from './lego.schema.ts';
-
-const NAMED_SELECT = { select: { id: true, name: true } } as const;
 
 const LEGO_SET_SELECT = {
   id: true,
@@ -21,8 +25,6 @@ const LEGO_SET_SELECT = {
 } as const satisfies Prisma.EntrySelect;
 
 type SelectedLegoSet = Prisma.EntryGetPayload<{ select: typeof LEGO_SET_SELECT }>;
-
-type NamedRow = { id: number; name: string };
 
 export type LegoSetRow = {
   id: number;
@@ -47,9 +49,6 @@ const DETAIL_SORT_COLUMNS: Record<DetailSortField, keyof Prisma.LegoDetailsOrder
   YEAR: 'year',
 };
 
-const NAME_ORDER = { name: 'asc' } as const;
-const ID_ORDER = { id: 'asc' } as const;
-
 function toRow({ legoDetails, ...entry }: SelectedLegoSet): LegoSetRow {
   return {
     ...entry,
@@ -64,24 +63,17 @@ const legoWordConditions: SectionWordConditions = (word) => [
   { legoDetails: { is: { setNumber: containsText(word) } } },
 ];
 
-function isDetailSortField(field: LegoSortField): field is DetailSortField {
-  return field in DETAIL_SORT_COLUMNS;
-}
-
-// Sets without the value go last either way; ties fall back to the name, then the id, so pages never shuffle.
-function listOrderBy(field: LegoSortField, direction: SortDirection): Prisma.EntryOrderByWithRelationInput[] {
-  if (!isDetailSortField(field)) return entryListOrderBy(field, direction);
-
-  const column = DETAIL_SORT_COLUMNS[field];
-  const detailOrder = { [column]: { sort: toOrderDirection(direction), nulls: 'last' } };
-
-  return [{ legoDetails: detailOrder }, NAME_ORDER, ID_ORDER];
-}
-
 function buildListWhere(query: ListLegoSetsQuery): Prisma.EntryWhereInput {
   const shared = entryListWhere({ ...query, section: LEGO_SECTION }, legoWordConditions);
 
   return { AND: [shared, LEGO_ENTRY_WHERE] };
+}
+
+// Sets without the value go last either way (lib/entryFilters.ts).
+function buildListOrderBy({ sorting_fields, direction }: ListLegoSetsQuery): Prisma.EntryOrderByWithRelationInput[] {
+  return sectionListOrderBy(sorting_fields, direction, (field: DetailSortField, order) => ({
+    legoDetails: { [DETAIL_SORT_COLUMNS[field]]: order },
+  }));
 }
 
 async function findById(id: number): Promise<LegoSetRow | undefined> {
@@ -107,7 +99,7 @@ export const legoRepository = {
       prisma.entry.findMany({
         where,
         select: LEGO_SET_SELECT,
-        orderBy: listOrderBy(query.sorting_fields, query.direction),
+        orderBy: buildListOrderBy(query),
         ...toSkipTake(query),
       }),
       prisma.entry.count({ where }),
@@ -117,9 +109,11 @@ export const legoRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, setNumber, pieceCount, year }: CreateLegoSet): Promise<LegoSetRow> => {
+  create: async ({ name, categoryId, ...details }: CreateLegoSet): Promise<LegoSetRow> => {
+    const detailFields: DetailFields = details;
+
     const created = await prisma.entry.create({
-      data: { section: LEGO_SECTION, name, categoryId, legoDetails: { create: { setNumber, pieceCount, year } } },
+      data: { section: LEGO_SECTION, name, categoryId, legoDetails: { create: detailFields } },
       select: LEGO_SET_SELECT,
     });
 

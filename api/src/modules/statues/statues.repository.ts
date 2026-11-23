@@ -1,15 +1,19 @@
 // A statue is an entry of the Statues section (`entries`) with its `statue_details` row; inside this module its entry
 // id is called the statue id.
 import type { Prisma } from '../../generated/prisma/client.ts';
-import { entryListOrderBy, entryListWhere, type SectionWordConditions } from '../../lib/entryFilters.ts';
+import {
+  entryListOrderBy,
+  entryListWhere,
+  NAMED_SELECT,
+  type NamedRow,
+  type SectionWordConditions,
+} from '../../lib/entryFilters.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { STATUES_SECTION } from '../../lib/sections.ts';
 import type { CreateStatue, ListStatuesQuery, UpdateStatue } from './statues.schema.ts';
-import { STATUE_ENTRY_WHERE } from './statues.type.ts';
-
-const NAMED_SELECT = { select: { id: true, name: true } } as const;
+import { STATUES_ENTRY_WHERE } from './statues.type.ts';
 
 const STATUE_SELECT = {
   id: true,
@@ -21,8 +25,6 @@ const STATUE_SELECT = {
 } as const satisfies Prisma.EntrySelect;
 
 type SelectedStatue = Prisma.EntryGetPayload<{ select: typeof STATUE_SELECT }>;
-
-type NamedRow = { id: number; name: string };
 
 export type StatueRow = {
   id: number;
@@ -59,11 +61,11 @@ function detailFilters({ makerId, scaleId }: ListStatuesQuery): Prisma.EntryWher
 function buildListWhere(query: ListStatuesQuery): Prisma.EntryWhereInput {
   const shared = entryListWhere({ ...query, section: STATUES_SECTION }, statueWordConditions);
 
-  return { AND: [shared, STATUE_ENTRY_WHERE, ...detailFilters(query)] };
+  return { AND: [shared, STATUES_ENTRY_WHERE, ...detailFilters(query)] };
 }
 
 async function findById(id: number): Promise<StatueRow | undefined> {
-  const statue = await prisma.entry.findFirst({ where: { id, ...STATUE_ENTRY_WHERE }, select: STATUE_SELECT });
+  const statue = await prisma.entry.findFirst({ where: { id, ...STATUES_ENTRY_WHERE }, select: STATUE_SELECT });
 
   return statue ? toRow(statue) : undefined;
 }
@@ -87,9 +89,11 @@ export const statuesRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, makerId, scaleId }: CreateStatue): Promise<StatueRow> => {
+  create: async ({ name, categoryId, ...details }: CreateStatue): Promise<StatueRow> => {
+    const detailFields: DetailFields = details;
+
     const created = await prisma.entry.create({
-      data: { section: STATUES_SECTION, name, categoryId, statueDetails: { create: { makerId, scaleId } } },
+      data: { section: STATUES_SECTION, name, categoryId, statueDetails: { create: detailFields } },
       select: STATUE_SELECT,
     });
 
@@ -102,7 +106,7 @@ export const statuesRepository = {
 
     const write = await prisma.$transaction(async (tx) => {
       const entryWrite = await tx.entry.updateMany({
-        where: { id, ...STATUE_ENTRY_WHERE },
+        where: { id, ...STATUES_ENTRY_WHERE },
         data: { name, categoryId, updatedAt: new Date() },
       });
 
