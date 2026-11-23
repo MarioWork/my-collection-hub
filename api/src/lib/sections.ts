@@ -17,6 +17,9 @@ export const MEDIA_SECTION = 'MEDIA' satisfies Section;
 // The section whose entries are Lego sets.
 export const LEGO_SECTION = 'LEGO' satisfies Section;
 
+// The section whose entries are books.
+export const BOOKS_SECTION = 'BOOKS' satisfies Section;
+
 // What one entry of each section is called in a message ("Statue 4 not found", "The statue is in ...").
 export const SECTION_ENTRY_NOUNS: Record<Section, string> = {
   FUNKO: 'Funko',

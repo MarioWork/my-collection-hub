@@ -2,7 +2,7 @@ import { env } from '../../config/env.ts';
 import { readSizeAsJpeg } from '../../lib/imageStorage.ts';
 import { getAllImages } from '../images/images.service.ts';
 import type { ImageListEntry } from '../images/images.type.ts';
-import { LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
+import { BOOKS_SECTION, LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
 import { exportRepository, type ExportEntryImageRow, type ExportEntryItemRow } from './export.repository.ts';
 import { toCsv, toFunkoTree, toImagesCsv, toListCsv } from './export.formats.ts';
 import {
@@ -24,6 +24,7 @@ import type {
   ExportListQuery,
   ExportResponse,
   ExportMediaSection,
+  ExportBooksSection,
   ExportLegoSection,
   ExportStatuesSection,
   FunkoExportLine,
@@ -69,6 +70,7 @@ export async function getExport(): Promise<ExportResponse> {
     items,
     statues: await loadStatuesSection(tagIdsByItem),
     media: await loadMediaSection(tagIdsByItem),
+    books: await loadBooksSection(tagIdsByItem),
     lego: await loadLegoSection(tagIdsByItem),
   };
 }
@@ -116,6 +118,36 @@ async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportS
       images: imagesOf(statue.id),
       createdAt: statue.createdAt.toISOString(),
       updatedAt: statue.updatedAt.toISOString(),
+    })),
+    collections,
+    tags,
+    items: toExportEntryItems(items, tagIdsByItem),
+  };
+}
+
+// The Books section's block of the full backup.
+async function loadBooksSection(tagIdsByItem: ItemTagsByItem): Promise<ExportBooksSection> {
+  const [categories, authors, series, books, images, collections, tags, items] = await Promise.all([
+    exportRepository.categories(BOOKS_SECTION),
+    exportRepository.authors(BOOKS_SECTION),
+    exportRepository.series(BOOKS_SECTION),
+    exportRepository.books(),
+    exportRepository.bookImages(),
+    exportRepository.collections(BOOKS_SECTION),
+    exportRepository.tags(BOOKS_SECTION),
+    exportRepository.bookItems(),
+  ]);
+  const imagesOf = groupExportImages(images);
+
+  return {
+    categories,
+    authors,
+    series,
+    books: books.map((book) => ({
+      ...book,
+      images: imagesOf(book.id),
+      createdAt: book.createdAt.toISOString(),
+      updatedAt: book.updatedAt.toISOString(),
     })),
     collections,
     tags,

@@ -7,6 +7,7 @@ import type { SignInMethod } from './generated/prisma/client.ts';
 import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
 import {
+  BOOKS_SECTION,
   DEFAULT_SECTION,
   FUNKO_SECTION,
   LEGO_SECTION,
@@ -15,6 +16,7 @@ import {
   type Section,
 } from './lib/sections.ts';
 import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
+import type { BookFormat } from './modules/books/books.type.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
 import type { FunkoType } from './modules/funkos/funkos.type.ts';
 import type { MediaFormat, MediaType } from './modules/media/media.type.ts';
@@ -171,6 +173,42 @@ export async function createLegoSet(overrides: LegoSetOverrides = {}): Promise<{
       name: name ?? nextName('Set'),
       categoryId: categoryId ?? null,
       legoDetails: { create: { setNumber: setNumber ?? null, pieceCount: pieceCount ?? null, year: year ?? null } },
+    },
+    select: { id: true, name: true },
+  });
+}
+
+// An author of the Books section (a managed list's table).
+export async function createAuthor(name = nextName('Author')): Promise<{ id: number; name: string }> {
+  return prisma.author.create({ data: { section: BOOKS_SECTION, name }, select: { id: true, name: true } });
+}
+
+type BookOverrides = {
+  name?: string;
+  categoryId?: number | null;
+  authorId?: number | null;
+  seriesId?: number | null;
+  isbn?: string | null;
+  format?: BookFormat | null;
+  volumeNumber?: number | null;
+};
+
+// A Books-section entry with its details row. Only the name is required.
+export async function createBook(overrides: BookOverrides = {}): Promise<{ id: number; name: string }> {
+  return prisma.entry.create({
+    data: {
+      section: BOOKS_SECTION,
+      name: overrides.name ?? nextName('Book'),
+      categoryId: overrides.categoryId ?? null,
+      bookDetails: {
+        create: {
+          authorId: overrides.authorId ?? null,
+          seriesId: overrides.seriesId ?? null,
+          isbn: overrides.isbn ?? null,
+          format: overrides.format ?? null,
+          volumeNumber: overrides.volumeNumber ?? null,
+        },
+      },
     },
     select: { id: true, name: true },
   });

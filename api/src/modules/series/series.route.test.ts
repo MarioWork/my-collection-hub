@@ -1,6 +1,6 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { createFunko, createSeries, type SignedInClient, signIn } from '../../testFixtures.ts';
+import { createBook, createFunko, createSeries, type SignedInClient, signIn } from '../../testFixtures.ts';
 
 const URL = '/series';
 const MISSING_ID = 999;
@@ -38,6 +38,17 @@ describe('GET /series', () => {
       ['Stranger Things', 2],
     ]);
     expect(body.totalResultNumber).toBe(2);
+  });
+
+  it('counts the books of a Books series', async () => {
+    const discworld = await createSeries('Discworld', 'BOOKS');
+    await createBook({ seriesId: discworld.id });
+    await createBook({ seriesId: discworld.id });
+
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'BOOKS' } });
+
+    const body = response.json<{ data: { name: string; funkoCount: number }[] }>();
+    expect(body.data.map((oneSeries) => [oneSeries.name, oneSeries.funkoCount])).toEqual([['Discworld', 2]]);
   });
 
   it('keeps the matching series when name is a fragment in another case', async () => {
@@ -214,6 +225,18 @@ describe('DELETE /series/:seriesId', () => {
     });
     const funkoResponse = await api.inject({ method: 'GET', url: `/funkos/${funko.id}` });
     expect(funkoResponse.json()).toMatchObject({ id: funko.id, series: { id: created.id } });
+  });
+
+  it('returns 409 in the Books words when a book still uses a Books series', async () => {
+    const created = await createSeries('Discworld', 'BOOKS');
+    await createBook({ seriesId: created.id });
+
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${created.id}` });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json<{ message: string }>().message).toBe(
+      'Books still use this series. Move them to another series first',
+    );
   });
 
   it('returns 400 when the id is not a positive integer', async () => {

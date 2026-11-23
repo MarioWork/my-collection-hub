@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { prisma } from '../../lib/prisma.ts';
 import type { Section } from '../../lib/sections.ts';
+import { BOOK_ENTRY_WHERE } from '../books/books.type.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 import { LEGO_ENTRY_WHERE } from '../lego/lego.type.ts';
 import { MEDIA_ENTRY_WHERE } from '../media/media.type.ts';
@@ -78,6 +79,15 @@ const LEGO_SET_SELECT = {
   name: true,
   categoryId: true,
   legoDetails: { select: { setNumber: true, pieceCount: true, year: true } },
+  createdAt: true,
+  updatedAt: true,
+} as const satisfies Prisma.EntrySelect;
+
+const BOOK_SELECT = {
+  id: true,
+  name: true,
+  categoryId: true,
+  bookDetails: { select: { authorId: true, seriesId: true, isbn: true, format: true, volumeNumber: true } },
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
@@ -182,6 +192,32 @@ export const exportRepository = {
 
   mediaItems: () =>
     prisma.collectionItem.findMany({ where: { entry: MEDIA_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
+
+  authors: (section: Section) => prisma.author.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
+
+  // One flat row per book: the entry's columns and its details'.
+  books: async () => {
+    const entries = await prisma.entry.findMany({ where: BOOK_ENTRY_WHERE, select: BOOK_SELECT, orderBy: BY_ID });
+
+    return entries.map(({ bookDetails, ...entry }) => ({
+      ...entry,
+      authorId: bookDetails?.authorId ?? null,
+      seriesId: bookDetails?.seriesId ?? null,
+      isbn: bookDetails?.isbn ?? null,
+      format: bookDetails?.format ?? null,
+      volumeNumber: bookDetails?.volumeNumber ?? null,
+    }));
+  },
+
+  bookImages: () =>
+    prisma.entryImage.findMany({
+      where: { entry: BOOK_ENTRY_WHERE },
+      select: IMAGE_SELECT,
+      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
+    }),
+
+  bookItems: () =>
+    prisma.collectionItem.findMany({ where: { entry: BOOK_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   // One flat row per Lego set: the entry's columns and its details'.
   legoSets: async () => {
