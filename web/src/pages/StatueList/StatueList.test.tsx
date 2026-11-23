@@ -34,10 +34,11 @@ it('opens the catalogue from the section home', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'Statues' })).toBeVisible();
 });
 
-it('narrows to one maker with its filter', async () => {
+it('narrows to one maker with its filter in the filters panel', async () => {
   renderList();
 
   await screen.findByRole('list', { name: 'Statues' });
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
   await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Maker' }), 'Iron Studios');
 
   await waitFor(async () => expect(await shownNames()).toEqual([expect.stringContaining('Groot')]));

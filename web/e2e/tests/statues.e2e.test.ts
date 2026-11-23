@@ -33,7 +33,9 @@ test('filters the catalogue by maker and opens a statue', async ({ page }) => {
   await expect(statues.heading).toHaveText('Groot');
 });
 
-test('the Statues Configurations page adds a maker and refuses, in words, to delete one in use', async ({ page }) => {
+test('the Statues Configurations page adds and renames a maker, and refuses, in words, to delete one in use', async ({
+  page,
+}) => {
   const configurations = new ConfigurationsPage(page);
 
   await configurations.goto(SectionUtil.STATUES);
@@ -44,7 +46,9 @@ test('the Statues Configurations page adds a maker and refuses, in words, to del
     'true',
   );
 
-  await configurations.addMaker('Hot Toys');
+  await configurations.addMaker('Hot Toy');
+  await expect(configurations.makers).toContainText('Hot Toy');
+  await configurations.renameValue(configurations.makers, 'Hot Toy', 'Hot Toys');
   await expect(configurations.makers).toContainText('Hot Toys');
 
   // A statue starts using it while the page still shows it unused (another tab, say).
