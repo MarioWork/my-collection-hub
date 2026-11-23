@@ -3,7 +3,8 @@ import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 
 // A section's Configurations page: its managed lists (for Funko, categories and series; for Statues, categories,
-// makers and scales; for Media, categories and platforms; for Lego, its categories, called themes), each a titled region.
+// makers and scales; for Media, categories and platforms; for Lego, its categories, called themes; for Books,
+// categories, authors and series), each a titled region.
 export class ConfigurationsPage {
   readonly categories: Locator;
   readonly series: Locator;
