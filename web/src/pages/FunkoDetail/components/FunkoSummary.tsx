@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import type { FunkoDetailApiModel } from '@app-types/models';
 import { FUNKO_TYPE_LABELS } from '@app-types/utility';
 import { Badge } from '@components/ui/badge';
+import SpecRow from '@components/SpecRow';
 import { Separator } from '@components/ui/separator';
 import { formatDateTime } from '@utils/dateUtils';
 import { funkosInCategoryPath, funkosInSeriesPath } from '@utils/funkoLinkUtils';
@@ -14,25 +15,11 @@ type Props = {
 
 type HeadingProps = Pick<Props, 'funko' | 'actions'>;
 
-type RowProps = {
-  label: string;
-  children: React.ReactNode;
-};
-
 type VariantBadgesProps = {
   funko: FunkoDetailApiModel;
 };
 
 const TITLE_ID = 'funko-title';
-
-function SpecRow({ label, children }: RowProps) {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
-  );
-}
 
 // Chase and the exclusive as badges, or "Regular" when it is neither.
 function VariantBadges({ funko }: VariantBadgesProps) {
