@@ -1,8 +1,62 @@
+import { http, HttpResponse } from 'msw/http';
 import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
-import { categoryRoutes } from '@application/routes/featureRoutes/categoryRoutes';
-import { CATEGORY_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
+import { funkoSectionRoutes } from '@application/routes/featureRoutes/funkoSectionRoutes';
+import { SECTION_ROUTES_PATHS } from '@application/routes/routesUtils';
+import { server, TEST_BASE_API_URL } from '@mocks/server';
 
-const renderPage = () => renderRoutes(categoryRoutes, { initialEntries: [CATEGORY_ROUTES_PATHS.BASE] });
+const renderPage = () =>
+  renderRoutes(funkoSectionRoutes, { initialEntries: [SECTION_ROUTES_PATHS.configurations(SectionUtil.FUNKO)] });
+
+it('holds the Funko categories and series, each in its own titled list', async () => {
+  renderPage();
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Configurations' })).toBeVisible();
+
+  const categories = screen.getByRole('region', { name: 'Categories' });
+  const series = screen.getByRole('region', { name: 'Series' });
+
+  expect(within(categories).getByText('Pop! Marvel')).toBeVisible();
+  expect(within(series).getByText('Stranger Things')).toBeVisible();
+});
+
+it('asks the API for the Funko section’s lists by name', async () => {
+  const requestedSections: (string | null)[] = [];
+  const recordSection = ({ request }: { request: Request }) => {
+    requestedSections.push(new URL(request.url).searchParams.get('section'));
+
+    return HttpResponse.json({ data: [], currentPage: 1, totalResultNumber: 0 });
+  };
+  server.use(http.get(`${TEST_BASE_API_URL}/categories`, recordSection));
+  server.use(http.get(`${TEST_BASE_API_URL}/series`, recordSection));
+  renderPage();
+
+  expect(await screen.findByText('No categories yet')).toBeVisible();
+  expect(requestedSections).toEqual([SectionUtil.FUNKO, SectionUtil.FUNKO]);
+});
+
+it('adds a series through the New series form, in the Funko section', async () => {
+  let sentSection: unknown;
+  server.events.on('request:start', async ({ request }) => {
+    const isSeriesCreate = request.method === 'POST' && request.url.endsWith('/series');
+
+    if (isSeriesCreate) sentSection = ((await request.clone().json()) as { section?: unknown }).section;
+  });
+  renderPage();
+
+  const series = await screen.findByRole('region', { name: 'Series' });
+
+  await userEvent.click(within(series).getByRole('link', { name: 'New series' }));
+
+  const addForm = await screen.findByRole('dialog', { name: 'New series' });
+
+  await userEvent.type(within(addForm).getByLabelText('Name'), 'Andor');
+  await userEvent.click(within(addForm).getByRole('button', { name: 'Add series' }));
+
+  expect(await within(series).findByText('Andor')).toBeVisible();
+  expect(sentSection).toBe(SectionUtil.FUNKO);
+  server.events.removeAllListeners();
+});
 
 it('lists the seeded categories and disables delete, with the reason, for the ones in use', async () => {
   renderPage();
@@ -18,10 +72,7 @@ it('lists the seeded categories and disables delete, with the reason, for the on
 it('adds a category through the New category form and shows it in the list', async () => {
   renderPage();
 
-  // The header button (desktop) and the round + (phones) share the name; only one shows at a time, both go there.
-  const [newCategoryLink] = await screen.findAllByRole('link', { name: 'New category' });
-
-  await userEvent.click(newCategoryLink);
+  await userEvent.click(await screen.findByRole('link', { name: 'New category' }));
 
   const addForm = await screen.findByRole('dialog', { name: 'New category' });
 
@@ -69,8 +120,7 @@ it('exports a category in use as a spreadsheet, CSV or JSON from its Export menu
 it('disables Export, with the reason, when the category has no funkos', async () => {
   renderPage();
 
-  const [newCategoryLink] = await screen.findAllByRole('link', { name: 'New category' });
-  await userEvent.click(newCategoryLink);
+  await userEvent.click(await screen.findByRole('link', { name: 'New category' }));
   const addForm = await screen.findByRole('dialog', { name: 'New category' });
   await userEvent.type(within(addForm).getByLabelText('Name'), 'Pop! Empty');
   await userEvent.click(within(addForm).getByRole('button', { name: 'Add category' }));

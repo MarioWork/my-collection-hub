@@ -1,1 +1,1 @@
-export const RECENT_FUNKOS_PAGE_SIZE = '12';
+export const RECENT_ADDS_PAGE_SIZE = '12';

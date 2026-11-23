@@ -1,9 +1,17 @@
 import { Link, useLocation } from 'react-router';
-import { APP_NAME, MANAGE_ITEMS, NAVIGATION_ITEMS, SETTINGS_ITEM } from '@utils/navigationUtils';
+import {
+  APP_NAME,
+  GLOBAL_ITEMS,
+  isNavigationItemActive,
+  MANAGE_ITEMS,
+  SECTION_NAVIGATION,
+  SETTINGS_ITEM,
+} from '@utils/navigationUtils';
 import { BASE_ROUTES_PATHS } from '@application/routes/routesUtils';
 import AppLogo from '@components/AppLogo';
 import SidebarEdgeToggle from './SidebarEdgeToggle';
 import SidebarNavigationEntry from './SidebarNavigationEntry';
+import SidebarSectionGroup from './SidebarSectionGroup';
 import ThemeToggle from './ThemeToggle';
 import {
   Sidebar,
@@ -29,8 +37,9 @@ function SidebarBrand() {
   );
 }
 
-// Desktop navigation: the logo at the top, the four destinations, the manage pages, then Settings and the theme
-// toggle in the footer. Adding lives in the page headers (Funkos, a collection, Home), not here. Collapses to icons
+// Desktop navigation: the logo at the top, Home and Search, then each live section with its pages, the pages outside
+// every section (Images), and Settings and the theme toggle in the footer. Adding lives in the page headers (a
+// section's home, its funkos, a collection), not here. Collapses to icons
 // from its edge (SidebarEdgeToggle), never hides; the edge is not draggable.
 function AppSidebar() {
   const { pathname } = useLocation();
@@ -42,20 +51,28 @@ function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu className="gap-2 p-2 group-data-[collapsible=icon]:items-center">
-          {NAVIGATION_ITEMS.map((item) => (
-            <SidebarNavigationEntry key={item.to} item={item} isActive={pathname.startsWith(item.to)} size="lg" />
+          {GLOBAL_ITEMS.map((item) => (
+            <SidebarNavigationEntry
+              key={item.to}
+              item={item}
+              isActive={isNavigationItemActive(item, pathname)}
+              size="lg"
+            />
           ))}
         </SidebarMenu>
+        {SECTION_NAVIGATION.map((sectionNavigation) => (
+          <SidebarSectionGroup key={sectionNavigation.section} sectionNavigation={sectionNavigation} />
+        ))}
         <SidebarSeparator />
         <SidebarMenu className="gap-2 p-2 group-data-[collapsible=icon]:items-center">
           {MANAGE_ITEMS.map((item) => (
-            <SidebarNavigationEntry key={item.to} item={item} isActive={pathname.startsWith(item.to)} />
+            <SidebarNavigationEntry key={item.to} item={item} isActive={isNavigationItemActive(item, pathname)} />
           ))}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="flex-row items-center justify-between group-data-[collapsible=icon]:flex-col">
         <SidebarMenu className="w-auto">
-          <SidebarNavigationEntry item={SETTINGS_ITEM} isActive={pathname.startsWith(SETTINGS_ITEM.to)} />
+          <SidebarNavigationEntry item={SETTINGS_ITEM} isActive={isNavigationItemActive(SETTINGS_ITEM, pathname)} />
         </SidebarMenu>
         <ThemeToggle />
       </SidebarFooter>

@@ -1,35 +1,27 @@
 import {
-  ADD_ROUTES_PATHS,
   AUTH_ROUTES_PATHS,
   AUTH_SEARCH_PARAMS,
   BASE_ROUTES_PATHS,
-  CATEGORY_ROUTES_PATHS,
-  COLLECTION_ROUTES_PATHS,
   defaultRedirectRoute,
-  FUNKO_ROUTES_PATHS,
   IMAGE_ROUTES_PATHS,
-  ITEM_ROUTES_PATHS,
-  SERIES_ROUTES_PATHS,
-  TAG_ROUTES_PATHS,
+  LEGACY_ROUTES_PATHS,
+  SECTION_ROUTES_PATHS,
 } from '@application/routes/routesUtils';
 import { HttpVerbsUtil } from '@app-types/utility';
+import { LIVE_SECTIONS } from '@utils/sectionUtils';
 
 // The router's basename without its trailing slash: '' when the app is served from the root.
 const BASE_PATH = (import.meta.env.VITE_PROJECT_PATH || BASE_ROUTES_PATHS.ROOT).replace(/\/$/, '');
 
 // The app's own pages, from the route constants: a redirect may only land on one of these (or a page below it).
+// Each live section's pages sit below its home; the old addresses still work, as redirects.
 const APP_PAGE_PATHS = [
   BASE_ROUTES_PATHS.HOME,
   BASE_ROUTES_PATHS.SEARCH,
   BASE_ROUTES_PATHS.SETTINGS,
-  FUNKO_ROUTES_PATHS.BASE,
-  ADD_ROUTES_PATHS.BASE,
-  COLLECTION_ROUTES_PATHS.BASE,
-  ITEM_ROUTES_PATHS.BASE,
-  CATEGORY_ROUTES_PATHS.BASE,
-  SERIES_ROUTES_PATHS.BASE,
   IMAGE_ROUTES_PATHS.BASE,
-  TAG_ROUTES_PATHS.BASE,
+  ...LIVE_SECTIONS.map(SECTION_ROUTES_PATHS.home),
+  ...Object.values(LEGACY_ROUTES_PATHS),
 ];
 
 // HttpVerbsUtil has no HEAD: it is a read, like GET.
