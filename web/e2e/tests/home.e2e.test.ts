@@ -1,4 +1,6 @@
 import { expect, test } from '../fixtures/app.fixture';
+import { SectionUtil } from '@app-types/utility';
+import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 import { HomePage } from '../pages/HomePage.page';
 
 // The mock seed's funkos that sit in one of the Funko collections (the catalogue has 30).
@@ -42,35 +44,27 @@ test('a section card opens the section’s own home, with its totals and Add', a
   await expect(page.getByRole('link', { name: 'Add funko' })).toBeVisible();
 });
 
-test('home finds the statues too, each opening its own page', async ({ page }) => {
-  const home = new HomePage(page);
+// One seed entry per section besides Funko: what to type, and the entry it finds.
+type SectionSearch = { section: SectionUtil; search: string; entryName: string };
 
-  await home.goto();
-  await home.searchEverySection('groot');
+const SECTION_SEARCHES: SectionSearch[] = [
+  { section: SectionUtil.STATUES, search: 'groot', entryName: 'Groot' },
+  { section: SectionUtil.MEDIA, search: 'abbey', entryName: 'Abbey Road' },
+  { section: SectionUtil.LEGO, search: 'falcon', entryName: 'Millennium Falcon' },
+  { section: SectionUtil.BOOKS, search: 'dune', entryName: 'Dune' },
+];
 
-  await home.openSearchResult('Statues', /Groot/);
+for (const { section, search, entryName } of SECTION_SEARCHES) {
+  const group = SECTION_ENTRY_LABELS[section];
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Groot' })).toBeVisible();
-});
+  test(`home finds the ${group} too, each opening its own page`, async ({ page }) => {
+    const home = new HomePage(page);
 
-test('home finds the Media titles too, each opening its own page', async ({ page }) => {
-  const home = new HomePage(page);
+    await home.goto();
+    await home.searchEverySection(search);
 
-  await home.goto();
-  await home.searchEverySection('abbey');
+    await home.openSearchResult(group, new RegExp(entryName));
 
-  await home.openSearchResult('Titles', /Abbey Road/);
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Abbey Road' })).toBeVisible();
-});
-
-test('home finds the Lego sets too, each opening its own page', async ({ page }) => {
-  const home = new HomePage(page);
-
-  await home.goto();
-  await home.searchEverySection('falcon');
-
-  await home.openSearchResult('Sets', /Millennium Falcon/);
-
-  await expect(page.getByRole('heading', { level: 1, name: 'Millennium Falcon' })).toBeVisible();
-});
+    await expect(page.getByRole('heading', { level: 1, name: entryName })).toBeVisible();
+  });
+}
