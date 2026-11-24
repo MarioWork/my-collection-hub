@@ -14,6 +14,7 @@ export type { CategoryStatsApiModel } from './categoryStatsApiModel.type';
 export type { CollectionStatsApiModel } from './collectionStatsApiModel.type';
 export type { StatsApiModel } from './statsApiModel.type';
 export type { SuggestApiModel } from './suggestApiModel.type';
+export type { SuggestEntryApiModel, SuggestEntryOfApiModel } from './suggestEntryApiModel.type';
 export type { ImageEntryApiModel } from './imageEntryApiModel.type';
 export type { ImageListEntryApiModel } from './imageListEntryApiModel.type';
 export type { ImageGroupApiModel } from './imageGroupApiModel.type';
