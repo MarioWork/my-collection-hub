@@ -1,7 +1,7 @@
 import { Moon, Sun, SunMoon, type LucideIcon } from 'lucide-react';
 import { ThemeUtil } from '@app-types/utility';
 
-const THEME_STORAGE_KEY = 'funkos.theme';
+export const THEME_STORAGE_KEY = 'collectionhub.theme';
 
 // What the page actually shows once "system" is resolved.
 type ResolvedTheme = typeof ThemeUtil.LIGHT | typeof ThemeUtil.DARK;
