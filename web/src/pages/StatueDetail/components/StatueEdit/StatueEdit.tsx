@@ -17,7 +17,7 @@ import type { loader } from './statueEditLoader';
 const FORM_ID = 'edit-statue';
 const BACK = -1;
 
-// Routed under the statue's page (`/statues/catalogue/:entryId/edit`): its fields, filled in, and its images. Images
+// Routed under the statue's page (`/statues/statues/:entryId/edit`): its fields, filled in, and its images. Images
 // change right away; Save writes the fields and goes back to the statue.
 function StatueEdit() {
   const { statue, options } = useLoaderData<LoaderDataUtil<typeof loader>>();

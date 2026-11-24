@@ -8,7 +8,7 @@ import { mockStore } from '@mocks/mockStore';
 import { inSection, requestedSection } from '@mocks/mockStoreUtils';
 
 // Like the API: the `?section=` collections (Funko when absent), and the entries in them (with their categories and
-// images), not the whole catalogue.
+// images), not every entry.
 export default (baseUrl: string) => [
   http.get(`${baseUrl}/stats`, async ({ request }): Promise<HttpResponse<StatsApiModel>> => {
     await delay(MOCK_DELAY);

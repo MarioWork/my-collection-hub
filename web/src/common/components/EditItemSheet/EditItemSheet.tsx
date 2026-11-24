@@ -22,7 +22,7 @@ const FORM_ID = 'edit-item';
 const BACK = -1;
 
 // Routed under a section's collection page (`/<section>/collections/:collectionId/items/:itemId/edit`), and over an
-// entry's page (`/<section>/catalogue/:entryId/collections/:collectionId/items/:itemId/edit`). Owns its loader and
+// entry's page (`/<section>/<entries>/:entryId/collections/:collectionId/items/:itemId/edit`). Owns its loader and
 // action; closing goes back.
 function EditItemSheet() {
   const { item, tags } = useLoaderData<LoaderDataUtil<typeof loader>>();

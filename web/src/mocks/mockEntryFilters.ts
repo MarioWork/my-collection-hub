@@ -1,4 +1,4 @@
-// The list filters every section's catalogue shares, as the API applies them before paging (lib/entryFilters.ts):
+// The list filters every section's list shares, as the API applies them before paging (lib/entryFilters.ts):
 // `q` words over the shared fields plus the section's own names, and the category, collection and tag id lists. A
 // section's list handler adds its own filters on top.
 import { idList } from './mockListUtils';

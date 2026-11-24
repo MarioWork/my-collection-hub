@@ -19,7 +19,7 @@ import type { loader } from './bookListLoader';
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 
-// The Books catalogue: search, a filter per field (category, collection, tag, author, series, format), sort by name
+// The Books list: search, a filter per field (category, collection, tag, author, series, format), sort by name
 // or date added, the books as an image grid, and pages.
 function BookList() {
   const { booksResponse, page, pageSize } = useLoaderData<LoaderDataUtil<typeof loader>>();

@@ -36,7 +36,7 @@ function SearchField({ paramName, label, placeholder }: SearchFieldProps) {
   );
 }
 
-// A search box that opens a results page: the global Home searches every section, a section's home its catalogue.
+// A search box that opens a results page: the global Home searches every section, a section's home its list.
 // A plain GET form, so Enter and the Search button both work, and the results page is the one that searches.
 function SearchForm({ action, paramName, label, placeholder }: Props) {
   return (
