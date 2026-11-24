@@ -1,5 +1,5 @@
 import { chromium } from '@playwright/test';
-import { BASE_ROUTES_PATHS, sectionRoutesPaths } from '../src/application/routes/routesUtils';
+import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '../src/application/routes/routesUtils';
 import { LIVE_SECTIONS } from '../src/common/utils/sectionUtils';
 import { BASE_URL } from './playwright.config';
 
@@ -20,7 +20,7 @@ export default async function globalSetup() {
   const routesToWarm = [
     BASE_ROUTES_PATHS.HOME,
     ...sectionRoutesToWarm,
-    sectionRoutesPaths(LIVE_SECTIONS[0]).collections.detail(SEED_COLLECTION_ID),
+    FUNKO_SECTION_PATHS.collections.detail(SEED_COLLECTION_ID),
   ];
 
   for (const route of routesToWarm) {
