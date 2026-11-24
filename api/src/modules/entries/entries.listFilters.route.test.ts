@@ -123,7 +123,7 @@ describe.each(LIST_CASES)('GET $url', ({ section, url, create, hasOptionalCatego
     ]);
   });
 
-  it('never ranks a name as exact because an underscore in the search stood for any character', async () => {
+  it('ranks only the literal name as exact when the search holds an underscore', async () => {
     const tag = await createTag('r2_d2', section);
     await createOwned({ name: 'R2xD2' }, [tag.id]);
     await createOwned({ name: 'R2_D2' });
@@ -168,7 +168,7 @@ describe.each(LIST_CASES)('GET $url', ({ section, url, create, hasOptionalCatego
     },
   );
 
-  it('pages a relevance sort across its tiers', async () => {
+  it('continues the next page from the right tier when a relevance sort is paged', async () => {
     await createOwned({ name: 'Alpha Hulk' });
     await createOwned({ name: 'Beta Hulk' });
     await createOwned({ name: 'Hulk Buster' });
