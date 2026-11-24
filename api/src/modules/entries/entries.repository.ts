@@ -31,6 +31,8 @@ export type PrimaryImageRow = Prisma.EntryImageGetPayload<{ select: typeof PRIMA
 
 export type EntryCollectionRow = { id: number; name: string };
 
+export type EntryNameRow = { id: number; name: string; section: Section };
+
 export type EntrySummaryRow = Prisma.EntryGetPayload<{ select: typeof SUMMARY_SELECT }>;
 
 function groupByEntryId<Row extends { entryId: number }>(rows: Row[]): Map<number, Row[]> {
@@ -98,6 +100,25 @@ export const entriesRepository = {
 
     return new Map([...grouped].map(([entryId, rows]) => [entryId, rows.map(({ id, name }) => ({ id, name }))]));
   },
+
+  // The section of each collection that exists, by id.
+  collectionSectionsByIds: async (ids: number[]): Promise<Map<number, Section>> => {
+    const rows = await prisma.collection.findMany({ where: { id: { in: ids } }, select: { id: true, section: true } });
+
+    return new Map(rows.map((row) => [row.id, row.section]));
+  },
+
+  // The entries whose only copy is in that collection (an entry has at most one item per collection), by name.
+  // `entryIds` narrows it to those entries.
+  onlyCopiesIn: (collectionId: number, entryIds?: number[]): Promise<EntryNameRow[]> =>
+    prisma.entry.findMany({
+      where: {
+        id: entryIds ? { in: entryIds } : undefined,
+        collectionItems: { some: { collectionId }, none: { collectionId: { not: collectionId } } },
+      },
+      select: { id: true, name: true, section: true },
+      orderBy: [...NAME_ORDER],
+    }),
 
   // Its collection items go first (their tags cascade), then the entry (its details and image rows cascade), all or
   // nothing. Only an entry of that section.

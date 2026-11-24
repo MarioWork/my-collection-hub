@@ -8,6 +8,7 @@ import {
   type NamedRow,
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
+import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
@@ -89,11 +90,17 @@ export const statuesRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, ...details }: CreateStatue): Promise<StatueRow> => {
+  create: async ({ name, categoryId, collectionIds, ...details }: CreateStatue): Promise<StatueRow> => {
     const detailFields: DetailFields = details;
 
     const created = await prisma.entry.create({
-      data: { section: STATUES_SECTION, name, categoryId, statueDetails: { create: detailFields } },
+      data: {
+        section: STATUES_SECTION,
+        name,
+        categoryId,
+        statueDetails: { create: detailFields },
+        collectionItems: firstCopiesCreate(collectionIds),
+      },
       select: STATUE_SELECT,
     });
 

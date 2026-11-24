@@ -1,3 +1,4 @@
+import { firstCopiesCreate } from '../../../lib/entryCopies.ts';
 import { escapeLike, ilikeContains } from '../../../lib/likePatterns.ts';
 import { allOf, anyOf, FUNKO_ROWS, inList, numberSortKey, sortDirection } from '../../../lib/sqlFragments.ts';
 import { Prisma } from '../../../generated/prisma/client.ts';
@@ -301,9 +302,15 @@ export const basicsRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, ...details }: NewFunko): Promise<FunkoRow> => {
+  create: async ({ name, categoryId, collectionIds, ...details }: NewFunko): Promise<FunkoRow> => {
     const created = await prisma.entry.create({
-      data: { section: FUNKO_SECTION, name, categoryId, funkoDetails: { create: details } },
+      data: {
+        section: FUNKO_SECTION,
+        name,
+        categoryId,
+        funkoDetails: { create: details },
+        collectionItems: firstCopiesCreate(collectionIds),
+      },
       select: FUNKO_SELECT,
     });
     const row = toRow(created);

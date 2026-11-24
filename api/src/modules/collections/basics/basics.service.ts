@@ -1,10 +1,12 @@
 import { InternalError } from '../../../lib/errors.ts';
 import { ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
+import { assertNoLastCopiesIn, getLastCopyEntryIds, removeEntryFiles } from '../../entries/entries.service.ts';
 import { basicsRepository, type CollectionRow } from './basics.repository.ts';
 import type {
   CollectionListResponse,
   CollectionResponse,
   CreateCollection,
+  DeleteCollectionQuery,
   ListCollectionsQuery,
   UpdateCollection,
 } from './basics.schema.ts';
@@ -65,12 +67,20 @@ export async function updateCollection(id: number, data: UpdateCollection): Prom
   return toResponse(row);
 }
 
-// Items go with the collection (cascade); the funkos stay. The default collection cannot be deleted.
-export async function deleteCollection(id: number): Promise<void> {
+// Items go with the collection (cascade); entries with a copy elsewhere stay. An entry whose last copy is here
+// would be left with none (ADR 0005): 409 LAST_COPY, or with `force` it is deleted too, images and all. The default
+// collection cannot be deleted.
+export async function deleteCollection(id: number, { force }: DeleteCollectionQuery): Promise<void> {
   const current = await basicsRepository.findById(id);
 
   if (!current) throw new NotFoundError(ENTITY, id);
   if (current.isDefault) throw new ConflictError('The default collection cannot be deleted');
+  if (!force) await assertNoLastCopiesIn(current);
 
-  await basicsRepository.delete(id);
+  const lastCopyEntryIds = force ? await getLastCopyEntryIds(id) : [];
+  const deleted = await basicsRepository.delete(id, lastCopyEntryIds);
+
+  if (!deleted) throw new NotFoundError(ENTITY, id);
+
+  await removeEntryFiles(lastCopyEntryIds);
 }

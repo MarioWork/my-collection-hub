@@ -1,13 +1,19 @@
 // What other modules use for entries of any section: the image and collections a list embeds, summaries for items
-// and search, the section of an entry, and deleting one. A section module (funkos, statues...) calls these instead of
-// repeating them.
-import { InCollectionsError, NotFoundError } from '../../lib/httpErrors.ts';
+// and search, the section of an entry, deleting one, and the rule that an entry only exists while it has a copy
+// (ADR 0005): a new entry's collections, and refusing to remove a last copy. A section module (funkos, statues...)
+// and the collections module call these instead of repeating them.
+import { BadRequestError, InCollectionsError, LastCopyError, NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl, removeEntryFolder } from '../../lib/imageStorage.ts';
 import { logger } from '../../lib/logger.ts';
-import { SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
+import { SECTION_ENTRY_NOUNS, SECTION_ENTRY_PLURALS, SECTION_NAMES, type Section } from '../../lib/sections.ts';
 import { splitSearchWords } from '../../lib/entryFilters.ts';
 import { getImages } from './images/images.service.ts';
-import { entriesRepository, type EntrySummaryRow, type PrimaryImageRow } from './entries.repository.ts';
+import {
+  entriesRepository,
+  type EntryNameRow,
+  type EntrySummaryRow,
+  type PrimaryImageRow,
+} from './entries.repository.ts';
 import type {
   DeleteEntryQuery,
   EntryExtras,
@@ -18,6 +24,12 @@ import type {
 import { NO_ENTRY_EXTRAS } from './entries.type.ts';
 
 const log = logger.child({ module: 'entries' });
+
+// How many entries a "would leave them with no copy" message names before "and N more".
+const NAMED_LAST_COPIES_MAX = 3;
+
+// The collection a refused last copy sits in, as the message names it.
+type CopyCollection = { id: number; name: string; section: Section };
 
 export function toPrimaryImage(row: PrimaryImageRow | undefined): PrimaryImageSummary | null {
   if (!row) return null;
@@ -135,4 +147,69 @@ export async function deleteEntry(id: number, section: Section, { force }: Delet
   await removeEntryFolder(id);
 
   log.info({ entryId: id, section, force }, 'entry deleted');
+}
+
+// A new entry's collections: every one must exist and be in the entry's section, or nothing is saved (400).
+export async function assertNewEntryCollections(collectionIds: number[], section: Section): Promise<void> {
+  const sections = await entriesRepository.collectionSectionsByIds(collectionIds);
+  const misfit = collectionIds.find((id) => sections.get(id) !== section);
+
+  if (misfit !== undefined) {
+    throw new BadRequestError(`Collection ${misfit} is not a collection of the ${SECTION_NAMES[section]} section`);
+  }
+}
+
+// Removing the entry's item from that collection would leave it with no copy: 409 LAST_COPY, naming it.
+export async function assertNotLastCopy(entryId: number, collectionId: number): Promise<void> {
+  const [entry] = await entriesRepository.onlyCopiesIn(collectionId, [entryId]);
+
+  if (!entry) return;
+
+  const noun = SECTION_ENTRY_NOUNS[entry.section].toLowerCase();
+
+  throw new LastCopyError(`This is the last copy of "${entry.name}". Delete the ${noun} instead`, [entry.id]);
+}
+
+// "1 funko", "2 funkos".
+function entryCount(count: number, section: Section): string {
+  const noun = count === 1 ? SECTION_ENTRY_NOUNS[section] : SECTION_ENTRY_PLURALS[section];
+
+  return `${count} ${noun.toLowerCase()}`;
+}
+
+// "Groot", "Vecna", "Luffy" and 2 more.
+function namedEntries(entries: EntryNameRow[]): string {
+  const named = entries.slice(0, NAMED_LAST_COPIES_MAX).map((entry) => `"${entry.name}"`);
+  const restCount = entries.length - named.length;
+
+  if (restCount === 0) return named.join(', ');
+
+  return `${named.join(', ')} and ${restCount} more`;
+}
+
+// The entries whose last copy is in that collection: deleting it with force deletes them too.
+export async function getLastCopyEntryIds(collectionId: number): Promise<number[]> {
+  const entries = await entriesRepository.onlyCopiesIn(collectionId);
+
+  return entries.map((entry) => entry.id);
+}
+
+// Deleting the collection would leave some entries with no copy: 409 LAST_COPY naming them, with every id.
+export async function assertNoLastCopiesIn(collection: CopyCollection): Promise<void> {
+  const entries = await entriesRepository.onlyCopiesIn(collection.id);
+
+  if (entries.length === 0) return;
+
+  const count = entryCount(entries.length, collection.section);
+  const names = namedEntries(entries);
+
+  throw new LastCopyError(
+    `Deleting "${collection.name}" would leave ${count} with no copy: ${names}. Send force=true to delete them, and their images, with the collection`,
+    entries.map((entry) => entry.id),
+  );
+}
+
+// The image files of entries whose rows are already gone (a collection deleted with its last copies).
+export async function removeEntryFiles(ids: number[]): Promise<void> {
+  for (const id of ids) await removeEntryFolder(id);
 }

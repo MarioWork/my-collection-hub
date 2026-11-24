@@ -7,6 +7,8 @@ import type { MediaFormat, MediaType } from '../../src/modules/media/media.type.
 // A copy of an entry in a section's "Owned" or "Wishlist", the entry named by its name (unique in its section).
 export type SeedItem = {
   entry: string;
+  // Funko only: the chase figure of that name, not the regular one.
+  isChase?: boolean;
   collection: string;
   quantity?: number;
   condition?: ItemCondition;

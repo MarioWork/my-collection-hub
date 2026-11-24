@@ -3,6 +3,7 @@ import { resetTestDb } from '../../../testDb.ts';
 import {
   createCategory,
   createCollection,
+  defaultCollectionId,
   createFunko,
   createItem,
   createOtherSectionEntry,
@@ -24,6 +25,8 @@ type FunkoWithSeriesBody = FunkoBody & { series: SeriesSummary };
 
 let app: App;
 let api: SignedInClient;
+// The section's Owned, where every created entry puts its first copy.
+let ownedId: number;
 
 beforeAll(async () => {
   app = await buildApp();
@@ -36,6 +39,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await resetTestDb();
   api = await signIn(app);
+  ownedId = await defaultCollectionId('FUNKO');
 });
 
 function names(body: ListBody): string[] {
@@ -353,7 +357,13 @@ describe('POST /funkos', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: ' Groot ', number: '1203', categoryId: category.id, seriesId: guardians.id },
+      payload: {
+        collectionIds: [ownedId],
+        name: ' Groot ',
+        number: '1203',
+        categoryId: category.id,
+        seriesId: guardians.id,
+      },
     });
 
     expect(response.statusCode).toBe(201);
@@ -364,7 +374,7 @@ describe('POST /funkos', () => {
       isChase: false,
       exclusive: '',
       primaryImage: null,
-      collections: [],
+      collections: [{ id: ownedId, name: 'Owned' }],
       series: { id: guardians.id, name: 'Guardians of the Galaxy' },
     });
   });
@@ -375,12 +385,12 @@ describe('POST /funkos', () => {
     const missing = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Groot', number: '1203', categoryId: category.id },
+      payload: { collectionIds: [ownedId], name: 'Groot', number: '1203', categoryId: category.id },
     });
     const empty = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Groot', number: '1203', categoryId: category.id, seriesId: null },
+      payload: { collectionIds: [ownedId], name: 'Groot', number: '1203', categoryId: category.id, seriesId: null },
     });
 
     expect(missing.statusCode).toBe(400);
@@ -394,7 +404,13 @@ describe('POST /funkos', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Thanos', number: '78', categoryId: marvel.id, seriesId: thanos.seriesId },
+      payload: {
+        collectionIds: [ownedId],
+        name: 'Thanos',
+        number: '78',
+        categoryId: marvel.id,
+        seriesId: thanos.seriesId,
+      },
     });
 
     expect(response.statusCode).toBe(409);
@@ -408,6 +424,7 @@ describe('POST /funkos', () => {
       method: 'POST',
       url: URL,
       payload: {
+        collectionIds: [ownedId],
         name: 'Other',
         number: '99',
         categoryId: marvel.id,
@@ -424,12 +441,12 @@ describe('POST /funkos', () => {
     const unknownCategory = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'X', number: '1', categoryId: MISSING_ID },
+      payload: { collectionIds: [ownedId], name: 'X', number: '1', categoryId: MISSING_ID },
     });
     const badType = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'X', number: '1', categoryId: 1, type: 'FIGURE' },
+      payload: { collectionIds: [ownedId], name: 'X', number: '1', categoryId: 1, type: 'FIGURE' },
     });
 
     expect(unknownCategory.statusCode).toBe(400);
@@ -442,7 +459,7 @@ describe('POST /funkos', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'X', number: '1', categoryId: category.id, seriesId: MISSING_ID },
+      payload: { collectionIds: [ownedId], name: 'X', number: '1', categoryId: category.id, seriesId: MISSING_ID },
     });
 
     expect(response.statusCode).toBe(400);
@@ -461,12 +478,24 @@ describe('POST /funkos', () => {
     const otherCategory = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'X', number: '1', categoryId: statuesCategory.id, seriesId: funkoSeries.id },
+      payload: {
+        collectionIds: [ownedId],
+        name: 'X',
+        number: '1',
+        categoryId: statuesCategory.id,
+        seriesId: funkoSeries.id,
+      },
     });
     const otherSeries = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'X', number: '1', categoryId: funkoCategory.id, seriesId: booksSeries.id },
+      payload: {
+        collectionIds: [ownedId],
+        name: 'X',
+        number: '1',
+        categoryId: funkoCategory.id,
+        seriesId: booksSeries.id,
+      },
     });
 
     expect(otherCategory.statusCode).toBe(400);

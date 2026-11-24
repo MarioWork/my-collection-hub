@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdParamSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
-import { ContainsQuerySchema } from '../../../lib/queryParams.ts';
+import { BooleanQuerySchema, ContainsQuerySchema } from '../../../lib/queryParams.ts';
 import { SectionSchema, SectionWithDefaultSchema } from '../../../lib/sections.ts';
 
 export const COLLECTION_NAME_MAX_LENGTH = 100;
@@ -12,6 +12,11 @@ export type CollectionSortField = (typeof COLLECTION_SORT_FIELDS)[number];
 
 export const CollectionParamsSchema = z.object({
   collectionId: IdParamSchema,
+});
+
+// `force=true` also deletes the entries whose last copy is in the collection; without it they answer 409 LAST_COPY.
+export const DeleteCollectionQuerySchema = z.object({
+  force: BooleanQuerySchema.default(false),
 });
 
 export const CreateCollectionSchema = z.strictObject({
@@ -52,3 +57,4 @@ export type UpdateCollection = z.infer<typeof UpdateCollectionSchema>;
 export type ListCollectionsQuery = z.infer<typeof ListCollectionsQuerySchema>;
 export type CollectionResponse = z.infer<typeof CollectionResponseSchema>;
 export type CollectionListResponse = z.infer<typeof CollectionListResponseSchema>;
+export type DeleteCollectionQuery = z.infer<typeof DeleteCollectionQuerySchema>;

@@ -73,8 +73,7 @@ function hasAnyTag(tagIds: number[]): Prisma.Sql {
 
 function buildListFilter(query: ItemListFilters): Prisma.Sql {
   return allOf([
-    query.section ? Prisma.sql`c.section = ${query.section}::section` : undefined,
-    query.collectionId ? inList(Prisma.sql`i.collection_id`, query.collectionId) : undefined,
+    inList(Prisma.sql`i.collection_id`, query.collectionId),
     query.name ? ilikeContains(Prisma.sql`e.name`, query.name) : undefined,
     query.entryId ? inList(Prisma.sql`i.entry_id`, query.entryId) : undefined,
     query.tagId ? hasAnyTag(query.tagId) : undefined,
@@ -201,9 +200,10 @@ export const itemsRepository = {
     return reloadIfUpdated(write, () => findRow({ id: itemId }, prisma));
   },
 
+  // Only while its entry has another copy, so a last copy never goes even when two requests race.
   delete: async (collectionId: number, itemId: number): Promise<{ id: number } | undefined> => {
     const write = await prisma.collectionItem.deleteMany({
-      where: { collectionId, id: itemId },
+      where: { collectionId, id: itemId, entry: { collectionItems: { some: { id: { not: itemId } } } } },
     });
 
     return deletedIdOrUndefined(itemId, write);
