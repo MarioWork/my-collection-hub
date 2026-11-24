@@ -39,23 +39,28 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   sessions have something to point at; setup refuses once a user can sign in.
 - Every section's `DELETE` (`/funkos/:id`, `/statues/:id`...) goes through `deleteEntry`
   (`modules/entries/entries.service.ts`): 409 `IN_COLLECTIONS` (naming the collections) while the entry is in one;
-  `?force=true` removes it from them first. The web's `EntryDeleteDialog` offers that as a checkbox.
+  `?force=true` removes it from them first. Every entry is in a collection (below), so the web always confirms and
+  deletes with `force=true`.
 - No catalogue (`docs/adr/0005-no-catalogue.md`): an entry exists only while it has at least one item. Every
-  section's create takes `collectionIds` (one or more of its section's collections; `assertNewEntryCollections`)
-  and writes the entry, its details and its items in one `entry.create` (`firstCopiesCreate`, `lib/entryCopies.ts`).
-  Removing an entry's last item answers 409 `LAST_COPY` with `entryIds` (`assertNotLastCopy`); the web offers to
-  delete the entry instead. Moving a copy is always allowed. The rule lives once, in
-  `modules/entries/entries.service.ts`, never per section; the database does not enforce it, so test fixtures may
-  still make an entry with no item.
-- Deleting a tag only removes the label from items. Deleting a collection removes its items; when it holds some
-  entries' last copies it answers 409 `LAST_COPY`, and `?force=true` deletes those entries (and their images) too.
+  section's create takes `collectionIds` (one or more of its section's collections), optional `copies` (the facts
+  and tags of each first copy, as on `POST /collections/:id/items`), and goes through
+  `addWithFirstCopies` (entries service), writing the entry, its details and its items in one `entry.create`
+  (`firstCopiesCreate`). Removing an entry's last item answers 409 `LAST_COPY` with `entryIds`; the web offers to
+  delete the entry instead. Moving a copy is always allowed. The rule lives once, never per section: the messages
+  in `modules/entries/entries.service.ts`, the database side in `lib/entryCopies.ts` (`onlyCopyInWhere`, and
+  `lockEntries`, which every removal takes inside its transaction so two removals of the last two copies cannot
+  both pass). The database itself does not enforce it, so test fixtures may still make an entry with no item.
+- Deleting a tag only removes the label from items. Every section's Owned and Wishlist (`is_built_in`) are part of
+  the app and can never be deleted: 409 `BUILT_IN_COLLECTION`, checked first (renaming them is allowed). Deleting
+  another collection removes its items; when it holds some entries' last copies it answers 409 `LAST_COPY`, and
+  `?force=true` deletes those entries (and their images) too.
 - Five fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
   `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
   categories, series and tags each belong to one; their list and create endpoints take `section` and answer Funko
   when it is absent. An item only goes in a collection of its entry's section, a tag only on an item of the same
   section; a funko's category and series are Funko ones. The section never changes after create.
 - Every section's "Owned" (its default) and "Wishlist" are reference data inserted by the migrations, not the seed
-  or app code. Names are unique per section; one default per section (a partial index). The tests' `resetTestDb()`
+  or app code, marked `is_built_in`. Names are unique per section; one default per section (a partial index). The tests' `resetTestDb()`
   puts all ten back after truncating.
   `yarn auth:reset` keeps the user row; the next setup gives it a new passkey.
 - Sign-in is a passkey or a username + password (`docs/adr/0002-passwords-next-to-passkeys.md`, `api/README.md`
@@ -143,7 +148,7 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `yarn postgres:stop`. Each test file gets its own copy of a migrated template database.
 - Prisma (decided 2026-10-31): the generated client (`src/generated/prisma`, git-ignored) is imported by
   repositories, `lib/prisma.ts`, `lib/databaseErrors.ts`, the `Prisma.sql` helpers in `lib/likePatterns.ts` and
-  `lib/sqlFragments.ts`, the shared list pieces in `lib/entryFilters.ts`, a new entry's first copies in
+  `lib/sqlFragments.ts`, the shared list pieces in `lib/entryFilters.ts`, the copy rule's queries in
   `lib/entryCopies.ts`, each `<section>.type.ts` (type-only, for
   `satisfies Prisma.EntryWhereInput` on its `<SECTION>_ENTRY_WHERE`), and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
   list (numeric `number` sort, relevance) and collection totals (price × quantity). DB errors map by Postgres

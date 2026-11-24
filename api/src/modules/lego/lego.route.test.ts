@@ -1,4 +1,4 @@
-// The Lego section's catalogue (issue #64): a section built from the shared entry pieces, like Statues.
+// The Lego section's entries (issue #64): a section built from the shared entry pieces, like Statues.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import { legoRepository } from './lego.repository.ts';

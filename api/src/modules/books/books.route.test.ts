@@ -1,4 +1,4 @@
-// The Books section's catalogue (issue #62), built like Statues from the shared entry pieces.
+// The Books section's entries (issue #62), built like Statues from the shared entry pieces.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import { booksRepository } from './books.repository.ts';

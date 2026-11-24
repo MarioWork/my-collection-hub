@@ -3,7 +3,11 @@ import { IdSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
 import { BooleanQuerySchema, ContainsQuerySchema, IdListQuerySchema } from '../../../lib/queryParams.ts';
 import { FUNKO_TYPES, FunkoSummarySchema } from '../funkos.type.ts';
-import { EntryImageResponseSchema, NewEntryCollectionIdsSchema } from '../../entries/entries.type.ts';
+import {
+  EntryImageResponseSchema,
+  NewEntryCollectionIdsSchema,
+  NewEntryCopiesSchema,
+} from '../../entries/entries.type.ts';
 
 export const FUNKO_NAME_MAX_LENGTH = 150;
 export const FUNKO_NUMBER_MAX_LENGTH = 20;
@@ -35,10 +39,11 @@ export const CreateFunkoSchema = z.strictObject({
   isChase: z.boolean().optional(),
   exclusive: z.string().trim().max(FUNKO_EXCLUSIVE_MAX_LENGTH).optional(),
   collectionIds: NewEntryCollectionIdsSchema,
+  copies: NewEntryCopiesSchema,
 });
 
 // Its copies change through collection items, never here.
-export const UpdateFunkoSchema = CreateFunkoSchema.omit({ collectionIds: true }).partial();
+export const UpdateFunkoSchema = CreateFunkoSchema.omit({ collectionIds: true, copies: true }).partial();
 
 // `q` searches every field; the named params each tighten one field. All are ANDed.
 export const ListFunkosQuerySchema = PaginationQuerySchema.extend({

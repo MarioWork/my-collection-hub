@@ -11,8 +11,8 @@ type TableNameRow = { tablename: string };
 // The reference collections the migrations insert, an "Owned" (the default) and a "Wishlist" in every section (keep
 // in step with them), put back after every reset, as a fresh database has them.
 const REFERENCE_COLLECTIONS = SECTIONS.flatMap((section) => [
-  { section, name: 'Owned', notes: 'Everything on the shelves and in the boxes', isDefault: true },
-  { section, name: 'Wishlist', notes: 'Next buys', isDefault: false },
+  { section, name: 'Owned', notes: 'Everything on the shelves and in the boxes', isDefault: true, isBuiltIn: true },
+  { section, name: 'Wishlist', notes: 'Next buys', isDefault: false, isBuiltIn: true },
 ]);
 
 // Every table of the schema but Prisma's own migration log, read from Postgres so a new model is never missed.

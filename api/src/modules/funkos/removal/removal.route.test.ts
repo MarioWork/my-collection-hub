@@ -33,7 +33,7 @@ beforeEach(async () => {
   api = await signIn(app);
 });
 
-async function seedCatalog() {
+async function seedFunkos() {
   const marvel = await createCategory('Pop! Marvel');
   const starWars = await createCategory('Pop! Star Wars');
   const spiderMan = await createFunko({ name: 'Spider-Man', number: '03', categoryId: marvel.id });
@@ -57,7 +57,7 @@ async function seedCatalog() {
 
 describe('DELETE /funkos/:funkoId', () => {
   it('returns 409 IN_COLLECTIONS naming the collections when the funko sits in one and force is not set', async () => {
-    const { spiderMan } = await seedCatalog();
+    const { spiderMan } = await seedFunkos();
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${spiderMan.id}` });
 
@@ -69,7 +69,7 @@ describe('DELETE /funkos/:funkoId', () => {
   });
 
   it('removes the funko from every collection and deletes it when force=true', async () => {
-    const { spiderMan, thanos, owned, wishlist } = await seedCatalog();
+    const { spiderMan, thanos, owned, wishlist } = await seedFunkos();
     await createItem(wishlist.id, spiderMan.id);
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${spiderMan.id}`, query: { force: 'true' } });
@@ -91,7 +91,7 @@ describe('DELETE /funkos/:funkoId', () => {
   });
 
   it('returns 400 when force is not true or false', async () => {
-    const { thanosChase } = await seedCatalog();
+    const { thanosChase } = await seedFunkos();
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${thanosChase.id}`, query: { force: 'yes' } });
 
@@ -99,7 +99,7 @@ describe('DELETE /funkos/:funkoId', () => {
   });
 
   it('removes the funko, its image rows and its folder when it is in no collection', async () => {
-    const { thanosChase } = await seedCatalog();
+    const { thanosChase } = await seedFunkos();
     await api.inject({
       method: 'POST',
       url: `/entries/${thanosChase.id}/images`,

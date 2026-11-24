@@ -4,6 +4,7 @@ import { paginatedResponseSchema } from '../../lib/pagination.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
   NewEntryCollectionIdsSchema,
+  NewEntryCopiesSchema,
   ENTRY_SORT_FIELDS,
   EntryImageResponseSchema,
   EntryListQuerySchema,
@@ -30,6 +31,7 @@ export const LegoSetParamsSchema = z.object({
 export const CreateLegoSetSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
   collectionIds: NewEntryCollectionIdsSchema,
+  copies: NewEntryCopiesSchema,
   categoryId: IdSchema.nullable().optional(),
   setNumber: z.string().trim().min(1).max(LEGO_SET_NUMBER_MAX_LENGTH).nullable().optional(),
   pieceCount: z.number().int().min(LEGO_PIECE_COUNT_MIN).max(LEGO_PIECE_COUNT_MAX).nullable().optional(),
@@ -37,7 +39,7 @@ export const CreateLegoSetSchema = z.strictObject({
 });
 
 // Its copies change through collection items, never here.
-export const UpdateLegoSetSchema = CreateLegoSetSchema.omit({ collectionIds: true }).partial();
+export const UpdateLegoSetSchema = CreateLegoSetSchema.omit({ collectionIds: true, copies: true }).partial();
 
 // The shared entry filters (category, collection, tag), with Lego's own sort fields.
 export const ListLegoSetsQuerySchema = EntryListQuerySchema.extend({

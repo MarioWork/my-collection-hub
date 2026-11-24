@@ -112,7 +112,7 @@ export const mediaRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, collectionIds, ...details }: CreateMediaTitle): Promise<MediaTitleRow> => {
+  create: async ({ name, categoryId, collectionIds, copies, ...details }: CreateMediaTitle): Promise<MediaTitleRow> => {
     const detailFields: DetailFields = details;
 
     const created = await prisma.entry.create({
@@ -121,7 +121,7 @@ export const mediaRepository = {
         name,
         categoryId,
         mediaDetails: { create: detailFields },
-        collectionItems: firstCopiesCreate(collectionIds),
+        collectionItems: firstCopiesCreate(collectionIds, copies),
       },
       select: MEDIA_TITLE_SELECT,
     });

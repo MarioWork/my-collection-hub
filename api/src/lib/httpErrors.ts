@@ -35,14 +35,22 @@ export class InCollectionsError extends HttpError {
   }
 }
 
-// Removing a copy that is its entry's last one (an entry only exists while it has a copy, ADR 0005). `entryIds`
-// names the entries that would be left without one, so the client can offer to delete them instead.
+// Removing a copy that is its entry's last one (an entry only exists while it has a copy, ADR 0005). `entries` names
+// the entries that would be left without one (their ids go out as `entryIds` too), so the client can offer to
+// delete them instead without reading the message.
 export class LastCopyError extends HttpError {
-  readonly entryIds: number[];
+  readonly entries: { id: number; name: string }[];
 
-  constructor(message: string, entryIds: number[]) {
+  constructor(message: string, entries: { id: number; name: string }[]) {
     super(message, { code: 'LAST_COPY', statusCode: 409 });
-    this.entryIds = entryIds;
+    this.entries = entries;
+  }
+}
+
+// Deleting a section's Owned or Wishlist: they are part of the app (ADR 0005).
+export class BuiltInCollectionError extends HttpError {
+  constructor(message: string) {
+    super(message, { code: 'BUILT_IN_COLLECTION', statusCode: 409 });
   }
 }
 

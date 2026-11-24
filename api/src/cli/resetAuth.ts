@@ -1,5 +1,5 @@
 // Locked out? Removes every passkey, password and sign-in, then prints a new setup link. The user row, the
-// collections and the catalogue stay: setup gives the user a new passkey.
+// entries and the collections stay: setup gives the user a new passkey.
 // Dev: yarn auth:reset. In the container: docker compose exec api node dist/cli/resetAuth.js
 import { logger } from '../lib/logger.ts';
 import { prisma } from '../lib/prisma.ts';

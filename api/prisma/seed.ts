@@ -83,7 +83,7 @@ await prisma.$transaction([
   prisma.scale.deleteMany(),
   prisma.platform.deleteMany(),
   prisma.author.deleteMany(),
-  prisma.collection.deleteMany({ where: { name: { notIn: REFERENCE_COLLECTION_NAMES } } }),
+  prisma.collection.deleteMany({ where: { isBuiltIn: false } }),
   prisma.tag.deleteMany(),
   prisma.category.deleteMany(),
 ]);

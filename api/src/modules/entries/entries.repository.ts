@@ -1,6 +1,7 @@
 // What every section's entries share: their images' first one, the collections they are in, a summary, a name search
 // across sections, and deleting one with its items.
 import type { Prisma } from '../../generated/prisma/client.ts';
+import { onlyCopyInWhere } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import { deletedIdOrUndefined, prisma } from '../../lib/prisma.ts';
 import type { Section } from '../../lib/sections.ts';
@@ -114,7 +115,7 @@ export const entriesRepository = {
     prisma.entry.findMany({
       where: {
         id: entryIds ? { in: entryIds } : undefined,
-        collectionItems: { some: { collectionId }, none: { collectionId: { not: collectionId } } },
+        ...onlyCopyInWhere(collectionId),
       },
       select: { id: true, name: true, section: true },
       orderBy: [...NAME_ORDER],

@@ -39,7 +39,7 @@ export const FUNKO_SERIES_NAMES = [
 
 export const FUNKO_TAG_NAMES = ['Box 1', 'Box 2', 'Display shelf'];
 
-// Example catalog rows; numbers are illustrative, not a price guide.
+// Example funkos; numbers are illustrative, not a price guide.
 export const FUNKOS: SeedFunko[] = [
   { name: 'Spider-Man', number: '03', category: 'Pop! Marvel', series: 'Spider-Man' },
   { name: 'Iron Man', number: '04', category: 'Pop! Marvel', series: 'Iron Man' },
