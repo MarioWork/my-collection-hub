@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { CategoryStatsApiModel } from '@app-types/models';
 import type { SectionUtil } from '@app-types/utility';
-import { entriesInCategoryPath } from '../sectionHomeUtils';
+import { entriesInCategoryPath } from '@utils/entryLinkUtils';
 
 type Props = {
   section: SectionUtil;

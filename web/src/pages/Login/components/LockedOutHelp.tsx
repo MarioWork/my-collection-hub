@@ -19,8 +19,8 @@ function LockedOutHelp() {
           {RESET_COMMAND}
         </code>
         <p>
-          It removes every passkey, password and sign-in, then prints a new setup link. Your funkos stay exactly where
-          they are.
+          It removes every passkey, password and sign-in, then prints a new setup link. Your collections stay exactly
+          where they are.
         </p>
       </div>
     </details>

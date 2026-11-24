@@ -1,5 +1,7 @@
 import { Save } from 'lucide-react';
-import FunkoFormError from '@components/FunkoFormError';
+import type { ApiError } from '@app-types/models';
+import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
+import EntryFormError from '@components/EntryFormError';
 import EntryImage from '@components/EntryImage';
 import SubmitButton from '@components/SubmitButton';
 import type { PendingImage } from '@utils/pendingImageUtils';
@@ -9,8 +11,7 @@ type Props = {
   mainImage: PendingImage | undefined;
   collectionNames: string[];
   isSubmitting: boolean;
-  errorMessage?: string;
-  existingFunkoId?: number;
+  failure: ApiError | undefined;
 };
 
 const NO_IMAGE_ALT = 'New funko';
@@ -18,7 +19,7 @@ const THUMB_SIZES = '64px';
 
 // What Save will do, and Save itself. A column beside the form on a computer, so it stays in view however long
 // the form gets; on a phone the button sticks above the bottom bar and the summary is left out.
-function AddSaveBar({ formId, mainImage, collectionNames, isSubmitting, errorMessage, existingFunkoId }: Props) {
+function AddSaveBar({ formId, mainImage, collectionNames, isSubmitting, failure }: Props) {
   const destination = collectionNames.join(', ');
 
   return (
@@ -40,7 +41,7 @@ function AddSaveBar({ formId, mainImage, collectionNames, isSubmitting, errorMes
           <dd className="font-medium">{destination}</dd>
         </dl>
       </div>
-      {errorMessage ? <FunkoFormError message={errorMessage} existingFunkoId={existingFunkoId} /> : null}
+      <EntryFormError failure={failure} existingEntryPath={FUNKO_ROUTES_PATHS.detail} />
       <div className="sticky bottom-[calc(var(--bottom-nav-height,0px)+env(safe-area-inset-bottom))] -mx-4 border-t bg-background p-4 lg:static lg:m-0 lg:border-0 lg:bg-transparent lg:p-0">
         <SubmitButton
           form={formId}

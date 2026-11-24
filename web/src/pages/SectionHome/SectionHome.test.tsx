@@ -18,6 +18,17 @@ const OWN_STATUE_COUNT = 38;
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
+// A section with nothing in it yet, as GET /stats answers.
+const EMPTY_STATS = {
+  entryCount: 0,
+  categoryCount: 0,
+  tagCount: 0,
+  imageCount: 0,
+  imageBytes: 0,
+  collections: [],
+  byCategory: [],
+};
+
 const renderSectionHome = (path: string) => renderRoutes(liveSectionRoutes, { initialEntries: [path] });
 const renderFunkoHome = () => renderSectionHome(FUNKO_SECTION_PATHS.HOME);
 
@@ -32,30 +43,6 @@ it('shows the stats of the Funko collections, the recent funkos and every collec
   expect(screen.getByRole('heading', { name: 'Recently added' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Owned' })).toBeVisible();
   expect(screen.getByRole('link', { name: 'Wishlist' })).toBeVisible();
-});
-
-it('asks the API for the Funko section’s totals by name', async () => {
-  let requestedSection: string | null = null;
-  server.use(
-    http.get(`${TEST_BASE_API_URL}/stats`, ({ request }) => {
-      requestedSection = new URL(request.url).searchParams.get('section');
-
-      return HttpResponse.json({
-        entryCount: 0,
-        categoryCount: 0,
-        tagCount: 0,
-        imageCount: 0,
-        imageBytes: 0,
-        collections: [],
-        byCategory: [],
-      });
-    }),
-  );
-  renderFunkoHome();
-
-  await screen.findByRole('region', { name: 'Overview' });
-
-  expect(requestedSection).toBe(SectionUtil.FUNKO);
 });
 
 it('links the Funkos tile to the funkos in the collections, the Images tile to Images, and Add funko to Add', async () => {
@@ -102,29 +89,24 @@ it('gives the Statues section the same home: its own totals, recent statues, col
   expect(firstCategory).toHaveAttribute('href', expect.stringContaining(`${STATUES_PATHS.entries.BASE}?categoryId=`));
 });
 
-it('asks the API for the Statues section’s totals by name', async () => {
-  let requestedSection: string | null = null;
-  server.use(
-    http.get(`${TEST_BASE_API_URL}/stats`, ({ request }) => {
-      requestedSection = new URL(request.url).searchParams.get('section');
+it.each([SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.LEGO])(
+  'asks the API for the %s section’s totals by name',
+  async (section) => {
+    let requestedSection: string | null = null;
+    server.use(
+      http.get(`${TEST_BASE_API_URL}/stats`, ({ request }) => {
+        requestedSection = new URL(request.url).searchParams.get('section');
 
-      return HttpResponse.json({
-        entryCount: 0,
-        categoryCount: 0,
-        tagCount: 0,
-        imageCount: 0,
-        imageBytes: 0,
-        collections: [],
-        byCategory: [],
-      });
-    }),
-  );
-  renderSectionHome(STATUES_PATHS.HOME);
+        return HttpResponse.json(EMPTY_STATS);
+      }),
+    );
+    renderSectionHome(sectionRoutesPaths(section).HOME);
 
-  await screen.findByRole('region', { name: 'Overview' });
+    await screen.findByRole('region', { name: 'Overview' });
 
-  expect(requestedSection).toBe(SectionUtil.STATUES);
-});
+    expect(requestedSection).toBe(section);
+  },
+);
 
 it('searches the statues from the Statues home', async () => {
   renderSectionHome(STATUES_PATHS.HOME);

@@ -2,7 +2,7 @@ import type { CategoryId, EntryId, SeriesId, TagId } from '@app-types/models';
 import type { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import type { BookApiSearchFields } from '@services/bookService/bookService';
-import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
+import type { FunkoApiSearchFields } from '@services/funkoService/funkoService';
 import type { LegoSetApiSearchFields } from '@services/legoSetService/legoSetService';
 import type { MediaApiSearchFields } from '@services/mediaService/mediaService';
 import type { StatueApiSearchFields } from '@services/statueService/statueService';
@@ -18,11 +18,11 @@ type EveryListSearchField = FunkoApiSearchFields &
 type SeriesListSearchField = FunkoApiSearchFields & BookApiSearchFields;
 
 // Typed by every service that reads them, so a service that renames one no longer compiles here.
-const CATEGORY_ID_PARAM: EveryListSearchField = FunkoApiSearchFields.CATEGORY_ID;
-const TAG_ID_PARAM: EveryListSearchField = FunkoApiSearchFields.TAG_ID;
-const SERIES_ID_PARAM: SeriesListSearchField = FunkoApiSearchFields.SERIES_ID;
+const CATEGORY_ID_PARAM: EveryListSearchField = 'categoryId';
+const TAG_ID_PARAM: EveryListSearchField = 'tagId';
+const SERIES_ID_PARAM: SeriesListSearchField = 'seriesId';
 // The search every section's list reads under the same name (its search box, the global search's "All … matching").
-export const LIST_QUERY_PARAM: EveryListSearchField = FunkoApiSearchFields.QUERY;
+export const LIST_QUERY_PARAM: EveryListSearchField = 'q';
 
 type LinkedEntry = { id: EntryId; section: SectionUtil };
 

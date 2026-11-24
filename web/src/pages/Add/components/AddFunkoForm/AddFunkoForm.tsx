@@ -2,7 +2,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { BookOpen } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useLoaderData } from 'react-router';
-import type { CollectionId } from '@app-types/models';
+import type { ApiError, CollectionId } from '@app-types/models';
 import type { LoaderDataUtil } from '@app-types/utility';
 import FunkoFormFields, {
   funkoFormSchema,
@@ -26,9 +26,8 @@ type Props = {
   initialCollectionIds: CollectionId[];
   initialTagIds: number[];
   isSubmitting: boolean;
-  errorMessage?: string;
-  // Sent with a duplicate (409): the funko that already exists, linked from the error.
-  existingFunkoId?: number;
+  // The failed save's error; a duplicate (409) names the funko that already exists, linked from it.
+  failure: ApiError | undefined;
   onSubmit: (submission: AddFunkoSubmission) => void;
 };
 
@@ -37,15 +36,7 @@ const DETAILS_SECTION_ID = 'add-details';
 
 // A new funko on one page: its images, its details, the collections it goes in, and what each copy holds.
 // One Save does it all. Two columns on a computer (the form, and a sticky summary with Save), one on a phone.
-function AddFunkoForm({
-  initialValues,
-  initialCollectionIds,
-  initialTagIds,
-  isSubmitting,
-  errorMessage,
-  existingFunkoId,
-  onSubmit,
-}: Props) {
+function AddFunkoForm({ initialValues, initialCollectionIds, initialTagIds, isSubmitting, failure, onSubmit }: Props) {
   // The pickers' options come straight from the Add page's loader.
   const { categories, collections, tags } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { control, handleSubmit } = useFormCompat<FunkoFormValues>({
@@ -106,8 +97,7 @@ function AddFunkoForm({
         mainImage={pendingImages.images[0]}
         collectionNames={collectionNames}
         isSubmitting={isSubmitting}
-        errorMessage={errorMessage}
-        existingFunkoId={existingFunkoId}
+        failure={failure}
       />
     </form>
   );
