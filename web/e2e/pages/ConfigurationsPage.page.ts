@@ -27,8 +27,17 @@ export class ConfigurationsPage {
     this.authors = page.getByRole('region', { name: 'Authors' });
   }
 
+  // Opens the page with every list unfolded: a long list shows only its first few values until Show all.
   async goto(section: SectionUtil = SectionUtil.FUNKO) {
     await this.page.goto(sectionRoutesPaths(section).configurations.BASE);
+    await this.page.getByRole('heading', { level: 1, name: 'Configurations' }).waitFor();
+
+    // Each click turns that button into Show less, so always click the first one left.
+    const showAll = this.page.getByRole('button', { name: /^Show all/ });
+
+    while ((await showAll.count()) > 0) {
+      await showAll.first().click();
+    }
   }
 
   // The New form is a dialog on desktop and its own page on phones; either way it is the only Name field on screen.
