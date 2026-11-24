@@ -25,14 +25,14 @@ export type ItemFormValues = InferType<typeof itemFormSchema>;
 
 const NEW_ITEM_QUANTITY = 1;
 
-// A copy being added: one of it, nothing else known yet, and the given tags.
-export const newItemFormValues = (tagIds: number[] = []): ItemFormValues => ({
+// A copy being added: one of it, nothing else known yet.
+export const newItemFormValues = (): ItemFormValues => ({
   quantity: NEW_ITEM_QUANTITY,
   condition: '',
   price: '',
   purchasedAt: '',
   notes: '',
-  tagIds,
+  tagIds: [],
 });
 
 export const itemToFormValues = (item: CollectionItemApiModel): ItemFormValues => ({

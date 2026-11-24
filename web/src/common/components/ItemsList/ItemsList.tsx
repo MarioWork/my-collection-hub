@@ -7,7 +7,8 @@ import type { SortOption } from '@components/SortSelect';
 import { useIsRefreshing } from '@hooks/useIsRefreshing';
 import { useItemActions } from '@hooks/useItemActions';
 import { useItemListParams } from '@hooks/useItemListParams';
-import { useLayoutPreference } from '@hooks/useLayoutPreference';
+import { useItemLayout } from '@hooks/useItemLayout';
+import { useSection } from '@hooks/useSection';
 import { cn } from '@utils/classNameUtils';
 import { DIMMABLE_CLASS, DIMMED_CLASS } from '@utils/motionUtils';
 import { ItemsListContext } from './ItemsListContext';
@@ -31,8 +32,6 @@ type Props = {
   emptyAction?: ReactNode;
 };
 
-const ITEMS_LAYOUT_STORAGE_KEY = 'items.layout';
-
 // The page header with the toolbar in it, then one tile with the items as a large or small grid (the default is the large one) or as a list (a table from `lg`,
 // rows below it) and the pager: a collection's page.
 function ItemsList({
@@ -48,11 +47,12 @@ function ItemsList({
   emptyDescription,
   emptyAction,
 }: Props) {
+  const section = useSection();
   const isRefreshing = useIsRefreshing();
   const { busyItemId, move, remove, lastCopyItem, dismissLastCopy } = useItemActions();
   // The dialog closes by itself once the entry is gone from the list.
   const isLastCopyListed = itemsResponse.data.some((item) => item.id === lastCopyItem?.id);
-  const { layout, density, setLayout } = useLayoutPreference(ITEMS_LAYOUT_STORAGE_KEY);
+  const { layout, density, setLayout } = useItemLayout(section);
   const hasItems = itemsResponse.data.length > 0;
   const { query, chips, setQuery, clearFilters } = useItemListParams({ categories, tags });
   const isFiltered = query.length > 0 || chips.length > 0;

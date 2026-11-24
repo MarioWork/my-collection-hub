@@ -3,7 +3,6 @@ import { useLoaderData } from 'react-router';
 import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import PageHeader from '@components/PageHeader';
 import { SECTION_ICONS } from '@utils/navigationUtils';
-import { useAddDestination } from '@hooks/useAddDestination';
 import { useGoBack } from '@hooks/useGoBack';
 import { AddStepUtil } from './addUtils';
 import AddSteps from './components/AddSteps';
@@ -20,16 +19,15 @@ const STEP_DESCRIPTIONS: Record<AddStepUtil, string> = {
   [AddStepUtil.SAVED]: 'On to the next one.',
 };
 
-// The form → saved card → next one. Always a page of its own. The collections and tags picked are remembered for
-// the next funko.
+// The form → saved card → next one. Always a page of its own. Each form starts with the section's default
+// collection ticked (set on the Configurations page).
 function Add() {
-  const { collections, tags } = useLoaderData<LoaderDataUtil<typeof loader>>();
+  const { collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const goBack = useGoBack();
-  const destinationState = useAddDestination({ collections, tags });
-  const flow = useAddFlow({
-    rememberDestination: destinationState.remember,
-    rememberCategory: destinationState.rememberCategory,
-  });
+  const flow = useAddFlow();
+  const defaultCollectionIds = collections
+    .filter((collection) => collection.isDefault)
+    .map((collection) => collection.id);
 
   // Each step starts at the top.
   useEffect(() => {
@@ -42,7 +40,7 @@ function Add() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader icon={SECTION_ICONS[SectionUtil.FUNKO]} title={title} description={description} onBack={goBack} />
-      <AddSteps flow={flow} destinationState={destinationState} />
+      <AddSteps flow={flow} defaultCollectionIds={defaultCollectionIds} />
     </div>
   );
 }

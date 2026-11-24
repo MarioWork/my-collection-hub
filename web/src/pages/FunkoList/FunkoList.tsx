@@ -10,7 +10,7 @@ import PageHeader from '@components/PageHeader';
 import { useInfiniteList } from '@hooks/useInfiniteList';
 import { useIsRefreshing } from '@hooks/useIsRefreshing';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
-import { useLayoutPreference } from '@hooks/useLayoutPreference';
+import { useEntryLayout } from '@hooks/useEntryLayout';
 import { useIsDesktop } from '@hooks/useIsDesktop';
 import { cn } from '@utils/classNameUtils';
 import { DIMMABLE_CLASS, DIMMED_CLASS } from '@utils/motionUtils';
@@ -19,7 +19,6 @@ import FunkoListToolbar from './components/FunkoListToolbar';
 import FunkoResultsGrid from './components/FunkoResultsGrid';
 import FunkoTable from './components/FunkoTable';
 import type { loader } from './funkoListLoader';
-import { FUNKO_LAYOUT_STORAGE_KEY } from '@utils/layoutUtils';
 import { useFunkoListParams } from './hooks/useFunkoListParams';
 
 type FunkoListLoaderData = LoaderDataUtil<typeof loader> | undefined;
@@ -43,7 +42,7 @@ function FunkoList() {
   const childPage = useMobileChildPage();
   const isRefreshing = useIsRefreshing();
   const { data, query, chips, clearFilters } = useFunkoListParams();
-  const { layout, density, setLayout } = useLayoutPreference(FUNKO_LAYOUT_STORAGE_KEY);
+  const { layout, density, setLayout } = useEntryLayout(SectionUtil.FUNKO);
   const isDesktop = useIsDesktop();
   const { funkosResponse } = data;
   const funkos = useInfiniteList({ firstPage: funkosResponse, pageOf: funkosPageOf, keyOf: funkoKeyOf });
