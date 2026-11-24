@@ -1,7 +1,6 @@
 import { useTable } from '@tanstack/react-table';
 import { ViewTransition } from 'react';
 import type { CollectionItemApiModel } from '@app-types/models';
-import { SectionUtil } from '@app-types/utility';
 import { useSection } from '@hooks/useSection';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@components/ui/table';
 import { cn } from '@utils/classNameUtils';
@@ -18,8 +17,7 @@ type Props = {
 // The desktop layout of the list: a real table on TanStack's row model, sticky header.
 function ItemTable({ items }: Props) {
   const { busyItemId } = useItemsListContext();
-  const hasNumberColumn = useSection() === SectionUtil.FUNKO;
-  const columns = buildItemTableColumns(hasNumberColumn);
+  const columns = buildItemTableColumns(useSection());
   const table = useTable({ features: itemTableFeatures, columns, data: items });
 
   return (

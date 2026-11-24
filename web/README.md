@@ -161,7 +161,10 @@ changes.
    reads the entry's copies with `getEntryItems` (one read per collection it is in). Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
    `imageAction` (copy the statue ones): each validates (`MembershipSchema`, `UploadImagesSchema`,
    `ReorderImagesSchema`, `RotateImageSchema`), then calls `@utils/entryMembershipUtils` or `entryImageService`.
-4. **For free**: items in collections (`item.entry`; `item.funko` is null outside Funko), the section's home
+4. **Its copies' details**: the section's `details` in `EntryDetailsBySection` (`types/models/entryDetailsApiModel.type.ts`),
+   its card line in `ENTRY_DETAILS_FACTS` (`ItemsList/itemsListUtils.ts`, shown by the collection grid, rows and table)
+   and its reader in the mock's `ENTRY_DETAILS_READERS` (`mocks/mockResponses.ts`).
+   **For free**: items in collections (`item.entry`), the section's home
    (`SectionHome`, the index route of every section), the Home card and stats, the global search (`EntryGroup`, from `suggestions.entries`), Tags, Collections, the image list.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers

@@ -1,9 +1,12 @@
+import { SectionUtil } from '@app-types/utility';
 import { expect, test } from '../fixtures/app.fixture';
-import { addWishlistCopyOf } from '../fixtures/copies.fixture';
+import { addSecondCopyOf, addWishlistCopyOf } from '../fixtures/copies.fixture';
 import { CollectionDetailPage } from '../pages/CollectionDetailPage.page';
 
 const OWNED_ID = '1';
 const SEED_OWNED_FUNKO = 'Spider-Man';
+const SEED_STATUE = 'Iron Man Mark III';
+const SEED_STATUE_DETAILS = 'Sideshow · 1:4';
 
 test('a collection page offers no way to add a funko or an item', async ({ page }) => {
   const collection = new CollectionDetailPage(page);
@@ -29,6 +32,31 @@ test.describe('with a second copy of the funko', () => {
     await collection.undo();
 
     await expect(collection.itemFor(SEED_OWNED_FUNKO)).toHaveCount(1);
+  });
+});
+
+test.describe('in the Statues section, with a second copy of the statue', () => {
+  let collectionId = '';
+
+  test.beforeEach(() => {
+    collectionId = String(addSecondCopyOf(SectionUtil.STATUES, SEED_STATUE));
+  });
+
+  test("an item shows the statue's maker and scale, and removing it can be undone", async ({ page }) => {
+    const collection = new CollectionDetailPage(page);
+
+    await collection.goto(collectionId, SectionUtil.STATUES);
+    await collection.showAsList();
+
+    await expect(collection.itemFor(SEED_STATUE)).toContainText(SEED_STATUE_DETAILS);
+
+    await collection.removeItem(SEED_STATUE);
+
+    await expect(collection.itemFor(SEED_STATUE)).toHaveCount(0);
+
+    await collection.undo();
+
+    await expect(collection.itemFor(SEED_STATUE)).toHaveCount(1);
   });
 });
 

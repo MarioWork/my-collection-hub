@@ -4,8 +4,9 @@ import EntryImage from '@components/EntryImage';
 import { Badge } from '@components/ui/badge';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import { getItemFacts } from '../itemsListUtils';
+import ItemEntryFacts from './ItemEntryFacts';
 import ItemRowMenu from './ItemRowMenu';
-import { entriesInCategoryPath, entryDetailPath } from '@utils/entryLinkUtils';
+import { entryDetailPath } from '@utils/entryLinkUtils';
 import { cn } from '@utils/classNameUtils';
 import { DIMMED_CLASS, FADE_IN_CLASS } from '@utils/motionUtils';
 import { LINK_FOCUS_CLASS } from '@utils/focusUtils';
@@ -16,7 +17,8 @@ type Props = {
 
 const THUMB_SIZES = '72px';
 
-// The phone layout of a row: thumbnail, name, number, the facts in one line, tags, the menu.
+// The phone layout of a row: thumbnail, name, its section's facts and category, the copy's facts in one line, tags,
+// the menu.
 function ItemCard({ item }: Props) {
   const { busyItemId } = useItemsListContext();
   const isBusy = busyItemId === item.id;
@@ -43,18 +45,7 @@ function ItemCard({ item }: Props) {
         >
           {item.entry.name}
         </Link>
-        <p className="truncate text-xs text-muted-foreground">
-          {item.funko ? `#${item.funko.number} · ` : ''}
-          {item.entry.category ? (
-            <Link
-              viewTransition
-              to={entriesInCategoryPath(item.entry.section, item.entry.category.id)}
-              className={cn('underline-offset-4 hover:text-foreground hover:underline', LINK_FOCUS_CLASS)}
-            >
-              {item.entry.category.name}
-            </Link>
-          ) : null}
-        </p>
+        <ItemEntryFacts item={item} />
         <p className="text-xs text-muted-foreground">{getItemFacts(item).join(' · ')}</p>
         {item.tags.length > 0 ? (
           <ul className="flex flex-wrap gap-1" aria-label="Tags">

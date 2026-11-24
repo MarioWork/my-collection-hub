@@ -108,7 +108,7 @@ describe('moveCollectionItem', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(result.data).toMatchObject({ collection: { id: 1, name: 'Owned' }, funko: { name: 'Vecna' } });
+    expect(result.data).toMatchObject({ collection: { id: 1, name: 'Owned' }, entry: { name: 'Vecna' } });
   });
 
   it('returns the 400 envelope when the item is already in that collection', async () => {

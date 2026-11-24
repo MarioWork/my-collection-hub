@@ -1,4 +1,4 @@
-import { ApiUrlParamsUtil, DEFAULT_FIRST_PAGE, SortingDirectionUtil } from '@app-types/utility';
+import { ApiUrlParamsUtil, DEFAULT_FIRST_PAGE, SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import type { SortField, SortOption } from '@components/SortSelect';
 import { readSearchFields, readSortDirection, readSortField } from '@utils/listParamsUtils';
 import { DATE_LABELS, ALPHABETICAL_LABELS, NUMERIC_LABELS } from '@utils/sortUtils';
@@ -13,9 +13,12 @@ import {
 const ITEM_PAGE_SIZE = '60';
 
 const SORT_FIELDS = Object.values(ItemApiSortingFields);
+
+// Only a funko has a number, so only a Funko collection sorts by it (the API refuses it elsewhere).
+const FUNKO_ONLY_SORT_FIELDS: string[] = [ItemApiSortingFields.NUMBER];
 const SEARCH_FIELDS = Object.values(ItemApiSearchFields);
 
-export const ITEM_SORT_FIELDS: SortField[] = [
+const ITEM_SORT_FIELDS: SortField[] = [
   {
     field: ItemApiSortingFields.CREATION_DATE,
     label: 'Date added',
@@ -48,6 +51,20 @@ export const ITEM_SORT_FIELDS: SortField[] = [
   },
 ];
 
+// The sorts a collection of that section offers.
+export function itemSortFields(section: SectionUtil): SortField[] {
+  if (section === SectionUtil.FUNKO) return ITEM_SORT_FIELDS;
+
+  return ITEM_SORT_FIELDS.filter(({ field }) => !FUNKO_ONLY_SORT_FIELDS.includes(field));
+}
+
+// The sort fields a collection of that section understands.
+function sortFieldsOf(section: SectionUtil): ItemApiSortingFields[] {
+  if (section === SectionUtil.FUNKO) return SORT_FIELDS;
+
+  return SORT_FIELDS.filter((field) => !FUNKO_ONLY_SORT_FIELDS.includes(field));
+}
+
 export type ItemListState = {
   fields: GetItemsFields;
   sort: SortOption;
@@ -55,11 +72,11 @@ export type ItemListState = {
   pageSize: number;
 };
 
-// The items list state from the URL, shared by a collection's page and the all-items page.
-export function readItemListState(searchParams: URLSearchParams): ItemListState {
+// A collection's items list state from the URL; a sort its section does not offer falls back to the default.
+export function readItemListState(searchParams: URLSearchParams, section: SectionUtil): ItemListState {
   const sortParam = searchParams.get(ApiUrlParamsUtil.sorting_fields) ?? '';
   const directionParam = searchParams.get(ApiUrlParamsUtil.sortingDirection) ?? '';
-  const sortingField = readSortField(sortParam, SORT_FIELDS) ?? DEFAULT_ITEM_SORT_FIELD;
+  const sortingField = readSortField(sortParam, sortFieldsOf(section)) ?? DEFAULT_ITEM_SORT_FIELD;
   const direction = readSortDirection(directionParam) ?? DEFAULT_ITEM_SORT_DIRECTION;
   const page = searchParams.get(ApiUrlParamsUtil.page) ?? DEFAULT_FIRST_PAGE;
   const searchFields = readSearchFields(searchParams, SEARCH_FIELDS);

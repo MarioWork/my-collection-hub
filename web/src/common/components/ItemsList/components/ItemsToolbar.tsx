@@ -4,7 +4,8 @@ import SearchInput from '@components/SearchInput';
 import LayoutMenu from '@components/LayoutMenu';
 import SortSelect, { type SortOption } from '@components/SortSelect';
 import { useItemListParams } from '@hooks/useItemListParams';
-import { ITEM_SORT_FIELDS } from '@utils/itemListUtils';
+import { useSection } from '@hooks/useSection';
+import { itemSortFields } from '@utils/itemListUtils';
 import type { EntryLayoutUtil } from '@app-types/utility';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 import ItemFilters from './ItemFilters';
@@ -18,6 +19,7 @@ type Props = {
 
 function ItemsToolbar({ resultCount, sort, layout, onLayoutChange }: Props) {
   const { categories, tags } = useItemsListContext();
+  const sortFields = itemSortFields(useSection());
   const { query, filters, chips, setQuery, setFilter, setSort, clearFilters } = useItemListParams({ categories, tags });
 
   return (
@@ -30,7 +32,7 @@ function ItemsToolbar({ resultCount, sort, layout, onLayoutChange }: Props) {
           placeholder="Search by name…"
           className="min-w-56 flex-1"
         />
-        <SortSelect fields={ITEM_SORT_FIELDS} field={sort.field} direction={sort.direction} onChange={setSort} />
+        <SortSelect fields={sortFields} field={sort.field} direction={sort.direction} onChange={setSort} />
         <FilterPanel activeCount={chips.length} resultCount={resultCount}>
           <ItemFilters filters={filters} onChange={setFilter} />
         </FilterPanel>
