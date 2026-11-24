@@ -2,10 +2,9 @@ import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 import type { SuggestEntryApiModel } from '@app-types/models';
 import type { SectionUtil } from '@app-types/utility';
-import EntryImage from '@components/EntryImage';
-import { entriesMatchingPath, entryDetailPath } from '@utils/entryLinkUtils';
+import { entriesMatchingPath } from '@utils/entryLinkUtils';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
-import { RESULT_LINK_CLASS, suggestEntryDetailLine } from '../searchResultsUtils';
+import SectionGroupRow from './SectionGroupRow';
 
 type Props = {
   section: SectionUtil;
@@ -13,28 +12,6 @@ type Props = {
   entries: SuggestEntryApiModel[];
   onPick?: () => void;
 };
-
-type RowProps = {
-  entry: SuggestEntryApiModel;
-  onPick?: () => void;
-};
-
-const THUMB_SIZES = '40px';
-
-// One hit: image, name and its section's details, opening its own page.
-function SectionGroupRow({ entry, onPick }: RowProps) {
-  const detailLine = suggestEntryDetailLine(entry);
-
-  return (
-    <Link viewTransition to={entryDetailPath(entry)} onClick={onPick} className={RESULT_LINK_CLASS}>
-      <EntryImage image={entry.primaryImage} alt="" sizes={THUMB_SIZES} className="aspect-3/4 w-8 rounded-sm" />
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate font-medium">{entry.name}</span>
-        {detailLine ? <span className="truncate text-xs text-muted-foreground">{detailLine}</span> : null}
-      </span>
-    </Link>
-  );
-}
 
 // One section's hits (Funkos, Statues, Books...), the heading carrying the way into that section's list searched for
 // the query; the rows are only the first few. Nothing at all when the section has none.

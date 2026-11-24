@@ -17,7 +17,14 @@ function NamedGroup({ group, onPick }: Props) {
       <ul className="flex flex-col">
         {group.entries.map((entry) => (
           <li key={entry.id}>
-            <Link viewTransition to={group.toPath(entry)} onClick={onPick} className={RESULT_LINK_CLASS}>
+            {/* The label reads "Pop! Marvel, Funko"; the two spans alone would run together as "Pop! MarvelFunko". */}
+            <Link
+              viewTransition
+              to={group.toPath(entry)}
+              onClick={onPick}
+              aria-label={`${entry.name}, ${SECTION_LABELS[entry.section]}`}
+              className={RESULT_LINK_CLASS}
+            >
               <span className="min-w-0 truncate">{entry.name}</span>
               <span className="ml-auto shrink-0 text-xs text-muted-foreground">{SECTION_LABELS[entry.section]}</span>
             </Link>

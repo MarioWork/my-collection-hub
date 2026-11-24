@@ -3,135 +3,104 @@ import { delay } from 'msw/utils/delay';
 import type { SuggestApiModel, SuggestEntryApiModel } from '@app-types/models';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { mockStore } from '@mocks/mockStore';
-import { inSection, sectionOrFunko } from '@mocks/mockStoreUtils';
-import type { MockNamedRow, MockSectionRow } from '@mocks/mockStore.type';
-import { SUGGEST_QUERY_PARAM, SUGGEST_SECTION_PARAM } from '@services/suggestService/suggestService';
-import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
-import { toBookModel, toFunkoSummary, toLegoSetModel, toMediaTitleModel, toStatueModel } from '@mocks/mockResponses';
 import { filterBooks } from '@mocks/handlers/book/bookSearchUtils';
 import { filterFunkos, relevance } from '@mocks/handlers/funko/funkoSearchUtils';
 import { filterLegoSets } from '@mocks/handlers/legoSet/legoSetSearchUtils';
 import { filterTitles } from '@mocks/handlers/media/mediaSearchUtils';
 import { filterStatues } from '@mocks/handlers/statue/statueSearchUtils';
+import { badRequest, toEntryDetails, toEntrySummary, VALIDATION_MESSAGE } from '@mocks/mockResponses';
+import { mockStore } from '@mocks/mockStore';
+import { inSection, isSection } from '@mocks/mockStoreUtils';
+import type { MockEntryRow, MockNamedRow, MockSectionRow } from '@mocks/mockStore.type';
+import { SUGGEST_QUERY_PARAM, SUGGEST_SECTION_PARAM } from '@services/suggestService/suggestService';
+import { LIST_QUERY_PARAM } from '@utils/entryLinkUtils';
 
 const ENTRY_LIMIT = 5;
 const OTHER_LIMIT = 3;
 const SECTION_SEPARATOR = ',';
+// The API's cap on `q` (api/src/modules/suggest/suggest.schema.ts).
+const QUERY_MAX_LENGTH = 100;
 
-// A row a section's list search answers: its name and id order it.
-type MockListedRow = { id: number; name: string };
+// One section's matching entries, found by its own list's filters, in its list's order.
+type SectionSearch = (params: URLSearchParams) => MockEntryRow[];
 
-// One section's matching entries, found by its own list's filters, as its hits.
-type SectionSearch = (params: URLSearchParams) => SuggestEntryApiModel[];
+type Named = MockNamedRow & MockSectionRow;
 
-// `?section=FUNKO,BOOKS`, or Funko when absent, as the API reads it.
-function requestedSections(searchParams: URLSearchParams): SectionUtil[] {
+// The API's NAME sort: by name, then id.
+function byName<Row extends MockNamedRow>(first: Row, second: Row): number {
+  return first.name.localeCompare(second.name) || first.id - second.id;
+}
+
+// `?section=FUNKO,BOOKS`, or Funko when absent; undefined when one is not a section (the API answers 400).
+function requestedSections(searchParams: URLSearchParams): SectionUtil[] | undefined {
   const raw = searchParams.get(SUGGEST_SECTION_PARAM);
 
-  if (!raw) return [SectionUtil.FUNKO];
+  if (raw === null) return [SectionUtil.FUNKO];
 
-  return [...new Set(raw.split(SECTION_SEPARATOR).map(sectionOrFunko))];
+  const sections = [...new Set(raw.split(SECTION_SEPARATOR).map((part) => part.trim()))];
+
+  if (!sections.every(isSection)) return undefined;
+
+  return sections;
 }
 
-// The first few by name, as a section's list sorts them with NAME.
-function firstByName<Row extends MockListedRow>(rows: Row[]): Row[] {
-  return [...rows]
-    .sort((first, second) => first.name.localeCompare(second.name) || first.id - second.id)
-    .slice(0, ENTRY_LIMIT);
-}
-
-// Each section's list search (`?q=` on its list, the same params), then its first few as hits.
+// Each section's list search (`?q=` on its list, the same params). Funko's list sorts a search by relevance.
 const SECTION_SEARCHES: Record<SectionUtil, SectionSearch> = {
-  // Funko's list sorts a search by relevance.
   [SectionUtil.FUNKO]: (params) => {
-    const query = (params.get(FunkoApiSearchFields.QUERY) ?? '').toLowerCase();
+    const query = (params.get(LIST_QUERY_PARAM) ?? '').toLowerCase();
 
-    return [...filterFunkos(params)]
-      .sort(
-        (first, second) =>
-          relevance(first.name, query) - relevance(second.name, query) || first.name.localeCompare(second.name),
-      )
-      .slice(0, ENTRY_LIMIT)
-      .map((row) => {
-        const { id, name, category, primaryImage, number, type, isChase, exclusive, series } = toFunkoSummary(row);
-
-        return {
-          section: SectionUtil.FUNKO,
-          id,
-          name,
-          category,
-          primaryImage,
-          number,
-          type,
-          isChase,
-          exclusive,
-          series,
-        };
-      });
+    return [...filterFunkos(params)].sort(
+      (first, second) =>
+        relevance(first.name, query) - relevance(second.name, query) || first.name.localeCompare(second.name),
+    );
   },
-  [SectionUtil.STATUES]: (params) =>
-    firstByName(filterStatues(params)).map((row) => {
-      const { id, name, category, primaryImage, maker, scale } = toStatueModel(row);
-
-      return { section: SectionUtil.STATUES, id, name, category, primaryImage, maker, scale };
-    }),
-  [SectionUtil.BOOKS]: (params) =>
-    firstByName(filterBooks(params)).map((row) => {
-      const { id, name, category, primaryImage, author, series, volumeNumber, isbn, format } = toBookModel(row);
-
-      return {
-        section: SectionUtil.BOOKS,
-        id,
-        name,
-        category,
-        primaryImage,
-        author,
-        series,
-        volumeNumber,
-        isbn,
-        format,
-      };
-    }),
-  [SectionUtil.MEDIA]: (params) =>
-    firstByName(filterTitles(params)).map((row) => {
-      const { id, name, category, primaryImage, type, format, platform, year } = toMediaTitleModel(row);
-
-      return { section: SectionUtil.MEDIA, id, name, category, primaryImage, type, format, platform, year };
-    }),
-  [SectionUtil.LEGO]: (params) =>
-    firstByName(filterLegoSets(params)).map((row) => {
-      const { id, name, category, primaryImage, setNumber, year } = toLegoSetModel(row);
-
-      return { section: SectionUtil.LEGO, id, name, category, primaryImage, setNumber, year };
-    }),
+  [SectionUtil.STATUES]: (params) => [...filterStatues(params)].sort(byName),
+  [SectionUtil.BOOKS]: (params) => [...filterBooks(params)].sort(byName),
+  [SectionUtil.MEDIA]: (params) => [...filterTitles(params)].sort(byName),
+  [SectionUtil.LEGO]: (params) => [...filterLegoSets(params)].sort(byName),
 };
 
+// One section's first few hits: each entry's summary and its section's details.
+function entryHits(section: SectionUtil, query: string): SuggestEntryApiModel[] {
+  const params = new URLSearchParams({ [LIST_QUERY_PARAM]: query });
+
+  return SECTION_SEARCHES[section](params)
+    .slice(0, ENTRY_LIMIT)
+    .map((row) => ({ ...toEntrySummary(row), details: toEntryDetails(row) }));
+}
+
+// Like the API: the first few by name in each section whose name holds the query, section by section.
+function namedHits(rows: Named[], sections: SectionUtil[], query: string) {
+  const lowered = query.toLowerCase();
+
+  return sections.flatMap((section) =>
+    inSection(rows, section)
+      .filter((row) => row.name.toLowerCase().includes(lowered))
+      .sort(byName)
+      .slice(0, OTHER_LIMIT)
+      .map(({ id, name }) => ({ id, section, name })),
+  );
+}
+
 export default (baseUrl: string) => [
-  http.get(`${baseUrl}/suggest`, async ({ request }): Promise<HttpResponse<SuggestApiModel>> => {
+  http.get(`${baseUrl}/suggest`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
     const searchParams = new URL(request.url).searchParams;
-    const query = searchParams.get(SUGGEST_QUERY_PARAM) ?? '';
+    const query = (searchParams.get(SUGGEST_QUERY_PARAM) ?? '').trim();
     const sections = requestedSections(searchParams);
-    const lowered = query.toLowerCase();
-    // Every section's list reads its search under the same name.
-    const listParams = new URLSearchParams({ [FunkoApiSearchFields.QUERY]: query });
-    // Like the API: the first few by name in each section, in the order the sections were asked for.
-    const byName = (rows: (MockNamedRow & MockSectionRow)[]) =>
-      sections.flatMap((section) =>
-        inSection(rows, section)
-          .filter((row) => row.name.toLowerCase().includes(lowered))
-          .slice(0, OTHER_LIMIT)
-          .map(({ id, name }) => ({ id, section, name })),
-      );
+    const isQueryValid = query.length > 0 && query.length <= QUERY_MAX_LENGTH;
 
-    return HttpResponse.json({
-      entries: sections.flatMap((section) => SECTION_SEARCHES[section](listParams)),
-      categories: byName(mockStore.categories),
-      series: byName(mockStore.series),
-      collections: byName(mockStore.collections),
-      tags: byName(mockStore.tags),
-    });
+    if (!sections || !isQueryValid) return badRequest(VALIDATION_MESSAGE);
+
+    const body: SuggestApiModel = {
+      entries: sections.flatMap((section) => entryHits(section, query)),
+      categories: namedHits(mockStore.categories, sections, query),
+      series: namedHits(mockStore.series, sections, query),
+      collections: namedHits(mockStore.collections, sections, query),
+      tags: namedHits(mockStore.tags, sections, query),
+    };
+
+    return HttpResponse.json(body);
   }),
 ];

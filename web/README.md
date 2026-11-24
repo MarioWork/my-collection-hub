@@ -162,14 +162,14 @@ changes.
    reads the entry's copies with `getEntryItems` (one read per collection it is in). Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
    `imageAction` (copy the statue ones): each validates (`MembershipSchema`, `UploadImagesSchema`,
    `ReorderImagesSchema`, `RotateImageSchema`), then calls `@utils/entryMembershipUtils` or `entryImageService`.
-4. **Its copies' details**: the section's `details` in `EntryDetailsBySection` (`types/models/entryDetailsApiModel.type.ts`),
-   its card line in `ENTRY_DETAILS_FACTS` (`ItemsList/itemsListUtils.ts`, shown by the collection grid, rows and table)
-   and its reader in the mock's `ENTRY_DETAILS_READERS` (`mocks/mockResponses.ts`).
+4. **Its entries' details** (a copy's and a search hit's): the section's `details` in `EntryDetailsBySection`
+   (`types/models/entryDetailsApiModel.type.ts`), its card line in `ENTRY_DETAILS_FACTS` (`@utils/entryDetailsUtils`,
+   shown by the collection grid, rows and table and under each search hit) and its reader in the mock's
+   `ENTRY_DETAILS_READERS` (`mocks/mockResponses.ts`).
    **For free**: items in collections (`item.entry`), the section's home
-   (`SectionHome`, the index route of every section), the Home card and stats, Tags, Collections, the image list.
-   The global search groups hits per section (`SectionGroup`, with "All … matching" into the section's list search):
-   add its hit type to `suggestEntryApiModel.type.ts` and its line under the name to `SUGGEST_ENTRY_DETAILS`
-   (`SearchResults/searchResultsUtils.ts`); both are mapped types that fail to compile until it is there.
+   (`SectionHome`, the index route of every section), the Home card and stats, the global search (a `SectionGroup`
+   with "All … matching" into the section's list search), Tags, Collections, the image list. The `/suggest` mock
+   needs its list's filters in `SECTION_SEARCHES`.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
    (`mocks/handlers/<entry>/`, copy `statue/`; the list's filters live in `<entry>SearchUtils.ts` on top of

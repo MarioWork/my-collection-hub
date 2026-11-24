@@ -37,11 +37,25 @@ it('finds each section by its own fields, like its list search', async () => {
   const byMaker = await suggestService.getSuggestions('sideshow', [SectionUtil.STATUES]);
   const bySetNumber = await suggestService.getSuggestions('75192', [SectionUtil.LEGO]);
 
-  expect(byAuthor.entries.map((entry) => entry.section === SectionUtil.BOOKS && entry.author?.name)).toContain(
-    'Terry Pratchett',
+  const authorNames = byAuthor.entries.flatMap(({ details }) =>
+    details.section === SectionUtil.BOOKS ? [details.author?.name] : [],
   );
-  expect(byMaker.entries.map((entry) => entry.section === SectionUtil.STATUES && entry.maker?.name)).toContain(
-    'Sideshow',
+  const makerNames = byMaker.entries.flatMap(({ details }) =>
+    details.section === SectionUtil.STATUES ? [details.maker?.name] : [],
   );
-  expect(bySetNumber.entries).toEqual([expect.objectContaining({ section: SectionUtil.LEGO, setNumber: '75192' })]);
+  const setNumbers = bySetNumber.entries.flatMap(({ details }) =>
+    details.section === SectionUtil.LEGO ? [details.setNumber] : [],
+  );
+
+  expect(authorNames).toContain('Terry Pratchett');
+  expect(makerNames).toContain('Sideshow');
+  expect(setNumbers).toEqual(['75192']);
+});
+
+it('is refused, like the API, for a section that does not exist or a blank query', async () => {
+  // A section the types forbid, as an old link or a typo in the URL could still send.
+  const unknownSection = 'COMICS' as SectionUtil;
+
+  await expect(suggestService.getSuggestions('mar', [unknownSection])).rejects.toThrow();
+  await expect(suggestService.getSuggestions('   ', [SectionUtil.FUNKO])).rejects.toThrow();
 });
