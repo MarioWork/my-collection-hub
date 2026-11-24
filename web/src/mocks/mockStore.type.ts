@@ -12,7 +12,8 @@ import type {
 
 export type MockRowWithId = { id: number };
 export type MockSectionRow = { section: Section };
-// The `section` a create body may carry; the web's own request types leave it out (the API then answers Funko).
+// The `section` a create body carries. Typed optional because a request may still leave it out: the handlers then
+// answer 400, like the API.
 export type MockSectionBody = { section?: Section };
 export type MockNamedRow = { id: number; name: string };
 export type MockCategoryRow = { id: number; section: Section; name: string; createdAt: string; updatedAt: string };
