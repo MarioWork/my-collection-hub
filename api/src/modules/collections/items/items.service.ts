@@ -169,7 +169,7 @@ export async function moveCollectionItem(
   );
   await assertNotAlreadyInCollection(toCollectionId, current.entryId);
 
-  const row = await itemsRepository.move(itemId, toCollectionId);
+  const row = await itemsRepository.move(collectionId, itemId, current.entryId, toCollectionId);
 
   return toSingleResponse(row, itemId);
 }

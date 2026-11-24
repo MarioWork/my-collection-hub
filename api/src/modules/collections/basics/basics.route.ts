@@ -85,7 +85,7 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: TAGS,
         summary:
-          "Delete a collection and its items (409 for the default one; 409 LAST_COPY while it holds an entry's only copy, unless force=true deletes those entries too)",
+          "Delete a collection and its items (409 BUILT_IN_COLLECTION for an Owned or Wishlist; 409 for the default one; 409 LAST_COPY while it holds an entry's only copy, unless force=true deletes those entries too)",
         params: CollectionParamsSchema,
         querystring: DeleteCollectionQuerySchema,
         response: { 204: z.undefined(), 400: ErrorResponseSchema, 404: ErrorResponseSchema, 409: ErrorResponseSchema },
