@@ -56,6 +56,16 @@ describe('paginateMockList', () => {
     expect(response.data.map((item) => item.size)).toEqual([1]);
   });
 
+  it('narrows an exact filter on the whole text, so NEW does not answer for LIKE_NEW', () => {
+    const items = [row({ country: 'NEW' }), row({ country: 'LIKE_NEW' })];
+
+    const response = paginateMockList(requestWith({ country: 'NEW' }), items, {
+      exactFilters: { country: (item) => item.country },
+    });
+
+    expect(response.data.map((item) => item.country)).toEqual(['NEW']);
+  });
+
   it('narrows booleans on their string form', () => {
     const items = [row({ name: 'Open', isBlocked: false }), row({ name: 'Shut', isBlocked: true })];
 

@@ -12,6 +12,8 @@ type MockRange<T> = { from: string; to: string; read: (item: T) => string };
 type MockListOptions<T> = {
   /** Keyed by the service's `*ApiSearchFields` values, the names the request carries. */
   filters?: Record<string, FieldReader<T>>;
+  /** Like `filters`, but text matches whole too: a fixed value (a condition, where `NEW` must not find `LIKE_NEW`). */
+  exactFilters?: Record<string, FieldReader<T>>;
   ranges?: MockRange<T>[];
   /** Keyed by the service's `*ApiSortingFields` values. */
   sorts?: Record<string, FieldReader<T>>;
@@ -20,6 +22,8 @@ type MockListOptions<T> = {
 // Text matches loosely, as the endpoints do. The rest matches whole, or `PT` answers for `PTX`.
 const matches = (value: ReturnType<FieldReader<unknown>>, wanted: string) =>
   typeof value === 'string' ? value.toLowerCase().includes(wanted.toLowerCase()) : String(value) === wanted;
+
+const matchesExactly = (value: ReturnType<FieldReader<unknown>>, wanted: string) => String(value) === wanted;
 
 const compare = (value: ReturnType<FieldReader<unknown>>, other: ReturnType<FieldReader<unknown>>) => {
   if (typeof value === 'number' && typeof other === 'number') return value - other;
@@ -49,15 +53,21 @@ export const anyOf = <T, V>(values: T[], read: (value: T) => V) => values.map(re
 export function paginateMockList<T>(
   request: Request,
   items: T[],
-  { filters = {}, ranges = [], sorts = {} }: MockListOptions<T> = {},
+  { filters = {}, exactFilters = {}, ranges = [], sorts = {} }: MockListOptions<T> = {},
 ): ResponseWithPaginationUtil<T> {
   const params = new URL(request.url).searchParams;
 
-  const matched = Object.entries(filters).reduce((rows, [field, read]) => {
+  const looselyMatched = Object.entries(filters).reduce((rows, [field, read]) => {
     const wanted = params.get(field);
 
     return wanted ? rows.filter((row) => matches(read(row), wanted)) : rows;
   }, items);
+
+  const matched = Object.entries(exactFilters).reduce((rows, [field, read]) => {
+    const wanted = params.get(field);
+
+    return wanted ? rows.filter((row) => matchesExactly(read(row), wanted)) : rows;
+  }, looselyMatched);
 
   // Compared as text: the endpoints carry both ends as ISO timestamps, which sort that way.
   const narrowed = ranges.reduce((rows, { from, to, read }) => {

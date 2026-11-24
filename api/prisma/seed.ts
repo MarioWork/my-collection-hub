@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { env } from '../src/config/env.ts';
 import type { Prisma } from '../src/generated/prisma/client.ts';
 import { clearUploads, generateImage, processImage } from '../src/lib/imageStorage.ts';
+import { SECTION_CONDITIONS } from '../src/lib/itemConditions.ts';
 import { logger } from '../src/lib/logger.ts';
 import { hashPassword } from '../src/lib/passwordHash.ts';
 import { prisma } from '../src/lib/prisma.ts';
@@ -157,6 +158,18 @@ function assertEveryEntryHasACopy(section: Section, entryIds: Map<string, number
   if (missing.length > 0) throw new Error(`Seed data leaves ${section} entries with no copy: ${missing.join(', ')}`);
 }
 
+// Every copy's condition is one of its section's (issue #100): a box condition on a book is a mistake there.
+function assertConditionsFitSection(section: Section, items: SeedItem[]): void {
+  const sectionConditions = SECTION_CONDITIONS[section];
+  const misfits = items.filter((item) => item.condition !== undefined && !sectionConditions.includes(item.condition));
+
+  if (misfits.length === 0) return;
+
+  const named = misfits.map((item) => `${item.entry} (${item.condition})`).join(', ');
+
+  throw new Error(`Seed data gives ${section} copies another section's condition: ${named}`);
+}
+
 // A section's copies, each in its Owned or Wishlist, with its tags looked up by name.
 async function createItems(section: Section, items: SeedItem[], entryIds: Map<string, number>): Promise<void> {
   const collectionIds = await referenceCollectionIds(section);
@@ -221,6 +234,7 @@ async function createSectionEntries<Seed extends SeedImageCount & EntryReference
   }
 
   assertEveryEntryHasACopy(section, entryIds, items);
+  assertConditionsFitSection(section, items);
   await createItems(section, items, entryIds);
 
   return entries;

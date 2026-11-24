@@ -23,13 +23,10 @@ function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginatio
   const tagIds = idList(params.get(ItemApiSearchFields.TAG_ID));
   const categoryIds = idList(params.get(ItemApiSearchFields.CATEGORY_ID));
   const entryIds = idList(params.get(ItemApiSearchFields.ENTRY_ID));
-  // Exact, like the API's enum: a loose match would let NEW find LIKE_NEW.
-  const condition = params.get(ItemApiSearchFields.CONDITION);
 
   const narrowed = rows
     .filter((row) => !tagIds || tagIds.some((tagId) => row.tagIds.includes(tagId)))
     .filter((row) => !entryIds || entryIds.includes(row.entryId))
-    .filter((row) => !condition || row.condition === condition)
     .map(toItemModel)
     .filter((item): item is CollectionItemApiModel => item !== undefined)
     .filter((item) => !categoryIds || (item.entry.category !== null && categoryIds.includes(item.entry.category.id)));
@@ -37,6 +34,9 @@ function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginatio
   return paginateMockList(request, narrowed, {
     filters: {
       [ItemApiSearchFields.NAME]: (item) => item.entry.name,
+    },
+    exactFilters: {
+      [ItemApiSearchFields.CONDITION]: (item) => item.condition,
     },
     ranges: [
       {
