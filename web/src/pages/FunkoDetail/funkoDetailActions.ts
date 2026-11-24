@@ -3,7 +3,7 @@ import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import funkoService from '@services/funkoService/funkoService';
 import { deleteEntry, entryImageAction, entryImagesAction, entryMembershipAction } from '@utils/entryRouteActions';
 
-// DELETE /funkos/:funkoId, with `force` from the confirm dialog's checkbox. Success leaves the page.
+// DELETE /funkos/:funkoId, with `force` (out of its collections too). Success leaves the page, unless asked to stay.
 export const deleteFunkoAction = (args: ActionFunctionArgs) =>
   deleteEntry(args, funkoService.deleteFunko, FUNKO_ROUTES_PATHS.BASE);
 

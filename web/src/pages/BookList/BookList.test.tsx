@@ -8,7 +8,7 @@ import {
   listUrl,
   expectCardsInOrder,
   expectCardsOf,
-  filterCatalogueBy,
+  filterListBy,
   namesOf,
   renderSectionPage,
   rowNamed,
@@ -43,7 +43,7 @@ it('lists the first page of seeded books by name, each with its author and serie
   expect(cards.find((card) => card.includes('Mort'))).toContain('Terry Pratchett · Discworld, vol. 4');
 });
 
-it('opens the catalogue from the section home', async () => {
+it('opens the list from the section home', async () => {
   renderList(sectionRoutesPaths(SECTION).HOME);
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Books' })).toBeVisible();
@@ -52,7 +52,7 @@ it('opens the catalogue from the section home', async () => {
 it('narrows to one author with its filter in the filters panel', async () => {
   renderList();
 
-  await filterCatalogueBy(SECTION, 'Author', 'Eiichiro Oda');
+  await filterListBy(SECTION, 'Author', 'Eiichiro Oda');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(booksBy('Eiichiro Oda'))));
 });
@@ -60,7 +60,7 @@ it('narrows to one author with its filter in the filters panel', async () => {
 it('narrows to one series with its filter in the filters panel', async () => {
   renderList();
 
-  await filterCatalogueBy(SECTION, 'Series', 'Discworld');
+  await filterListBy(SECTION, 'Series', 'Discworld');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(booksInSeries('Discworld'))));
 });
@@ -71,7 +71,7 @@ it('narrows to one format with its filter in the filters panel', async () => {
 
   expect(hardcovers.length).toBeGreaterThan(0);
 
-  await filterCatalogueBy(SECTION, 'Book format', 'Hardcover');
+  await filterListBy(SECTION, 'Book format', 'Hardcover');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(hardcovers)));
 });

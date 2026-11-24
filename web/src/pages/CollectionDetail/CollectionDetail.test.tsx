@@ -4,6 +4,7 @@ import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import { Toaster } from '@components/ui/toast';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow } from '@mocks/mockStore.type';
+import { WISHLIST_COLLECTION_NAME } from '@utils/collectionUtils';
 
 // The fields Undo must bring back; ids and dates are the server's to set again.
 function savedFields({
@@ -35,7 +36,9 @@ function richOwnedItem() {
 
 // A second copy of the item's funko, in the Wishlist: removing the Owned one is then not its last copy.
 function addWishlistCopy(item: MockItemRow) {
-  const wishlist = mockStore.collections.find((collection) => collection.name === 'Wishlist' && !collection.isDefault);
+  const wishlist = mockStore.collections.find(
+    (collection) => collection.name === WISHLIST_COLLECTION_NAME && !collection.isDefault,
+  );
   const id = Math.max(...mockStore.items.map((row) => row.id)) + 1;
 
   mockStore.items.push({ ...item, id, collectionId: wishlist?.id ?? 0, tagIds: [] });

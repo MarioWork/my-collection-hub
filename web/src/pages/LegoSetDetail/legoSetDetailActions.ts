@@ -6,7 +6,7 @@ import { deleteEntry, entryImageAction, entryImagesAction, entryMembershipAction
 
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
-// DELETE /lego/:setId, with `force` from the confirm dialog's checkbox. Success leaves the page.
+// DELETE /lego/:setId, with `force` (out of its collections too). Success leaves the page, unless asked to stay.
 export const deleteLegoSetAction = (args: ActionFunctionArgs) =>
   deleteEntry(args, legoSetService.deleteLegoSet, LEGO_PATHS.entries.BASE);
 
