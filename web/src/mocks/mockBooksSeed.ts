@@ -393,6 +393,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Watchmen',
     collection: 'Owned',
+    quantity: 2,
     condition: ItemConditionUtil.OUT_OF_BOX,
     priceCents: 2499,
     purchasedAt: '2021-07-17',

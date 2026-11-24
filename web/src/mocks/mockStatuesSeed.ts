@@ -104,6 +104,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Harley Quinn ARTFX',
     collection: 'Owned',
+    quantity: 2,
     condition: ItemConditionUtil.OUT_OF_BOX,
     priceCents: 14999,
     purchasedAt: '2021-12-20',

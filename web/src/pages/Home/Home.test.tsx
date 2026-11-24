@@ -3,6 +3,7 @@ import { SectionUtil } from '@app-types/utility';
 import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
 import { entryRows } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
+import type { MockEntryRow } from '@mocks/mockStore.type';
 import { RECENT_ADDS_COUNT } from './homeUtils';
 
 // How many of the section's seeded entries have a copy in one of its collections.
@@ -13,7 +14,7 @@ function countInCollections(section: SectionUtil): number {
 }
 
 // The newest seeded entries across every section, which the recent adds show, newest first.
-function newestEntries() {
+function newestEntries(): MockEntryRow[] {
   return entryRows()
     .toSorted((entry, other) => other.createdAt.localeCompare(entry.createdAt))
     .slice(0, RECENT_ADDS_COUNT);

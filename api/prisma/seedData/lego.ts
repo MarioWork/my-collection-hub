@@ -168,6 +168,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Fire Station',
     collection: 'Owned',
+    quantity: 2,
     condition: 'OUT_OF_BOX',
     priceCents: 6999,
     purchasedAt: '2022-06-18',

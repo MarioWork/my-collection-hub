@@ -2,6 +2,7 @@
 // The example rows live in prisma/seedData/, one file per section; this file only writes them.
 import { randomBytes } from 'node:crypto';
 import { env } from '../src/config/env.ts';
+import type { Prisma } from '../src/generated/prisma/client.ts';
 import { clearUploads, generateImage, processImage } from '../src/lib/imageStorage.ts';
 import { logger } from '../src/lib/logger.ts';
 import { hashPassword } from '../src/lib/passwordHash.ts';
@@ -38,6 +39,8 @@ import {
 type NamedRow = { id: number; name: string };
 // An entry the seed made, with how many placeholder images it gets.
 type SeededEntry = { id: number; imageCount: number };
+// A link to an existing row (a category, a maker...) in a nested create.
+type RelationConnect = { connect: { id: number } };
 
 // Every section's "Owned" (the default) and "Wishlist" come from the migrations: the seed keeps them.
 const REFERENCE_COLLECTION_NAMES = ['Owned', 'Wishlist'];
@@ -160,6 +163,36 @@ function seededEntry(id: number, seed: SeedImageCount): SeededEntry {
   return { id, imageCount: seed.imageCount ?? DEFAULT_IMAGE_COUNT };
 }
 
+// A relation to the row with that id, or none.
+function connectTo(id: number | null): RelationConnect | undefined {
+  if (id === null) return undefined;
+
+  return { connect: { id } };
+}
+
+// A section's entries, each inserted with its details row (which a bulk insert cannot do), then its copies. Gives
+// back the entries with their image counts, for the images step.
+async function createSectionEntries<Seed extends SeedImageCount & { name: string }>(
+  section: Section,
+  seeds: Seed[],
+  entryData: (seed: Seed) => Prisma.EntryCreateInput,
+  items: SeedItem[],
+): Promise<SeededEntry[]> {
+  const entries: SeededEntry[] = [];
+  const entryIds = new Map<string, number>();
+
+  for (const seed of seeds) {
+    const row = await prisma.entry.create({ data: entryData(seed), select: NAME_SELECT });
+
+    entries.push(seededEntry(row.id, seed));
+    entryIds.set(row.name, row.id);
+  }
+
+  await createItems(section, items, entryIds);
+
+  return entries;
+}
+
 // ---- Funko ----
 
 const funkoCategoryIds = await createCategories(FUNKO_SECTION, FUNKO_CATEGORY_NAMES);
@@ -231,30 +264,22 @@ const scaleIds = await namedRowsIn(() =>
 
 await createTags(STATUES_SECTION, STATUE_TAG_NAMES);
 
-const statueEntries: SeededEntry[] = [];
-const statueIds = new Map<string, number>();
-
-for (const statue of STATUES) {
-  const row = await prisma.entry.create({
-    data: {
-      section: STATUES_SECTION,
-      name: statue.name,
-      categoryId: optionalIdFor(statueCategoryIds, 'statue category', statue.category),
-      statueDetails: {
-        create: {
-          makerId: optionalIdFor(makerIds, 'maker', statue.maker),
-          scaleId: optionalIdFor(scaleIds, 'scale', statue.scale),
-        },
+const statueEntries = await createSectionEntries(
+  STATUES_SECTION,
+  STATUES,
+  (statue) => ({
+    section: STATUES_SECTION,
+    name: statue.name,
+    category: connectTo(optionalIdFor(statueCategoryIds, 'statue category', statue.category)),
+    statueDetails: {
+      create: {
+        maker: connectTo(optionalIdFor(makerIds, 'maker', statue.maker)),
+        scale: connectTo(optionalIdFor(scaleIds, 'scale', statue.scale)),
       },
     },
-    select: NAME_SELECT,
-  });
-
-  statueEntries.push(seededEntry(row.id, statue));
-  statueIds.set(row.name, row.id);
-}
-
-await createItems(STATUES_SECTION, STATUE_ITEMS, statueIds);
+  }),
+  STATUE_ITEMS,
+);
 
 // ---- Media ----
 
@@ -265,32 +290,24 @@ const platformIds = await namedRowsIn(() =>
 
 await createTags(MEDIA_SECTION, MEDIA_TAG_NAMES);
 
-const mediaEntries: SeededEntry[] = [];
-const mediaIds = new Map<string, number>();
-
-for (const title of MEDIA_TITLES) {
-  const row = await prisma.entry.create({
-    data: {
-      section: MEDIA_SECTION,
-      name: title.name,
-      categoryId: optionalIdFor(mediaCategoryIds, 'media category', title.category),
-      mediaDetails: {
-        create: {
-          type: title.type ?? null,
-          format: title.format ?? null,
-          platformId: optionalIdFor(platformIds, 'platform', title.platform),
-          year: title.year ?? null,
-        },
+const mediaEntries = await createSectionEntries(
+  MEDIA_SECTION,
+  MEDIA_TITLES,
+  (title) => ({
+    section: MEDIA_SECTION,
+    name: title.name,
+    category: connectTo(optionalIdFor(mediaCategoryIds, 'media category', title.category)),
+    mediaDetails: {
+      create: {
+        type: title.type ?? null,
+        format: title.format ?? null,
+        platform: connectTo(optionalIdFor(platformIds, 'platform', title.platform)),
+        year: title.year ?? null,
       },
     },
-    select: NAME_SELECT,
-  });
-
-  mediaEntries.push(seededEntry(row.id, title));
-  mediaIds.set(row.name, row.id);
-}
-
-await createItems(MEDIA_SECTION, MEDIA_ITEMS, mediaIds);
+  }),
+  MEDIA_ITEMS,
+);
 
 // ---- Lego ----
 
@@ -298,31 +315,23 @@ const legoThemeIds = await createCategories(LEGO_SECTION, LEGO_THEME_NAMES);
 
 await createTags(LEGO_SECTION, LEGO_TAG_NAMES);
 
-const legoEntries: SeededEntry[] = [];
-const legoIds = new Map<string, number>();
-
-for (const legoSet of LEGO_SETS) {
-  const row = await prisma.entry.create({
-    data: {
-      section: LEGO_SECTION,
-      name: legoSet.name,
-      categoryId: optionalIdFor(legoThemeIds, 'lego theme', legoSet.theme),
-      legoDetails: {
-        create: {
-          setNumber: legoSet.setNumber ?? null,
-          pieceCount: legoSet.pieceCount ?? null,
-          year: legoSet.year ?? null,
-        },
+const legoEntries = await createSectionEntries(
+  LEGO_SECTION,
+  LEGO_SETS,
+  (legoSet) => ({
+    section: LEGO_SECTION,
+    name: legoSet.name,
+    category: connectTo(optionalIdFor(legoThemeIds, 'lego theme', legoSet.theme)),
+    legoDetails: {
+      create: {
+        setNumber: legoSet.setNumber ?? null,
+        pieceCount: legoSet.pieceCount ?? null,
+        year: legoSet.year ?? null,
       },
     },
-    select: NAME_SELECT,
-  });
-
-  legoEntries.push(seededEntry(row.id, legoSet));
-  legoIds.set(row.name, row.id);
-}
-
-await createItems(LEGO_SECTION, LEGO_ITEMS, legoIds);
+  }),
+  LEGO_ITEMS,
+);
 
 // ---- Books ----
 
@@ -334,33 +343,25 @@ const bookSeriesIds = await createSeries(BOOKS_SECTION, BOOK_SERIES_NAMES);
 
 await createTags(BOOKS_SECTION, BOOK_TAG_NAMES);
 
-const bookEntries: SeededEntry[] = [];
-const bookIds = new Map<string, number>();
-
-for (const book of BOOKS) {
-  const row = await prisma.entry.create({
-    data: {
-      section: BOOKS_SECTION,
-      name: book.name,
-      categoryId: optionalIdFor(bookCategoryIds, 'book category', book.category),
-      bookDetails: {
-        create: {
-          authorId: optionalIdFor(authorIds, 'author', book.author),
-          seriesId: optionalIdFor(bookSeriesIds, 'book series', book.series),
-          isbn: book.isbn ?? null,
-          format: book.format ?? null,
-          volumeNumber: book.volumeNumber ?? null,
-        },
+const bookEntries = await createSectionEntries(
+  BOOKS_SECTION,
+  BOOKS,
+  (book) => ({
+    section: BOOKS_SECTION,
+    name: book.name,
+    category: connectTo(optionalIdFor(bookCategoryIds, 'book category', book.category)),
+    bookDetails: {
+      create: {
+        author: connectTo(optionalIdFor(authorIds, 'author', book.author)),
+        series: connectTo(optionalIdFor(bookSeriesIds, 'book series', book.series)),
+        isbn: book.isbn ?? null,
+        format: book.format ?? null,
+        volumeNumber: book.volumeNumber ?? null,
       },
     },
-    select: NAME_SELECT,
-  });
-
-  bookEntries.push(seededEntry(row.id, book));
-  bookIds.set(row.name, row.id);
-}
-
-await createItems(BOOKS_SECTION, BOOK_ITEMS, bookIds);
+  }),
+  BOOK_ITEMS,
+);
 
 // ---- Images ----
 

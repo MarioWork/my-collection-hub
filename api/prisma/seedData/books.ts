@@ -343,6 +343,7 @@ export const BOOK_ITEMS: SeedItem[] = [
   {
     entry: 'Watchmen',
     collection: 'Owned',
+    quantity: 2,
     condition: 'OUT_OF_BOX',
     priceCents: 2499,
     purchasedAt: '2021-07-17',

@@ -15,6 +15,8 @@ const EXTRA_WISHLIST_EVERY = 7;
 
 type ExtraEntryRow = MockEntryRow & { updatedAt: string };
 type ExtraCollectionIds = { ownedCollectionId: number; wishlistCollectionId: number };
+// A generated entry and one collection it gets a copy in.
+type ExtraMembership = { entry: MockEntryRow; collectionId: number };
 
 // How many generated entries each section gets.
 export const extraEntryCount = Number(mockEnv.VITE_MOCK_EXTRA_FUNKOS ?? 0) || 0;
@@ -63,7 +65,7 @@ export function createExtraItems(
   firstId: number,
   collectionIds: ExtraCollectionIds,
 ): MockItemRow[] {
-  const memberships = entries.flatMap((entry, entryIndex) => [
+  const memberships = entries.flatMap((entry, entryIndex): ExtraMembership[] => [
     ...(entryIndex % EXTRA_OWNED_EVERY === 0 ? [{ entry, collectionId: collectionIds.ownedCollectionId }] : []),
     ...(entryIndex % EXTRA_WISHLIST_EVERY === 0 ? [{ entry, collectionId: collectionIds.wishlistCollectionId }] : []),
   ]);
