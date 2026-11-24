@@ -309,15 +309,22 @@ const ENTRY_DETAILS_READERS: Record<SectionUtil, (entryId: number) => EntryDetai
   },
 };
 
+// An entry's section details, as an item or a search hit carries them. Like the API's 500: every entry has its
+// section's details row. MSW answers a thrown handler error with a 500.
+export function toEntryDetails(entry: MockEntryRow): EntryDetailsApiModel {
+  const details = ENTRY_DETAILS_READERS[entry.section](entry.id);
+
+  if (!details) throw new Error(`Entry ${entry.id} has no ${entry.section} details row`);
+
+  return details;
+}
+
 export function toItemModel(row: MockItemRow): CollectionItemApiModel | undefined {
   const entry = findEntryRow(row.entryId);
 
   if (!entry) return undefined;
 
-  const details = ENTRY_DETAILS_READERS[entry.section](entry.id);
-
-  // Like the API's 500: every entry has its section's details row. MSW answers a thrown handler error with a 500.
-  if (!details) throw new Error(`Entry ${entry.id} has no ${entry.section} details row`);
+  const details = toEntryDetails(entry);
 
   return {
     id: row.id,

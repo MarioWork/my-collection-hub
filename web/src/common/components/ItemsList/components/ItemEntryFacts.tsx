@@ -3,7 +3,7 @@ import type { CollectionItemApiModel } from '@app-types/models';
 import { cn } from '@utils/classNameUtils';
 import { entriesInCategoryPath } from '@utils/entryLinkUtils';
 import { LINK_FOCUS_CLASS } from '@utils/focusUtils';
-import { getEntryDetailsFacts } from '../itemsListUtils';
+import { getEntryDetailsFacts } from '@utils/entryDetailsUtils';
 
 type Props = {
   item: CollectionItemApiModel;

@@ -3,7 +3,7 @@ import { SectionUtil, type EntryGridDensityUtil } from '@app-types/utility';
 import EntryCard from '@components/EntryCard';
 import FunkoCard from '@components/FunkoCard';
 import { entryDetailPath } from '@utils/entryLinkUtils';
-import { getEntryDetailsFacts } from '../itemsListUtils';
+import { getEntryDetailsFacts } from '@utils/entryDetailsUtils';
 
 type Props = {
   item: CollectionItemApiModel;
