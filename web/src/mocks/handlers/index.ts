@@ -13,6 +13,7 @@ import { tagMockHandlers } from './tag';
 import { managedValueMockHandlers } from './managedValue';
 import { statueMockHandlers } from './statue';
 import { mediaMockHandlers } from './media';
+import { gameMockHandlers } from './game';
 import { bookMockHandlers } from './book';
 import { legoSetMockHandlers } from './legoSet';
 
@@ -29,6 +30,7 @@ export const getHandlers = (baseUrl: string) => [
   ...funkoMockHandlers(baseUrl),
   ...statueMockHandlers(baseUrl),
   ...mediaMockHandlers(baseUrl),
+  ...gameMockHandlers(baseUrl),
   ...bookMockHandlers(baseUrl),
   ...legoSetMockHandlers(baseUrl),
   ...managedValueMockHandlers(baseUrl),

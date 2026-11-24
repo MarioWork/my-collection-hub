@@ -2,6 +2,7 @@ import type { EntryDetailsBySection, EntryDetailsOf } from '@app-types/models';
 import { SectionUtil, type CardDetailsUtil } from '@app-types/utility';
 import { bookCardDetails } from '@utils/bookUtils';
 import { legoSetCardDetails } from '@utils/legoSetUtils';
+import { gameCardDetails } from '@utils/gameUtils';
 import { mediaTitleCardDetails } from '@utils/mediaUtils';
 import { statueCardDetails } from '@utils/statueUtils';
 
@@ -14,6 +15,7 @@ const ENTRY_DETAILS_FACTS: EntryDetailsFacts = {
   [SectionUtil.STATUES]: statueCardDetails,
   [SectionUtil.BOOKS]: bookCardDetails,
   [SectionUtil.MEDIA]: mediaTitleCardDetails,
+  [SectionUtil.GAMES]: gameCardDetails,
   [SectionUtil.LEGO]: legoSetCardDetails,
 };
 

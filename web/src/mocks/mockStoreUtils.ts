@@ -30,6 +30,7 @@ const SEED_SECTION_ORDER: SectionUtil[] = [
   SectionUtil.FUNKO,
   SectionUtil.STATUES,
   SectionUtil.MEDIA,
+  SectionUtil.GAMES,
   SectionUtil.LEGO,
   SectionUtil.BOOKS,
 ];

@@ -9,6 +9,7 @@ export const LIVE_SECTIONS: readonly SectionUtil[] = [
   SectionUtil.FUNKO,
   SectionUtil.STATUES,
   SectionUtil.MEDIA,
+  SectionUtil.GAMES,
   SectionUtil.LEGO,
   SectionUtil.BOOKS,
 ];
@@ -19,6 +20,7 @@ export const SECTION_LABELS: Record<SectionUtil, string> = {
   [SectionUtil.STATUES]: 'Statues',
   [SectionUtil.BOOKS]: 'Books',
   [SectionUtil.MEDIA]: 'Media',
+  [SectionUtil.GAMES]: 'Games',
   [SectionUtil.LEGO]: 'Lego',
 };
 
@@ -28,6 +30,7 @@ export const SECTION_ENTRY_LABELS: Record<SectionUtil, string> = {
   [SectionUtil.STATUES]: 'Statues',
   [SectionUtil.BOOKS]: 'Books',
   [SectionUtil.MEDIA]: 'Titles',
+  [SectionUtil.GAMES]: 'Games',
   [SectionUtil.LEGO]: 'Sets',
 };
 
@@ -37,6 +40,7 @@ export const SECTION_ENTRY_NOUNS: Record<SectionUtil, string> = {
   [SectionUtil.STATUES]: 'statue',
   [SectionUtil.BOOKS]: 'book',
   [SectionUtil.MEDIA]: 'title',
+  [SectionUtil.GAMES]: 'game',
   [SectionUtil.LEGO]: 'set',
 };
 
@@ -52,6 +56,7 @@ export const SECTION_CATEGORY_NOUNS: Record<SectionUtil, string> = {
   [SectionUtil.STATUES]: 'category',
   [SectionUtil.BOOKS]: 'category',
   [SectionUtil.MEDIA]: 'category',
+  [SectionUtil.GAMES]: 'genre',
   [SectionUtil.LEGO]: 'theme',
 };
 
@@ -59,7 +64,8 @@ export const SECTION_CATEGORY_NOUNS: Record<SectionUtil, string> = {
 export const SECTION_MANAGED_LISTS: Record<SectionUtil, ManagedListUtil[]> = {
   [SectionUtil.FUNKO]: [ManagedListUtil.CATEGORIES, ManagedListUtil.SERIES],
   [SectionUtil.STATUES]: [ManagedListUtil.CATEGORIES, ManagedListUtil.MAKERS, ManagedListUtil.SCALES],
-  [SectionUtil.MEDIA]: [ManagedListUtil.CATEGORIES, ManagedListUtil.PLATFORMS],
+  [SectionUtil.MEDIA]: [ManagedListUtil.CATEGORIES],
+  [SectionUtil.GAMES]: [ManagedListUtil.CATEGORIES, ManagedListUtil.PLATFORMS],
   [SectionUtil.BOOKS]: [ManagedListUtil.CATEGORIES, ManagedListUtil.AUTHORS, ManagedListUtil.SERIES],
   [SectionUtil.LEGO]: [ManagedListUtil.CATEGORIES],
 };

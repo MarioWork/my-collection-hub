@@ -23,9 +23,14 @@ export const SECTION_HOME_WORDS: Record<SectionUtil, SectionHomeWords> = {
     categoryBarsHeading: 'By category',
   },
   [SectionUtil.MEDIA]: {
-    searchPlaceholder: 'Name, platform…',
+    searchPlaceholder: 'Name, category…',
     categoriesLabel: 'categories',
     categoryBarsHeading: 'By category',
+  },
+  [SectionUtil.GAMES]: {
+    searchPlaceholder: 'Name, platform, genre…',
+    categoriesLabel: 'genres',
+    categoryBarsHeading: 'By genre',
   },
   [SectionUtil.LEGO]: {
     searchPlaceholder: 'Name, set number, theme…',

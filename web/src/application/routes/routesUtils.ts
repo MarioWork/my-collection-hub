@@ -19,6 +19,7 @@ const SECTION_SEGMENTS: Record<SectionUtil, string> = {
   [SectionUtil.STATUES]: '/statues',
   [SectionUtil.BOOKS]: '/books',
   [SectionUtil.MEDIA]: '/media',
+  [SectionUtil.GAMES]: '/games',
   [SectionUtil.LEGO]: '/lego',
 };
 
@@ -28,6 +29,7 @@ const SECTION_LIST_SEGMENTS: Record<SectionUtil, string> = {
   [SectionUtil.STATUES]: 'statues',
   [SectionUtil.BOOKS]: 'books',
   [SectionUtil.MEDIA]: 'titles',
+  [SectionUtil.GAMES]: 'games',
   [SectionUtil.LEGO]: 'sets',
 };
 

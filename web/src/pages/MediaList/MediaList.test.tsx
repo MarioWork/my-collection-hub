@@ -20,10 +20,10 @@ const SECTION = SectionUtil.MEDIA;
 
 const renderList = (path: string = listUrl(SECTION)) => renderSectionPage(path);
 
-function titlesOn(platform: string) {
-  const platformId = rowNamed(mockStore.platforms, platform).id;
+function titlesIn(category: string) {
+  const categoryId = rowNamed(mockStore.categories, category).id;
 
-  return mockStore.mediaTitles.filter((title) => title.platformId === platformId);
+  return mockStore.mediaTitles.filter((title) => title.categoryId === categoryId);
 }
 
 const titlesWithNoYear = () => namesOf(mockStore.mediaTitles.filter((title) => title.year === null));
@@ -52,13 +52,13 @@ it('lists the first page of seeded titles by name, each with its year and format
 
 it('narrows to one type with its filter in the filters panel', async () => {
   renderList();
-  const games = mockStore.mediaTitles.filter((title) => title.type === MediaTypeUtil.GAME);
+  const series = mockStore.mediaTitles.filter((title) => title.type === MediaTypeUtil.TV_SERIES);
 
-  expect(games.length).toBeGreaterThan(0);
+  expect(series.length).toBeGreaterThan(0);
 
-  await filterListBy(SECTION, 'Media type', 'Game');
+  await filterListBy(SECTION, 'Media type', 'TV series');
 
-  await waitFor(() => expectCardsOf(SECTION, namesOf(games)));
+  await waitFor(() => expectCardsOf(SECTION, namesOf(series)));
 });
 
 it('narrows to one format with its filter in the filters panel', async () => {
@@ -70,14 +70,6 @@ it('narrows to one format with its filter in the filters panel', async () => {
   await filterListBy(SECTION, 'Format', 'Vinyl');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(vinyls)));
-});
-
-it('narrows to one platform with its filter', async () => {
-  renderList();
-
-  await filterListBy(SECTION, 'Platform', 'Switch');
-
-  await waitFor(() => expectCardsOf(SECTION, namesOf(titlesOn('Switch'))));
 });
 
 it('sorts by year, newest first', async () => {
@@ -104,10 +96,10 @@ it('sorts by year, oldest first, the titles with no year still last', async () =
   await expectLastCardsOf(SECTION, titlesWithNoYear());
 });
 
-it('searches by platform', async () => {
-  renderList(listUrl(SECTION, { [MediaApiSearchFields.QUERY]: 'switch' }));
+it('searches by category', async () => {
+  renderList(listUrl(SECTION, { [MediaApiSearchFields.QUERY]: 'rock' }));
 
-  await expectCardsOf(SECTION, namesOf(titlesOn('Switch')));
+  await expectCardsOf(SECTION, namesOf(titlesIn('Rock')));
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {

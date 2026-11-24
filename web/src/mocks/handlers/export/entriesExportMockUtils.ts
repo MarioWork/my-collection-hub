@@ -68,7 +68,11 @@ const SECTION_FIELDS: Record<SectionUtil, SectionField[]> = {
   [SectionUtil.MEDIA]: [
     { key: 'type', csvHeader: 'type' },
     { key: 'format', csvHeader: 'format' },
+    { key: 'year', csvHeader: 'year' },
+  ],
+  [SectionUtil.GAMES]: [
     { key: 'platform', csvHeader: 'platform' },
+    { key: 'format', csvHeader: 'format' },
     { key: 'year', csvHeader: 'year' },
   ],
   [SectionUtil.LEGO]: [
@@ -141,12 +145,20 @@ const ENTRY_READERS: Record<SectionUtil, () => MockExportEntry[]> = {
       section: SectionUtil.MEDIA,
       name: title.name,
       categoryId: title.categoryId,
-      listIds: { [ExportScopeUtil.PLATFORM]: title.platformId },
+      listIds: {},
+      details: { type: title.type, format: title.format, year: title.year },
+    })),
+  [SectionUtil.GAMES]: () =>
+    mockStore.games.map((game) => ({
+      id: game.id,
+      section: SectionUtil.GAMES,
+      name: game.name,
+      categoryId: game.categoryId,
+      listIds: { [ExportScopeUtil.PLATFORM]: game.platformId },
       details: {
-        type: title.type,
-        format: title.format,
-        platform: nameOf(mockStore.platforms, title.platformId),
-        year: title.year,
+        platform: nameOf(mockStore.platforms, game.platformId),
+        format: game.format,
+        year: game.year,
       },
     })),
   [SectionUtil.LEGO]: () =>

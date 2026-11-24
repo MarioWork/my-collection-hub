@@ -10,7 +10,7 @@ export type EntryFormFill = {
   texts?: Record<string, string>;
 };
 
-// A section's own pages (Statues, Media, Lego, Books): the list, Add, and an entry's page with its Edit form.
+// A section's own pages (Statues, Media, Games, Lego, Books): the list, Add, and an entry's page with its Edit form.
 export class SectionPage {
   readonly grid: Locator;
   readonly heading: Locator;

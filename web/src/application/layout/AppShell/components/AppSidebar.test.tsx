@@ -73,7 +73,10 @@ it('shows a collapsed item for each of the five sections outside every section',
 });
 
 it('lists only the sections shown in Settings, in their order', async () => {
-  saveShownSections([SectionUtil.BOOKS, SectionUtil.FUNKO, SectionUtil.MEDIA, SectionUtil.LEGO], [SectionUtil.STATUES]);
+  saveShownSections(
+    [SectionUtil.BOOKS, SectionUtil.FUNKO, SectionUtil.MEDIA, SectionUtil.LEGO],
+    [SectionUtil.STATUES, SectionUtil.GAMES],
+  );
 
   renderSidebar(BASE_ROUTES_PATHS.HOME);
 

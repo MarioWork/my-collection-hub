@@ -9,15 +9,15 @@ type SectionEntryName = { section: SectionUtil; name: string };
 const COUNT_IN_COLLECTIONS: Record<SectionUtil, number> = {
   [SectionUtil.FUNKO]: 30,
   [SectionUtil.STATUES]: 38,
-  [SectionUtil.MEDIA]: 38,
+  [SectionUtil.MEDIA]: 26,
+  [SectionUtil.GAMES]: 24,
   [SectionUtil.LEGO]: 38,
   [SectionUtil.BOOKS]: 37,
 };
 
-// The newest seeded entry of each section besides Funko: the sections take turns, so all four are recent adds.
+// The newest seeded entry of each of the longest sections: the sections take turns, so all three are recent adds.
 const NEWEST_SEEDED_ENTRIES: SectionEntryName[] = [
   { section: SectionUtil.STATUES, name: 'Smaug' },
-  { section: SectionUtil.MEDIA, name: 'Random Access Memories' },
   { section: SectionUtil.LEGO, name: 'Castle MOC' },
   { section: SectionUtil.BOOKS, name: 'A Brief History of Time' },
 ];
@@ -38,13 +38,13 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-it('shows a card for each of the five sections, with its count and no value, linking to the section’s home', async () => {
+it('shows a card for each of the six sections, with its count and no value, linking to the section’s home', async () => {
   renderHome();
 
   const sections = await screen.findByRole('region', { name: 'Sections' });
   const cards = within(sections).getAllByRole('article');
 
-  expect(cards).toHaveLength(5);
+  expect(cards).toHaveLength(6);
 
   const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
 
@@ -67,6 +67,14 @@ it('shows a card for each of the five sections, with its count and no value, lin
     sectionRoutesPaths(SectionUtil.MEDIA).HOME,
   );
   expect(mediaCard).toHaveTextContent(`In your collections${COUNT_IN_COLLECTIONS[SectionUtil.MEDIA]}`);
+
+  const gamesCard = within(sections).getByRole('article', { name: 'Games' });
+
+  expect(within(gamesCard).getByRole('link', { name: 'Games' })).toHaveAttribute(
+    'href',
+    sectionRoutesPaths(SectionUtil.GAMES).HOME,
+  );
+  expect(gamesCard).toHaveTextContent(`In your collections${COUNT_IN_COLLECTIONS[SectionUtil.GAMES]}`);
 
   const legoCard = within(sections).getByRole('article', { name: 'Lego' });
 
@@ -124,7 +132,10 @@ it('searches every section from its search box, opening the Search page with the
 });
 
 it('keeps to the sections shown in Settings, in their order, for the cards and the recent adds', async () => {
-  saveShownSections([SectionUtil.BOOKS, SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.MEDIA], [SectionUtil.LEGO]);
+  saveShownSections(
+    [SectionUtil.BOOKS, SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.MEDIA],
+    [SectionUtil.GAMES, SectionUtil.LEGO],
+  );
 
   renderHome();
 

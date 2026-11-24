@@ -6,6 +6,7 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { sectionRequired } from '@mocks/mockSections';
 import { filterBooks } from '@mocks/handlers/book/bookSearchUtils';
 import { filterFunkos } from '@mocks/handlers/funko/funkoSearchUtils';
+import { filterGames } from '@mocks/handlers/game/gameSearchUtils';
 import { filterLegoSets } from '@mocks/handlers/legoSet/legoSetSearchUtils';
 import { filterTitles } from '@mocks/handlers/media/mediaSearchUtils';
 import { filterStatues } from '@mocks/handlers/statue/statueSearchUtils';
@@ -59,6 +60,7 @@ const SECTION_SEARCHES: Record<SectionUtil, SectionSearch> = {
   [SectionUtil.STATUES]: (params) => [...filterStatues(params)].sort(byName),
   [SectionUtil.BOOKS]: (params) => [...filterBooks(params)].sort(byName),
   [SectionUtil.MEDIA]: (params) => [...filterTitles(params)].sort(byName),
+  [SectionUtil.GAMES]: (params) => [...filterGames(params)].sort(byName),
   [SectionUtil.LEGO]: (params) => [...filterLegoSets(params)].sort(byName),
 };
 

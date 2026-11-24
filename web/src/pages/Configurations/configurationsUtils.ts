@@ -66,13 +66,13 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
   [ManagedListUtil.PLATFORMS]: {
     icon: PAGE_ICONS.PLATFORMS,
     title: 'Platforms',
-    description: 'What a game runs on, like PlayStation 5. A platform titles still use cannot be deleted.',
+    description: 'What a game runs on, like PlayStation 5. A platform games still use cannot be deleted.',
     noun: 'platform',
     pluralNoun: 'platforms',
     addDescription: 'A console or system: PlayStation 5, Switch, PC…',
     emptyTitle: 'No platforms yet',
     emptyDescription: 'Add the first platform; new games pick from this list.',
-    deleteDescription: 'No title uses this platform. This cannot be undone.',
+    deleteDescription: 'No game uses this platform. This cannot be undone.',
     exportKind: ExportListKindUtil.PLATFORMS,
     entryExportScope: ExportScopeUtil.PLATFORM,
   },
@@ -126,6 +126,19 @@ const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>>
       addDescription: 'A grouping of titles: Sci-fi, Adventure, Jazz…',
       emptyDescription: 'Add the first category; new titles pick from this list.',
       deleteDescription: 'No title uses this category. This cannot be undone.',
+    },
+  },
+  // Games calls its categories genres.
+  [SectionUtil.GAMES]: {
+    [ManagedListUtil.CATEGORIES]: {
+      title: 'Genres',
+      description: 'The kind of game, like RPG or Platformer. A genre games still use cannot be deleted.',
+      noun: 'genre',
+      pluralNoun: 'genres',
+      addDescription: 'A kind of game: RPG, Platformer, Racing…',
+      emptyTitle: 'No genres yet',
+      emptyDescription: 'Add the first genre; new games pick from this list.',
+      deleteDescription: 'No game uses this genre. This cannot be undone.',
     },
   },
   [SectionUtil.BOOKS]: {

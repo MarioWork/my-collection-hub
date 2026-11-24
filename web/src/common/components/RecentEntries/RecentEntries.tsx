@@ -14,6 +14,7 @@ import FunkoCard from '@components/FunkoCard';
 import LinkButton from '@components/LinkButton';
 import { bookCardDetails } from '@utils/bookUtils';
 import { legoSetCardDetails } from '@utils/legoSetUtils';
+import { gameCardDetails } from '@utils/gameUtils';
 import { mediaTitleCardDetails } from '@utils/mediaUtils';
 import { statueCardDetails } from '@utils/statueUtils';
 
@@ -52,6 +53,14 @@ const RECENT_ENTRY_CARDS: RecentEntryCards = {
       entry={{ name, primaryImage }}
       to={sectionRoutesPaths(SectionUtil.MEDIA).entries.detail(String(id))}
       details={mediaTitleCardDetails({ year, format })}
+      density={EntryGridDensityUtil.COMPACT}
+    />
+  ),
+  [SectionUtil.GAMES]: ({ id, name, primaryImage, platform, year }) => (
+    <EntryCard
+      entry={{ name, primaryImage }}
+      to={sectionRoutesPaths(SectionUtil.GAMES).entries.detail(String(id))}
+      details={gameCardDetails({ platform, year })}
       density={EntryGridDensityUtil.COMPACT}
     />
   ),

@@ -11,8 +11,8 @@ type Props = {
   options: MediaTitleFormOptions;
 };
 
-// A title's own fields, shared by Add and Edit: the name (the one required field), then category, type, format,
-// platform (for games, from its managed list) and year, each of them optional.
+// A title's own fields, shared by Add and Edit: the name (the one required field), then category, type, format and
+// year, each of them optional.
 function MediaFormFields({ control, idPrefix, options }: Props) {
   return (
     <FieldGroup>
@@ -40,15 +40,6 @@ function MediaFormFields({ control, idPrefix, options }: Props) {
         idPrefix={idPrefix}
         options={MEDIA_FORMAT_OPTIONS}
         noneLabel="No format"
-      />
-      <OptionalSelectField
-        control={control}
-        name="platformId"
-        label="Platform"
-        idPrefix={idPrefix}
-        options={options.platforms}
-        noneLabel="No platform"
-        description="For games: what it runs on."
       />
       <TextField
         control={control}

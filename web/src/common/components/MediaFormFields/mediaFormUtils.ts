@@ -13,16 +13,14 @@ export const mediaTitleFormSchema = object({
   categoryId: string().defined(),
   type: string().defined(),
   format: string().defined(),
-  platformId: string().defined(),
   year: optionalWholeNumberText(MEDIA_YEAR_RANGE_MESSAGE, MEDIA_YEAR_MIN, MEDIA_YEAR_MAX),
 });
 
 export type MediaTitleFormValues = InferType<typeof mediaTitleFormSchema>;
 
-// What the form's dropdowns offer: the Media section's managed lists.
+// What the form's dropdowns offer: the Media section's managed list, its categories.
 export type MediaTitleFormOptions = {
   categories: NamedApiModel[];
-  platforms: NamedApiModel[];
 };
 
 // Empty for Add, the title's own values for Edit.
@@ -32,7 +30,6 @@ export function getInitialMediaTitleValues(mediaTitle: MediaTitleApiModel | null
     categoryId: numberText(mediaTitle?.category?.id),
     type: mediaTitle?.type ?? NONE,
     format: mediaTitle?.format ?? NONE,
-    platformId: numberText(mediaTitle?.platform?.id),
     year: numberText(mediaTitle?.year),
   };
 }
@@ -43,7 +40,6 @@ export function toMediaTitlePayload(values: MediaTitleFormValues): MediaTitleFie
     categoryId: numberOrNull(values.categoryId),
     type: fixedOrNull(values.type, MediaTypeUtil),
     format: fixedOrNull(values.format, MediaFormatUtil),
-    platformId: numberOrNull(values.platformId),
     year: numberOrNull(values.year),
   };
 }

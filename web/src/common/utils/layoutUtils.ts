@@ -17,6 +17,7 @@ export const SECTION_ENTRY_LAYOUTS: Record<SectionUtil, EntryLayoutUtil[]> = {
   [SectionUtil.STATUES]: GRID_LAYOUTS,
   [SectionUtil.BOOKS]: GRID_LAYOUTS,
   [SectionUtil.MEDIA]: GRID_LAYOUTS,
+  [SectionUtil.GAMES]: GRID_LAYOUTS,
   [SectionUtil.LEGO]: GRID_LAYOUTS,
 };
 
