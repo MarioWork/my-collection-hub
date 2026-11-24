@@ -18,7 +18,7 @@ Brand images made for the app, kept here as standalone files.
 
 The icons are copies of `web/public/icons/`, which is what the app serves; change both together.
 
-The app itself draws the figure from `web/src/common/components/FunkoFigureArt` in the theme's colours, as the
+The app itself draws the figure from `web/src/common/components/FigureArt` in the theme's colours, as the
 placeholder and empty-state art of every section; these SVGs
 are fixed-colour copies (stone and teal from the palette) for use outside the app. If the drawing changes, regenerate
 them to match.

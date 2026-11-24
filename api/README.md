@@ -303,9 +303,17 @@ prisma/
 Test helpers sit at the top of `src/`: `setupTests.ts` and `testGlobalSetup.ts` (the test databases, through
 `testDatabases.ts`), `testDb.ts` (`resetTestDb()`) and `testFixtures.ts` (row factories, `signIn`).
 
-Three queries are raw SQL (`$queryRaw`), because Prisma's query API cannot express them: `GET /funkos` (sorted by
-relevance, and numbers as numbers: 2 before 10), `GET /collections/:id/items` (numbers too) and the collection totals
-(price × quantity); so are the row locks of the last-copy rule (`FOR UPDATE` in `lockEntries`, `lib/entryCopies.ts`).
+Raw SQL (`$queryRaw` / `$executeRaw`) only where Prisma's query API cannot say it:
+
+- three reads: `GET /funkos` (sorted by relevance, and numbers as numbers: 2 before 10,
+  `funkos/basics/basics.repository.ts`), `GET /collections/:id/items` (numbers too, `items.repository.ts`) and the
+  collection totals, price × quantity (`collections/basics/basics.repository.ts`, `stats/stats.repository.ts`);
+- the locks: the last-copy rule's entry rows `FOR UPDATE` (`lockEntries`, `lib/entryCopies.ts`), the collection
+  row `FOR UPDATE` on a collection delete (`collections/basics/basics.repository.ts`) and `FOR SHARE` on an item
+  move (`collections/items/items.repository.ts`), and setup's `LOCK TABLE users, passkeys`
+  (`auth/setup/setup.repository.ts`);
+- the readiness check's `select 1` (`health/health.repository.ts`).
+
 Everything else goes through Prisma's query API.
 
 Rules that keep it tidy: no `.then()` chains, no cross-module `.repository.ts` imports (go through the other
