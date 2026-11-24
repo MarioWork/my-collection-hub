@@ -19,8 +19,8 @@ import type { loader } from './statueListLoader';
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
-// The Statues list: search, a filter per field (category, collection, tag, maker, scale), sort by name or date
-// added, the statues as an image grid, and pages.
+// The Statues list: search, a filter per field (category, collection, maker, scale, tag, images), the shared
+// sorts (best match, name, date added, category), the statues as an image grid, and pages.
 function StatueList() {
   const { statuesResponse, page, pageSize } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { isFiltered, clearFilters } = useStatueListParams();

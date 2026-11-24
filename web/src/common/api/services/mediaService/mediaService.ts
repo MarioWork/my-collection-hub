@@ -59,8 +59,10 @@ export default {
 };
 
 export const MediaApiSortingFields = {
+  RELEVANCE: 'RELEVANCE',
   NAME: 'NAME',
   CREATION_DATE: 'CREATION_DATE',
+  CATEGORY: 'CATEGORY',
   YEAR: 'YEAR',
 } as const;
 export type MediaApiSortingFields = (typeof MediaApiSortingFields)[keyof typeof MediaApiSortingFields];
@@ -70,6 +72,8 @@ export const MediaApiSearchFields = {
   CATEGORY_ID: 'categoryId',
   COLLECTION_ID: 'collectionId',
   TAG_ID: 'tagId',
+  HAS_TAGS: 'hasTags',
+  HAS_IMAGES: 'hasImages',
   TYPE: 'type',
   FORMAT: 'format',
   PLATFORM_ID: 'platformId',

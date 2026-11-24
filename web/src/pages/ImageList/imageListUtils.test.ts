@@ -1,7 +1,16 @@
 import type { ImageListEntryApiModel } from '@app-types/models';
-import { groupDimensions } from './imageListUtils';
+import { SectionUtil } from '@app-types/utility';
+import { entryTitle, groupDimensions } from './imageListUtils';
 
 type Size = { width: number | null; height: number | null };
+
+it("titles an entry with its section's code, and by name alone when it has none", () => {
+  const dune = { id: 7, name: 'Dune', section: SectionUtil.BOOKS, code: '9780441013593' };
+
+  expect(entryTitle(dune)).toBe('Dune · ISBN 9780441013593');
+  expect(entryTitle({ ...dune, code: null })).toBe('Dune');
+  expect(entryTitle({ id: 8, name: 'Hulk', section: SectionUtil.STATUES, code: null })).toBe('Hulk');
+});
 
 const IMAGE: ImageListEntryApiModel = {
   key: '1/abc',

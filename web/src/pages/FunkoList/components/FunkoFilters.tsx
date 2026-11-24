@@ -1,11 +1,11 @@
 import type { CategoryApiModel, CollectionApiModel, SeriesApiModel, TagApiModel } from '@app-types/models';
+import EntryPresenceFilters from '@components/EntryPresenceFilters';
 import SelectFilter from '@components/SelectFilter';
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
 import { toFilterOptions } from '@utils/filterOptionUtils';
 import { FUNKO_TYPE_OPTIONS } from '@utils/funkoUtils';
 import { FALSE_VALUE, TRUE_VALUE } from '@utils/listParamsUtils';
 import type { FunkoFilterField, FunkoFilterUpdates } from '../funkoListUtils';
-import OptionalFilter from './OptionalFilter';
 
 type Props = {
   categories: CategoryApiModel[];
@@ -19,11 +19,6 @@ type Props = {
 const YES_NO_OPTIONS = [
   { value: TRUE_VALUE, label: 'Yes' },
   { value: FALSE_VALUE, label: 'No' },
-];
-
-const IMAGE_OPTIONS = [
-  { value: TRUE_VALUE, label: 'Has images' },
-  { value: FALSE_VALUE, label: 'No images' },
 ];
 
 function FunkoFilters({ categories, series, collections, tags, filters, onChange }: Props) {
@@ -69,25 +64,7 @@ function FunkoFilters({ categories, series, collections, tags, filters, onChange
         options={toFilterOptions(collections)}
         onChange={(value) => onChange({ [FunkoApiSearchFields.COLLECTION_ID]: value })}
       />
-      <OptionalFilter
-        id="filter-tag"
-        label="Tag"
-        anyLabel="Any tag"
-        noneLabel="No tags"
-        idField={FunkoApiSearchFields.TAG_ID}
-        hasField={FunkoApiSearchFields.HAS_TAGS}
-        filters={filters}
-        options={toFilterOptions(tags)}
-        onChange={onChange}
-      />
-      <SelectFilter
-        id="filter-has-images"
-        label="Images"
-        anyLabel="Any"
-        value={filters[FunkoApiSearchFields.HAS_IMAGES]}
-        options={IMAGE_OPTIONS}
-        onChange={(value) => onChange({ [FunkoApiSearchFields.HAS_IMAGES]: value })}
-      />
+      <EntryPresenceFilters idPrefix="filter" tagOptions={toFilterOptions(tags)} values={filters} onChange={onChange} />
     </>
   );
 }

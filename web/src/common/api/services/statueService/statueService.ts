@@ -56,8 +56,10 @@ export default {
 };
 
 export const StatueApiSortingFields = {
+  RELEVANCE: 'RELEVANCE',
   NAME: 'NAME',
   CREATION_DATE: 'CREATION_DATE',
+  CATEGORY: 'CATEGORY',
 } as const;
 export type StatueApiSortingFields = (typeof StatueApiSortingFields)[keyof typeof StatueApiSortingFields];
 
@@ -66,6 +68,8 @@ export const StatueApiSearchFields = {
   CATEGORY_ID: 'categoryId',
   COLLECTION_ID: 'collectionId',
   TAG_ID: 'tagId',
+  HAS_TAGS: 'hasTags',
+  HAS_IMAGES: 'hasImages',
   MAKER_ID: 'makerId',
   SCALE_ID: 'scaleId',
 } as const;

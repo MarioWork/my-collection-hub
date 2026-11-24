@@ -4,7 +4,7 @@ import SearchInput from '@components/SearchInput';
 import LayoutMenu from '@components/LayoutMenu';
 import SortSelect from '@components/SortSelect';
 import type { EntryLayoutUtil } from '@app-types/utility';
-import { FunkoApiSortingFields } from '@services/funkoService/funkoService';
+import { sortFieldsForQuery } from '@utils/entryListUtils';
 import { buildQuickFilters, FUNKO_SORT_FIELDS } from '../funkoListUtils';
 import { useFunkoListParams } from '../hooks/useFunkoListParams';
 import FunkoFilters from './FunkoFilters';
@@ -18,9 +18,7 @@ type Props = {
 // Search, sort, filters and the layout choice; quick filters under them, then the other applied filters.
 function FunkoListToolbar({ layout, onLayoutChange }: Props) {
   const { data, query, filters, chips, setQuery, setFilter, setFilters, setSort, clearFilters } = useFunkoListParams();
-  const sortFields = query
-    ? FUNKO_SORT_FIELDS
-    : FUNKO_SORT_FIELDS.filter((option) => option.field !== FunkoApiSortingFields.RELEVANCE);
+  const sortFields = sortFieldsForQuery(FUNKO_SORT_FIELDS, query);
   const quickFilters = buildQuickFilters(data.collections);
   // A filter set by a pressed quick chip is already on screen; listing it again under "Applied" would repeat it.
   const otherChips = chips.filter(

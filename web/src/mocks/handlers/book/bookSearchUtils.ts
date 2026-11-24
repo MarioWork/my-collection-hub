@@ -11,6 +11,8 @@ const SHARED_FILTER_FIELDS: MockEntryFilterFields = {
   categoryId: BookApiSearchFields.CATEGORY_ID,
   collectionId: BookApiSearchFields.COLLECTION_ID,
   tagId: BookApiSearchFields.TAG_ID,
+  hasTags: BookApiSearchFields.HAS_TAGS,
+  hasImages: BookApiSearchFields.HAS_IMAGES,
 };
 
 // What a search word may hit in a book, besides the shared fields: its author and its series.

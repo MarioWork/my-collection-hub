@@ -32,12 +32,25 @@ it('saves a view picked on the page as this device’s default', async () => {
   expect(window.localStorage.getItem(IMAGE_VIEW_STORAGE_KEY)).toBe(ImageViewUtil.IMAGES);
 });
 
-it('names a group by its entry, with a number only for a funko that has one', async () => {
+it("names a group by its entry and its section's code: a funko's number, a set's number", async () => {
   renderPage();
 
-  expect(await screen.findByRole('button', { name: 'Titanic', expanded: false })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Titanic · Set 10294-1', expanded: false })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Spider-Man #03', expanded: false })).toBeVisible();
   expect(screen.queryByRole('button', { name: /#$/ })).not.toBeInTheDocument();
+});
+
+it("keeps one section's images with the Section filter", async () => {
+  renderPage();
+
+  await screen.findByRole('button', { name: 'Spider-Man #03', expanded: false });
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Section' }), 'Lego');
+  await userEvent.keyboard('{Escape}');
+
+  expect(await screen.findByRole('button', { name: 'Remove filter Section: Lego' })).toBeVisible();
+  expect(await screen.findByRole('button', { name: 'Titanic · Set 10294-1', expanded: false })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Spider-Man #03', expanded: false })).not.toBeInTheDocument();
 });
 
 it('shows the upload time in the preview', async () => {

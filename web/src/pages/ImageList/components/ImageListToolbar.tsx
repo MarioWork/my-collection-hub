@@ -7,7 +7,7 @@ import SelectFilter from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
 import { useImageListParams } from '../hooks/useImageListParams';
 import { ImageViewUtil } from '@app-types/utility';
-import { HAS_ENTRY_OPTIONS, IMAGE_SORT_FIELDS } from '../imageListUtils';
+import { HAS_ENTRY_OPTIONS, IMAGE_SORT_FIELDS, SECTION_OPTIONS } from '../imageListUtils';
 
 const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
   {
@@ -19,10 +19,11 @@ const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
   { value: ImageViewUtil.IMAGES, label: 'All images', description: 'Every image as its own row', icon: List },
 ];
 
-// Search, sort, the one filter (being used or not) and the view (every image, or grouped by entry); then the
-// applied filter as a chip.
+// Search, sort, the filters (section, being used or not) and the view (every image, or grouped by entry); then the
+// applied filters as chips.
 function ImageListToolbar() {
-  const { data, query, hasEntry, chips, setQuery, setHasEntry, setView, setSort, clearFilters } = useImageListParams();
+  const { data, query, hasEntry, section, chips, setQuery, setHasEntry, setSection, setView, setSort, clearFilters } =
+    useImageListParams();
 
   return (
     <div className="flex flex-col gap-3">
@@ -31,7 +32,7 @@ function ImageListToolbar() {
           value={query}
           onChange={setQuery}
           label="Search images"
-          placeholder="Search entry or file name…"
+          placeholder="Search entry, code or file name…"
           className="min-w-56 flex-1"
         />
         <SortSelect
@@ -41,6 +42,14 @@ function ImageListToolbar() {
           onChange={setSort}
         />
         <FilterPanel activeCount={chips.length} resultCount={data.total}>
+          <SelectFilter
+            id="filter-section"
+            label="Section"
+            anyLabel="Any section"
+            value={section}
+            options={SECTION_OPTIONS}
+            onChange={setSection}
+          />
           <SelectFilter
             id="filter-has-entry"
             label="Entry"

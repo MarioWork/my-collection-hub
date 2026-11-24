@@ -56,8 +56,10 @@ export default {
 };
 
 export const BookApiSortingFields = {
+  RELEVANCE: 'RELEVANCE',
   NAME: 'NAME',
   CREATION_DATE: 'CREATION_DATE',
+  CATEGORY: 'CATEGORY',
 } as const;
 export type BookApiSortingFields = (typeof BookApiSortingFields)[keyof typeof BookApiSortingFields];
 
@@ -66,6 +68,8 @@ export const BookApiSearchFields = {
   CATEGORY_ID: 'categoryId',
   COLLECTION_ID: 'collectionId',
   TAG_ID: 'tagId',
+  HAS_TAGS: 'hasTags',
+  HAS_IMAGES: 'hasImages',
   AUTHOR_ID: 'authorId',
   SERIES_ID: 'seriesId',
   FORMAT: 'format',

@@ -38,6 +38,15 @@ function renderLastPageSortedBy(field: string, direction: SortingDirectionUtil) 
 
 const setsWithNoSetNumber = () => namesOf(mockStore.legoSets.filter((legoSet) => legoSet.setNumber === null));
 const setsWithNoYear = () => namesOf(mockStore.legoSets.filter((legoSet) => legoSet.year === null));
+const setsWithNoTheme = () => namesOf(mockStore.legoSets.filter((legoSet) => legoSet.categoryId === null));
+
+const setsWithNoImage = () =>
+  mockStore.legoSets.filter((legoSet) => !mockStore.images.some((image) => image.entryId === legoSet.id));
+
+const setsWithNoTag = () =>
+  mockStore.legoSets.filter(
+    (legoSet) => !mockStore.items.some((item) => item.entryId === legoSet.id && item.tagIds.length > 0),
+  );
 
 it('lists the first page of seeded sets by name, each with its set number and year', async () => {
   renderList();
@@ -56,6 +65,35 @@ it('narrows to one theme with its filter in the filters panel', async () => {
   await filterListBy(SECTION, 'Theme', 'Icons');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(setsInTheme('Icons'))));
+});
+
+it('narrows to the sets still missing an image with the Images filter', async () => {
+  renderList();
+
+  await filterListBy(SECTION, 'Images', 'No images');
+
+  await waitFor(() => expectCardsOf(SECTION, namesOf(setsWithNoImage())));
+});
+
+it('counts the sets none of whose copies carries a tag with the Tag filter set to No tags', async () => {
+  renderList();
+
+  await filterListBy(SECTION, 'Tag', 'No tags');
+
+  expect(await screen.findByText(`${setsWithNoTag().length} matching`)).toBeVisible();
+});
+
+it('sorts by theme, the sets with none last either way', async () => {
+  renderLastPageSortedBy(LegoSetApiSortingFields.CATEGORY, SortingDirectionUtil.DESC);
+
+  await expectLastCardsOf(SECTION, setsWithNoTheme());
+});
+
+it('sorts a search by best match, the exact name first', async () => {
+  renderList(listUrl(SECTION, { [LegoSetApiSearchFields.QUERY]: 'millennium falcon' }));
+
+  expect((await shownCardTexts(SECTION))[0]).toContain('Millennium Falcon');
+  expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Best match');
 });
 
 it('searches by set number', async () => {

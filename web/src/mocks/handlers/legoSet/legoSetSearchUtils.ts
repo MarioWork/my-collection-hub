@@ -9,6 +9,8 @@ const SHARED_FILTER_FIELDS: MockEntryFilterFields = {
   categoryId: LegoSetApiSearchFields.CATEGORY_ID,
   collectionId: LegoSetApiSearchFields.COLLECTION_ID,
   tagId: LegoSetApiSearchFields.TAG_ID,
+  hasTags: LegoSetApiSearchFields.HAS_TAGS,
+  hasImages: LegoSetApiSearchFields.HAS_IMAGES,
 };
 
 // What a search word may hit in a set, besides the shared fields: its set number.
