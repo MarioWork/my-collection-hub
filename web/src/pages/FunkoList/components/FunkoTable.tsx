@@ -1,3 +1,4 @@
+import { NOT_SET } from '@utils/summaryUtils';
 import { Link } from 'react-router';
 import type { FunkoApiModel } from '@app-types/models';
 import { FUNKO_TYPE_LABELS } from '@app-types/utility';
@@ -26,14 +27,13 @@ type CollectionNamesProps = {
 const THUMB_SIZES = '48px';
 // More than this and the rest fold into "+N", so a funko in many collections keeps a one-line row.
 const VISIBLE_COLLECTIONS = 2;
-const NONE = '—';
 const WIDE_ONLY = 'hidden @3xl:table-cell';
 // Image, name, number, category, then the two columns that only show on a wide pane.
 const SKELETON_COLUMNS = ['w-16', '', 'w-24', '', WIDE_ONLY, WIDE_ONLY];
 
 // The first collections by name, the rest as "+N" with the full list in its tooltip (and read out in full).
 function CollectionNames({ names }: CollectionNamesProps) {
-  if (names.length === 0) return <span className="text-muted-foreground">{NONE}</span>;
+  if (names.length === 0) return <span className="text-muted-foreground">{NOT_SET}</span>;
 
   const visible = names.slice(0, VISIBLE_COLLECTIONS);
   const hiddenCount = names.length - visible.length;

@@ -1,3 +1,4 @@
+import { NOT_SET } from '@utils/summaryUtils';
 import type { ReactNode } from 'react';
 import type { CollectionItemApiModel } from '@app-types/models';
 import { ITEM_CONDITION_LABELS } from '@app-types/utility';
@@ -20,8 +21,6 @@ type DetailProps = {
   isWide?: boolean;
   children: ReactNode;
 };
-
-const NOT_SET = 'Not set';
 
 function ItemTags({ tags }: TagsProps) {
   return (
