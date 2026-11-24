@@ -107,7 +107,7 @@ describe('saving without an image', () => {
   it('asks for an image, and drops the message once one is picked', async () => {
     renderAddForm();
 
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'No Photo Pop');
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'No Image Pop');
     await userEvent.type(screen.getByRole('textbox', { name: 'Number' }), '2');
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Category' }), 'Pop! Games');
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Series' }), 'Super Mario');
