@@ -116,6 +116,10 @@ cd my-collection-hub
 # A password for the database, kept in .env (never committed):
 echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
 
+# The images folder must belong to the api's user (node, uid 1000), or Docker makes it as root and uploads fail.
+# Postgres sets up its own folder.
+mkdir -p data/uploads && sudo chown 1000:1000 data/uploads
+
 docker compose up --build -d
 ```
 
@@ -187,24 +191,28 @@ version starts from an empty `./data`, so the old data is backed up and then wip
 on the server, inside the app's folder:
 
 ```bash
-# 1. Back up, while the old version still runs (its database and user are both called funko).
-docker compose exec db pg_dump -U funko -Fc funko > backup-before-rename-$(date +%F).dump
+# 1. Back up, outside the app's folder, while the old version still runs (its database and user are both funko).
+mkdir -p ~/collectionhub-backups
+docker compose exec db pg_dump -U funko -Fc funko > ~/collectionhub-backups/before-rename-$(date +%F).dump
 
 # 2. Stop it before pulling: the new compose.yaml names the containers differently and no longer sees these.
 docker compose down
 
 # 3. Keep a copy of the whole data folder, then wipe it (the Postgres files belong to the container's user).
-sudo tar czf data-before-rename-$(date +%F).tgz data
+sudo tar czf ~/collectionhub-backups/data-before-rename-$(date +%F).tgz data
 sudo rm -rf data
 
-# 4. Optional: keep Caddy's certificate, so no device has to trust a new one. The old volume is named after
+# 4. Optional: keep Caddy's certificate, so no device has to trust a new one. Skip this step when the folder is
+#    already called my-collection-hub: the volume then keeps its name. Otherwise the old volume is named after
 #    the folder (docker volume ls | grep caddy_data); put that name in OLD.
 OLD=my-funko-collection_caddy_data
 docker volume create my-collection-hub_caddy_data
 docker run --rm -v "$OLD":/from -v my-collection-hub_caddy_data:/to alpine cp -a /from/. /to/
 
-# 5. Deploy the new version.
+# 5. Deploy the new version. The images folder must belong to the api's user (node, uid 1000), or Docker makes it
+#    as root and uploads fail; Postgres sets up its own folder.
 git pull
+mkdir -p data/uploads && sudo chown 1000:1000 data/uploads
 docker compose up --build -d
 
 # 6. Make your passkey again, from the setup link.
@@ -212,7 +220,8 @@ docker compose logs api | grep -A1 'Open this link'
 ```
 
 The app address stays the same. The old passkey stops working (its user went with the data): delete it from your
-password manager once the new one works. Skipped step 4? Install the new certificate on each device
+password manager once the new one works. After step 4, `docker compose up` warns that the volume "already exists
+but was not created by Docker Compose": that is harmless, it uses it. Skipped step 4? Install the new certificate on each device
 ([Trust the certificate](#trust-the-certificate-once-per-device)). The example data (`yarn db:seed`) is for local
 development only and refuses a production database, so the server starts empty, with Owned and Wishlist in every
 section.
@@ -296,11 +305,18 @@ cd web && yarn tsc -b && yarn lint && yarn test && yarn test-e2e
 
 The API tests make their own throwaway databases, so they never touch `collectionhub_dev`.
 
-**Set up before issue #98?** Your Postgres still has the old `funko` user and `funko_dev` database. Make the new
-ones with the two commands in step 1, copy `api/.env.example` to `api/.env` again (or change `DATABASE_URL` in
-it), then run `yarn db:migrate` and `yarn db:seed` in `api/`. The old images in `api/data/uploads/funkos/` can be
-deleted. Once nothing uses the old database and user, drop any leftover `funko_test_*` databases, then
-`dropdb funko_dev && psql -d postgres -c "drop role funko"`.
+**Set up before issue #98?** Your Postgres still has the old `funko` user and `funko_dev` database.
+
+- **Docker:** the old `funko-postgres` container holds port 5432, and `funko` is its superuser, so it cannot be
+  dropped from inside. Remove the whole container (its data is example data), then run the `docker run` in step 1
+  again: `docker rm -f funko-postgres`.
+- **Installed Postgres:** run the two commands in step 1 as your Postgres superuser (on macOS with Homebrew that is
+  your own account, as written; on Linux put `sudo -u postgres` in front). Once nothing uses the old database and
+  user, drop any leftover `funko_test_*` databases, then `dropdb funko_dev` and
+  `psql -d postgres -c "drop role funko"`, as that same superuser.
+
+Then copy `api/.env.example` to `api/.env` again (or change `DATABASE_URL` in it), and run `yarn db:migrate` and
+`yarn db:seed` in `api/`. The old images in `api/data/uploads/funkos/` can be deleted.
 
 ## How it's built
 
