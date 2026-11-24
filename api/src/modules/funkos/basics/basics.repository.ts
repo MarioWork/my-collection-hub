@@ -5,7 +5,7 @@ import { Prisma } from '../../../generated/prisma/client.ts';
 import { toSkipTake } from '../../../lib/pagination.ts';
 import { ID_SELECT, prisma, reloadIfUpdated } from '../../../lib/prisma.ts';
 import { z } from 'zod';
-import { FUNKO_SELECT, findRow, groupByFunkoId, toRow, toRows } from '../funkos.repository.ts';
+import { FUNKO_SELECT, findRow, groupByFunkoId, toRow } from '../funkos.repository.ts';
 import { FUNKO_ENTRY_WHERE, FUNKO_TYPES, type FunkoIdentity, type FunkoRow } from '../funkos.type.ts';
 import { FUNKO_SECTION } from '../../../lib/sections.ts';
 import {
@@ -237,17 +237,6 @@ function buildOrderBy(query: ListFunkosQuery): Prisma.Sql {
 }
 
 export const basicsRepository = {
-  findManyByIds: async (ids: number[]): Promise<FunkoRow[]> => {
-    if (ids.length === 0) return [];
-
-    const funkos = await prisma.entry.findMany({
-      where: { id: { in: ids }, ...FUNKO_ENTRY_WHERE },
-      select: FUNKO_SELECT,
-    });
-
-    return toRows(funkos);
-  },
-
   findIdByIdentity: async ({ categoryId, name, number, isChase, exclusive }: FunkoIdentity) =>
     (await prisma.entry.findFirst({
       where: { section: FUNKO_SECTION, categoryId, name, funkoDetails: { is: { number, isChase, exclusive } } },

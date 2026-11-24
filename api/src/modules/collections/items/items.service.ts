@@ -2,16 +2,17 @@ import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { assertNotLastCopy, getEntrySection, getEntrySummaries } from '../../entries/entries.service.ts';
 import type { EntrySummary } from '../../entries/entries.type.ts';
-import { getFunkoSummaries } from '../../funkos/basics/basics.service.ts';
-import type { Section } from '../../../lib/sections.ts';
-import type { FunkoSummary } from '../../funkos/funkos.type.ts';
+import { FUNKO_SECTION, type Section } from '../../../lib/sections.ts';
 import { assertTagsInSection } from '../../tags/tags.service.ts';
 import { getCollection } from '../basics/basics.service.ts';
+import { toEntryDetails } from './items.details.ts';
 import { itemsRepository, type ItemRow, type TagRow } from './items.repository.ts';
+import { FUNKO_ONLY_SORT_FIELD } from './items.schema.ts';
 import type {
   CollectionItemListResponse,
   CollectionItemResponse,
   CreateCollectionItem,
+  EntryDetails,
   ListCollectionItemsQuery,
   MoveCollectionItem,
   UpdateCollectionItem,
@@ -19,18 +20,19 @@ import type {
 
 const ENTITY = 'Collection item';
 const CHANGED_MEANWHILE = 'The item changed while it was being removed. Try again';
+const FUNKO_ONLY_SORT_MESSAGE = 'Only a Funko collection sorts by number';
 
 function toResponse(
   row: ItemRow,
   entry: EntrySummary,
-  funko: FunkoSummary | null,
+  details: EntryDetails,
   itemTags: TagRow[],
 ): CollectionItemResponse {
   return {
     id: row.id,
     collection: { id: row.collectionId, name: row.collectionName },
     entry,
-    funko,
+    details,
     quantity: row.quantity,
     condition: row.condition,
     purchasePriceCents: row.purchasePriceCents,
@@ -43,21 +45,22 @@ function toResponse(
   };
 }
 
-// Entry summaries, funko facts and tags for a whole page come from a few queries, not a few per row. Funko facts only
-// exist for Funko entries; any other entry's item has `funko: null`.
+// Entry summaries, their section's details and tags for a whole page come from a few queries, not a few per row.
 async function toResponses(rows: ItemRow[]): Promise<CollectionItemResponse[]> {
   const entryIds = rows.map((row) => row.entryId);
-  const [entriesById, funkosById, tagsByItem] = await Promise.all([
+  const [entriesById, detailsById, tagsByItem] = await Promise.all([
     getEntrySummaries(entryIds),
-    getFunkoSummaries(entryIds),
+    itemsRepository.detailsByEntryIds(entryIds),
     itemsRepository.tagsByItemIds(rows.map((row) => row.id)),
   ]);
 
   return rows.flatMap((row) => {
     const entry = entriesById.get(row.entryId);
-    const funko = funkosById.get(row.entryId) ?? null;
+    const details = entry ? toEntryDetails(entry.section, detailsById.get(row.entryId)) : undefined;
 
-    return entry ? [toResponse(row, entry, funko, tagsByItem.get(row.id) ?? [])] : [];
+    if (!entry || !details) return [];
+
+    return [toResponse(row, entry, details, tagsByItem.get(row.id) ?? [])];
   });
 }
 
@@ -105,7 +108,10 @@ export async function getCollectionItems(
   collectionId: number,
   query: ListCollectionItemsQuery,
 ): Promise<CollectionItemListResponse> {
-  await collectionSection(collectionId);
+  const section = await collectionSection(collectionId);
+  const isFunkoOnlySort = query.sorting_fields === FUNKO_ONLY_SORT_FIELD;
+
+  if (isFunkoOnlySort && section !== FUNKO_SECTION) throw new BadRequestError(FUNKO_ONLY_SORT_MESSAGE);
 
   const { data, totalResultNumber } = await itemsRepository.list({ ...query, collectionId: [collectionId] });
 

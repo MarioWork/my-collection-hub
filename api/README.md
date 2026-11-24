@@ -229,8 +229,12 @@ another section or none at all 400 ("Collection 7 is not a collection of the Sta
 takes it; copies change through the collection item routes. An entry is never left without a copy
 (`docs/adr/0005-no-catalogue.md`): removing its last item answers 409 `LAST_COPY`, moving one is always fine.
 
-Item list filters: `name`, `entryId`, `tagId`, `categoryId`, `seriesId`, `condition`, `purchasedFrom`, `purchasedTo`; sort
-`NAME`, `NUMBER`, `CREATION_DATE`, `UPDATE_DATE`, `PURCHASE_DATE`, `PURCHASE_PRICE` (default `CREATION_DATE`).
+Item list filters: `name`, `entryId`, `tagId`, `categoryId`, `seriesId` (a funko's or a book's), `condition`,
+`purchasedFrom`, `purchasedTo`; sort `NAME`, `NUMBER` (a Funko collection only, 400 elsewhere), `CREATION_DATE`,
+`UPDATE_DATE`, `PURCHASE_DATE`, `PURCHASE_PRICE` (default `CREATION_DATE`). Each item answers its `entry` summary and
+`details`, its section's own facts tagged with `section` (a funko's number, type, series, chase and exclusive; a
+statue's maker and scale; a book's author, series, format and volume; a title's type, format, platform and year; a
+set's number, pieces and year).
 
 ### Errors
 
@@ -341,9 +345,12 @@ writes, and what it gets for free:
 
    Its entry and list-value factories go in `testFixtures.ts`.
 
-4. **For free**: images (`/entries/:id/images`), items in the section's collections (`entryId`), the last-copy rule (ADR 0005),
+4. **For free**: images (`/entries/:id/images`), the last-copy rule (ADR 0005),
    `GET /stats?section=`, the global search (`GET /suggest` returns its entries as `entries`), categories, collections
    and tags per section, recent adds (its list sorted by `CREATION_DATE`).
+   Items in the section's collections (`entryId`) need its `details`: a schema in `EntryDetailsSchema`
+   (`collections/items/items.schema.ts`), its details row in `ENTRY_DETAILS_SELECT` (`items.repository.ts`) and its
+   reader in `items.details.ts`.
 5. **Export**: add its block to `GET /export` (`export.repository.ts`, `ExportResponseSchema`, `getExport`), like
    `statues`.
 6. **Seed**: a page or more of rows in `prisma/seedData/<section>.ts` (written by `prisma/seed.ts`), mirrored in the

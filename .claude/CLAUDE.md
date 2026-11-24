@@ -89,10 +89,11 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 - A funko is an entry (issue #59): a `FUNKO` row in `entries` (section, name, category) plus its `funko_details` row
   (number, type, series, chase, exclusive), same id. Images (`entry_images`) and items point at the entry;
   upload folders are `uploads/entries/<id>/`. The funko list reads funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`); the item list joins `entries`
-  with a LEFT JOIN on `funko_details`, so it holds every section's items.
+  with LEFT JOINs on `funko_details` and `book_details` (the two sections with a series), so it holds every
+  section's items; the `NUMBER` sort is Funko's only (400 elsewhere).
 - A new section is built from the shared entry pieces (issue #61, Statues first; checklists in `api/README.md` and
   `web/README.md`, "Adding a section"): images at `/entries/:id/images`, items by `entryId` (each item answers an
-  `entry` summary, plus `funko` facts or null), `deleteEntry` / `getEntryExtras` in `modules/entries/entries.service.ts`,
+  `entry` summary plus its section's `details`, tagged with `section`), `deleteEntry` / `getEntryExtras` in `modules/entries/entries.service.ts`,
   list filters in `lib/entryFilters.ts`, managed lists in `modules/managedLists/` (409 in words on a used value).
   `lib/entryFilters.ts`, `lib/sections.ts` and `lib/entryCopies.ts` hold domain rules although node-ts-core keeps
   `lib/` domain-free, on purpose: every section module needs them, and `entryCopies.ts` (first copies, "only copy
