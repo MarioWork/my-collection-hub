@@ -51,7 +51,7 @@ const REFERENCE_COLLECTION_NAMES = ['Owned', 'Wishlist'];
 const WEBAUTHN_USER_ID_BYTES = 32;
 // The one seeded user signs in with this password until they add a passkey. 22 characters and not on the common list.
 const DEV_USERNAME = 'mario';
-const DEV_PASSWORD = 'funko-dev-password-123';
+const DEV_PASSWORD = 'collection-dev-password-123';
 
 const IMAGES_PER_FUNKO = 2;
 // An entry of the other sections gets one image unless its seed row says how many (0 for none).

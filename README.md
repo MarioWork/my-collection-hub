@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logos/my-funko-collection-logo.png" alt="MyCollectionHub" width="240" />
+  <img src="assets/logos/my-collection-hub-logo.png" alt="MyCollectionHub" width="240" />
 </p>
 
 <p align="center">
@@ -30,6 +30,7 @@
   - [Trust the certificate](#trust-the-certificate-once-per-device)
   - [Sign in with a passkey](#sign-in-with-a-passkey)
   - [Where your data lives](#where-your-data-lives)
+  - [Moving an older install to the new names](#moving-an-older-install-to-the-new-names-once)
   - [Using it away from home](#using-it-away-from-home)
 - [Try it without a server](#try-it-without-a-server)
 - [Run it locally (development)](#run-it-locally-development)
@@ -166,23 +167,60 @@ Everything is in `./data`. That one folder is your whole collection:
 
 ```
 data/postgres/         the PostgreSQL database files
-data/uploads/funkos/   your photos, three WebP sizes each
+data/uploads/entries/  your images, three WebP sizes each
 ```
 
 **Back it up** while it runs:
 
 ```bash
-docker compose exec db pg_dump -U funko -Fc funko > backup-$(date +%F).dump
+docker compose exec db pg_dump -U collectionhub -Fc collectionhub > backup-$(date +%F).dump
 rsync -a data/uploads/ /path/to/backup/uploads/
 ```
 
 Or grab a copy from inside the app: _Settings → Data_ downloads everything as JSON, or your items as a
 spreadsheet (CSV).
 
+### Moving an older install to the new names (once)
+
+Installs from before issue #98 still run under the old Funko names (a `funko` database, `uploads/funkos/`). The new
+version starts from an empty `./data`, so the old data is backed up and then wiped. Run these steps in this order
+on the server, inside the app's folder:
+
+```bash
+# 1. Back up, while the old version still runs (its database and user are both called funko).
+docker compose exec db pg_dump -U funko -Fc funko > backup-before-rename-$(date +%F).dump
+
+# 2. Stop it before pulling: the new compose.yaml names the containers differently and no longer sees these.
+docker compose down
+
+# 3. Keep a copy of the whole data folder, then wipe it (the Postgres files belong to the container's user).
+sudo tar czf data-before-rename-$(date +%F).tgz data
+sudo rm -rf data
+
+# 4. Optional: keep Caddy's certificate, so no device has to trust a new one. The old volume is named after
+#    the folder (docker volume ls | grep caddy_data); put that name in OLD.
+OLD=my-funko-collection_caddy_data
+docker volume create my-collection-hub_caddy_data
+docker run --rm -v "$OLD":/from -v my-collection-hub_caddy_data:/to alpine cp -a /from/. /to/
+
+# 5. Deploy the new version.
+git pull
+docker compose up --build -d
+
+# 6. Make your passkey again, from the setup link.
+docker compose logs api | grep -A1 'Open this link'
+```
+
+The app address stays the same. The old passkey stops working (its user went with the data): delete it from your
+password manager once the new one works. Skipped step 4? Install the new certificate on each device
+([Trust the certificate](#trust-the-certificate-once-per-device)). The example data (`yarn db:seed`) is for local
+development only and refuses a production database, so the server starts empty, with Owned and Wishlist in every
+section.
+
 ### Using it away from home
 
 Don't open a port on your router. Put the server on [Tailscale](https://tailscale.com) instead: only your own
-devices can reach it, and the passkey is the second lock. A Tailscale name (`https://funko.<your-tailnet>.ts.net`)
+devices can reach it, and the passkey is the second lock. A Tailscale name (`https://collectionhub.<your-tailnet>.ts.net`)
 also comes with a real certificate, so no device needs Caddy's certificate installed.
 
 ## Try it without a server
@@ -200,14 +238,14 @@ Changes live in that browser tab only, so play as much as you like.
 ## Run it locally (development)
 
 The real thing on your own computer: the API, its database and the web app. It runs on macOS, Linux and Windows.
-You need **Node 26** for the api (`web/` is still on 24; fnm switches per folder) and **PostgreSQL 18**, listening on `localhost:5432` with a `funko` user that may create
+You need **Node 26** for the api (`web/` is still on 24; fnm switches per folder) and **PostgreSQL 18**, listening on `localhost:5432` with a `collectionhub` user that may create
 databases (the tests make their own).
 
 **1. Get Postgres** (once). The easiest way, on any system with Docker:
 
 ```bash
-docker run -d --name funko-postgres -p 5432:5432 \
-  -e POSTGRES_USER=funko -e POSTGRES_PASSWORD=funko -e POSTGRES_DB=funko_dev postgres:18
+docker run -d --name collectionhub-postgres -p 5432:5432 \
+  -e POSTGRES_USER=collectionhub -e POSTGRES_PASSWORD=collectionhub -e POSTGRES_DB=collectionhub_dev postgres:18
 ```
 
 Or install it on the machine itself:
@@ -220,8 +258,8 @@ Or install it on the machine itself:
 Then make the app's user and database (on Linux, put `sudo -u postgres` in front of both):
 
 ```bash
-psql -d postgres -c "create role funko login password 'funko' createdb"
-createdb -O funko funko_dev
+psql -d postgres -c "create role collectionhub login password 'collectionhub' createdb"
+createdb -O collectionhub collectionhub_dev
 ```
 
 **2. Set up the API and the web app** (once):
@@ -229,7 +267,7 @@ createdb -O funko funko_dev
 ```bash
 cd api
 corepack enable && yarn install
-cp .env.example .env     # already points at postgresql://funko:funko@localhost:5432/funko_dev
+cp .env.example .env     # already points at postgresql://collectionhub:collectionhub@localhost:5432/collectionhub_dev
 yarn db:migrate          # creates the tables, with Owned and Wishlist
 yarn db:seed             # optional: example entries with photos in every section
 
@@ -245,7 +283,7 @@ cd web && yarn dev   # the app on http://localhost:5173
 
 Open http://localhost:5173. The first start prints a setup link in the API terminal, as on the server.
 
-Postgres keeps running until you stop it: `docker stop funko-postgres` / `docker start funko-postgres` with Docker,
+Postgres keeps running until you stop it: `docker stop collectionhub-postgres` / `docker start collectionhub-postgres` with Docker,
 `yarn postgres:stop` / `yarn postgres:start` in `api/` with Homebrew (those two scripts are Homebrew only), or your
 system's service manager.
 
@@ -256,7 +294,13 @@ cd api && yarn typecheck && yarn lint && yarn test        # needs Postgres on
 cd web && yarn tsc -b && yarn lint && yarn test && yarn test-e2e
 ```
 
-The API tests make their own throwaway databases, so they never touch `funko_dev`.
+The API tests make their own throwaway databases, so they never touch `collectionhub_dev`.
+
+**Set up before issue #98?** Your Postgres still has the old `funko` user and `funko_dev` database. Make the new
+ones with the two commands in step 1, copy `api/.env.example` to `api/.env` again (or change `DATABASE_URL` in
+it), then run `yarn db:migrate` and `yarn db:seed` in `api/`. The old images in `api/data/uploads/funkos/` can be
+deleted. Once nothing uses the old database and user, drop any leftover `funko_test_*` databases, then
+`dropdb funko_dev && psql -d postgres -c "drop role funko"`.
 
 ## How it's built
 

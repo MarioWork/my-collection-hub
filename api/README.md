@@ -15,52 +15,52 @@ yarn dev                 # applies pending migrations, then http://localhost:300
 
 `yarn typecheck && yarn lint && yarn test` is the definition of green.
 
-It needs a PostgreSQL 18 server on `localhost:5432` with a `funko` role that may create databases. How to get one
+It needs a PostgreSQL 18 server on `localhost:5432` with a `collectionhub` role that may create databases. How to get one
 on macOS, Linux or Windows (Docker or a local install): the root [README](../README.md#run-it-locally-development).
 `yarn test` says so when it is not running. With Homebrew, `yarn postgres:start` / `yarn postgres:stop` turn it on
 and off.
 
-The tests make their own databases on that server (`funko_test_*`, dropped after the run): one migrated template,
+The tests make their own databases on that server (`collectionhub_test_*`, dropped after the run): one migrated template,
 then a copy of it per test file, so files run in parallel without seeing each other's rows.
 
 ## Scripts
 
-| Script                                       | Does                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `yarn dev`                                   | Applies pending migrations (`prisma migrate deploy`) and regenerates the client, then runs `src/server.ts` with `--watch` and `.env`                                                                                                                                                                          |
-| `yarn build`                                 | Compiles to `dist/` (`tsconfig.build.json`)                                                                                                                                                                                                                                                                   |
-| `yarn start`                                 | Runs `dist/server.js`                                                                                                                                                                                                                                                                                         |
-| `yarn typecheck`                             | `tsc --noEmit`                                                                                                                                                                                                                                                                                                |
-| `yarn lint`                                  | ESLint + Prettier check                                                                                                                                                                                                                                                                                       |
-| `yarn test`                                  | Vitest: its own Postgres database and temp uploads folder per test file                                                                                                                                                                                                                                       |
-| `yarn db:migrate`                            | Applies pending migrations; after a schema edit, `--name=<change>` makes one (commit `prisma/`)                                                                                                                                                                                                               |
-| `yarn db:deploy`                             | Applies pending migrations, never makes one (what the container runs)                                                                                                                                                                                                                                         |
-| `yarn db:generate`                           | Regenerates the Prisma client (`yarn install` already does)                                                                                                                                                                                                                                                   |
-| `yarn postgres:start` / `yarn postgres:stop` | Turns the local Postgres (Homebrew) on or off; it never starts at login                                                                                                                                                                                                                                       |
-| `yarn db:seed`                               | Local only (refuses `NODE_ENV=production`). Example data for every section (about 30 to 40 entries each, with categories, managed-list values, tags, placeholder images, and items in "Owned" and "Wishlist"); with nobody set up yet, the user `mario` signing in with the password `funko-dev-password-123` |
-| `yarn db:studio`                             | Prisma Studio                                                                                                                                                                                                                                                                                                 |
-| `yarn images:prune`                          | Deletes image files no row references                                                                                                                                                                                                                                                                         |
-| `yarn auth:reset`                            | Locked out: removes every passkey, password and sign-in (the user row and the collections stay), prints a new setup link                                                                                                                                                                                      |
+| Script                                       | Does                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `yarn dev`                                   | Applies pending migrations (`prisma migrate deploy`) and regenerates the client, then runs `src/server.ts` with `--watch` and `.env`                                                                                                                                                                               |
+| `yarn build`                                 | Compiles to `dist/` (`tsconfig.build.json`)                                                                                                                                                                                                                                                                        |
+| `yarn start`                                 | Runs `dist/server.js`                                                                                                                                                                                                                                                                                              |
+| `yarn typecheck`                             | `tsc --noEmit`                                                                                                                                                                                                                                                                                                     |
+| `yarn lint`                                  | ESLint + Prettier check                                                                                                                                                                                                                                                                                            |
+| `yarn test`                                  | Vitest: its own Postgres database and temp uploads folder per test file                                                                                                                                                                                                                                            |
+| `yarn db:migrate`                            | Applies pending migrations; after a schema edit, `--name=<change>` makes one (commit `prisma/`)                                                                                                                                                                                                                    |
+| `yarn db:deploy`                             | Applies pending migrations, never makes one (what the container runs)                                                                                                                                                                                                                                              |
+| `yarn db:generate`                           | Regenerates the Prisma client (`yarn install` already does)                                                                                                                                                                                                                                                        |
+| `yarn postgres:start` / `yarn postgres:stop` | Turns the local Postgres (Homebrew) on or off; it never starts at login                                                                                                                                                                                                                                            |
+| `yarn db:seed`                               | Local only (refuses `NODE_ENV=production`). Example data for every section (about 30 to 40 entries each, with categories, managed-list values, tags, placeholder images, and items in "Owned" and "Wishlist"); with nobody set up yet, the user `mario` signing in with the password `collection-dev-password-123` |
+| `yarn db:studio`                             | Prisma Studio                                                                                                                                                                                                                                                                                                      |
+| `yarn images:prune`                          | Deletes image files no row references                                                                                                                                                                                                                                                                              |
+| `yarn auth:reset`                            | Locked out: removes every passkey, password and sign-in (the user row and the collections stay), prints a new setup link                                                                                                                                                                                           |
 
 ## Environment
 
 Read once in `src/config/env.ts` (zod); the process exits on an invalid value. Only that file touches `process.env`.
 
-| Variable               | Default                 | Meaning                                                                                   |
-| ---------------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
-| `NODE_ENV`             | `development`           | `development`, `test` or `production`                                                     |
-| `LOG_LEVEL`            | `info`                  | pino level                                                                                |
-| `PORT`                 | `3000`                  |                                                                                           |
-| `DATABASE_URL`         | (required)              | PostgreSQL URL: `postgresql://funko:funko@localhost:5432/funko_dev`                       |
-| `APP_ORIGIN`           | `http://localhost:5173` | The address the app is opened at; https in production. Passkeys are tied to its host name |
-| `TRUST_PROXY_HOPS`     | `0`                     | Proxies in front (1 behind Caddy), for the real client IP                                 |
-| `CORS_ORIGINS`         | (none)                  | Browser origins, comma-separated, never `*`; empty = off                                  |
-| `UPLOADS_DIR`          | `./data/uploads`        | Where image files live (the Docker volume mounts over it)                                 |
-| `MAX_IMAGE_BYTES`      | `5242880`               | Per uploaded file                                                                         |
-| `MAX_IMAGES_PER_ENTRY` | `10`                    |                                                                                           |
-| `IMAGE_LARGE_PX`       | `2000`                  | Longest side of the `lg` size                                                             |
-| `IMAGE_MEDIUM_PX`      | `1200`                  | `md` size                                                                                 |
-| `IMAGE_SMALL_PX`       | `480`                   | `sm` size (grid thumbnails; kept this large on purpose)                                   |
+| Variable               | Default                 | Meaning                                                                                     |
+| ---------------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
+| `NODE_ENV`             | `development`           | `development`, `test` or `production`                                                       |
+| `LOG_LEVEL`            | `info`                  | pino level                                                                                  |
+| `PORT`                 | `3000`                  |                                                                                             |
+| `DATABASE_URL`         | (required)              | PostgreSQL URL: `postgresql://collectionhub:collectionhub@localhost:5432/collectionhub_dev` |
+| `APP_ORIGIN`           | `http://localhost:5173` | The address the app is opened at; https in production. Passkeys are tied to its host name   |
+| `TRUST_PROXY_HOPS`     | `0`                     | Proxies in front (1 behind Caddy), for the real client IP                                   |
+| `CORS_ORIGINS`         | (none)                  | Browser origins, comma-separated, never `*`; empty = off                                    |
+| `UPLOADS_DIR`          | `./data/uploads`        | Where image files live (the Docker volume mounts over it)                                   |
+| `MAX_IMAGE_BYTES`      | `5242880`               | Per uploaded file                                                                           |
+| `MAX_IMAGES_PER_ENTRY` | `10`                    |                                                                                             |
+| `IMAGE_LARGE_PX`       | `2000`                  | Longest side of the `lg` size                                                               |
+| `IMAGE_MEDIUM_PX`      | `1200`                  | `md` size                                                                                   |
+| `IMAGE_SMALL_PX`       | `480`                   | `sm` size (grid thumbnails; kept this large on purpose)                                     |
 
 ## Data model
 
@@ -257,8 +257,8 @@ a `LAST_COPY` names).
 ## Images
 
 `src/lib/imageStorage.ts` is the only file that imports `sharp` or touches the uploads folder. Each upload becomes
-`data/uploads/funkos/<entryId>/<uuid>.{lg,md,sm}.webp` (every section's entries, under the folder's old name;
-entry ids are unique across sections) (2000 / 1200 / 480 px long edge, EXIF orientation applied,
+`data/uploads/entries/<entryId>/<uuid>.{lg,md,sm}.webp` (every section's entries; entry ids are unique across
+sections) (2000 / 1200 / 480 px long edge, EXIF orientation applied,
 metadata stripped) plus a tiny blurred data URI kept in the database as `placeholder`. A response carries
 `url` (large), `mediumUrl`, `smallUrl` under `/uploads/...`, plus `width`, `height`, `sizeBytes`, `position` and
 `createdAt`. Deleting an entry deletes its folder; `yarn images:prune` cleans up

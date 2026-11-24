@@ -14,6 +14,9 @@ The global React/Node conventions apply; this file holds only what is specific t
 - `compose.yaml` — the deployment: Caddy (`web/`) on 80/443 with a local CA, proxying `/api` and `/uploads` to the
   api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
   `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
+  Internal names are MyCollectionHub's (issue #98): compose project and containers `my-collection-hub-*`, db role and
+  name `collectionhub` (`collectionhub_dev` locally, tests `collectionhub_test_*`), browser keys `collectionhub.*`.
+  Only the live app address keeps `funkos.home.arpa`; "funko" names are for the Funko section's own code.
 - UI decisions to keep: image-first grid, a plain form to add (no barcode scanner), filters as a drawer, toast +
   Undo for undoable writes. Each section has one list of its entries, named after them (Funkos, Statues, Titles,
   Sets, Books; never "catalogue", never "items"), one card per entry with a collection filter; a collection's grid
@@ -28,9 +31,8 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 
 - No external lookups at runtime, of any kind (Funko, ISBN, Lego sets, film or game databases). Entry is
   manual; images are the user's own. Do not propose them.
-- Images (of any section's entry) are stored on disk under `data/uploads/funkos/<entry id>/` (the folder keeps its
-  old name): the user uploads one image, the server makes three WebP sizes (2000 / 1200 / 480 px) plus a blur
-  placeholder. Keep them sharp; never shrink below these sizes.
+- Images (of any section's entry) are stored on disk under `data/uploads/entries/<entry id>/`: the user uploads
+  one image, the server makes three WebP sizes (2000 / 1200 / 480 px) plus a blur placeholder. Keep them sharp; never shrink below these sizes.
 - Search: each section's list takes `?q=` (every field it shows; named params narrow one field, as on
   `GET /funkos`), and `GET /suggest` searches across sections. No separate `/search` endpoint.
 - One user (`docs/adr/0003-single-user.md`): the entries, collections, items and tags are the app's, with no owner
@@ -84,7 +86,7 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   changing it orphans every passkey (`yarn auth:reset` then makes new ones).
 - A funko is an entry (issue #59): a `FUNKO` row in `entries` (section, name, category) plus its `funko_details` row
   (number, type, series, chase, exclusive), same id. Images (`entry_images`) and items point at the entry;
-  upload folders stay `uploads/funkos/<id>/`. The funko list reads funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`); the item list joins `entries`
+  upload folders are `uploads/entries/<id>/`. The funko list reads funkos through `FUNKO_ROWS` (`lib/sqlFragments.ts`); the item list joins `entries`
   with a LEFT JOIN on `funko_details`, so it holds every section's items.
 - A new section is built from the shared entry pieces (issue #61, Statues first; checklists in `api/README.md` and
   `web/README.md`, "Adding a section"): images at `/entries/:id/images`, items by `entryId` (each item answers an
@@ -124,7 +126,7 @@ yarn dev            # applies pending migrations, then http://localhost:3000, Op
 yarn test           # Vitest: a copy of a migrated template db + temp uploads folder per test file
 yarn typecheck && yarn lint && yarn test   # the definition of green
 yarn db:migrate     # prisma migrate dev: apply, or --name=<change> after a schema edit (commit prisma/)
-yarn db:seed        # example data with placeholder images; with nobody set up, user mario / funko-dev-password-123
+yarn db:seed        # example data with placeholder images; with nobody set up, user mario / collection-dev-password-123
 yarn images:prune   # delete image files no row references
 yarn auth:reset     # locked out: remove every passkey, password and session (the user row stays), print a new setup link
 ```
@@ -147,7 +149,7 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
 - No `.then()` chains, no `process.env` outside `config/env.ts` (the test exceptions are commented in
   `src/setupTests.ts` and `src/testGlobalSetup.ts`), no cross-module `.repository.ts` imports: go through the
   other module's service.
-- `yarn test` in `api/` needs Postgres on `localhost:5432` with a `funko` role that may create databases
+- `yarn test` in `api/` needs Postgres on `localhost:5432` with a `collectionhub` role that may create databases
   (`api/README.md`, "Run"). It does not start at login (Mario's choice, 2026-10-31): `yarn postgres:start` /
   `yarn postgres:stop`. Each test file gets its own copy of a migrated template database.
 - Prisma (decided 2026-10-31): the generated client (`src/generated/prisma`, git-ignored) is imported by
