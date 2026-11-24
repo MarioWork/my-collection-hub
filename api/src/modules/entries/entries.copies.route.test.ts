@@ -1,6 +1,7 @@
 // Issue #91 (ADR 0005): an entry only exists while it has a copy, so every section's create puts the new entry in at
 // least one collection of its section, entry and copies together.
 import { buildApp, type App } from '../../app.ts';
+import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { prisma } from '../../lib/prisma.ts';
 import { SECTION_NAMES, type Section } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
@@ -8,10 +9,12 @@ import {
   createCategory,
   createCollection,
   createSeries,
+  createTag,
   defaultCollectionId,
   type SignedInClient,
   signIn,
 } from '../../testFixtures.ts';
+import { addWithFirstCopies } from './entries.service.ts';
 
 const MISSING_ID = 999;
 
@@ -71,6 +74,64 @@ describe.each(CREATE_CASES)('POST $url', ({ section, url, body }) => {
     expect(items).toEqual([{ quantity: 1 }, { quantity: 1 }]);
   });
 
+  it('gives every first copy the facts and tags in copies when they are sent', async () => {
+    const owned = await defaultCollectionId(section);
+    const wishlist = await createCollection({ name: 'Wishlist', section });
+    const box = await createTag('Box 3', section);
+
+    const response = await api.inject({
+      method: 'POST',
+      url,
+      payload: {
+        ...(await body()),
+        collectionIds: [owned, wishlist.id],
+        copies: { quantity: 2, condition: 'MINT_IN_BOX', purchasePriceCents: 1499, notes: 'Gift', tagIds: [box.id] },
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    const items = await prisma.collectionItem.findMany({
+      where: { entryId: response.json<CreatedBody>().id },
+      select: {
+        quantity: true,
+        condition: true,
+        purchasePriceCents: true,
+        notes: true,
+        itemTags: { select: { tagId: true } },
+      },
+    });
+    const expected = {
+      quantity: 2,
+      condition: 'MINT_IN_BOX',
+      purchasePriceCents: 1499,
+      notes: 'Gift',
+      itemTags: [{ tagId: box.id }],
+    };
+    expect(items).toEqual([expected, expected]);
+  });
+
+  it('returns 400 and saves nothing when a copies tag is of another section or copies has an unknown field', async () => {
+    const owned = await defaultCollectionId(section);
+    const otherSection: Section = section === 'BOOKS' ? 'LEGO' : 'BOOKS';
+    const elsewhere = await createTag('Box 3', otherSection);
+    const fields = await body();
+
+    const misfit = await api.inject({
+      method: 'POST',
+      url,
+      payload: { ...fields, collectionIds: [owned], copies: { tagIds: [elsewhere.id] } },
+    });
+    const unknown = await api.inject({
+      method: 'POST',
+      url,
+      payload: { ...fields, collectionIds: [owned], copies: { box: 3 } },
+    });
+
+    expect(misfit.statusCode).toBe(400);
+    expect(unknown.statusCode).toBe(400);
+    expect(await prisma.entry.count()).toBe(0);
+  });
+
   it('returns 400 in words and saves nothing when collectionIds is empty or missing', async () => {
     const fields = await body();
 
@@ -116,5 +177,27 @@ describe.each(CREATE_CASES)('POST $url', ({ section, url, body }) => {
     });
 
     expect(response.statusCode).toBe(400);
+  });
+});
+
+describe('addWithFirstCopies', () => {
+  it('answers 400 in words when a collection is deleted between the check and the write', async () => {
+    const shelf = await createCollection({ name: 'Shelf 2', section: 'STATUES' });
+
+    const attempt = addWithFirstCopies({ collectionIds: [shelf.id] }, 'STATUES', async () => {
+      await prisma.collection.delete({ where: { id: shelf.id } });
+
+      return prisma.entry.create({
+        data: { section: 'STATUES', name: 'Groot', collectionItems: firstCopiesCreate([shelf.id]) },
+        select: { id: true },
+      });
+    });
+
+    await expect(attempt).rejects.toMatchObject({
+      statusCode: 400,
+      code: 'VALIDATION_ERROR',
+      message: `Collection ${shelf.id} is not a collection of the Statues section`,
+    });
+    expect(await prisma.entry.count()).toBe(0);
   });
 });

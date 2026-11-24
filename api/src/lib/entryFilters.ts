@@ -1,4 +1,4 @@
-// The Prisma `where`, `orderBy` and `select` pieces of a section's catalogue list, for what every section shares
+// The Prisma `where`, `orderBy` and `select` pieces of a section's list of entries, for what every section shares
 // (name, category, collections, tags). A section's repository adds its own fields: `sectionWordConditions` for what
 // one search word may also hit (a statue's maker), its own filters next to the result, and its own sorts through
 // `sectionListOrderBy`. Funko keeps its raw-SQL list.

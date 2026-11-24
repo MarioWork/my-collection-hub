@@ -1,4 +1,4 @@
-// The Statues section's catalogue (issue #61): the first section built from the shared entry pieces.
+// The Statues section's entries (issue #61): the first section built from the shared entry pieces.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {

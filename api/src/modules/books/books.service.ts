@@ -4,7 +4,7 @@ import { logger } from '../../lib/logger.ts';
 import { BOOKS_SECTION, SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
 import {
-  assertNewEntryCollections,
+  addWithFirstCopies,
   deleteEntry,
   getEntryExtras,
   getEntryExtrasOf,
@@ -125,9 +125,9 @@ export async function getBook(id: number): Promise<BookDetailResponse> {
 export async function addBook(data: CreateBook): Promise<BookResponse> {
   await assertReferences(data);
   await assertIsbnFree(data.isbn);
-  await assertNewEntryCollections(data.collectionIds, BOOKS_SECTION);
-
-  const row = await withIsbnGuard(data.isbn, () => booksRepository.create(data));
+  const row = await addWithFirstCopies(data, BOOKS_SECTION, () =>
+    withIsbnGuard(data.isbn, () => booksRepository.create(data)),
+  );
 
   log.info({ bookId: row.id }, 'book created');
 

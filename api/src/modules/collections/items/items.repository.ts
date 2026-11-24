@@ -2,7 +2,8 @@ import { ilikeContains } from '../../../lib/likePatterns.ts';
 import { allOf, inList, numberSortKey, sortDirection } from '../../../lib/sqlFragments.ts';
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { toSkipTake } from '../../../lib/pagination.ts';
-import { deletedIdOrUndefined, ID_SELECT, prisma, reloadIfUpdated, type DbExecutor } from '../../../lib/prisma.ts';
+import { lockEntries, onlyCopyInWhere } from '../../../lib/entryCopies.ts';
+import { ID_SELECT, prisma, reloadIfUpdated, type DbExecutor } from '../../../lib/prisma.ts';
 import type { ItemListFilters, ItemSortField, UpdateCollectionItem } from './items.schema.ts';
 import type { ItemCondition } from '../collections.type.ts';
 
@@ -42,6 +43,9 @@ export type ItemRow = {
 };
 
 export type TagRow = { id: number; name: string };
+
+// How an item delete went; LAST_COPY deletes nothing.
+export type ItemDeleteResult = 'DELETED' | 'NOT_FOUND' | 'LAST_COPY';
 
 type ItemInsert = Omit<Prisma.CollectionItemUncheckedCreateInput, 'id' | 'createdAt' | 'updatedAt' | 'itemTags'>;
 type ItemUpdate = Omit<UpdateCollectionItem, 'tagIds'>;
@@ -200,12 +204,25 @@ export const itemsRepository = {
     return reloadIfUpdated(write, () => findRow({ id: itemId }, prisma));
   },
 
-  // Only while its entry has another copy, so a last copy never goes even when two requests race.
-  delete: async (collectionId: number, itemId: number): Promise<{ id: number } | undefined> => {
-    const write = await prisma.collectionItem.deleteMany({
-      where: { collectionId, id: itemId, entry: { collectionItems: { some: { id: { not: itemId } } } } },
-    });
+  // Only while its entry has another copy (ADR 0005). The entry's row is locked first, so two removals of its last
+  // two copies cannot both go through.
+  delete: (collectionId: number, itemId: number): Promise<ItemDeleteResult> =>
+    prisma.$transaction(async (tx) => {
+      const item = await tx.collectionItem.findFirst({
+        where: { collectionId, id: itemId },
+        select: { entryId: true },
+      });
 
-    return deletedIdOrUndefined(itemId, write);
-  },
+      if (!item) return 'NOT_FOUND';
+
+      await lockEntries(tx, [item.entryId]);
+
+      const isLastCopy = (await tx.entry.count({ where: { id: item.entryId, ...onlyCopyInWhere(collectionId) } })) > 0;
+
+      if (isLastCopy) return 'LAST_COPY';
+
+      await tx.collectionItem.delete({ where: { id: itemId }, select: ID_SELECT });
+
+      return 'DELETED';
+    }),
 };

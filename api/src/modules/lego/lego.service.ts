@@ -4,7 +4,7 @@ import { logger } from '../../lib/logger.ts';
 import { LEGO_SECTION, SECTION_ENTRY_NOUNS } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
 import {
-  assertNewEntryCollections,
+  addWithFirstCopies,
   deleteEntry,
   getEntryExtras,
   getEntryExtrasOf,
@@ -107,9 +107,9 @@ export async function getLegoSet(id: number): Promise<LegoSetDetailResponse> {
 export async function addLegoSet(data: CreateLegoSet): Promise<LegoSetResponse> {
   await assertCategory(data.categoryId);
   await assertSetNumberFree(data.setNumber);
-  await assertNewEntryCollections(data.collectionIds, LEGO_SECTION);
-
-  const row = await withSetNumberGuard(data.setNumber, () => legoRepository.create(data));
+  const row = await addWithFirstCopies(data, LEGO_SECTION, () =>
+    withSetNumberGuard(data.setNumber, () => legoRepository.create(data)),
+  );
 
   log.info({ setId: row.id }, 'lego set created');
 

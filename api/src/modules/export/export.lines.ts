@@ -109,7 +109,7 @@ export function groupBy<Row, Key>(rows: Row[], keyOf: (row: Row) => Key): Map<Ke
   return grouped;
 }
 
-// Everything one export needs: the catalogue and the lists, all Funko for now (every funko is in that section).
+// Everything one export needs: the funkos and the lists, all Funko for now (every funko is in that section).
 export async function loadEverything() {
   const [categories, series, funkos, images, collections, tags, items, itemTags] = await Promise.all([
     exportRepository.categories(FUNKO_SECTION),

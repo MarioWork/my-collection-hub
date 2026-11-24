@@ -2,11 +2,13 @@
 // and search, the section of an entry, deleting one, and the rule that an entry only exists while it has a copy
 // (ADR 0005): a new entry's collections, and refusing to remove a last copy. A section module (funkos, statues...)
 // and the collections module call these instead of repeating them.
+import { getPrismaErrorCode, PRISMA_RECORD_NOT_FOUND } from '../../lib/databaseErrors.ts';
 import { BadRequestError, InCollectionsError, LastCopyError, NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl, removeEntryFolder } from '../../lib/imageStorage.ts';
 import { logger } from '../../lib/logger.ts';
 import { SECTION_ENTRY_NOUNS, SECTION_ENTRY_PLURALS, SECTION_NAMES, type Section } from '../../lib/sections.ts';
 import { splitSearchWords } from '../../lib/entryFilters.ts';
+import { assertTagsInSection } from '../tags/tags.service.ts';
 import { getImages } from './images/images.service.ts';
 import {
   entriesRepository,
@@ -19,6 +21,7 @@ import type {
   EntryExtras,
   EntryImageResponse,
   EntrySummary,
+  NewEntryCopies,
   PrimaryImageSummary,
 } from './entries.type.ts';
 import { NO_ENTRY_EXTRAS } from './entries.type.ts';
@@ -149,8 +152,32 @@ export async function deleteEntry(id: number, section: Section, { force }: Delet
   log.info({ entryId: id, section, force }, 'entry deleted');
 }
 
+// Every section's create: checks the new entry's collections and its copies' tags, then runs `create` (the entry,
+// its details and its first copies in one write). A collection or tag deleted between the two makes the write fail
+// on its missing row; that answers the same 400 (or 404 for a tag) in words, not a bare "Record not found".
+export async function addWithFirstCopies<Row>(
+  newEntry: NewEntryCopies,
+  section: Section,
+  create: () => Promise<Row>,
+): Promise<Row> {
+  await assertNewEntryCopies(newEntry, section);
+
+  try {
+    return await create();
+  } catch (error) {
+    if (getPrismaErrorCode(error) === PRISMA_RECORD_NOT_FOUND) await assertNewEntryCopies(newEntry, section);
+
+    throw error;
+  }
+}
+
+async function assertNewEntryCopies({ collectionIds, copies }: NewEntryCopies, section: Section): Promise<void> {
+  await assertNewEntryCollections(collectionIds, section);
+  await assertTagsInSection(copies?.tagIds ?? [], section);
+}
+
 // A new entry's collections: every one must exist and be in the entry's section, or nothing is saved (400).
-export async function assertNewEntryCollections(collectionIds: number[], section: Section): Promise<void> {
+async function assertNewEntryCollections(collectionIds: number[], section: Section): Promise<void> {
   const sections = await entriesRepository.collectionSectionsByIds(collectionIds);
   const misfit = collectionIds.find((id) => sections.get(id) !== section);
 
@@ -167,7 +194,9 @@ export async function assertNotLastCopy(entryId: number, collectionId: number): 
 
   const noun = SECTION_ENTRY_NOUNS[entry.section].toLowerCase();
 
-  throw new LastCopyError(`This is the last copy of "${entry.name}". Delete the ${noun} instead`, [entry.id]);
+  throw new LastCopyError(`This is the last copy of "${entry.name}". Delete the ${noun} instead`, [
+    { id: entry.id, name: entry.name },
+  ]);
 }
 
 // "1 funko", "2 funkos".
@@ -205,7 +234,7 @@ export async function assertNoLastCopiesIn(collection: CopyCollection): Promise<
 
   throw new LastCopyError(
     `Deleting "${collection.name}" would leave ${count} with no copy: ${names}. Send force=true to delete them, and their images, with the collection`,
-    entries.map((entry) => entry.id),
+    entries.map(({ id, name }) => ({ id, name })),
   );
 }
 

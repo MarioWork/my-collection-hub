@@ -24,6 +24,8 @@ export const ErrorResponseSchema = z
     existingId: z.number().int().optional(),
     // On a 409 LAST_COPY: the entries that would be left with no copy.
     entryIds: z.array(z.number().int()).optional(),
+    // The same entries with their names.
+    entries: z.array(z.object({ id: z.number().int(), name: z.string() })).optional(),
   })
   .meta({ id: 'ErrorResponse' });
 
@@ -88,9 +90,10 @@ function isClientError(error: FastifyError): boolean {
 
 function toHttpErrorResponse(error: HttpError): ErrorResponse {
   const existingId = error instanceof ConflictError ? error.existingId : undefined;
-  const entryIds = error instanceof LastCopyError ? error.entryIds : undefined;
+  const entries = error instanceof LastCopyError ? error.entries : undefined;
+  const entryIds = entries?.map((entry) => entry.id);
 
-  return { code: error.code, message: error.message, existingId, entryIds };
+  return { code: error.code, message: error.message, existingId, entryIds, entries };
 }
 
 export function errorHandler(error: FastifyError, request: FastifyRequest, reply: FastifyReply) {

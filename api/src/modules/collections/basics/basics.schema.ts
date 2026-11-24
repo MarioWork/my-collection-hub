@@ -42,6 +42,8 @@ export const CollectionResponseSchema = z
     name: z.string(),
     notes: z.string().nullable(),
     isDefault: z.boolean(),
+    // Owned or Wishlist: part of the app, never deleted.
+    isBuiltIn: z.boolean(),
     itemCount: z.number().int(),
     totalQuantity: z.number().int(),
     totalSpentCents: z.number().int(),

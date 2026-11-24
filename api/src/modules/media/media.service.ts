@@ -3,7 +3,7 @@ import { logger } from '../../lib/logger.ts';
 import { MEDIA_SECTION, SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
 import {
-  assertNewEntryCollections,
+  addWithFirstCopies,
   deleteEntry,
   getEntryExtras,
   getEntryExtrasOf,
@@ -91,9 +91,7 @@ export async function getMediaTitle(id: number): Promise<MediaTitleDetailRespons
 
 export async function addMediaTitle(data: CreateMediaTitle): Promise<MediaTitleResponse> {
   await assertReferences(data);
-  await assertNewEntryCollections(data.collectionIds, MEDIA_SECTION);
-
-  const row = await mediaRepository.create(data);
+  const row = await addWithFirstCopies(data, MEDIA_SECTION, () => mediaRepository.create(data));
 
   log.info({ titleId: row.id }, 'title created');
 

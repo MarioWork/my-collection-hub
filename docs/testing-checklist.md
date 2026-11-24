@@ -200,7 +200,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] Edit renames it and changes its notes, in a dialog over the page you are on (it does not jump to the
       Collections page).
 - [ ] _Make default_ moves the default mark; Home's counts follow.
-- [ ] Deleting a collection removes its items; the funkos with a copy elsewhere stay. When it holds some funkos'
+- [ ] Owned and Wishlist (every section's) cannot be deleted, even renamed, with the reason in words.
+- [ ] Deleting another collection removes its items; the funkos with a copy elsewhere stay. When it holds some funkos'
       only copy, it says so, names them and offers to delete them (and their images) too. The default cannot be
       deleted (with a reason).
 - [ ] **A collection's page:** its items with search, filters (category, tag, condition), sort, layouts, page links

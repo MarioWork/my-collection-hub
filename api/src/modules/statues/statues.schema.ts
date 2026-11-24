@@ -5,6 +5,7 @@ import { IdListQuerySchema } from '../../lib/queryParams.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
   NewEntryCollectionIdsSchema,
+  NewEntryCopiesSchema,
   EntryImageResponseSchema,
   EntryListQuerySchema,
   NamedRefSchema,
@@ -19,13 +20,14 @@ export const StatueParamsSchema = z.object({
 export const CreateStatueSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
   collectionIds: NewEntryCollectionIdsSchema,
+  copies: NewEntryCopiesSchema,
   categoryId: IdSchema.nullable().optional(),
   makerId: IdSchema.nullable().optional(),
   scaleId: IdSchema.nullable().optional(),
 });
 
 // Its copies change through collection items, never here.
-export const UpdateStatueSchema = CreateStatueSchema.omit({ collectionIds: true }).partial();
+export const UpdateStatueSchema = CreateStatueSchema.omit({ collectionIds: true, copies: true }).partial();
 
 // The shared entry filters, plus the statue's own.
 export const ListStatuesQuerySchema = EntryListQuerySchema.extend({

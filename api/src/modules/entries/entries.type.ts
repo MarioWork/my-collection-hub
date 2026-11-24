@@ -1,8 +1,9 @@
 // What other modules may import from entries (node-ts-api §3): the shapes every section's entries share (an image, a
-// summary, the list query a section's catalogue starts from) as zod schemas for their contracts, and their types.
+// summary, the list query a section's list starts from) as zod schemas for their contracts, and their types.
 // A section module (funkos, statues...) adds its own details on top.
 import { z } from 'zod';
 import { IdSchema } from '../../lib/ids.ts';
+import { CopyFactsSchema } from '../collections/collections.type.ts';
 import { PaginationQuerySchema } from '../../lib/pagination.ts';
 import { BooleanQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts';
 import { SectionSchema } from '../../lib/sections.ts';
@@ -12,7 +13,7 @@ export const ENTRY_SEARCH_MAX_LENGTH = 200;
 // A new entry goes in at least one collection (ADR 0005) and in at most this many at once.
 export const MAX_COLLECTIONS_PER_NEW_ENTRY = 50;
 
-// How a new section's catalogue sorts. Funko has more (number, series, relevance) on its own list.
+// How a new section's list sorts. Funko has more (number, series, relevance) on its own list.
 export const ENTRY_SORT_FIELDS = ['NAME', 'CREATION_DATE'] as const;
 export type EntrySortField = (typeof ENTRY_SORT_FIELDS)[number];
 
@@ -55,7 +56,7 @@ export const EntrySummarySchema = z
   })
   .meta({ id: 'EntrySummary' });
 
-// The list query every section's catalogue understands: `q` searches the shared fields (name, category, collection,
+// The list query every section's list understands: `q` searches the shared fields (name, category, collection,
 // tag) plus whatever the section adds; the ids narrow one field each. All are ANDed.
 export const EntryListQuerySchema = PaginationQuerySchema.extend({
   sorting_fields: z.enum(ENTRY_SORT_FIELDS).default('NAME'),
@@ -72,6 +73,10 @@ export const NewEntryCollectionIdsSchema = z
   .min(1, 'Pick at least one collection')
   .max(MAX_COLLECTIONS_PER_NEW_ENTRY);
 
+// Every section's create body: the facts each of its first copies gets (quantity, condition, price, tags...), as
+// on `POST /collections/:id/items`. Left out, they are plain copies.
+export const NewEntryCopiesSchema = CopyFactsSchema.optional();
+
 // `force=true` removes the entry from every collection first; without it an entry in a collection answers 409.
 export const DeleteEntryQuerySchema = z.object({
   force: BooleanQuerySchema.default(false),
@@ -83,6 +88,9 @@ export type NamedRef = z.infer<typeof NamedRefSchema>;
 export type EntrySummary = z.infer<typeof EntrySummarySchema>;
 export type EntryListQuery = z.infer<typeof EntryListQuerySchema>;
 export type DeleteEntryQuery = z.infer<typeof DeleteEntryQuerySchema>;
+
+// What every section's create body has for its first copies.
+export type NewEntryCopies = { collectionIds: number[]; copies?: z.infer<typeof NewEntryCopiesSchema> };
 
 // What a section's list and detail embed for each entry: its first image and the collections it is in.
 export type EntryExtras = { primaryImage: PrimaryImageSummary | null; collections: NamedRef[] };

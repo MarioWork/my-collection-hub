@@ -6,7 +6,7 @@ import { categoryExistsInSection } from '../../categories/categories.service.ts'
 import { seriesExistsInSection } from '../../series/series.service.ts';
 import { funkosRepository, type CollectionSummaryRow } from '../funkos.repository.ts';
 import type { FunkoIdentity, FunkoRow, FunkoSummary } from '../funkos.type.ts';
-import { assertNewEntryCollections, getEntryImages } from '../../entries/entries.service.ts';
+import { addWithFirstCopies, getEntryImages } from '../../entries/entries.service.ts';
 import type { PrimaryImageSummary } from '../../entries/entries.type.ts';
 import { basicsRepository, type ListedFunkoRow, type PrimaryImageRow } from './basics.repository.ts';
 import type {
@@ -152,9 +152,7 @@ export async function addFunko(data: CreateFunko): Promise<FunkoResponse> {
   await assertExists(CATEGORY_CHECK, data.categoryId);
   await assertExists(SERIES_CHECK, data.seriesId);
   await assertUniqueFunko(identity);
-  await assertNewEntryCollections(data.collectionIds, FUNKO_SECTION);
-
-  const row = await basicsRepository.create(data);
+  const row = await addWithFirstCopies(data, FUNKO_SECTION, () => basicsRepository.create(data));
 
   log.info({ funkoId: row.id }, 'funko created');
 

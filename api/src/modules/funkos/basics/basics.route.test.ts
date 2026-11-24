@@ -46,7 +46,7 @@ function names(body: ListBody): string[] {
   return body.data.map((funko) => funko.name);
 }
 
-async function seedCatalog() {
+async function seedFunkos() {
   const marvel = await createCategory('Pop! Marvel');
   const starWars = await createCategory('Pop! Star Wars');
   const spiderMan = await createFunko({ name: 'Spider-Man', number: '03', categoryId: marvel.id });
@@ -70,7 +70,7 @@ async function seedCatalog() {
 
 describe('GET /funkos', () => {
   it('lists every funko by name when no params are sent', async () => {
-    await seedCatalog();
+    await seedFunkos();
 
     const response = await api.inject({ method: 'GET', url: URL });
 
@@ -82,7 +82,7 @@ describe('GET /funkos', () => {
   });
 
   it('finds funkos and reports TAG as the matched field when q matches a tag name', async () => {
-    await seedCatalog();
+    await seedFunkos();
 
     const response = await api.inject({ method: 'GET', url: URL, query: { q: 'box' } });
 
@@ -92,7 +92,7 @@ describe('GET /funkos', () => {
   });
 
   it('keeps only funkos matched by every word when q has a collection name and a category name', async () => {
-    await seedCatalog();
+    await seedFunkos();
 
     const response = await api.inject({ method: 'GET', url: URL, query: { q: 'wishlist marvel' } });
 
@@ -102,7 +102,7 @@ describe('GET /funkos', () => {
   });
 
   it('matches the box number and the exclusive sticker when q is a hashed number or sticker text', async () => {
-    await seedCatalog();
+    await seedFunkos();
 
     const byNumber = await api.inject({ method: 'GET', url: URL, query: { q: '#01' } });
     const byExclusive = await api.inject({ method: 'GET', url: URL, query: { q: 'sdcc' } });
@@ -112,7 +112,7 @@ describe('GET /funkos', () => {
   });
 
   it('ANDs q with the named params when both are sent', async () => {
-    const { marvel } = await seedCatalog();
+    const { marvel } = await seedFunkos();
 
     const response = await api.inject({
       method: 'GET',
@@ -126,7 +126,7 @@ describe('GET /funkos', () => {
   });
 
   it('filters by tag id, collection name and category name when only those params are sent', async () => {
-    const { box } = await seedCatalog();
+    const { box } = await seedFunkos();
 
     const byTag = await api.inject({ method: 'GET', url: URL, query: { tagId: String(box.id) } });
     const byCollection = await api.inject({ method: 'GET', url: URL, query: { collection: 'owned' } });
@@ -138,7 +138,7 @@ describe('GET /funkos', () => {
   });
 
   it('filters by type when only type is sent', async () => {
-    await seedCatalog();
+    await seedFunkos();
     await createFunko({ name: 'Millennium Falcon', type: 'POP_RIDES' });
 
     const response = await api.inject({ method: 'GET', url: URL, query: { type: 'POP_RIDES' } });
@@ -147,7 +147,7 @@ describe('GET /funkos', () => {
   });
 
   it('splits funkos with and without images when hasImages is true or false', async () => {
-    const { vader } = await seedCatalog();
+    const { vader } = await seedFunkos();
     await api.inject({
       method: 'POST',
       url: `/entries/${vader.id}/images`,
@@ -163,7 +163,7 @@ describe('GET /funkos', () => {
   });
 
   it('lists what is not in a collection yet when notInCollectionId is set', async () => {
-    const { owned } = await seedCatalog();
+    const { owned } = await seedFunkos();
 
     const response = await api.inject({ method: 'GET', url: URL, query: { notInCollectionId: String(owned.id) } });
 
@@ -171,7 +171,7 @@ describe('GET /funkos', () => {
   });
 
   it('splits funkos by collection and tag presence when hasCollections or hasTags is set', async () => {
-    await seedCatalog();
+    await seedFunkos();
 
     const inNone = await api.inject({ method: 'GET', url: URL, query: { hasCollections: 'false' } });
     const inSome = await api.inject({ method: 'GET', url: URL, query: { hasCollections: 'true' } });
@@ -298,7 +298,7 @@ describe('GET /funkos', () => {
 
 describe('GET /funkos/:funkoId', () => {
   it('returns the funko with its images, category and collections when it exists', async () => {
-    const { spiderMan } = await seedCatalog();
+    const { spiderMan } = await seedFunkos();
     await api.inject({
       method: 'POST',
       url: `/entries/${spiderMan.id}/images`,
@@ -399,7 +399,7 @@ describe('POST /funkos', () => {
   });
 
   it('returns 409 with the existing id when the same funko already exists', async () => {
-    const { thanos, marvel } = await seedCatalog();
+    const { thanos, marvel } = await seedFunkos();
 
     const response = await api.inject({
       method: 'POST',
@@ -418,7 +418,7 @@ describe('POST /funkos', () => {
   });
 
   it('returns 400 with VALIDATION_ERROR when the body carries a barcode', async () => {
-    const { spiderMan, marvel } = await seedCatalog();
+    const { spiderMan, marvel } = await seedFunkos();
 
     const response = await api.inject({
       method: 'POST',
@@ -508,7 +508,7 @@ describe('POST /funkos', () => {
 
 describe('PATCH /funkos/:funkoId', () => {
   it('updates the sent fields and keeps the rest when the funko exists', async () => {
-    const { vader } = await seedCatalog();
+    const { vader } = await seedFunkos();
 
     const response = await api.inject({ method: 'PATCH', url: `${URL}/${vader.id}`, payload: { isChase: true } });
 
@@ -544,7 +544,7 @@ describe('PATCH /funkos/:funkoId', () => {
   });
 
   it('returns 409 when the change collides with another funko', async () => {
-    const { thanos } = await seedCatalog();
+    const { thanos } = await seedFunkos();
 
     const response = await api.inject({ method: 'PATCH', url: `${URL}/${thanos.id}`, payload: { isChase: true } });
 

@@ -49,7 +49,7 @@ export const exportRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: 'Everything as one JSON download: the catalogue and the collections',
+        summary: 'Everything as one JSON download: every entry and the collections',
         response: { 200: ExportResponseSchema },
       },
     },

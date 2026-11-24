@@ -1,3 +1,4 @@
+import { lockEntries, onlyCopyInWhere } from '../../../lib/entryCopies.ts';
 import { containsText } from '../../../lib/likePatterns.ts';
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { toOrderDirection, toSkipTake } from '../../../lib/pagination.ts';
@@ -11,19 +12,17 @@ const COLLECTION_SELECT = {
   name: true,
   notes: true,
   isDefault: true,
+  isBuiltIn: true,
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.CollectionSelect;
 
-// How a delete went: done (with the entries it took along), no such collection, or refused and rolled back because
-// an entry would be left with no copy.
+// How a delete went: done (with the entries it took along), no such collection, or refused because an entry it was
+// not allowed to delete would be left with no copy.
 export type CollectionDeleteResult =
-  { status: 'DELETED'; deletedEntryIds: number[] } | { status: 'NOT_FOUND' } | { status: 'LEFT_WITHOUT_COPY' };
+  { status: 'DELETED'; deletedEntryIds: number[] } | { status: 'NOT_FOUND' } | { status: 'LAST_COPIES' };
 
 const NOT_DELETED: CollectionDeleteResult = { status: 'NOT_FOUND' };
-
-// Thrown inside the delete's transaction only to roll it back.
-class LeftWithoutCopy extends Error {}
 
 const SORT_FIELD_MAP: Record<CollectionSortField, keyof Prisma.CollectionOrderByWithRelationInput> = {
   NAME: 'name',
@@ -131,34 +130,33 @@ export const basicsRepository = {
       return reloadIfUpdated(write, () => findById(id, tx));
     }),
 
-  // The collection (its items cascade), then those of `entryIds` it left with no copy (their details and image rows
-  // cascade), all or nothing. An entry that still has a copy elsewhere stays. Should any other entry be left with no
-  // copy (a copy removed elsewhere meanwhile), nothing is deleted: LEFT_WITHOUT_COPY.
-  delete: async (id: number, entryIds: number[]): Promise<CollectionDeleteResult> => {
-    try {
-      return await prisma.$transaction(async (tx) => {
-        const items = await tx.collectionItem.findMany({ where: { collectionId: id }, select: { entryId: true } });
-        const write = await tx.collection.deleteMany({ where: { id } });
+  // The collection (its items cascade) and the entries it held the only copy of, all or nothing, but only when each
+  // of those is in `allowedEntryIds` (none unless the caller forced it): otherwise nothing is deleted, LAST_COPIES.
+  // The collection's row is locked first, so no copy can be added or moved into it meanwhile (their foreign-key check
+  // waits), then its entries', so no copy elsewhere can go (lockEntries).
+  delete: (id: number, allowedEntryIds: number[]): Promise<CollectionDeleteResult> =>
+    prisma.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<{ id: number }[]>`select id from collections where id = ${id} for update`;
 
-        if (write.count === 0) return NOT_DELETED;
+      if (locked.length === 0) return NOT_DELETED;
 
-        const withoutCopy = await tx.entry.findMany({
-          where: { id: { in: items.map((item) => item.entryId) }, collectionItems: { none: {} } },
-          select: { id: true },
-        });
-        const withoutCopyIds = withoutCopy.map((entry) => entry.id);
-        const allowed = new Set(entryIds);
+      const items = await tx.collectionItem.findMany({ where: { collectionId: id }, select: { entryId: true } });
+      const entryIds = items.map((item) => item.entryId);
 
-        if (withoutCopyIds.some((entryId) => !allowed.has(entryId))) throw new LeftWithoutCopy();
+      await lockEntries(tx, entryIds);
 
-        await tx.entry.deleteMany({ where: { id: { in: withoutCopyIds } } });
-
-        return { status: 'DELETED', deletedEntryIds: withoutCopyIds };
+      const lastCopies = await tx.entry.findMany({
+        where: { id: { in: entryIds }, ...onlyCopyInWhere(id) },
+        select: { id: true },
       });
-    } catch (error) {
-      if (error instanceof LeftWithoutCopy) return { status: 'LEFT_WITHOUT_COPY' };
+      const lastCopyIds = lastCopies.map((entry) => entry.id);
+      const allowed = new Set(allowedEntryIds);
 
-      throw error;
-    }
-  },
+      if (lastCopyIds.some((entryId) => !allowed.has(entryId))) return { status: 'LAST_COPIES' };
+
+      await tx.collection.delete({ where: { id }, select: { id: true } });
+      await tx.entry.deleteMany({ where: { id: { in: lastCopyIds } } });
+
+      return { status: 'DELETED', deletedEntryIds: lastCopyIds };
+    }),
 };
