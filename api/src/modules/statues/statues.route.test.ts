@@ -4,6 +4,7 @@ import { resetTestDb } from '../../testDb.ts';
 import {
   createCategory,
   createCollection,
+  defaultCollectionId,
   createFunko,
   createItem,
   createMaker,
@@ -35,6 +36,8 @@ type ListBody = { data: StatueBody[]; totalResultNumber: number };
 
 let app: App;
 let api: SignedInClient;
+// The section's Owned, where every created entry puts its first copy.
+let ownedId: number;
 
 beforeAll(async () => {
   app = await buildApp();
@@ -47,6 +50,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await resetTestDb();
   api = await signIn(app);
+  ownedId = await defaultCollectionId('STATUES');
 });
 
 async function listNames(query: Record<string, string>): Promise<string[]> {
@@ -78,8 +82,12 @@ async function seedShelf() {
 }
 
 describe('POST /statues', () => {
-  it('creates a statue when only the name is sent', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Groot' } });
+  it('creates a statue when only the name and a collection are sent', async () => {
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Groot' },
+    });
 
     expect(response.statusCode).toBe(201);
     expect(response.json<StatueBody>()).toMatchObject({
@@ -87,7 +95,7 @@ describe('POST /statues', () => {
       category: null,
       maker: null,
       scale: null,
-      collections: [],
+      collections: [{ id: ownedId, name: 'Owned' }],
       primaryImage: null,
     });
   });
@@ -100,7 +108,13 @@ describe('POST /statues', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Iron Man', categoryId: marvel.id, makerId: sideshow.id, scaleId: quarter.id },
+      payload: {
+        collectionIds: [ownedId],
+        name: 'Iron Man',
+        categoryId: marvel.id,
+        makerId: sideshow.id,
+        scaleId: quarter.id,
+      },
     });
 
     expect(response.statusCode).toBe(201);
@@ -124,7 +138,7 @@ describe('POST /statues', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Iron Man', categoryId: funkoCategory.id },
+      payload: { collectionIds: [ownedId], name: 'Iron Man', categoryId: funkoCategory.id },
     });
 
     expect(response.statusCode).toBe(400);
@@ -132,7 +146,11 @@ describe('POST /statues', () => {
   });
 
   it('returns 400 when the maker does not exist', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Groot', makerId: MISSING_ID } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Groot', makerId: MISSING_ID },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json<{ message: string }>().message).toContain('Maker');

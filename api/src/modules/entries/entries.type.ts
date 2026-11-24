@@ -2,12 +2,15 @@
 // summary, the list query a section's catalogue starts from) as zod schemas for their contracts, and their types.
 // A section module (funkos, statues...) adds its own details on top.
 import { z } from 'zod';
+import { IdSchema } from '../../lib/ids.ts';
 import { PaginationQuerySchema } from '../../lib/pagination.ts';
 import { BooleanQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts';
 import { SectionSchema } from '../../lib/sections.ts';
 
 export const ENTRY_NAME_MAX_LENGTH = 150;
 export const ENTRY_SEARCH_MAX_LENGTH = 200;
+// A new entry goes in at least one collection (ADR 0005) and in at most this many at once.
+export const MAX_COLLECTIONS_PER_NEW_ENTRY = 50;
 
 // How a new section's catalogue sorts. Funko has more (number, series, relevance) on its own list.
 export const ENTRY_SORT_FIELDS = ['NAME', 'CREATION_DATE'] as const;
@@ -61,6 +64,13 @@ export const EntryListQuerySchema = PaginationQuerySchema.extend({
   collectionId: IdListQuerySchema.optional(),
   tagId: IdListQuerySchema.optional(),
 });
+
+// Every section's create body: the collections the new entry's first copies go in, all of its section. An entry
+// only exists while it has a copy, so at least one. Duplicates count once.
+export const NewEntryCollectionIdsSchema = z
+  .array(IdSchema)
+  .min(1, 'Pick at least one collection')
+  .max(MAX_COLLECTIONS_PER_NEW_ENTRY);
 
 // `force=true` removes the entry from every collection first; without it an entry in a collection answers 409.
 export const DeleteEntryQuerySchema = z.object({

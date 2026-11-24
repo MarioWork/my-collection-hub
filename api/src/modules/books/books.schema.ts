@@ -4,6 +4,7 @@ import { paginatedResponseSchema } from '../../lib/pagination.ts';
 import { enumListQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
+  NewEntryCollectionIdsSchema,
   EntryImageResponseSchema,
   EntryListQuerySchema,
   NamedRefSchema,
@@ -27,6 +28,7 @@ const IsbnSchema = z
 // Only the name is required. null clears an optional field on a patch.
 export const CreateBookSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
+  collectionIds: NewEntryCollectionIdsSchema,
   categoryId: IdSchema.nullable().optional(),
   authorId: IdSchema.nullable().optional(),
   seriesId: IdSchema.nullable().optional(),
@@ -35,7 +37,8 @@ export const CreateBookSchema = z.strictObject({
   volumeNumber: z.number().int().min(BOOK_VOLUME_MIN).max(BOOK_VOLUME_MAX).nullable().optional(),
 });
 
-export const UpdateBookSchema = CreateBookSchema.partial();
+// Its copies change through collection items, never here.
+export const UpdateBookSchema = CreateBookSchema.omit({ collectionIds: true }).partial();
 
 // The shared entry filters, plus the book's own.
 export const ListBooksQuerySchema = EntryListQuerySchema.extend({

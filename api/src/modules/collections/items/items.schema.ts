@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { IdParamSchema, IdSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
 import { ContainsQuerySchema, IdListQuerySchema, IsoDateSchema } from '../../../lib/queryParams.ts';
-import { SectionWithDefaultSchema } from '../../../lib/sections.ts';
 import { EntrySummarySchema } from '../../entries/entries.type.ts';
 import { FunkoSummarySchema } from '../../funkos/funkos.type.ts';
 import { ITEM_CONDITIONS, MAX_QUANTITY, MAX_TAGS_PER_ITEM } from '../collections.type.ts';
@@ -66,15 +65,8 @@ export const ListCollectionItemsQuerySchema = PaginationQuerySchema.extend({
   purchasedTo: IsoDateSchema.optional(),
 });
 
-// The cross-collection list (`GET /items`) adds the collection filter the scoped list takes from the path, and lists
-// one section's items (Funko when absent).
-export const ListAllItemsQuerySchema = ListCollectionItemsQuerySchema.extend({
-  section: SectionWithDefaultSchema,
-  collectionId: IdListQuerySchema.optional(),
-});
-
-// What the repository filters by: a collection's own list has no section (the collection decides it).
-export type ItemListFilters = Omit<ListAllItemsQuery, 'section'> & { section?: ListAllItemsQuery['section'] };
+// What the repository filters by: the list's query plus the collection from the path.
+export type ItemListFilters = ListCollectionItemsQuery & { collectionId: number[] };
 
 export const CollectionItemResponseSchema = z
   .object({
@@ -102,6 +94,5 @@ export type CreateCollectionItem = z.infer<typeof CreateCollectionItemSchema>;
 export type UpdateCollectionItem = z.infer<typeof UpdateCollectionItemSchema>;
 export type MoveCollectionItem = z.infer<typeof MoveCollectionItemSchema>;
 export type ListCollectionItemsQuery = z.infer<typeof ListCollectionItemsQuerySchema>;
-export type ListAllItemsQuery = z.infer<typeof ListAllItemsQuerySchema>;
 export type CollectionItemResponse = z.infer<typeof CollectionItemResponseSchema>;
 export type CollectionItemListResponse = z.infer<typeof CollectionItemListResponseSchema>;

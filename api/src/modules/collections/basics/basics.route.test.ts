@@ -233,9 +233,11 @@ describe('PATCH /collections/:collectionId', () => {
 });
 
 describe('DELETE /collections/:collectionId', () => {
-  it('removes the collection and its items and keeps the funkos when it is not the default', async () => {
+  it('removes the collection and its items and keeps the funkos when each has a copy elsewhere', async () => {
+    const owned = await createCollection({ name: 'Owned' });
     const wishlist = await createCollection({ name: 'Wishlist' });
     const funko = await createFunko();
+    await createItem(owned.id, funko.id);
     await createItem(wishlist.id, funko.id);
 
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${wishlist.id}` });
@@ -243,7 +245,44 @@ describe('DELETE /collections/:collectionId', () => {
     expect(response.statusCode).toBe(204);
     const funkoResponse = await api.inject({ method: 'GET', url: `/funkos/${funko.id}` });
     expect(funkoResponse.statusCode).toBe(200);
-    expect(funkoResponse.json()).toMatchObject({ collections: [] });
+    expect(funkoResponse.json()).toMatchObject({ collections: [{ id: owned.id, name: 'Owned' }] });
+  });
+
+  it('returns 409 LAST_COPY naming the funkos and keeps everything when it holds their only copies', async () => {
+    const wishlist = await createCollection({ name: 'Wishlist' });
+    const funkos = await Promise.all(
+      ['Groot', 'Luffy', 'Vecna', 'Ahsoka Tano'].map((name) => createFunko({ name, number: name })),
+    );
+    for (const funko of funkos) await createItem(wishlist.id, funko.id);
+
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${wishlist.id}` });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({
+      code: 'LAST_COPY',
+      message:
+        'Deleting "Wishlist" would leave 4 funkos with no copy: "Ahsoka Tano", "Groot", "Luffy" and 1 more. ' +
+        'Send force=true to delete them, and their images, with the collection',
+      // By name, as the message names them.
+      entryIds: [3, 0, 1, 2].map((index) => funkos[index]?.id),
+    });
+    expect((await api.inject({ method: 'GET', url: `${URL}/${wishlist.id}` })).statusCode).toBe(200);
+  });
+
+  it('deletes the funkos whose only copy it held, and keeps the others, when force=true', async () => {
+    const owned = await createCollection({ name: 'Owned' });
+    const wishlist = await createCollection({ name: 'Wishlist' });
+    const onlyHere = await createFunko({ name: 'Groot' });
+    const alsoOwned = await createFunko({ name: 'Luffy' });
+    await createItem(wishlist.id, onlyHere.id);
+    await createItem(wishlist.id, alsoOwned.id);
+    await createItem(owned.id, alsoOwned.id);
+
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${wishlist.id}`, query: { force: 'true' } });
+
+    expect(response.statusCode).toBe(204);
+    expect((await api.inject({ method: 'GET', url: `/funkos/${onlyHere.id}` })).statusCode).toBe(404);
+    expect((await api.inject({ method: 'GET', url: `/funkos/${alsoOwned.id}` })).statusCode).toBe(200);
   });
 
   it('returns 409 when it is the default collection', async () => {

@@ -2,6 +2,7 @@ import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
 import { z } from 'zod';
 import { ErrorResponseSchema } from '../../../lib/errorHandler.ts';
 import {
+  DeleteCollectionQuerySchema,
   CollectionListResponseSchema,
   CollectionParamsSchema,
   CollectionResponseSchema,
@@ -83,13 +84,15 @@ export const basicsRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags: TAGS,
-        summary: 'Delete a collection and its items (409 for the default one)',
+        summary:
+          "Delete a collection and its items (409 for the default one; 409 LAST_COPY while it holds an entry's only copy, unless force=true deletes those entries too)",
         params: CollectionParamsSchema,
+        querystring: DeleteCollectionQuerySchema,
         response: { 204: z.undefined(), 400: ErrorResponseSchema, 404: ErrorResponseSchema, 409: ErrorResponseSchema },
       },
     },
     async (request, reply) => {
-      await deleteCollection(request.params.collectionId);
+      await deleteCollection(request.params.collectionId, request.query);
 
       return reply.code(204).send();
     },

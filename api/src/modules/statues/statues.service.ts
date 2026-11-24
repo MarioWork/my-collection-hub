@@ -2,7 +2,13 @@ import { BadRequestError, NotFoundError } from '../../lib/httpErrors.ts';
 import { logger } from '../../lib/logger.ts';
 import { STATUES_SECTION, SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
-import { deleteEntry, getEntryExtras, getEntryExtrasOf, getEntryImages } from '../entries/entries.service.ts';
+import {
+  assertNewEntryCollections,
+  deleteEntry,
+  getEntryExtras,
+  getEntryExtrasOf,
+  getEntryImages,
+} from '../entries/entries.service.ts';
 import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../entries/entries.type.ts';
 import { managedValueExistsInSection } from '../managedLists/managedLists.service.ts';
 import { statuesRepository, type StatueRow } from './statues.repository.ts';
@@ -84,6 +90,7 @@ export async function getStatue(id: number): Promise<StatueDetailResponse> {
 
 export async function addStatue(data: CreateStatue): Promise<StatueResponse> {
   await assertReferences(data);
+  await assertNewEntryCollections(data.collectionIds, STATUES_SECTION);
 
   const row = await statuesRepository.create(data);
 

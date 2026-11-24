@@ -4,6 +4,7 @@ import { resetTestDb } from '../../testDb.ts';
 import {
   createCategory,
   createCollection,
+  defaultCollectionId,
   createFunko,
   createItem,
   createMediaTitle,
@@ -36,6 +37,8 @@ type ListBody = { data: TitleBody[]; totalResultNumber: number };
 
 let app: App;
 let api: SignedInClient;
+// The section's Owned, where every created entry puts its first copy.
+let ownedId: number;
 
 beforeAll(async () => {
   app = await buildApp();
@@ -48,6 +51,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await resetTestDb();
   api = await signIn(app);
+  ownedId = await defaultCollectionId('MEDIA');
 });
 
 async function listNames(query: Record<string, string>): Promise<string[]> {
@@ -84,8 +88,12 @@ async function seedShelf() {
 }
 
 describe('POST /media', () => {
-  it('creates a title when only the name is sent', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Alien' } });
+  it('creates a title when only the name and a collection are sent', async () => {
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Alien' },
+    });
 
     expect(response.statusCode).toBe(201);
     expect(response.json<TitleBody>()).toMatchObject({
@@ -95,7 +103,7 @@ describe('POST /media', () => {
       format: null,
       platform: null,
       year: null,
-      collections: [],
+      collections: [{ id: ownedId, name: 'Owned' }],
       primaryImage: null,
     });
   });
@@ -108,6 +116,7 @@ describe('POST /media', () => {
       method: 'POST',
       url: URL,
       payload: {
+        collectionIds: [ownedId],
         name: 'Zelda',
         categoryId: games.id,
         type: 'GAME',
@@ -135,17 +144,37 @@ describe('POST /media', () => {
   });
 
   it('returns 400 when the type or format is not one of the fixed values', async () => {
-    const badType = await api.inject({ method: 'POST', url: URL, payload: { name: 'Alien', type: 'BOOK' } });
-    const badFormat = await api.inject({ method: 'POST', url: URL, payload: { name: 'Alien', format: 'VHS' } });
+    const badType = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Alien', type: 'BOOK' },
+    });
+    const badFormat = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Alien', format: 'VHS' },
+    });
 
     expect(badType.statusCode).toBe(400);
     expect(badFormat.statusCode).toBe(400);
   });
 
   it('returns 400 when the year is out of range or not a whole number', async () => {
-    const tooOld = await api.inject({ method: 'POST', url: URL, payload: { name: 'Alien', year: 1700 } });
-    const tooNew = await api.inject({ method: 'POST', url: URL, payload: { name: 'Alien', year: 3000 } });
-    const fraction = await api.inject({ method: 'POST', url: URL, payload: { name: 'Alien', year: 1979.5 } });
+    const tooOld = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Alien', year: 1700 },
+    });
+    const tooNew = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Alien', year: 3000 },
+    });
+    const fraction = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Alien', year: 1979.5 },
+    });
 
     expect(tooOld.statusCode).toBe(400);
     expect(tooNew.statusCode).toBe(400);
@@ -158,7 +187,7 @@ describe('POST /media', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Alien', categoryId: funkoCategory.id },
+      payload: { collectionIds: [ownedId], name: 'Alien', categoryId: funkoCategory.id },
     });
 
     expect(response.statusCode).toBe(400);
@@ -166,7 +195,11 @@ describe('POST /media', () => {
   });
 
   it('returns 400 when the platform does not exist', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Zelda', platformId: MISSING_ID } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Zelda', platformId: MISSING_ID },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json<{ message: string }>().message).toContain('Platform');

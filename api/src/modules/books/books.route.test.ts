@@ -7,6 +7,7 @@ import {
   createBook,
   createCategory,
   createCollection,
+  defaultCollectionId,
   createFunko,
   createItem,
   createSeries,
@@ -41,6 +42,8 @@ type ListBody = { data: BookBody[]; totalResultNumber: number };
 
 let app: App;
 let api: SignedInClient;
+// The section's Owned, where every created entry puts its first copy.
+let ownedId: number;
 
 beforeAll(async () => {
   app = await buildApp();
@@ -53,6 +56,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await resetTestDb();
   api = await signIn(app);
+  ownedId = await defaultCollectionId('BOOKS');
 });
 
 async function listNames(query: Record<string, string>): Promise<string[]> {
@@ -94,8 +98,12 @@ async function seedShelf() {
 }
 
 describe('POST /books', () => {
-  it('creates a book when only the name is sent', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Dune' } });
+  it('creates a book when only the name and a collection are sent', async () => {
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Dune' },
+    });
 
     expect(response.statusCode).toBe(201);
     expect(response.json<BookBody>()).toMatchObject({
@@ -106,7 +114,7 @@ describe('POST /books', () => {
       isbn: null,
       format: null,
       volumeNumber: null,
-      collections: [],
+      collections: [{ id: ownedId, name: 'Owned' }],
       primaryImage: null,
     });
   });
@@ -120,6 +128,7 @@ describe('POST /books', () => {
       method: 'POST',
       url: URL,
       payload: {
+        collectionIds: [ownedId],
         name: 'The Colour of Magic',
         categoryId: fantasy.id,
         authorId: pratchett.id,
@@ -153,7 +162,11 @@ describe('POST /books', () => {
     ['the format is not one of the fixed four', { format: 'EBOOK' }],
     ['the volume number is not positive', { volumeNumber: 0 }],
   ])('returns 400 with VALIDATION_ERROR when %s', async (_scenario, fields) => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Dune', ...fields } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Dune', ...fields },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
@@ -162,14 +175,22 @@ describe('POST /books', () => {
   it('returns 400 when the series is a Funko one', async () => {
     const funkoSeries = await createSeries('Marvel');
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'X', seriesId: funkoSeries.id } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'X', seriesId: funkoSeries.id },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json<{ message: string }>().message).toContain('Series');
   });
 
   it('returns 400 when the author does not exist', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Dune', authorId: MISSING_ID } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Dune', authorId: MISSING_ID },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json<{ message: string }>().message).toContain('Author');
@@ -178,7 +199,11 @@ describe('POST /books', () => {
   it('returns 409 in words when another book has the ISBN, however it is typed', async () => {
     const existing = await createBook({ isbn: COLOUR_OF_MAGIC_ISBN });
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Copy', isbn: '978 0552124751' } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Copy', isbn: '978 0552124751' },
+    });
 
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({
@@ -196,7 +221,7 @@ describe('POST /books', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Copy', isbn: COLOUR_OF_MAGIC_ISBN },
+      payload: { collectionIds: [ownedId], name: 'Copy', isbn: COLOUR_OF_MAGIC_ISBN },
     });
 
     expect(response.statusCode).toBe(409);

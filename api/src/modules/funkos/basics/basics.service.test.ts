@@ -37,6 +37,7 @@ const INPUT = {
   categoryId: CATEGORY_ID,
   seriesId: SERIES_ID,
   exclusive: '',
+  collectionIds: [1],
 };
 
 describe('addFunko', () => {

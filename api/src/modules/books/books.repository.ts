@@ -8,6 +8,7 @@ import {
   type NamedRow,
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
+import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
@@ -119,11 +120,17 @@ export const booksRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, ...details }: CreateBook): Promise<BookRow> => {
+  create: async ({ name, categoryId, collectionIds, ...details }: CreateBook): Promise<BookRow> => {
     const detailFields: DetailFields = details;
 
     const created = await prisma.entry.create({
-      data: { section: BOOKS_SECTION, name, categoryId, bookDetails: { create: detailFields } },
+      data: {
+        section: BOOKS_SECTION,
+        name,
+        categoryId,
+        bookDetails: { create: detailFields },
+        collectionItems: firstCopiesCreate(collectionIds),
+      },
       select: BOOK_SELECT,
     });
 

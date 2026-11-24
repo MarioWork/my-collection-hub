@@ -3,6 +3,7 @@ import { IdParamSchema, IdSchema } from '../../lib/ids.ts';
 import { paginatedResponseSchema } from '../../lib/pagination.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
+  NewEntryCollectionIdsSchema,
   ENTRY_SORT_FIELDS,
   EntryImageResponseSchema,
   EntryListQuerySchema,
@@ -28,13 +29,15 @@ export const LegoSetParamsSchema = z.object({
 // Only the name is required. null clears an optional field on a patch.
 export const CreateLegoSetSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
+  collectionIds: NewEntryCollectionIdsSchema,
   categoryId: IdSchema.nullable().optional(),
   setNumber: z.string().trim().min(1).max(LEGO_SET_NUMBER_MAX_LENGTH).nullable().optional(),
   pieceCount: z.number().int().min(LEGO_PIECE_COUNT_MIN).max(LEGO_PIECE_COUNT_MAX).nullable().optional(),
   year: z.number().int().min(LEGO_YEAR_MIN).max(LEGO_YEAR_MAX).nullable().optional(),
 });
 
-export const UpdateLegoSetSchema = CreateLegoSetSchema.partial();
+// Its copies change through collection items, never here.
+export const UpdateLegoSetSchema = CreateLegoSetSchema.omit({ collectionIds: true }).partial();
 
 // The shared entry filters (category, collection, tag), with Lego's own sort fields.
 export const ListLegoSetsQuerySchema = EntryListQuerySchema.extend({

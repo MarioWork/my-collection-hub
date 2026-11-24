@@ -8,6 +8,7 @@ import {
   type NamedRow,
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
+import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
@@ -111,11 +112,17 @@ export const mediaRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, ...details }: CreateMediaTitle): Promise<MediaTitleRow> => {
+  create: async ({ name, categoryId, collectionIds, ...details }: CreateMediaTitle): Promise<MediaTitleRow> => {
     const detailFields: DetailFields = details;
 
     const created = await prisma.entry.create({
-      data: { section: MEDIA_SECTION, name, categoryId, mediaDetails: { create: detailFields } },
+      data: {
+        section: MEDIA_SECTION,
+        name,
+        categoryId,
+        mediaDetails: { create: detailFields },
+        collectionItems: firstCopiesCreate(collectionIds),
+      },
       select: MEDIA_TITLE_SELECT,
     });
 

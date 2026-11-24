@@ -200,31 +200,6 @@ describe('GET /collections/:collectionId/items/:itemId', () => {
   });
 });
 
-describe('GET /items', () => {
-  it('lists items across collections and narrows them when collectionId or tagId is set', async () => {
-    const { owned, wishlist, spiderMan, vader, box } = await seed();
-    await createItem(owned.id, spiderMan.id, { tagIds: [box.id] });
-    await createItem(wishlist.id, vader.id, { tagIds: [box.id] });
-
-    const all = await api.inject({ method: 'GET', url: '/items', query: { tagId: String(box.id) } });
-    const onlyWishlist = await api.inject({
-      method: 'GET',
-      url: '/items',
-      query: { collectionId: String(wishlist.id) },
-    });
-
-    expect(all.json<ListBody>().totalResultNumber).toBe(2);
-    expect(onlyWishlist.json<ListBody>().data.map((item) => item.funko.name)).toEqual(['Darth Vader']);
-  });
-
-  it('returns 400 with VALIDATION_ERROR when a date filter is not an ISO date', async () => {
-    const response = await api.inject({ method: 'GET', url: '/items', query: { purchasedFrom: '02/03/2024' } });
-
-    expect(response.statusCode).toBe(400);
-    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
-  });
-});
-
 describe('POST /collections/:collectionId/items', () => {
   it('adds the funko with tags, price and date and returns 201 when every field is valid', async () => {
     const { owned, spiderMan, box, shelf } = await seed();
@@ -498,14 +473,43 @@ describe('POST /collections/:collectionId/items/:itemId/move', () => {
 });
 
 describe('DELETE /collections/:collectionId/items/:itemId', () => {
-  it('removes the item and keeps the funko when the item is in the collection', async () => {
-    const { owned, spiderMan } = await seed();
+  it('removes the item and keeps the funko when the funko has another copy', async () => {
+    const { owned, wishlist, spiderMan } = await seed();
     const item = await createItem(owned.id, spiderMan.id);
+    await createItem(wishlist.id, spiderMan.id);
 
     const response = await api.inject({ method: 'DELETE', url: `${itemsUrl(owned.id)}/${item.id}` });
 
     expect(response.statusCode).toBe(204);
     expect((await api.inject({ method: 'GET', url: `/funkos/${spiderMan.id}` })).statusCode).toBe(200);
+  });
+
+  it("returns 409 LAST_COPY naming the funko and keeps the item when it is the funko's only copy", async () => {
+    const { owned, spiderMan } = await seed();
+    const item = await createItem(owned.id, spiderMan.id);
+
+    const response = await api.inject({ method: 'DELETE', url: `${itemsUrl(owned.id)}/${item.id}` });
+
+    expect(response.statusCode).toBe(409);
+    expect(response.json()).toEqual({
+      code: 'LAST_COPY',
+      message: 'This is the last copy of "Spider-Man". Delete the funko instead',
+      entryIds: [spiderMan.id],
+    });
+    expect((await api.inject({ method: 'GET', url: `${itemsUrl(owned.id)}/${item.id}` })).statusCode).toBe(200);
+  });
+
+  it("names the section's own noun when a statue's only copy is removed", async () => {
+    const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
+    const groot = await createStatue({ name: 'Groot' });
+    const item = await createItem(owned.id, groot.id);
+
+    const response = await api.inject({ method: 'DELETE', url: `${itemsUrl(owned.id)}/${item.id}` });
+
+    expect(response.json()).toMatchObject({
+      code: 'LAST_COPY',
+      message: 'This is the last copy of "Groot". Delete the statue instead',
+    });
   });
 
   it('returns 400 when the item id is not a positive integer', async () => {
@@ -547,22 +551,5 @@ describe('items of a statue', () => {
     const response = await api.inject({ method: 'POST', url: itemsUrl(funkoOwned.id), payload: { entryId: groot.id } });
 
     expect(response.statusCode).toBe(400);
-  });
-
-  it('lists one section across its collections when GET /items has ?section=', async () => {
-    const statuesOwned = await createCollection({ name: 'Owned', section: 'STATUES' });
-    const funkoOwned = await createCollection({ name: 'Owned' });
-    const groot = await createStatue({ name: 'Groot' });
-    const vader = await createFunko({ name: 'Darth Vader' });
-    await createItem(statuesOwned.id, groot.id);
-    await createItem(funkoOwned.id, vader.id);
-
-    const statues = await api.inject({ method: 'GET', url: '/items', query: { section: 'STATUES' } });
-    const funkos = await api.inject({ method: 'GET', url: '/items' });
-
-    const names = (response: typeof statues) =>
-      response.json<{ data: { entry: { name: string } }[] }>().data.map((item) => item.entry.name);
-    expect(names(statues)).toEqual(['Groot']);
-    expect(names(funkos)).toEqual(['Darth Vader']);
   });
 });

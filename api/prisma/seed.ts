@@ -41,8 +41,10 @@ type NamedRow = { id: number; name: string };
 type SeededEntry = { id: number; imageCount: number };
 // A link to an existing row (a category, a maker...) in a nested create.
 type RelationConnect = { connect: { id: number } };
-// How a section's entries differ: their default image count, and which of them its items may name.
-type SectionEntryOptions<Seed> = { imageCount?: number; isItemEntry?: (seed: Seed) => boolean };
+// How a section's entries differ: their default image count.
+type SectionEntryOptions = { imageCount?: number };
+// What an item may name its entry by: its name, and for a funko whether it is the chase of that name.
+type EntryReference = { name: string; isChase?: boolean | undefined };
 
 // Every section's "Owned" (the default) and "Wishlist" come from the migrations: the seed keeps them.
 const REFERENCE_COLLECTION_NAMES = ['Owned', 'Wishlist'];
@@ -142,6 +144,19 @@ async function referenceCollectionIds(section: Section): Promise<Map<string, num
   return ids;
 }
 
+// The key an item finds its entry by: names repeat only between a funko and its chase.
+function entryKey({ name, isChase = false }: EntryReference): string {
+  return isChase ? `${name} (chase)` : name;
+}
+
+// Every entry has at least one copy (ADR 0005): seed data that leaves one without is a mistake there.
+function assertEveryEntryHasACopy(section: Section, entryIds: Map<string, number>, items: SeedItem[]): void {
+  const named = new Set(items.map((item) => entryKey({ name: item.entry, isChase: item.isChase })));
+  const missing = [...entryIds.keys()].filter((key) => !named.has(key));
+
+  if (missing.length > 0) throw new Error(`Seed data leaves ${section} entries with no copy: ${missing.join(', ')}`);
+}
+
 // A section's copies, each in its Owned or Wishlist, with its tags looked up by name.
 async function createItems(section: Section, items: SeedItem[], entryIds: Map<string, number>): Promise<void> {
   const collectionIds = await referenceCollectionIds(section);
@@ -153,7 +168,7 @@ async function createItems(section: Section, items: SeedItem[], entryIds: Map<st
     await prisma.collectionItem.create({
       data: {
         collectionId: idFor(collectionIds, 'collection', item.collection),
-        entryId: idFor(entryIds, `${section} entry`, item.entry),
+        entryId: idFor(entryIds, `${section} entry`, entryKey({ name: item.entry, isChase: item.isChase })),
         quantity: item.quantity ?? 1,
         condition: item.condition ?? null,
         purchasePriceCents: item.priceCents ?? null,
@@ -183,14 +198,14 @@ function seedEntryDate(section: Section, index: number): Date {
 
 // A section's entries, each inserted with its details row (which a bulk insert cannot do) and its seed date, then
 // its copies. Gives back the entries with their image counts, for the images step.
-async function createSectionEntries<Seed extends SeedImageCount & { name: string }>(
+async function createSectionEntries<Seed extends SeedImageCount & EntryReference>(
   section: Section,
   seeds: Seed[],
   entryData: (seed: Seed) => Prisma.EntryCreateInput,
   items: SeedItem[],
-  options: SectionEntryOptions<Seed> = {},
+  options: SectionEntryOptions = {},
 ): Promise<SeededEntry[]> {
-  const { imageCount = DEFAULT_IMAGE_COUNT, isItemEntry = () => true } = options;
+  const { imageCount = DEFAULT_IMAGE_COUNT } = options;
   const entries: SeededEntry[] = [];
   const entryIds = new Map<string, number>();
 
@@ -202,9 +217,10 @@ async function createSectionEntries<Seed extends SeedImageCount & { name: string
     });
 
     entries.push({ id: row.id, imageCount: seed.imageCount ?? imageCount });
-    if (isItemEntry(seed)) entryIds.set(row.name, row.id);
+    entryIds.set(entryKey(seed), row.id);
   }
 
+  assertEveryEntryHasACopy(section, entryIds, items);
   await createItems(section, items, entryIds);
 
   return entries;
@@ -235,8 +251,7 @@ const funkoEntries = await createSectionEntries(
     },
   }),
   FUNKO_ITEMS,
-  // Items reference the regular (non-chase) figure by name.
-  { imageCount: IMAGES_PER_FUNKO, isItemEntry: (funko) => !funko.isChase },
+  { imageCount: IMAGES_PER_FUNKO },
 );
 
 // ---- The user ----

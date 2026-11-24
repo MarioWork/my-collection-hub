@@ -7,7 +7,6 @@ import {
   CollectionItemsParamsSchema,
   CollectionItemResponseSchema,
   CreateCollectionItemSchema,
-  ListAllItemsQuerySchema,
   ListCollectionItemsQuerySchema,
   MoveCollectionItemSchema,
   UpdateCollectionItemSchema,
@@ -15,7 +14,6 @@ import {
 import {
   addCollectionItem,
   deleteCollectionItem,
-  getAllItems,
   getCollectionItem,
   getCollectionItems,
   moveCollectionItem,
@@ -116,9 +114,9 @@ export const collectionItemsRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags: TAGS,
-        summary: 'Remove an item from a collection',
+        summary: "Remove an item from a collection (409 LAST_COPY when it is its entry's only copy)",
         params: CollectionItemParamsSchema,
-        response: { 204: z.undefined(), 400: ErrorResponseSchema, 404: ErrorResponseSchema },
+        response: { 204: z.undefined(), 400: ErrorResponseSchema, 404: ErrorResponseSchema, 409: ErrorResponseSchema },
       },
     },
     async (request, reply) => {
@@ -126,22 +124,5 @@ export const collectionItemsRoutes: FastifyPluginAsyncZod = async (app) => {
 
       return reply.code(204).send();
     },
-  );
-};
-
-// Mounted under /items: the same list across every collection.
-export const allItemsRoutes: FastifyPluginAsyncZod = async (app) => {
-  app.get(
-    '/',
-    {
-      prefixTrailingSlash: 'no-slash',
-      schema: {
-        tags: TAGS,
-        summary: 'List items across all collections',
-        querystring: ListAllItemsQuerySchema,
-        response: { 200: CollectionItemListResponseSchema, 400: ErrorResponseSchema },
-      },
-    },
-    async (request) => getAllItems(request.query),
   );
 };

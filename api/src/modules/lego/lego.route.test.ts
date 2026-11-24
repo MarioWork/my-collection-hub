@@ -5,6 +5,7 @@ import { legoRepository } from './lego.repository.ts';
 import {
   createCategory,
   createCollection,
+  defaultCollectionId,
   createFunko,
   createItem,
   createLegoSet,
@@ -37,6 +38,8 @@ type ErrorBody = { code: string; message: string; existingId?: number };
 
 let app: App;
 let api: SignedInClient;
+// The section's Owned, where every created entry puts its first copy.
+let ownedId: number;
 
 beforeAll(async () => {
   app = await buildApp();
@@ -49,6 +52,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await resetTestDb();
   api = await signIn(app);
+  ownedId = await defaultCollectionId('LEGO');
 });
 
 async function listNames(query: Record<string, string>): Promise<string[]> {
@@ -77,8 +81,12 @@ async function seedShelf() {
 }
 
 describe('POST /lego', () => {
-  it('creates a set when only the name is sent', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Bonsai Tree' } });
+  it('creates a set when only the name and a collection are sent', async () => {
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Bonsai Tree' },
+    });
 
     expect(response.statusCode).toBe(201);
     expect(response.json<LegoSetBody>()).toMatchObject({
@@ -87,7 +95,7 @@ describe('POST /lego', () => {
       setNumber: null,
       pieceCount: null,
       year: null,
-      collections: [],
+      collections: [{ id: ownedId, name: 'Owned' }],
       primaryImage: null,
     });
   });
@@ -99,6 +107,7 @@ describe('POST /lego', () => {
       method: 'POST',
       url: URL,
       payload: {
+        collectionIds: [ownedId],
         name: 'Millennium Falcon',
         categoryId: starWars.id,
         setNumber: ' 10294-1 ',
@@ -122,7 +131,7 @@ describe('POST /lego', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Falcon again', setNumber: '75192' },
+      payload: { collectionIds: [ownedId], name: 'Falcon again', setNumber: '75192' },
     });
 
     expect(response.statusCode).toBe(409);
@@ -141,7 +150,7 @@ describe('POST /lego', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'Falcon again', setNumber: '75192' },
+      payload: { collectionIds: [ownedId], name: 'Falcon again', setNumber: '75192' },
     });
 
     expect(response.statusCode).toBe(409);
@@ -152,9 +161,13 @@ describe('POST /lego', () => {
   });
 
   it('creates several sets when none has a set number', async () => {
-    await api.inject({ method: 'POST', url: URL, payload: { name: 'First' } });
+    await api.inject({ method: 'POST', url: URL, payload: { collectionIds: [ownedId], name: 'First' } });
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Second', setNumber: null } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Second', setNumber: null },
+    });
 
     expect(response.statusCode).toBe(201);
   });
@@ -167,9 +180,21 @@ describe('POST /lego', () => {
   });
 
   it('returns 400 when the piece count is not positive or the year is out of range', async () => {
-    const noPieces = await api.inject({ method: 'POST', url: URL, payload: { name: 'X', pieceCount: 0 } });
-    const tooOld = await api.inject({ method: 'POST', url: URL, payload: { name: 'X', year: 1900 } });
-    const emptyNumber = await api.inject({ method: 'POST', url: URL, payload: { name: 'X', setNumber: '  ' } });
+    const noPieces = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'X', pieceCount: 0 },
+    });
+    const tooOld = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'X', year: 1900 },
+    });
+    const emptyNumber = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'X', setNumber: '  ' },
+    });
 
     expect(noPieces.statusCode).toBe(400);
     expect(tooOld.statusCode).toBe(400);
@@ -182,7 +207,7 @@ describe('POST /lego', () => {
     const response = await api.inject({
       method: 'POST',
       url: URL,
-      payload: { name: 'X', categoryId: funkoCategory.id },
+      payload: { collectionIds: [ownedId], name: 'X', categoryId: funkoCategory.id },
     });
 
     expect(response.statusCode).toBe(400);
@@ -376,7 +401,11 @@ describe('DELETE /lego/:setId', () => {
     const { camaro } = await seedShelf();
     await api.inject({ method: 'DELETE', url: `${URL}/${camaro.id}` });
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Camaro', setNumber: '10304' } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { collectionIds: [ownedId], name: 'Camaro', setNumber: '10304' },
+    });
 
     expect(response.statusCode).toBe(201);
   });

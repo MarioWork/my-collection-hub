@@ -1,6 +1,6 @@
 import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
-import { getEntrySection, getEntrySummaries } from '../../entries/entries.service.ts';
+import { assertNotLastCopy, getEntrySection, getEntrySummaries } from '../../entries/entries.service.ts';
 import type { EntrySummary } from '../../entries/entries.type.ts';
 import { getFunkoSummaries } from '../../funkos/basics/basics.service.ts';
 import type { Section } from '../../../lib/sections.ts';
@@ -12,8 +12,6 @@ import type {
   CollectionItemListResponse,
   CollectionItemResponse,
   CreateCollectionItem,
-  ItemListFilters,
-  ListAllItemsQuery,
   ListCollectionItemsQuery,
   MoveCollectionItem,
   UpdateCollectionItem,
@@ -108,18 +106,9 @@ export async function getCollectionItems(
 ): Promise<CollectionItemListResponse> {
   await collectionSection(collectionId);
 
-  return listItems({ ...query, collectionId: [collectionId] });
-}
-
-async function listItems(query: ItemListFilters): Promise<CollectionItemListResponse> {
-  const { data, totalResultNumber } = await itemsRepository.list(query);
+  const { data, totalResultNumber } = await itemsRepository.list({ ...query, collectionId: [collectionId] });
 
   return { data: await toResponses(data), totalResultNumber, currentPage: query.page };
-}
-
-// One section's items across its collections.
-export async function getAllItems(query: ListAllItemsQuery): Promise<CollectionItemListResponse> {
-  return listItems(query);
 }
 
 export async function getCollectionItem(collectionId: number, itemId: number): Promise<CollectionItemResponse> {
@@ -184,8 +173,18 @@ export async function moveCollectionItem(
   return toSingleResponse(row, itemId);
 }
 
+// An entry only exists while it has a copy (ADR 0005): its last one answers 409 LAST_COPY and stays.
 export async function deleteCollectionItem(collectionId: number, itemId: number): Promise<void> {
+  const current = await findItem(collectionId, itemId);
+
+  await assertNotLastCopy(current.entryId, collectionId);
+
   const deleted = await itemsRepository.delete(collectionId, itemId);
 
-  if (!deleted) throw new NotFoundError(ENTITY, itemId);
+  if (deleted) return;
+
+  // Gone meanwhile, or its other copy was: say which.
+  await assertNotLastCopy(current.entryId, collectionId);
+
+  throw new NotFoundError(ENTITY, itemId);
 }

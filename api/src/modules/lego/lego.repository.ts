@@ -8,6 +8,7 @@ import {
   type NamedRow,
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
+import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
 import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
@@ -109,11 +110,17 @@ export const legoRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, ...details }: CreateLegoSet): Promise<LegoSetRow> => {
+  create: async ({ name, categoryId, collectionIds, ...details }: CreateLegoSet): Promise<LegoSetRow> => {
     const detailFields: DetailFields = details;
 
     const created = await prisma.entry.create({
-      data: { section: LEGO_SECTION, name, categoryId, legoDetails: { create: detailFields } },
+      data: {
+        section: LEGO_SECTION,
+        name,
+        categoryId,
+        legoDetails: { create: detailFields },
+        collectionItems: firstCopiesCreate(collectionIds),
+      },
       select: LEGO_SET_SELECT,
     });
 
