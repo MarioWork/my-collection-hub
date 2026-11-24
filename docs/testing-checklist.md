@@ -64,7 +64,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] Collapsed, each icon still shows its name in a tooltip.
 - [ ] _Settings → Sidebar starts_ (expanded or collapsed) is how it opens next time.
 - [ ] **Phone bottom bar:** Home, the current section's list and Collections (Sets and Collections in Lego), Search;
-      on Home, Search or Settings it keeps the last section visited (Funko before any). The current tab is highlighted.
+      on Home, Search or Settings it keeps the last section visited (the first shown one before any). The current tab is highlighted.
 - [ ] **Phone menu (☰):** reaches every page the sidebar does, every section included, and Settings.
 - [ ] The bottom bar never covers the last row of a list or a form's Save button.
 - [ ] Moving between pages cross-fades; the sidebar and page headers stay perfectly still.
@@ -311,6 +311,10 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] **Appearance:** Light, Dark, System; System follows the device live; the switch fades colours smoothly. The
       sidebar's Theme menu closes as soon as one is picked.
 - [ ] **Sidebar starts:** expanded or collapsed (computers).
+- [ ] **Sections:** a switch per section shows or hides it, and up / down buttons reorder them (mouse, tap or
+      keyboard; the focus stays on the pressed button). The last shown section can't be hidden and says why. The
+      sidebar, phone menu, bottom bar, Home cards and recent adds, Search and ⌘K follow it; a hidden section's pages
+      still open from their address.
 - [ ] **Layouts:** only the Images page's starting view (each section's lists are set on its Configurations).
 - [ ] **Shortcuts:** lists the keyboard shortcuts (⌘K / Ctrl+K and the rest) and each one works.
 - [ ] **Security:** see _Signing in_ above.

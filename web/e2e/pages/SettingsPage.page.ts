@@ -3,6 +3,8 @@ import { BASE_ROUTES_PATHS } from '../../src/application/routes/routesUtils';
 
 type SidebarSectionsChoice = 'Start collapsed' | 'Start expanded';
 
+type MoveDirection = 'up' | 'down';
+
 export class SettingsPage {
   readonly passkeys: Locator;
 
@@ -11,6 +13,30 @@ export class SettingsPage {
   constructor(page: Page) {
     this.page = page;
     this.passkeys = page.getByRole('list', { name: 'Passkeys' }).getByRole('listitem');
+  }
+
+  // The "Sections" preference: one switch per section, named "Show <section>", in the chosen order.
+  get sectionSwitches(): Locator {
+    return this.page.getByRole('list', { name: 'Sections' }).getByRole('switch');
+  }
+
+  sectionSwitch(section: string): Locator {
+    return this.page.getByRole('switch', { name: `Show ${section}` });
+  }
+
+  moveButton(section: string, direction: MoveDirection): Locator {
+    return this.page.getByRole('button', { name: `Move ${section} ${direction}` });
+  }
+
+  async toggleSection(section: string) {
+    await this.sectionSwitch(section).click();
+  }
+
+  // From the keyboard alone: the focus stays on the pressed button, so Enter moves the same section again.
+  async moveSectionWithKeyboard(section: string, direction: MoveDirection, times: number) {
+    await this.moveButton(section, direction).focus();
+
+    for (let press = 0; press < times; press += 1) await this.page.keyboard.press('Enter');
   }
 
   async goto() {

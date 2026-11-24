@@ -7,6 +7,7 @@ import AppearanceSection from './components/AppearanceSection';
 import ConfigurationSection from './components/ConfigurationSection';
 import DataSection from './components/DataSection';
 import ImageViewSection from './components/ImageViewSection';
+import SectionsSection from './components/SectionsSection';
 import SecuritySection from './components/SecuritySection';
 import ShortcutsSection from './components/ShortcutsSection';
 import type { loader } from './settingsLoader';
@@ -19,6 +20,7 @@ function Settings() {
       <PageHeader icon={PAGE_ICONS.SETTINGS} title="Settings" />
       <div className="flex flex-col gap-4">
         <AppearanceSection />
+        <SectionsSection />
         <ImageViewSection />
         <SecuritySection passkeys={passkeys} />
         <ConfigurationSection />

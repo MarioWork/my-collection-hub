@@ -1,12 +1,6 @@
 import { Link, useLocation } from 'react-router';
-import {
-  APP_NAME,
-  GLOBAL_ITEMS,
-  isNavigationItemActive,
-  MANAGE_ITEMS,
-  SECTION_NAVIGATION,
-  SETTINGS_ITEM,
-} from '@utils/navigationUtils';
+import { APP_NAME, GLOBAL_ITEMS, isNavigationItemActive, MANAGE_ITEMS, SETTINGS_ITEM } from '@utils/navigationUtils';
+import { useSectionNavigation } from '@hooks/useSectionNavigation';
 import { BASE_ROUTES_PATHS } from '@application/routes/routesUtils';
 import AppLogo from '@components/AppLogo';
 import SidebarDivider from './SidebarDivider';
@@ -31,12 +25,13 @@ function SidebarBrand() {
   );
 }
 
-// Desktop navigation: the logo at the top, Home and Search, then each live section as an item that opens its pages,
+// Desktop navigation: the logo at the top, Home and Search, then each shown section (Settings) as an item that opens its pages,
 // the pages outside every section (Images), and Settings and the theme toggle in the footer. Adding lives in the page
 // headers (a section's home, its list, a collection), not here. Collapses to icons from its edge
 // (SidebarEdgeToggle), never hides; the edge is not draggable.
 function AppSidebar() {
   const { pathname } = useLocation();
+  const sectionNavigation = useSectionNavigation();
 
   return (
     <Sidebar collapsible="icon">
@@ -56,8 +51,8 @@ function AppSidebar() {
         </SidebarMenu>
         <SidebarDivider />
         <SidebarMenu aria-label="Sections" className="gap-2 p-2 group-data-[collapsible=icon]:items-center">
-          {SECTION_NAVIGATION.map((sectionNavigation) => (
-            <SidebarSectionItem key={sectionNavigation.section} sectionNavigation={sectionNavigation} />
+          {sectionNavigation.map((section) => (
+            <SidebarSectionItem key={section.section} sectionNavigation={section} />
           ))}
         </SidebarMenu>
         <SidebarDivider />

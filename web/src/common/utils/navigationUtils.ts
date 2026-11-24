@@ -69,8 +69,8 @@ export type SectionNavigation = {
 };
 
 // The same pages for every section, from its own paths: Overview (its home), its list (named after its entries) and
-// Collections, then Tags and Configurations.
-function sectionNavigationOf(section: SectionUtil): SectionNavigation {
+// Collections, then Tags and Configurations. useSectionNavigation maps the shown sections through it.
+export function sectionNavigationOf(section: SectionUtil): SectionNavigation {
   const paths = sectionRoutesPaths(section);
 
   return {
@@ -89,20 +89,14 @@ function sectionNavigationOf(section: SectionUtil): SectionNavigation {
   };
 }
 
-// Every live section and its pages: in the sidebar on desktop, in the menu on phones.
-export const SECTION_NAVIGATION: SectionNavigation[] = LIVE_SECTIONS.map(sectionNavigationOf);
-
 // The pages above every section in the sidebar.
 export const GLOBAL_ITEMS: NavigationItem[] = [
   { label: 'Home', to: BASE_ROUTES_PATHS.HOME, icon: PAGE_ICONS.HOME },
   { label: 'Search', to: BASE_ROUTES_PATHS.SEARCH, icon: PAGE_ICONS.SEARCH },
 ];
 
-// The section the bottom bar shows before any section was visited.
-export const [FIRST_SECTION] = LIVE_SECTIONS;
-
 // The four tabs of the phone's bottom bar: Home, one section's list and collections, Search. Tabs 2-3 follow the
-// section on screen (useBottomNavSection). Every section is in the phone's menu. "Add" is an action, so it is a
+// section on screen (useBottomNavSection). Every shown section is in the phone's menu. "Add" is an action, so it is a
 // button, never a tab.
 export function bottomNavItemsOf(section: SectionUtil): NavigationItem[] {
   const paths = sectionRoutesPaths(section);

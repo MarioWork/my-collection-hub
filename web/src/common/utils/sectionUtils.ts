@@ -2,8 +2,9 @@ import { mixed } from 'yup';
 import { ManagedListUtil, SectionUtil } from '@app-types/utility';
 import { countLabel } from './countUtils';
 
-// The sections with pages of their own, in their order on screen: the one list the routes, the navigation, the Home
-// cards, the global search and the recent adds are built from.
+// The sections with pages of their own, in their default order: the routes are built from it. What is listed on
+// screen (the navigation, the Home cards and recent adds, the search) follows useVisibleSections, which starts from
+// this order and lets Settings hide and reorder sections.
 export const LIVE_SECTIONS: readonly SectionUtil[] = [
   SectionUtil.FUNKO,
   SectionUtil.STATUES,
