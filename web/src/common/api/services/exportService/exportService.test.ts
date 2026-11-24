@@ -142,9 +142,10 @@ describe('getListExportUrl', () => {
     const [header, ...rows] = (await response.text()).trim().split('\r\n');
     const totalSpentIndex = header?.split(',').indexOf('total_spent') ?? -1;
 
-    expect(rows.map((row) => row.split(',')[totalSpentIndex])).toEqual(
-      rows.map(() => expect.stringMatching(/^\d+\.\d{2}$/)),
-    );
+    const totalsSpent = rows.map((row) => row.split(',')[totalSpentIndex]);
+
+    expect(totalsSpent.length).toBeGreaterThan(0);
+    expect(totalsSpent.every((total) => total !== undefined && /^\d+\.\d{2}$/.test(total))).toBe(true);
   });
 
   it('downloads the makers of the Statues section with their statue counts', async () => {
