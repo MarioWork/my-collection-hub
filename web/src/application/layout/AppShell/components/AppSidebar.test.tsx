@@ -1,17 +1,26 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import {
   BASE_ROUTES_PATHS,
-  FUNKO_ROUTES_PATHS,
   IMAGE_ROUTES_PATHS,
   FUNKO_SECTION_PATHS,
+  sectionRoutesPaths,
 } from '@application/routes/routesUtils';
 import { SidebarProvider } from '@components/ui/sidebar';
-import { SidebarSectionsStartUtil } from '@app-types/utility';
+import { SectionUtil, SidebarSectionsStartUtil } from '@app-types/utility';
 import { SIDEBAR_SECTIONS_START_STORAGE_KEY } from '@hooks/useSidebarSectionsStart';
 import AppSidebar from './AppSidebar';
 import SidebarSectionsProvider from './SidebarSectionsProvider';
 
 const SECTION_NAMES = ['Funko', 'Statues', 'Media', 'Lego', 'Books'];
+
+// Each section, its name in the navigation and the name of its list.
+const SECTIONS_ON_SCREEN = [
+  [SectionUtil.FUNKO, 'Funko', 'Funkos'],
+  [SectionUtil.STATUES, 'Statues', 'Statues'],
+  [SectionUtil.MEDIA, 'Media', 'Titles'],
+  [SectionUtil.LEGO, 'Lego', 'Sets'],
+  [SectionUtil.BOOKS, 'Books', 'Books'],
+] as const;
 
 const renderSidebar = (path: string, isExpanded = true) =>
   renderRoutes(
@@ -34,28 +43,30 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-it('lists Home and Search, the Funko section with its pages, and Images', async () => {
-  renderSidebar(FUNKO_SECTION_PATHS.HOME);
+it.each(SECTIONS_ON_SCREEN)(
+  'lists Home and Search, the %s section with its pages, and Images',
+  async (section, sectionName, listName) => {
+    const paths = sectionRoutesPaths(section);
 
-  expect(await screen.findByRole('link', { name: 'Home' })).toHaveAttribute('href', BASE_ROUTES_PATHS.HOME);
-  expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', BASE_ROUTES_PATHS.SEARCH);
+    renderSidebar(paths.HOME);
 
-  const funko = screen.getByRole('list', { name: 'Funko pages' });
+    expect(await screen.findByRole('link', { name: 'Home' })).toHaveAttribute('href', BASE_ROUTES_PATHS.HOME);
+    expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', BASE_ROUTES_PATHS.SEARCH);
 
-  expect(within(funko).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
-  expect(within(funko).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', FUNKO_ROUTES_PATHS.BASE);
-  expect(within(funko).queryByRole('link', { name: 'All items' })).not.toBeInTheDocument();
-  expect(within(funko).getByRole('link', { name: 'Collections' })).toHaveAttribute(
-    'href',
-    FUNKO_SECTION_PATHS.collections.BASE,
-  );
-  expect(within(funko).getByRole('link', { name: 'Tags' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.tags.BASE);
-  expect(within(funko).getByRole('link', { name: 'Configurations' })).toHaveAttribute(
-    'href',
-    FUNKO_SECTION_PATHS.configurations.BASE,
-  );
-  expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
-});
+    const pages = screen.getByRole('list', { name: `${sectionName} pages` });
+
+    expect(within(pages).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', paths.HOME);
+    expect(within(pages).getByRole('link', { name: listName })).toHaveAttribute('href', paths.entries.BASE);
+    expect(within(pages).queryByRole('link', { name: 'All items' })).not.toBeInTheDocument();
+    expect(within(pages).getByRole('link', { name: 'Collections' })).toHaveAttribute('href', paths.collections.BASE);
+    expect(within(pages).getByRole('link', { name: 'Tags' })).toHaveAttribute('href', paths.tags.BASE);
+    expect(within(pages).getByRole('link', { name: 'Configurations' })).toHaveAttribute(
+      'href',
+      paths.configurations.BASE,
+    );
+    expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
+  },
+);
 
 it('shows a collapsed item for each of the five sections outside every section', async () => {
   renderSidebar(BASE_ROUTES_PATHS.HOME);
@@ -70,12 +81,18 @@ it('shows a collapsed item for each of the five sections outside every section',
   expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
 });
 
-it('opens the section holding the page on screen and leaves the others collapsed', async () => {
-  renderSidebar(FUNKO_SECTION_PATHS.collections.detail('1'));
+it.each(SECTIONS_ON_SCREEN)(
+  'opens the %s section when its page is on screen and leaves the others collapsed',
+  async (section, sectionName) => {
+    renderSidebar(sectionRoutesPaths(section).collections.detail('1'));
 
-  expect(await screen.findByRole('button', { name: 'Funko' })).toHaveAttribute('aria-expanded', 'true');
-  expect(screen.getByRole('button', { name: 'Statues' })).toHaveAttribute('aria-expanded', 'false');
-});
+    expect(await screen.findByRole('button', { name: sectionName })).toHaveAttribute('aria-expanded', 'true');
+
+    for (const otherName of SECTION_NAMES.filter((name) => name !== sectionName)) {
+      expect(screen.getByRole('button', { name: otherName })).toHaveAttribute('aria-expanded', 'false');
+    }
+  },
+);
 
 it('marks the current section’s item, even while it is closed', async () => {
   renderSidebar(FUNKO_SECTION_PATHS.collections.detail('1'));

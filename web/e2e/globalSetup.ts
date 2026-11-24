@@ -1,5 +1,6 @@
 import { chromium } from '@playwright/test';
-import { BASE_ROUTES_PATHS, FUNKO_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '../src/application/routes/routesUtils';
+import { BASE_ROUTES_PATHS, sectionRoutesPaths } from '../src/application/routes/routesUtils';
+import { LIVE_SECTIONS } from '../src/common/utils/sectionUtils';
 import { BASE_URL } from './playwright.config';
 
 const WARM_UP_TIMEOUT_MS = 90000;
@@ -10,13 +11,16 @@ export default async function globalSetup() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
 
+  // Every section's pages, not only Funko's: each section's list and forms are their own lazy chunks.
+  const sectionRoutesToWarm = LIVE_SECTIONS.flatMap((section) => {
+    const paths = sectionRoutesPaths(section);
+
+    return [paths.HOME, paths.configurations.BASE, paths.entries.BASE, paths.ADD, paths.tags.BASE];
+  });
   const routesToWarm = [
     BASE_ROUTES_PATHS.HOME,
-    FUNKO_SECTION_PATHS.HOME,
-    FUNKO_SECTION_PATHS.configurations.BASE,
-    FUNKO_ROUTES_PATHS.BASE,
-    FUNKO_SECTION_PATHS.ADD,
-    FUNKO_SECTION_PATHS.collections.detail(SEED_COLLECTION_ID),
+    ...sectionRoutesToWarm,
+    sectionRoutesPaths(LIVE_SECTIONS[0]).collections.detail(SEED_COLLECTION_ID),
   ];
 
   for (const route of routesToWarm) {
