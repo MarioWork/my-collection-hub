@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { CollectionId } from '@app-types/models';
 import { cn } from '@utils/classNameUtils';
 import { ENTER_UP_CLASS } from '@utils/motionUtils';
 import { AddStepUtil } from '../addUtils';
@@ -9,18 +8,16 @@ import SavedCard from './SavedCard';
 
 type Props = {
   flow: ReturnType<typeof useAddFlow>;
-  // The section's default collection, ticked on each fresh form.
-  defaultCollectionIds: CollectionId[];
 };
 
-type SavedStepProps = Pick<Props, 'flow'>;
-
-// The form step: a fresh form, the section's default collection ticked.
-function FormStep({ flow, defaultCollectionIds }: Props) {
+// The form step: a fresh form, from the section's default collection or where the last funko went.
+function FormStep({ flow }: Props) {
   return (
     <AddFunkoForm
       key={flow.formKey}
-      initialCollectionIds={defaultCollectionIds}
+      initialValues={{ categoryId: flow.formStart.categoryId }}
+      initialCollectionIds={flow.formStart.collectionIds}
+      initialTagIds={flow.formStart.tagIds}
       isSubmitting={flow.isSubmitting}
       errorMessage={flow.failure?.message}
       existingFunkoId={flow.failure?.existingId}
@@ -30,7 +27,7 @@ function FormStep({ flow, defaultCollectionIds }: Props) {
 }
 
 // The saved step: the saved card, once there is one.
-function SavedStep({ flow }: SavedStepProps) {
+function SavedStep({ flow }: Props) {
   if (!flow.saved) return null;
 
   return <SavedCard result={flow.saved} onAddAnother={flow.addAnother} />;
@@ -44,13 +41,13 @@ const STEP_MAP: Record<AddStepUtil, (props: Props) => ReactNode> = {
 
 // Each step rises in as the last one goes, so form → saved reads as one flow instead of a swap.
 // Keyed by the form too: "Add another" starts a fresh form and plays it again.
-function AddSteps({ flow, defaultCollectionIds }: Props) {
+function AddSteps({ flow }: Props) {
   const stepKey = `${flow.step}-${flow.formKey}`;
   const CurrentStep = STEP_MAP[flow.step];
 
   return (
     <div key={stepKey} className={cn('flex flex-col gap-4', ENTER_UP_CLASS)}>
-      <CurrentStep flow={flow} defaultCollectionIds={defaultCollectionIds} />
+      <CurrentStep flow={flow} />
     </div>
   );
 }

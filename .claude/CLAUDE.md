@@ -217,10 +217,10 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
 - List state (q, filters, sort, page) lives in the URL through `useListParams` / `useItemListParams`; the loader
   reads it and the mocks filter, sort and page the same way.
 - A section's preferences live on its Configurations page (issue #93), never in Settings: "New entries go into" is
-  the server's default collection (one per section; every Add page starts with it ticked, nothing else is
-  remembered for Add), and each list's layout (entries, collections, items in a collection) is a browser key per
-  section, `sectionLayoutStorageKey()` → `collectionhub.<section>.<list>Layout`. Settings keeps only app-wide
-  preferences (theme, sidebar, the Images page's view).
+  the server's default collection (one per section; every Add page starts with it ticked; Funko's "Add another"
+  keeps the last picks in memory only), and each list's layout (entries, collections, items in a collection) is a
+  browser key per section, `sectionLayoutStorageKey()` → `collectionhub.<section>.<list>Layout`. Settings keeps only
+  app-wide preferences (theme, sidebar, the Images page's view).
 - Things that come and go glide (View Transitions; `index.css` sets the timing, reduced motion turns them off):
   rows the server adds or removes are wrapped in React's `<ViewTransition default={LIST_ITEM_TRANSITION_CLASS}>`;
   a local state change runs through `withViewTransition` (`@utils/viewTransitionUtils`). Never React Router's

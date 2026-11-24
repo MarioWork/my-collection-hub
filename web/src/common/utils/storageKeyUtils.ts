@@ -10,17 +10,17 @@ function everySectionKey(list: SectionListUtil): string[] {
   return Object.values(SectionUtil).map((section) => sectionLayoutStorageKey(section, list));
 }
 
-// The keys preferences had before, mapped to the keys they live under now: renamed when the app became
-// MyCollectionHub (issue #98), and the app-wide layouts split per section (issue #93). The newer funko layout key
-// comes before the older one, so the newer value wins when both are saved.
-const OLD_STORAGE_KEY_MAP: Record<string, string[]> = {
-  'funkos.theme': [THEME_STORAGE_KEY],
-  'funkos.sidebarStart': [SIDEBAR_START_STORAGE_KEY],
-  'collectionhub.funkoLayout': everySectionKey(SectionListUtil.ENTRIES),
-  'funkos.layout': [sectionLayoutStorageKey(SectionUtil.FUNKO, SectionListUtil.ENTRIES)],
-  'collections.layout': everySectionKey(SectionListUtil.COLLECTIONS),
-  'items.layout': everySectionKey(SectionListUtil.ITEMS),
-};
+// The keys preferences had before, each with the keys it lives under now: renamed when the app became
+// MyCollectionHub (issue #98), and the app-wide layouts split per section (issue #93). Moved in this order, and a
+// key already saved is never overwritten, so the newer funko layout key wins over the older one when both exist.
+const OLD_STORAGE_KEYS: [oldKey: string, newKeys: string[]][] = [
+  ['funkos.theme', [THEME_STORAGE_KEY]],
+  ['funkos.sidebarStart', [SIDEBAR_START_STORAGE_KEY]],
+  ['collectionhub.funkoLayout', everySectionKey(SectionListUtil.ENTRIES)],
+  ['funkos.layout', everySectionKey(SectionListUtil.ENTRIES)],
+  ['collections.layout', everySectionKey(SectionListUtil.COLLECTIONS)],
+  ['items.layout', everySectionKey(SectionListUtil.ITEMS)],
+];
 
 // What the Funko Add page remembered on this device before it started from the section's default collection
 // (issue #93). Nothing reads them now.
@@ -44,7 +44,7 @@ function moveStorageKey(oldKey: string, newKeys: string[]): void {
 // keys nothing reads any more are dropped.
 export function moveOldStorageKeys(): void {
   try {
-    for (const [oldKey, newKeys] of Object.entries(OLD_STORAGE_KEY_MAP)) {
+    for (const [oldKey, newKeys] of OLD_STORAGE_KEYS) {
       moveStorageKey(oldKey, newKeys);
     }
 

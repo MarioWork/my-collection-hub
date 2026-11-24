@@ -19,15 +19,16 @@ const STEP_DESCRIPTIONS: Record<AddStepUtil, string> = {
   [AddStepUtil.SAVED]: 'On to the next one.',
 };
 
-// The form → saved card → next one. Always a page of its own. Each form starts with the section's default
-// collection ticked (set on the Configurations page).
+// The form → saved card → next one. Always a page of its own. The first form starts with the section's default
+// collection ticked (set on the Configurations page); "Add another" keeps the last funko's collections, tags and
+// category for this visit only.
 function Add() {
   const { collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const goBack = useGoBack();
-  const flow = useAddFlow();
   const defaultCollectionIds = collections
     .filter((collection) => collection.isDefault)
     .map((collection) => collection.id);
+  const flow = useAddFlow({ categoryId: '', collectionIds: defaultCollectionIds, tagIds: [] });
 
   // Each step starts at the top.
   useEffect(() => {
@@ -40,7 +41,7 @@ function Add() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader icon={SECTION_ICONS[SectionUtil.FUNKO]} title={title} description={description} onBack={goBack} />
-      <AddSteps flow={flow} defaultCollectionIds={defaultCollectionIds} />
+      <AddSteps flow={flow} />
     </div>
   );
 }
