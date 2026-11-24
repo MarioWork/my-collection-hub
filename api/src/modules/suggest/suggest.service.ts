@@ -34,12 +34,7 @@ const NAME_SORT = {
 } as const;
 
 // The first few entries of a section's list search, by name.
-const ENTRY_PAGE = {
-  page: DEFAULT_PAGE,
-  size: SUGGEST_ENTRY_LIMIT,
-  direction: 'ASC',
-  sorting_fields: 'NAME',
-} as const;
+const ENTRY_PAGE = { ...NAME_SORT, size: SUGGEST_ENTRY_LIMIT } as const;
 
 type NamedSuggestions = Omit<SuggestResponse, 'entries'>;
 
@@ -49,81 +44,92 @@ type NamedRow = { id: number; name: string };
 // One section's matching entries, found by that section's own list search (`?q=`: its own fields too).
 type EntrySearch = (q: string) => Promise<SuggestEntry[]>;
 
-// Each section's search, mapped to its hit. Funko keeps its list's default order for a search: relevance.
+// Funko keeps its list's default order for a search: relevance.
+async function funkoSuggestions(q: string): Promise<SuggestEntry[]> {
+  const { data } = await getFunkos({ q, page: DEFAULT_PAGE, size: SUGGEST_ENTRY_LIMIT, direction: 'ASC' });
+
+  return data.map(({ id, name, category, primaryImage, number, type, isChase, exclusive, series }) => ({
+    section: FUNKO_SECTION,
+    id,
+    name,
+    category,
+    primaryImage,
+    number,
+    type,
+    isChase,
+    exclusive,
+    series,
+  }));
+}
+
+async function statueSuggestions(q: string): Promise<SuggestEntry[]> {
+  const { data } = await getStatues({ ...ENTRY_PAGE, q });
+
+  return data.map(({ id, name, category, primaryImage, maker, scale }) => ({
+    section: STATUES_SECTION,
+    id,
+    name,
+    category,
+    primaryImage,
+    maker,
+    scale,
+  }));
+}
+
+async function bookSuggestions(q: string): Promise<SuggestEntry[]> {
+  const { data } = await getBooks({ ...ENTRY_PAGE, q });
+
+  return data.map(({ id, name, category, primaryImage, author, series, volumeNumber, isbn, format }) => ({
+    section: BOOKS_SECTION,
+    id,
+    name,
+    category,
+    primaryImage,
+    author,
+    series,
+    volumeNumber,
+    isbn,
+    format,
+  }));
+}
+
+async function mediaTitleSuggestions(q: string): Promise<SuggestEntry[]> {
+  const { data } = await getMediaTitles({ ...ENTRY_PAGE, q });
+
+  return data.map(({ id, name, category, primaryImage, type, format, platform, year }) => ({
+    section: MEDIA_SECTION,
+    id,
+    name,
+    category,
+    primaryImage,
+    type,
+    format,
+    platform,
+    year,
+  }));
+}
+
+async function legoSetSuggestions(q: string): Promise<SuggestEntry[]> {
+  const { data } = await getLegoSets({ ...ENTRY_PAGE, q });
+
+  return data.map(({ id, name, category, primaryImage, setNumber, year }) => ({
+    section: LEGO_SECTION,
+    id,
+    name,
+    category,
+    primaryImage,
+    setNumber,
+    year,
+  }));
+}
+
+// Each section's search, mapped to its hit (the fields its `SuggestEntrySchema` variant holds).
 const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
-  FUNKO: async (q) => {
-    const { data } = await getFunkos({ q, page: DEFAULT_PAGE, size: SUGGEST_ENTRY_LIMIT, direction: 'ASC' });
-
-    return data.map((funko) => ({
-      section: FUNKO_SECTION,
-      id: funko.id,
-      name: funko.name,
-      category: funko.category,
-      primaryImage: funko.primaryImage,
-      number: funko.number,
-      type: funko.type,
-      isChase: funko.isChase,
-      exclusive: funko.exclusive,
-      series: funko.series,
-    }));
-  },
-  STATUES: async (q) => {
-    const { data } = await getStatues({ ...ENTRY_PAGE, q });
-
-    return data.map((statue) => ({
-      section: STATUES_SECTION,
-      id: statue.id,
-      name: statue.name,
-      category: statue.category,
-      primaryImage: statue.primaryImage,
-      maker: statue.maker,
-      scale: statue.scale,
-    }));
-  },
-  BOOKS: async (q) => {
-    const { data } = await getBooks({ ...ENTRY_PAGE, q });
-
-    return data.map((book) => ({
-      section: BOOKS_SECTION,
-      id: book.id,
-      name: book.name,
-      category: book.category,
-      primaryImage: book.primaryImage,
-      author: book.author,
-      series: book.series,
-      volumeNumber: book.volumeNumber,
-      isbn: book.isbn,
-      format: book.format,
-    }));
-  },
-  MEDIA: async (q) => {
-    const { data } = await getMediaTitles({ ...ENTRY_PAGE, q });
-
-    return data.map((title) => ({
-      section: MEDIA_SECTION,
-      id: title.id,
-      name: title.name,
-      category: title.category,
-      primaryImage: title.primaryImage,
-      type: title.type,
-      format: title.format,
-      platform: title.platform,
-      year: title.year,
-    }));
-  },
-  LEGO: async (q) => {
-    const { data } = await getLegoSets({ ...ENTRY_PAGE, q });
-
-    return data.map((legoSet) => ({
-      section: LEGO_SECTION,
-      id: legoSet.id,
-      name: legoSet.name,
-      category: legoSet.category,
-      primaryImage: legoSet.primaryImage,
-      setNumber: legoSet.setNumber,
-      year: legoSet.year,
-    }));
-  },
+  FUNKO: funkoSuggestions,
+  STATUES: statueSuggestions,
+  BOOKS: bookSuggestions,
+  MEDIA: mediaTitleSuggestions,
+  LEGO: legoSetSuggestions,
 };
 
 // One section's matching categories, series, collections and tags, each tagged with the section.
