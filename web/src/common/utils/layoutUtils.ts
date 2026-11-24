@@ -29,7 +29,7 @@ export function sectionLayoutStorageKey(section: SectionUtil, list: SectionListU
 }
 
 // The Images page spans every section, so its view stays one preference, set in Settings.
-export const IMAGE_VIEW_STORAGE_KEY = 'images.view';
+export const IMAGE_VIEW_STORAGE_KEY = 'collectionhub.imagesView';
 export const DEFAULT_IMAGE_VIEW = ImageViewUtil.ENTRIES;
 
 function isImageView(value: string | null): value is ImageViewUtil {
