@@ -100,7 +100,7 @@ export const legoRepository = {
       buildListWhere(query),
       buildListParts(query),
       query,
-      (read) => prisma.entry.findMany({ ...read, select: LEGO_SET_SELECT }),
+      (db, read) => db.entry.findMany({ ...read, select: LEGO_SET_SELECT }),
     );
 
     return { data: data.map(toRow), totalResultNumber };

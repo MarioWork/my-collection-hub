@@ -34,6 +34,19 @@ describe('getImages', () => {
     });
   });
 
+  it("keeps one section's images, without the loose file, and refuses an unknown section", async () => {
+    const lego = await imageService.getImages({
+      pagination: { page: '1', size: '100' },
+      [ImageApiSearchFields.SECTION]: 'LEGO',
+    });
+
+    expect(lego.data.length).toBeGreaterThan(0);
+    expect(lego.data.every((image) => image.entry?.section === 'LEGO')).toBe(true);
+    await expect(
+      imageService.getImages({ pagination: { page: '1', size: '100' }, [ImageApiSearchFields.SECTION]: 'COMICS' }),
+    ).rejects.toMatchObject({ response: { status: 400 } });
+  });
+
   it('lists the mock images, the loose file included', async () => {
     const response = await imageService.getImages({
       pagination: { page: '1', size: '100' },

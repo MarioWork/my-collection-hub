@@ -161,10 +161,6 @@ function existsOrNot(isPresent: boolean, subquery: Prisma.Sql): Prisma.Sql {
   return isPresent ? Prisma.sql`exists (${subquery})` : Prisma.sql`not exists (${subquery})`;
 }
 
-function hasCollectionsFilterFor(hasCollections: boolean): Prisma.Sql {
-  return existsOrNot(hasCollections, Prisma.sql`select 1 from ${ITEMS_WITH_COLLECTION} where mi.entry_id = f.id`);
-}
-
 // A tag sits on an item, so "has tags" means any of the funko's items carries one.
 function hasTagsFilterFor(hasTags: boolean): Prisma.Sql {
   return existsOrNot(
@@ -204,7 +200,6 @@ function buildListFilter(query: ListFunkosQuery): Prisma.Sql {
     query.collectionId ? inAnyCollection(query.collectionId) : undefined,
     query.collection ? collectionMatches(ilikeContains(Prisma.sql`mc.name`, query.collection)) : undefined,
     query.notInCollectionId ? notInCollections(query.notInCollectionId) : undefined,
-    query.hasCollections === undefined ? undefined : hasCollectionsFilterFor(query.hasCollections),
     query.hasTags === undefined ? undefined : hasTagsFilterFor(query.hasTags),
     query.hasImages === undefined ? undefined : hasImagesFilterFor(query.hasImages),
   ]);

@@ -78,3 +78,16 @@ it('says so and offers to clear the filters when nothing matches', async () => {
 
   expect(await shownCardTexts(SECTION)).toHaveLength(Number(STATUE_PAGE_SIZE));
 });
+
+it('goes back to sorting by name when Clear filters takes away a best-match search', async () => {
+  renderList(
+    listUrl(SECTION, {
+      [StatueApiSearchFields.QUERY]: 'nothing-like-this',
+      ...sortParams(StatueApiSortingFields.RELEVANCE, SortingDirectionUtil.ASC),
+    }),
+  );
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Clear filters' }));
+
+  await waitFor(() => expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Name'));
+});
