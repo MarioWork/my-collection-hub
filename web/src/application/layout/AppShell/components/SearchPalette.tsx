@@ -18,7 +18,9 @@ function SearchPalette({ isOpen, onOpenChange }: Props) {
       <DialogContent className="top-[15%] translate-y-0 gap-3 p-3 sm:max-w-xl" showCloseButton={false}>
         <DialogHeader className="sr-only">
           <DialogTitle>Search</DialogTitle>
-          <DialogDescription>Entries of every section, categories, series, collections and tags.</DialogDescription>
+          <DialogDescription>
+            Entries of every shown section, categories, series, collections and tags.
+          </DialogDescription>
         </DialogHeader>
         {isOpen ? <PaletteBody onPick={() => onOpenChange(false)} /> : null}
       </DialogContent>

@@ -1,4 +1,4 @@
-import { SectionUtil, type SectionPreferenceUtil } from '@app-types/utility';
+import { SectionMoveUtil, SectionUtil, type SectionPreferenceUtil } from '@app-types/utility';
 import {
   DEFAULT_SECTION_PREFERENCES,
   isLastShownSection,
@@ -6,7 +6,7 @@ import {
   parseSectionPreferences,
   serializeSectionPreferences,
   visibleSectionsOf,
-  showSection,
+  setSectionShown,
 } from './sectionPreferenceUtils';
 
 const ALL_SHOWN_IN_ORDER = [
@@ -26,18 +26,15 @@ describe('parseSectionPreferences', () => {
   });
 
   it('reads back what was saved', () => {
-    const saved = moveSection(
-      showSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.MEDIA, false),
-      SectionUtil.BOOKS,
-      -4,
-    );
+    const saved: SectionPreferenceUtil[] = [
+      { section: SectionUtil.BOOKS, isShown: true },
+      { section: SectionUtil.FUNKO, isShown: true },
+      { section: SectionUtil.STATUES, isShown: true },
+      { section: SectionUtil.MEDIA, isShown: false },
+      { section: SectionUtil.LEGO, isShown: true },
+    ];
 
-    expect(visibleSectionsOf(parseSectionPreferences(serializeSectionPreferences(saved)))).toEqual([
-      SectionUtil.BOOKS,
-      SectionUtil.FUNKO,
-      SectionUtil.STATUES,
-      SectionUtil.LEGO,
-    ]);
+    expect(parseSectionPreferences(serializeSectionPreferences(saved))).toEqual(saved);
   });
 
   it('falls back to the default when the stored value is not readable', () => {
@@ -71,8 +68,8 @@ describe('parseSectionPreferences', () => {
 
 describe('moveSection', () => {
   it('moves a section one place up or down', () => {
-    const movedUp = moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.MEDIA, -1);
-    const movedDown = moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.MEDIA, 1);
+    const movedUp = moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.MEDIA, SectionMoveUtil.UP);
+    const movedDown = moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.MEDIA, SectionMoveUtil.DOWN);
 
     expect(visibleSectionsOf(movedUp)).toEqual([
       SectionUtil.FUNKO,
@@ -91,17 +88,21 @@ describe('moveSection', () => {
   });
 
   it('stops at either end', () => {
-    expect(moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.FUNKO, -1)).toEqual(DEFAULT_SECTION_PREFERENCES);
-    expect(moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.BOOKS, 1)).toEqual(DEFAULT_SECTION_PREFERENCES);
+    expect(moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.FUNKO, SectionMoveUtil.UP)).toEqual(
+      DEFAULT_SECTION_PREFERENCES,
+    );
+    expect(moveSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.BOOKS, SectionMoveUtil.DOWN)).toEqual(
+      DEFAULT_SECTION_PREFERENCES,
+    );
   });
 });
 
-describe('showSection', () => {
+describe('setSectionShown', () => {
   it('hides and shows a section, keeping its place', () => {
-    const hidden = showSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.STATUES, false);
+    const hidden = setSectionShown(DEFAULT_SECTION_PREFERENCES, SectionUtil.STATUES, false);
 
     expect(visibleSectionsOf(hidden)).not.toContain(SectionUtil.STATUES);
-    expect(showSection(hidden, SectionUtil.STATUES, true)).toEqual(DEFAULT_SECTION_PREFERENCES);
+    expect(setSectionShown(hidden, SectionUtil.STATUES, true)).toEqual(DEFAULT_SECTION_PREFERENCES);
   });
 
   it('never hides the last shown section', () => {
@@ -109,6 +110,6 @@ describe('showSection', () => {
 
     expect(isLastShownSection(onlyLego, SectionUtil.LEGO)).toBe(true);
     expect(isLastShownSection(onlyLego, SectionUtil.FUNKO)).toBe(false);
-    expect(showSection(onlyLego, SectionUtil.LEGO, false)).toEqual(onlyLego);
+    expect(setSectionShown(onlyLego, SectionUtil.LEGO, false)).toEqual(onlyLego);
   });
 });

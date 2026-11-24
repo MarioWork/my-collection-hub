@@ -1,13 +1,7 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
-import {
-  DEFAULT_SECTION_PREFERENCES,
-  moveSection,
-  serializeSectionPreferences,
-  showSection,
-} from '@utils/sectionPreferenceUtils';
-import { SECTIONS_STORAGE_KEY } from '@utils/storageKeyUtils';
+import { saveShownSections } from '@test-utils/sectionPreferences';
 // An entry of a section, by name.
 type SectionEntryName = { section: SectionUtil; name: string };
 
@@ -130,12 +124,7 @@ it('searches every section from its search box, opening the Search page with the
 });
 
 it('keeps to the sections shown in Settings, in their order, for the cards and the recent adds', async () => {
-  const preferences = moveSection(
-    showSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.LEGO, false),
-    SectionUtil.BOOKS,
-    -4,
-  );
-  window.localStorage.setItem(SECTIONS_STORAGE_KEY, serializeSectionPreferences(preferences));
+  saveShownSections([SectionUtil.BOOKS, SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.MEDIA], [SectionUtil.LEGO]);
 
   renderHome();
 
