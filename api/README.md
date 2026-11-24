@@ -346,11 +346,13 @@ writes, and what it gets for free:
    Its entry and list-value factories go in `testFixtures.ts`.
 
 4. **For free**: images (`/entries/:id/images`), the last-copy rule (ADR 0005),
-   `GET /stats?section=`, the global search (`GET /suggest` returns its entries as `entries`), categories, collections
-   and tags per section, recent adds (its list sorted by `CREATION_DATE`).
+   `GET /stats?section=`, categories, collections and tags per section, recent adds (its list sorted by
+   `CREATION_DATE`).
    Items in the section's collections (`entryId`) need its `details`: a schema in `EntryDetailsSchema`
    (`collections/items/items.schema.ts`), its details row in `ENTRY_DETAILS_SELECT` (`items.repository.ts`) and its
    reader in `items.details.ts`.
+   The global search needs its list search in `ENTRY_SEARCHES` and its hit shape in `SuggestEntrySchema`
+   (`modules/suggest/`; the `Record<Section, …>` fails to compile until it is there).
 5. **Export**: add its block to `GET /export` (`export.repository.ts`, `ExportResponseSchema`, `getExport`), like
    `statues`, and its own fields to `SECTION_FIELDS` in `export.sectionFields.ts` (the readable exports' columns;
    its details relation to `ENTRY_SELECT`, and a new managed list to `loadSection`, the scope filters and the list

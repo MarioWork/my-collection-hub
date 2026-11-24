@@ -1,17 +1,30 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
+  createAuthor,
+  createBook,
   createCategory,
   createCollection,
   createFunko,
   createLegoSet,
+  createMaker,
   createMediaTitle,
+  createPlatform,
   createSeries,
   createStatue,
   createTag,
   type SignedInClient,
   signIn,
 } from '../../testFixtures.ts';
+
+// The parts of the answer the tests look at.
+type Body = {
+  entries: { section: string; name: string }[];
+  categories: { section: string; name: string }[];
+  series: unknown[];
+  collections: { section: string; name: string }[];
+  tags: { name: string }[];
+};
 
 let app: App;
 let api: SignedInClient;
@@ -41,29 +54,31 @@ describe('GET /suggest', () => {
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'marvel' } });
 
     expect(response.statusCode).toBe(200);
-    const body = response.json<{
-      funkos: { name: string }[];
-      categories: { name: string }[];
-      collections: { name: string }[];
-      tags: { name: string }[];
-    }>();
-    expect(body.funkos.map((funko) => funko.name)).toEqual(['Captain Marvel', 'Groot']);
+    const body = response.json<Body>();
+    expect(body.entries.map(({ section, name }) => [section, name])).toEqual([
+      ['FUNKO', 'Captain Marvel'],
+      ['FUNKO', 'Groot'],
+    ]);
     expect(body.categories.map((category) => category.name)).toEqual(['Pop! Marvel']);
     expect(body.collections.map((collection) => collection.name)).toEqual(['Marvel shelf']);
     expect(body.tags.map((tag) => tag.name)).toEqual(['Marvel box']);
   });
 
-  it('returns the matching series and their funkos carrying the series when q matches a series name', async () => {
+  it('returns the matching series and their funkos carrying their details when q matches a series name', async () => {
     const mandalorian = await createSeries('The Mandalorian');
     await createSeries('Stranger Things');
     await createFunko({ name: 'Grogu', seriesId: mandalorian.id });
 
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'mandalorian' } });
 
-    const body = response.json<{ funkos: { name: string; series: unknown }[]; series: unknown[] }>();
+    const body = response.json<Body>();
     expect(body.series).toEqual([{ id: mandalorian.id, section: 'FUNKO', name: 'The Mandalorian' }]);
-    expect(body.funkos).toEqual([
-      expect.objectContaining({ name: 'Grogu', series: { id: mandalorian.id, name: 'The Mandalorian' } }),
+    expect(body.entries).toEqual([
+      expect.objectContaining({
+        section: 'FUNKO',
+        name: 'Grogu',
+        series: { id: mandalorian.id, name: 'The Mandalorian' },
+      }),
     ]);
   });
 
@@ -81,13 +96,8 @@ describe('GET /suggest', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    const body = response.json<{
-      funkos: { name: string }[];
-      categories: { section: string; name: string }[];
-      collections: { section: string; name: string }[];
-      tags: unknown[];
-    }>();
-    expect(body.funkos.map((funko) => funko.name)).toEqual(['Captain Marvel']);
+    const body = response.json<Body>();
+    expect(body.entries.map(({ section, name }) => [section, name])).toEqual([['FUNKO', 'Captain Marvel']]);
     expect(body.collections.map(({ section, name }) => [section, name])).toEqual([
       ['FUNKO', 'Marvel shelf'],
       ['BOOKS', 'Marvel shelf'],
@@ -101,7 +111,7 @@ describe('GET /suggest', () => {
 
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'marvel', section: 'BOOKS' } });
 
-    expect(response.json<{ funkos: unknown[] }>().funkos).toEqual([]);
+    expect(response.json<Body>().entries).toEqual([]);
   });
 
   it('returns 400 when the section does not exist', async () => {
@@ -118,43 +128,71 @@ describe('GET /suggest', () => {
 });
 
 describe('GET /suggest across sections', () => {
-  it('returns the matching statues as entries when Statues is asked for', async () => {
+  it("returns each section's entries, section by section in the order asked for", async () => {
     await createStatue({ name: 'Iron Man Mark III' });
     await createFunko({ name: 'Iron Man' });
-
-    const both = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'iron', section: 'FUNKO,STATUES' } });
-    const funkoOnly = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'iron' } });
-
-    type Body = { funkos: { name: string }[]; entries: { name: string; section: string }[] };
-    expect(both.json<Body>().entries).toEqual([
-      expect.objectContaining({ name: 'Iron Man Mark III', section: 'STATUES' }),
-    ]);
-    expect(both.json<Body>().funkos.map((funko) => funko.name)).toEqual(['Iron Man']);
-    expect(funkoOnly.json<Body>().entries).toEqual([]);
-  });
-
-  it('returns the matching Media titles as entries when Media is asked for', async () => {
-    await createMediaTitle({ name: 'Alien' });
-    await createStatue({ name: 'Alien Queen' });
-
-    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'alien', section: 'MEDIA' } });
-
-    type Body = { entries: { name: string; section: string }[] };
-    expect(response.json<Body>().entries).toEqual([expect.objectContaining({ name: 'Alien', section: 'MEDIA' })]);
-  });
-
-  it('returns the matching Lego sets as entries when Lego is asked for', async () => {
-    await createLegoSet({ name: 'Millennium Falcon', setNumber: '75192' });
+    await createBook({ name: 'Iron Widow' });
 
     const response = await api.inject({
       method: 'GET',
       url: '/suggest',
-      query: { q: 'falcon', section: 'FUNKO,LEGO' },
+      query: { q: 'iron', section: 'BOOKS,FUNKO,STATUES' },
     });
 
-    type Body = { entries: { name: string; section: string }[] };
+    expect(response.json<Body>().entries.map(({ section, name }) => [section, name])).toEqual([
+      ['BOOKS', 'Iron Widow'],
+      ['FUNKO', 'Iron Man'],
+      ['STATUES', 'Iron Man Mark III'],
+    ]);
+  });
+
+  it('finds a statue by its maker and carries the maker and scale', async () => {
+    const sideshow = await createMaker('Sideshow');
+    await createStatue({ name: 'Darth Vader', makerId: sideshow.id });
+
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'sideshow', section: 'STATUES' } });
+
     expect(response.json<Body>().entries).toEqual([
-      expect.objectContaining({ name: 'Millennium Falcon', section: 'LEGO' }),
+      expect.objectContaining({ section: 'STATUES', name: 'Darth Vader', maker: sideshow, scale: null }),
+    ]);
+  });
+
+  it('finds a book by its author or by its ISBN typed with hyphens', async () => {
+    const pratchett = await createAuthor('Terry Pratchett');
+    await createBook({ name: 'Mort', authorId: pratchett.id, isbn: '9780552131063' });
+
+    const byAuthor = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'pratchett', section: 'BOOKS' } });
+    const byIsbn = await api.inject({ method: 'GET', url: '/suggest', query: { q: '978-0-552', section: 'BOOKS' } });
+
+    const hit: unknown = expect.objectContaining({
+      section: 'BOOKS',
+      name: 'Mort',
+      author: pratchett,
+      isbn: '9780552131063',
+    });
+    expect(byAuthor.json<Body>().entries).toEqual([hit]);
+    expect(byIsbn.json<Body>().entries).toEqual([hit]);
+  });
+
+  it('finds a Media title by its platform', async () => {
+    const nintendoSwitch = await createPlatform('Nintendo Switch');
+    await createMediaTitle({ name: 'Zelda', platformId: nintendoSwitch.id, year: 2017 });
+    await createMediaTitle({ name: 'Alien' });
+
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'switch', section: 'MEDIA' } });
+
+    expect(response.json<Body>().entries).toEqual([
+      expect.objectContaining({ section: 'MEDIA', name: 'Zelda', platform: nintendoSwitch, year: 2017 }),
+    ]);
+  });
+
+  it('finds a Lego set by its set number', async () => {
+    await createLegoSet({ name: 'Millennium Falcon', setNumber: '75192' });
+
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: '75192', section: 'FUNKO,LEGO' } });
+
+    expect(response.json<Body>().entries).toEqual([
+      expect.objectContaining({ section: 'LEGO', name: 'Millennium Falcon', setNumber: '75192' }),
     ]);
   });
 });

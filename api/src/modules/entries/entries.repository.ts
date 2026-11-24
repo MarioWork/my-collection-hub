@@ -1,8 +1,7 @@
-// What every section's entries share: their images' first one, the collections they are in, a summary, a name search
-// across sections, and deleting one with its items.
+// What every section's entries share: their images' first one, the collections they are in, a summary, and
+// deleting one with its items.
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { onlyCopyInWhere } from '../../lib/entryCopies.ts';
-import { containsText } from '../../lib/likePatterns.ts';
 import { deletedIdOrUndefined, prisma } from '../../lib/prisma.ts';
 import type { Section } from '../../lib/sections.ts';
 
@@ -49,30 +48,12 @@ function groupByEntryId<Row extends { entryId: number }>(rows: Row[]): Map<numbe
   return grouped;
 }
 
-// Every word must be in the name or the category's name.
-function nameSearchWhere(sections: Section[], words: string[]): Prisma.EntryWhereInput {
-  return {
-    section: { in: sections },
-    AND: words.map((word) => ({
-      OR: [{ name: containsText(word) }, { category: { name: containsText(word) } }],
-    })),
-  };
-}
-
 export const entriesRepository = {
   sectionOf: async (id: number): Promise<Section | undefined> =>
     (await prisma.entry.findUnique({ where: { id }, select: { section: true } }))?.section,
 
   summariesByIds: (ids: number[]): Promise<EntrySummaryRow[]> =>
     prisma.entry.findMany({ where: { id: { in: ids } }, select: SUMMARY_SELECT }),
-
-  searchByName: (sections: Section[], words: string[], limit: number): Promise<EntrySummaryRow[]> =>
-    prisma.entry.findMany({
-      where: nameSearchWhere(sections, words),
-      select: SUMMARY_SELECT,
-      orderBy: [...NAME_ORDER],
-      take: limit,
-    }),
 
   // The lowest-positioned image of each entry, one query for the whole page.
   primaryImagesByEntryIds: async (entryIds: number[]): Promise<Map<number, PrimaryImageRow>> => {

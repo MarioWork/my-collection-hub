@@ -13,7 +13,7 @@ export const suggestRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         tags: TAGS,
         summary:
-          'Search-bar suggestions across the ?section= sections: funkos, categories, series, collections and tags',
+          "Search-bar suggestions across the ?section= sections: each section's entries (by its own fields), categories, series, collections and tags",
         querystring: SuggestQuerySchema,
         response: { 200: SuggestResponseSchema, 400: ErrorResponseSchema },
       },
