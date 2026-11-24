@@ -8,33 +8,32 @@ import type { ManagedListCopy } from './types';
 // The row's meta line for a value nothing uses yet.
 const NOT_USED_META = 'Not used yet';
 
-// What the page says about each managed list, as Funko knows it. A new list (authors, platforms...) adds its copy
-// here; a section that words a shared list differently overrides it in SECTION_COPY_OVERRIDES.
+// What the page says about each managed list, in words that fit any section. A new list (authors, platforms...) adds
+// its copy here; a section that words a shared list its own way overrides it in SECTION_COPY_OVERRIDES.
 const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
   [ManagedListUtil.CATEGORIES]: {
     icon: PAGE_ICONS.CATEGORIES,
     title: 'Categories',
-    description: 'The line printed on the box, like Pop! Marvel. A line with funkos in it cannot be deleted.',
+    description: 'A grouping of entries. A category entries still use cannot be deleted.',
     noun: 'category',
     pluralNoun: 'categories',
-    addDescription: "Funko's own line, as printed on the box",
+    addDescription: 'A grouping of entries',
     emptyTitle: 'No categories yet',
-    emptyDescription: 'Add the first line; new funkos pick from this list.',
-    deleteDescription: 'No funko uses this line. This cannot be undone.',
+    emptyDescription: 'Add the first category; new entries pick from this list.',
+    deleteDescription: 'No entry uses this category. This cannot be undone.',
     exportKind: ExportListKindUtil.CATEGORIES,
     entryExportScope: ExportScopeUtil.CATEGORY,
   },
   [ManagedListUtil.SERIES]: {
     icon: PAGE_ICONS.SERIES,
     title: 'Series',
-    description:
-      'The show, film or game a funko comes from, like Daredevil: Born Again. A series with funkos in it cannot be deleted.',
+    description: 'The run an entry belongs to. A series entries still use cannot be deleted.',
     noun: 'series',
     pluralNoun: 'series',
-    addDescription: 'The series a funko belongs to: Daredevil: Born Again, The Mandalorian…',
+    addDescription: 'The run an entry belongs to',
     emptyTitle: 'No series yet',
-    emptyDescription: "Add one like Stranger Things, or create it right from a funko's form.",
-    deleteDescription: 'No funko uses this series. This cannot be undone.',
+    emptyDescription: 'Add the first series; new entries pick from this list.',
+    deleteDescription: 'No entry uses this series. This cannot be undone.',
     exportKind: ExportListKindUtil.SERIES,
     entryExportScope: ExportScopeUtil.SERIES,
   },
@@ -97,6 +96,22 @@ type SectionCopyOverrides = Partial<Record<ManagedListUtil, Partial<ManagedListC
 
 // A shared list worded for one section.
 const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>> = {
+  // Funko calls a category its line, as printed on the box.
+  [SectionUtil.FUNKO]: {
+    [ManagedListUtil.CATEGORIES]: {
+      description: 'The line printed on the box, like Pop! Marvel. A line with funkos in it cannot be deleted.',
+      addDescription: "Funko's own line, as printed on the box",
+      emptyDescription: 'Add the first line; new funkos pick from this list.',
+      deleteDescription: 'No funko uses this line. This cannot be undone.',
+    },
+    [ManagedListUtil.SERIES]: {
+      description:
+        'The show, film or game a funko comes from, like Daredevil: Born Again. A series with funkos in it cannot be deleted.',
+      addDescription: 'The series a funko belongs to: Daredevil: Born Again, The Mandalorian…',
+      emptyDescription: "Add one like Stranger Things, or create it right from a funko's form.",
+      deleteDescription: 'No funko uses this series. This cannot be undone.',
+    },
+  },
   [SectionUtil.STATUES]: {
     [ManagedListUtil.CATEGORIES]: {
       description: 'A grouping of statues, like Marvel or DC. A category statues still use cannot be deleted.',

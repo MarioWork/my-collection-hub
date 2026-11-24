@@ -4,6 +4,7 @@ import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import PageHeader from '@components/PageHeader';
 import RecentEntries from '@components/RecentEntries';
 import SearchForm from '@components/SearchForm';
+import { LIST_QUERY_PARAM } from '@utils/entryLinkUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
 import { SECTION_LABELS } from '@utils/sectionUtils';
 import CategoryBars from './components/CategoryBars';
@@ -11,7 +12,7 @@ import CollectionsOverview from './components/CollectionsOverview';
 import QuickActions from './components/QuickActions';
 import StatsGrid from './components/StatsGrid';
 import type { loader } from './sectionHomeLoader';
-import { entriesWordOf, SECTION_HOME_WORDS, SECTION_SEARCH_PARAM } from './sectionHomeUtils';
+import { entriesWordOf, SECTION_HOME_WORDS } from './sectionHomeUtils';
 
 // Every section's home, the same parts for each: its totals, a search of its entries, the newest of them, its
 // collections and categories, and Add.
@@ -31,7 +32,7 @@ function SectionHome() {
       >
         <SearchForm
           action={entriesPath}
-          paramName={SECTION_SEARCH_PARAM}
+          paramName={LIST_QUERY_PARAM}
           label={`Search the ${entriesWord}`}
           placeholder={SECTION_HOME_WORDS[section].searchPlaceholder}
         />

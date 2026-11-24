@@ -17,7 +17,7 @@ const SHORTCUTS: Shortcut[] = [
   { keys: [MODIFIER_KEY_LABEL, SIDEBAR_SHORTCUT_KEY.toUpperCase()], action: 'Collapse or expand the sidebar' },
   { keys: ['←', '→'], action: 'Previous or next image, in the image viewer' },
   { keys: ['Esc'], action: 'Close a dialog, a menu or the image viewer' },
-  { keys: ['Enter'], action: 'Create, in the new category or series box' },
+  { keys: ['Enter'], action: 'Create, in a New box on Configurations' },
 ];
 
 // The keys first, then what they do. A key pair is one group, read as "⌘ K".

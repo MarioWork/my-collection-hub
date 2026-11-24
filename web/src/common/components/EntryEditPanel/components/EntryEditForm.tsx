@@ -1,6 +1,6 @@
 import type { FormEvent, ReactNode } from 'react';
 import type { ApiError } from '@app-types/models';
-import SaveFailureAlert from '@components/SaveFailureAlert';
+import EntryFormError from '@components/EntryFormError';
 
 type Props = {
   formId: string;
@@ -14,7 +14,7 @@ function EntryEditForm({ formId, fields, failure, onSubmit }: Props) {
   return (
     <form id={formId} onSubmit={onSubmit} noValidate>
       {fields}
-      <SaveFailureAlert failure={failure} className="mt-4" />
+      <EntryFormError failure={failure} className="mt-4" />
     </form>
   );
 }

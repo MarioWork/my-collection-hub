@@ -26,7 +26,7 @@ function OpenExistingLink({ to }: OpenExistingLinkProps) {
 }
 
 // Why an entry form's save failed, with "Open it" when the error names an entry that already exists.
-function SaveFailureAlert({ failure, existingEntryPath, className }: Props) {
+function EntryFormError({ failure, existingEntryPath, className }: Props) {
   if (!failure) return null;
 
   const existingPath =
@@ -40,4 +40,4 @@ function SaveFailureAlert({ failure, existingEntryPath, className }: Props) {
   );
 }
 
-export default SaveFailureAlert;
+export default EntryFormError;

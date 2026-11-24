@@ -19,8 +19,7 @@ function FormStep({ flow }: Props) {
       initialCollectionIds={flow.formStart.collectionIds}
       initialTagIds={flow.formStart.tagIds}
       isSubmitting={flow.isSubmitting}
-      errorMessage={flow.failure?.message}
-      existingFunkoId={flow.failure?.existingId}
+      failure={flow.failure}
       onSubmit={(submission) => void flow.submitCreate(submission)}
     />
   );
