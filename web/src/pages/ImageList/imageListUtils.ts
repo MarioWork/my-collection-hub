@@ -69,6 +69,34 @@ export function imageDimensions(image: ImageListEntryApiModel): string {
   return image.width && image.height ? `${image.width} × ${image.height}` : UNKNOWN;
 }
 
+type ReadableSize = { width: number; height: number };
+
+function readableSizes(images: ImageListEntryApiModel[]): ReadableSize[] {
+  return images.flatMap(({ width, height }) => (width && height ? [{ width, height }] : []));
+}
+
+function sizeText({ width, height }: ReadableSize): string {
+  return `${width} × ${height}`;
+}
+
+// A group row's dimensions: the size its images share, "800 × 600 to 2000 × 2667" (smallest to largest, by pixel
+// count) when they differ, or a dash when none could be read.
+export function groupDimensions(images: ImageListEntryApiModel[]): string {
+  const bySize = readableSizes(images).sort(
+    (first, second) => first.width * first.height - second.width * second.height,
+  );
+  const smallest = bySize.at(0);
+  const largest = bySize.at(-1);
+
+  if (!smallest || !largest) return UNKNOWN;
+
+  const isOneSize = sizeText(smallest) === sizeText(largest);
+
+  if (isOneSize) return sizeText(smallest);
+
+  return `${sizeText(smallest)} to ${sizeText(largest)}`;
+}
+
 // When it was uploaded; a loose file only has the time it was last written.
 export function imageUploadText(image: ImageListEntryApiModel): string {
   const dateTime = formatDateTime(image.createdAt);
