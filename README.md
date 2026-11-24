@@ -31,7 +31,6 @@
   - [Trust the certificate](#trust-the-certificate-once-per-device)
   - [Sign in with a passkey](#sign-in-with-a-passkey)
   - [Where your data lives](#where-your-data-lives)
-  - [Moving an older install to the new names](#moving-an-older-install-to-the-new-names-once)
   - [Using it away from home](#using-it-away-from-home)
 - [Try it without a server](#try-it-without-a-server)
 - [Run it locally (development)](#run-it-locally-development)
@@ -199,66 +198,6 @@ Or grab a copy from inside the app: _Settings → Data_ downloads everything as 
 section's items as one spreadsheet (CSV). Each section's lists, collections, tags and entries export on their own
 pages too, as a spreadsheet, CSV or JSON.
 
-### Moving an older install to the new names (once)
-
-Installs from before issue #98 still run under the old Funko names (a `funko` database, `uploads/funkos/`). The new
-version starts from an empty `./data`, so the old data is backed up and then wiped. Run these steps in this order
-on the server, inside the app's folder:
-
-```bash
-# 1. Back up, outside the app's folder, while the old version still runs (its database and user are both funko).
-mkdir -p ~/collectionhub-backups
-docker compose exec db pg_dump -U funko -Fc funko > ~/collectionhub-backups/before-rename-$(date +%F).dump
-
-# 2. Stop it before pulling: the new compose.yaml names the containers differently and no longer sees these.
-docker compose down
-
-# 3. Keep a copy of the whole data folder, then wipe it (the Postgres files belong to the container's user).
-sudo tar czf ~/collectionhub-backups/data-before-rename-$(date +%F).tgz data
-sudo rm -rf data
-
-# 4. Optional: keep Caddy's certificate, so no device has to trust a new one. Skip this step when the folder is
-#    already called my-collection-hub: the volume then keeps its name. Otherwise the old volume is named after
-#    the folder (docker volume ls | grep caddy_data); put that name in OLD.
-OLD=my-funko-collection_caddy_data
-docker volume create my-collection-hub_caddy_data
-docker run --rm -v "$OLD":/from -v my-collection-hub_caddy_data:/to alpine cp -a /from/. /to/
-
-# 5. Deploy the new version. The images folder must belong to the api's user (node, uid 1000), or Docker makes it
-#    as root and uploads fail; Postgres sets up its own folder.
-git pull
-mkdir -p data/uploads && sudo chown 1000:1000 data/uploads
-docker compose up --build -d
-
-# 6. Make your passkey again, from the setup link.
-docker compose logs api | grep -A1 'Open this link'
-```
-
-The app address stays the same. The old passkey stops working (its user went with the data): delete it from your
-password manager once the new one works. After step 4, `docker compose up` warns that the volume "already exists
-but was not created by Docker Compose": that is harmless, it uses it. Skipped step 4? Install the new certificate on each device
-([Trust the certificate](#trust-the-certificate-once-per-device)). The example data (`yarn db:seed`) is for local
-development only and refuses a production database, so the server starts empty, with Owned and Wishlist in every
-section.
-
-### Using it away from home
-
-Don't open a port on your router. Put the server on [Tailscale](https://tailscale.com) instead: only your own
-devices can reach it, and the passkey is the second lock. A Tailscale name (`https://collectionhub.<your-tailnet>.ts.net`)
-also comes with a real certificate, so no device needs Caddy's certificate installed.
-
-## Try it without a server
-
-Want a look first? The web app can run on built-in sample data, right in your browser:
-
-```bash
-cd web
-corepack enable && yarn install
-yarn dev:big        # http://localhost:5173 with 300 extra sample entries per section
-```
-
-Changes live in that browser tab only, so play as much as you like.
-
 ## Run it locally (development)
 
 The real thing on your own computer: the API, its database and the web app. It runs on macOS, Linux and Windows.
@@ -319,19 +258,6 @@ cd web && yarn tsc -b && yarn lint && yarn test && yarn test-e2e
 ```
 
 The API tests make their own throwaway databases, so they never touch `collectionhub_dev`.
-
-**Set up before issue #98?** Your Postgres still has the old `funko` user and `funko_dev` database.
-
-- **Docker:** the old `funko-postgres` container holds port 5432, and `funko` is its superuser, so it cannot be
-  dropped from inside. Remove the whole container (its data is example data), then run the `docker run` in step 1
-  again: `docker rm -f funko-postgres`.
-- **Installed Postgres:** run the two commands in step 1 as your Postgres superuser (on macOS with Homebrew that is
-  your own account, as written; on Linux put `sudo -u postgres` in front). Once nothing uses the old database and
-  user, drop any leftover `funko_test_*` databases, then `dropdb funko_dev` and
-  `psql -d postgres -c "drop role funko"`, as that same superuser.
-
-Then copy `api/.env.example` to `api/.env` again (or change `DATABASE_URL` in it), and run `yarn db:migrate` and
-`yarn db:seed` in `api/`. The old images in `api/data/uploads/funkos/` can be deleted.
 
 ## How it's built
 
