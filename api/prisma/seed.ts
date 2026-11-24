@@ -65,8 +65,8 @@ const HUE_MAX = 360;
 const SEED_SATURATION = 70;
 const SEED_LIGHTNESS = 55;
 const NAME_SELECT = { id: true, name: true } as const;
-// The seed's dates: one entry a day from 5 January 2026, the sections in this order (the mock seed's too).
-const SEED_FIRST_DATE = Date.UTC(2026, 0, 5, 9, 30);
+// The seed's dates: one entry a day, back from 30 September 2026, the sections in this order (the mock seed's too).
+const SEED_LAST_DATE = Date.UTC(2026, 8, 30, 9, 30);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SEED_SECTION_ORDER: Section[] = [
   FUNKO_SECTION,
@@ -209,13 +209,15 @@ function connectTo(id: number | null): RelationConnect | undefined {
   return { connect: { id } };
 }
 
-// The day an entry counts as added: the sections take turns, one entry each a day (Funko, Statues, Media, Games,
-// Lego, Books), so recent adds mix the sections and each section's "date added" sort follows its seed order. Keep in
+// The day an entry counts as added, counted back from each section's last entry: the sections take turns, one entry
+// each a day (Funko, Statues, Media, Games, Lego, Books), so every section's newest entries are the newest overall
+// whatever its length, recent adds mix them all, and each section's "date added" sort follows its seed order. Keep in
 // step with seedEntryDate() in web/src/mocks/mockStoreUtils.ts.
-function seedEntryDate(section: Section, index: number): Date {
-  const day = index * SEED_SECTION_ORDER.length + SEED_SECTION_ORDER.indexOf(section);
+function seedEntryDate(section: Section, index: number, sectionEntryCount: number): Date {
+  const turnsFromEnd = sectionEntryCount - 1 - index;
+  const daysBeforeLast = turnsFromEnd * SEED_SECTION_ORDER.length + SEED_SECTION_ORDER.indexOf(section);
 
-  return new Date(SEED_FIRST_DATE + day * DAY_MS);
+  return new Date(SEED_LAST_DATE - daysBeforeLast * DAY_MS);
 }
 
 // A section's entries, each inserted with its details row (which a bulk insert cannot do) and its seed date, then
@@ -232,7 +234,7 @@ async function createSectionEntries<Seed extends SeedImageCount & EntryReference
   const entryIds = new Map<string, number>();
 
   for (const [index, seed] of seeds.entries()) {
-    const addedAt = seedEntryDate(section, index);
+    const addedAt = seedEntryDate(section, index, seeds.length);
     const row = await prisma.entry.create({
       data: { ...entryData(seed), createdAt: addedAt, updatedAt: addedAt },
       select: NAME_SELECT,

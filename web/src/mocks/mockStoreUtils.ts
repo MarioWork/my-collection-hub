@@ -35,10 +35,18 @@ const SEED_SECTION_ORDER: SectionUtil[] = [
   SectionUtil.BOOKS,
 ];
 
-// The day a seeded entry counts as added: one entry a day, the sections taking turns, so recent adds mix the
-// sections. Keep in step with seedEntryDate() in api/prisma/seed.ts.
-export function seedEntryDate(section: SectionUtil, index: number): string {
-  return mockDate(index * SEED_SECTION_ORDER.length + SEED_SECTION_ORDER.indexOf(section));
+// The last seeded entries' day: the seed counts back from it, before the mock clock starts.
+const SEED_LAST_DATE = Date.UTC(2026, 8, 30, 9, 30);
+
+// The day a seeded entry counts as added, counted back from its section's last entry: one entry a day, the sections
+// taking turns, so every section's newest entries are the newest overall whatever its length and recent adds mix them
+// all. An index past the section's count (`yarn dev:big`'s extra rows) comes after the seed. Keep in step with
+// seedEntryDate() in api/prisma/seed.ts.
+export function seedEntryDate(section: SectionUtil, index: number, sectionEntryCount: number): string {
+  const turnsFromEnd = sectionEntryCount - 1 - index;
+  const daysBeforeLast = turnsFromEnd * SEED_SECTION_ORDER.length + SEED_SECTION_ORDER.indexOf(section);
+
+  return new Date(SEED_LAST_DATE - daysBeforeLast * DAY_MS).toISOString();
 }
 
 // The seeds' lookup of a row they made by its name (a category, maker, author...); null when it names none.
