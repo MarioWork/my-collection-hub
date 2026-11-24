@@ -128,7 +128,7 @@ describe('GET /suggest', () => {
 });
 
 describe('GET /suggest across sections', () => {
-  it("returns each section's entries, section by section in the order asked for", async () => {
+  it("returns each section's entries section by section, in the asked order, when ?section= names several", async () => {
     await createStatue({ name: 'Iron Man Mark III' });
     await createFunko({ name: 'Iron Man' });
     await createBook({ name: 'Iron Widow' });
@@ -146,7 +146,7 @@ describe('GET /suggest across sections', () => {
     ]);
   });
 
-  it('finds a statue by its maker and carries the maker and scale', async () => {
+  it('returns a statue with its maker and scale when q matches its maker', async () => {
     const sideshow = await createMaker('Sideshow');
     await createStatue({ name: 'Darth Vader', makerId: sideshow.id });
 
@@ -157,7 +157,7 @@ describe('GET /suggest across sections', () => {
     ]);
   });
 
-  it('finds a book by its author or by its ISBN typed with hyphens', async () => {
+  it('returns a book when q matches its author or its ISBN typed with hyphens', async () => {
     const pratchett = await createAuthor('Terry Pratchett');
     await createBook({ name: 'Mort', authorId: pratchett.id, isbn: '9780552131063' });
 
@@ -174,7 +174,7 @@ describe('GET /suggest across sections', () => {
     expect(byIsbn.json<Body>().entries).toEqual([hit]);
   });
 
-  it('finds a Media title by its platform', async () => {
+  it('returns a Media title with its platform when q matches the platform', async () => {
     const nintendoSwitch = await createPlatform('Nintendo Switch');
     await createMediaTitle({ name: 'Zelda', platformId: nintendoSwitch.id, year: 2017 });
     await createMediaTitle({ name: 'Alien' });
@@ -186,7 +186,7 @@ describe('GET /suggest across sections', () => {
     ]);
   });
 
-  it('finds a Lego set by its set number', async () => {
+  it('returns a Lego set with its set number when q matches the set number', async () => {
     await createLegoSet({ name: 'Millennium Falcon', setNumber: '75192' });
 
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: '75192', section: 'FUNKO,LEGO' } });

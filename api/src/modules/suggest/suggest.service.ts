@@ -1,6 +1,13 @@
 // The search bar's dropdown. Composes the other modules' services; it owns no table.
 import { DEFAULT_PAGE } from '../../lib/pagination.ts';
-import type { Section } from '../../lib/sections.ts';
+import {
+  BOOKS_SECTION,
+  FUNKO_SECTION,
+  LEGO_SECTION,
+  MEDIA_SECTION,
+  STATUES_SECTION,
+  type Section,
+} from '../../lib/sections.ts';
 import { getBooks } from '../books/books.service.ts';
 import { getCategories } from '../categories/categories.service.ts';
 import { getCollections } from '../collections/basics/basics.service.ts';
@@ -48,7 +55,7 @@ const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
     const { data } = await getFunkos({ q, page: DEFAULT_PAGE, size: SUGGEST_ENTRY_LIMIT, direction: 'ASC' });
 
     return data.map((funko) => ({
-      section: 'FUNKO',
+      section: FUNKO_SECTION,
       id: funko.id,
       name: funko.name,
       category: funko.category,
@@ -64,7 +71,7 @@ const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
     const { data } = await getStatues({ ...ENTRY_PAGE, q });
 
     return data.map((statue) => ({
-      section: 'STATUES',
+      section: STATUES_SECTION,
       id: statue.id,
       name: statue.name,
       category: statue.category,
@@ -77,7 +84,7 @@ const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
     const { data } = await getBooks({ ...ENTRY_PAGE, q });
 
     return data.map((book) => ({
-      section: 'BOOKS',
+      section: BOOKS_SECTION,
       id: book.id,
       name: book.name,
       category: book.category,
@@ -93,7 +100,7 @@ const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
     const { data } = await getMediaTitles({ ...ENTRY_PAGE, q });
 
     return data.map((title) => ({
-      section: 'MEDIA',
+      section: MEDIA_SECTION,
       id: title.id,
       name: title.name,
       category: title.category,
@@ -108,7 +115,7 @@ const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
     const { data } = await getLegoSets({ ...ENTRY_PAGE, q });
 
     return data.map((legoSet) => ({
-      section: 'LEGO',
+      section: LEGO_SECTION,
       id: legoSet.id,
       name: legoSet.name,
       category: legoSet.category,
