@@ -1,6 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 import { BASE_ROUTES_PATHS } from '../../src/application/routes/routesUtils';
 
+type SidebarSectionsChoice = 'Start collapsed' | 'Start expanded';
+
 export class SettingsPage {
   readonly passkeys: Locator;
 
@@ -15,7 +17,7 @@ export class SettingsPage {
     await this.page.goto(BASE_ROUTES_PATHS.SETTINGS);
   }
 
-  async setSidebarSections(choice: 'Start collapsed' | 'Start expanded') {
+  async setSidebarSections(choice: SidebarSectionsChoice) {
     await this.page.getByRole('group', { name: 'Sidebar sections' }).getByRole('button', { name: choice }).click();
   }
 

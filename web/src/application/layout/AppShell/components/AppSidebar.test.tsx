@@ -96,10 +96,20 @@ it('opens and closes a group from its name, with the keyboard too', async () => 
   expect(statuesToggle).toHaveAttribute('aria-expanded', 'true');
   expect(within(screen.getByRole('group', { name: 'Statues' })).getByRole('link', { name: 'Overview' })).toBeVisible();
 
-  statuesToggle.focus();
-  await userEvent.keyboard('{Enter}');
+  await userEvent.click(statuesToggle);
 
   expect(statuesToggle).toHaveAttribute('aria-expanded', 'false');
+
+  // Statues is closed again, so the next stop is the Media group's name.
+  await userEvent.tab();
+
+  const mediaToggle = screen.getByRole('button', { name: 'Media' });
+
+  expect(mediaToggle).toHaveFocus();
+
+  await userEvent.keyboard('{Enter}');
+
+  expect(mediaToggle).toHaveAttribute('aria-expanded', 'true');
 });
 
 it('starts every group open when Settings says so', async () => {
