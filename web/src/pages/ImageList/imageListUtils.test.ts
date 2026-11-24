@@ -62,5 +62,5 @@ it('leaves out an image whose size could not be read', () => {
 });
 
 it('shows a dash when no size could be read', () => {
-  expect(groupDimensions(imagesOfSizes([{ width: null, height: null }]))).toBe('—');
+  expect(groupDimensions(imagesOfSizes([{ width: null, height: null }]))).toBe('-');
 });

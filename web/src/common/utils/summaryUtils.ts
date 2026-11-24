@@ -1,7 +1,7 @@
 import type { NamedApiModel } from '@app-types/models';
 
-// What an empty optional fact reads as on an entry's summary tile.
-export const NOT_SET = '—';
+// What an empty field reads as, everywhere a value is shown.
+export const NOT_SET = '-';
 
 // A picked managed value (category, maker, author...) by name, or the dash when none is picked.
 export function nameOrDash(row: NamedApiModel | null): string {

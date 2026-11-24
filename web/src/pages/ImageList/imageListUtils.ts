@@ -1,3 +1,4 @@
+import { NOT_SET } from '@utils/summaryUtils';
 import type { ImageEntryApiModel, ImageListEntryApiModel } from '@app-types/models';
 import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import type { FilterOption } from '@components/SelectFilter';
@@ -53,7 +54,6 @@ export const SECTION_OPTIONS: FilterOption[] = LIVE_SECTIONS.map((section) => ({
   label: SECTION_LABELS[section],
 }));
 
-const UNKNOWN = '—';
 const NO_ENTRY = 'No entry';
 
 // How each section writes its code after the name: "#421" (a funko's number), "Set 10294", "ISBN 9780441013593".
@@ -95,7 +95,7 @@ function sizeText({ width, height }: ReadableSize): string {
 export function imageDimensions(image: ImageListEntryApiModel): string {
   const { width, height } = image;
 
-  if (!width || !height) return UNKNOWN;
+  if (!width || !height) return NOT_SET;
 
   return sizeText({ width, height });
 }
@@ -109,7 +109,7 @@ export function groupDimensions(images: ImageListEntryApiModel[]): string {
   const smallest = bySize.at(0);
   const largest = bySize.at(-1);
 
-  if (!smallest || !largest) return UNKNOWN;
+  if (!smallest || !largest) return NOT_SET;
 
   const isOneSize = sizeText(smallest) === sizeText(largest);
 

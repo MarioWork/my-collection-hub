@@ -1,3 +1,4 @@
+import { NOT_SET } from '@utils/summaryUtils';
 import { ITEM_CONDITION_LABELS } from '@app-types/utility';
 import { Badge } from '@components/ui/badge';
 import { formatIsoDate } from '@utils/dateUtils';
@@ -5,7 +6,6 @@ import { formatCents } from '@utils/moneyUtils';
 import { itemColumnHelper } from './itemTableColumnHelper';
 
 // What an empty cell shows.
-const EMPTY_VALUE = '—';
 
 // The copy's own facts: how many, condition, price, date bought, tags.
 export const quantityColumn = itemColumnHelper.accessor('quantity', {
@@ -18,7 +18,7 @@ export const conditionColumn = itemColumnHelper.accessor('condition', {
   cell: ({ getValue }) => {
     const condition = getValue();
 
-    return condition ? ITEM_CONDITION_LABELS[condition] : EMPTY_VALUE;
+    return condition ? ITEM_CONDITION_LABELS[condition] : NOT_SET;
   },
 });
 
@@ -27,7 +27,7 @@ export const priceColumn = itemColumnHelper.display({
   header: 'Paid',
   cell: ({ row }) =>
     row.original.purchasePriceCents === null
-      ? EMPTY_VALUE
+      ? NOT_SET
       : formatCents(row.original.purchasePriceCents, row.original.purchaseCurrency),
 });
 
@@ -36,7 +36,7 @@ export const dateColumn = itemColumnHelper.accessor('purchasedAt', {
   cell: ({ getValue }) => {
     const purchasedAt = getValue();
 
-    return purchasedAt ? formatIsoDate(purchasedAt) : EMPTY_VALUE;
+    return purchasedAt ? formatIsoDate(purchasedAt) : NOT_SET;
   },
 });
 
