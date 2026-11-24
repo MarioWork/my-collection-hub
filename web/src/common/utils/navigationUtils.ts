@@ -140,4 +140,13 @@ export function isNavigationItemActive({ to, isExact = false }: NavigationItem, 
   return isSamePath || isBelow;
 }
 
+// The section the page on screen belongs to: its home, or any page below it. Undefined outside every section.
+export function sectionOfPathname(pathname: string): SectionUtil | undefined {
+  return LIVE_SECTIONS.find((section) => {
+    const sectionHome = sectionRoutesPaths(section).HOME;
+
+    return pathname === sectionHome || pathname.startsWith(`${sectionHome}/`);
+  });
+}
+
 export const APP_NAME = 'MyCollectionHub';

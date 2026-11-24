@@ -1,4 +1,4 @@
-import { renderRoutes, screen, within } from '@test-utils';
+import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import {
   BASE_ROUTES_PATHS,
   FUNKO_ROUTES_PATHS,
@@ -6,7 +6,10 @@ import {
   FUNKO_SECTION_PATHS,
 } from '@application/routes/routesUtils';
 import { SidebarProvider } from '@components/ui/sidebar';
+import { SidebarSectionsStartUtil } from '@app-types/utility';
+import { SIDEBAR_SECTIONS_START_STORAGE_KEY } from '@hooks/useSidebarSectionsStart';
 import AppSidebar from './AppSidebar';
+import SidebarSectionsProvider from './SidebarSectionsProvider';
 
 const renderSidebar = (path: string) =>
   renderRoutes(
@@ -14,17 +17,23 @@ const renderSidebar = (path: string) =>
       {
         path,
         element: (
-          <SidebarProvider>
-            <AppSidebar />
-          </SidebarProvider>
+          <SidebarSectionsProvider>
+            <SidebarProvider>
+              <AppSidebar />
+            </SidebarProvider>
+          </SidebarSectionsProvider>
         ),
       },
     ],
     { initialEntries: [path] },
   );
 
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
 it('lists Home and Search, the Funko section with its pages, and Images', async () => {
-  renderSidebar(BASE_ROUTES_PATHS.HOME);
+  renderSidebar(FUNKO_SECTION_PATHS.HOME);
 
   expect(await screen.findByRole('link', { name: 'Home' })).toHaveAttribute('href', BASE_ROUTES_PATHS.HOME);
   expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', BASE_ROUTES_PATHS.SEARCH);
@@ -46,15 +55,24 @@ it('lists Home and Search, the Funko section with its pages, and Images', async 
   expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
 });
 
-it('shows a group for each of the five sections', async () => {
+it('shows a collapsed group for each of the five sections outside every section', async () => {
   renderSidebar(BASE_ROUTES_PATHS.HOME);
 
   await screen.findByRole('group', { name: 'Funko' });
 
-  expect(screen.getByRole('group', { name: 'Statues' })).toBeVisible();
-  expect(screen.getByRole('group', { name: 'Media' })).toBeVisible();
-  expect(screen.getByRole('group', { name: 'Lego' })).toBeVisible();
-  expect(screen.getByRole('group', { name: 'Books' })).toBeVisible();
+  for (const section of ['Funko', 'Statues', 'Media', 'Lego', 'Books']) {
+    expect(screen.getByRole('group', { name: section })).toBeVisible();
+    expect(screen.getByRole('button', { name: section })).toHaveAttribute('aria-expanded', 'false');
+  }
+
+  expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
+});
+
+it('opens the group holding the page on screen and leaves the others collapsed', async () => {
+  renderSidebar(FUNKO_SECTION_PATHS.collections.detail('1'));
+
+  expect(await screen.findByRole('button', { name: 'Funko' })).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('button', { name: 'Statues' })).toHaveAttribute('aria-expanded', 'false');
 });
 
 it('marks only the page on screen inside the section, not its Overview', async () => {
@@ -64,4 +82,29 @@ it('marks only the page on screen inside the section, not its Overview', async (
 
   expect(within(funko).getByRole('link', { name: 'Collections' })).toHaveAttribute('data-active');
   expect(within(funko).getByRole('link', { name: 'Overview' })).not.toHaveAttribute('data-active');
+});
+
+it('opens and closes a group from its name, with the keyboard too', async () => {
+  renderSidebar(BASE_ROUTES_PATHS.HOME);
+
+  const statuesToggle = await screen.findByRole('button', { name: 'Statues' });
+
+  await userEvent.click(statuesToggle);
+
+  expect(statuesToggle).toHaveAttribute('aria-expanded', 'true');
+  expect(within(screen.getByRole('group', { name: 'Statues' })).getByRole('link', { name: 'Overview' })).toBeVisible();
+
+  statuesToggle.focus();
+  await userEvent.keyboard('{Enter}');
+
+  expect(statuesToggle).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('starts every group open when Settings says so', async () => {
+  window.localStorage.setItem(SIDEBAR_SECTIONS_START_STORAGE_KEY, SidebarSectionsStartUtil.EXPANDED);
+
+  renderSidebar(BASE_ROUTES_PATHS.HOME);
+
+  expect(await screen.findByRole('button', { name: 'Lego' })).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByRole('button', { name: 'Books' })).toHaveAttribute('aria-expanded', 'true');
 });
