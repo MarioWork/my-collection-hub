@@ -15,10 +15,10 @@ const COUNT_IN_COLLECTIONS: Record<SectionUtil, number> = {
 
 // The newest seeded entry of each section besides Funko: the sections take turns, so all four are recent adds.
 const NEWEST_SEEDED_ENTRIES: SectionEntryName[] = [
-  { section: SectionUtil.STATUES, name: 'Unpainted Dragon Kit' },
-  { section: SectionUtil.MEDIA, name: 'Bargain Bin DVD' },
-  { section: SectionUtil.LEGO, name: 'Bucket of Mixed Parts' },
-  { section: SectionUtil.BOOKS, name: 'Second-hand Atlas' },
+  { section: SectionUtil.STATUES, name: 'Smaug' },
+  { section: SectionUtil.MEDIA, name: 'Random Access Memories' },
+  { section: SectionUtil.LEGO, name: 'Castle MOC' },
+  { section: SectionUtil.BOOKS, name: 'A Brief History of Time' },
 ];
 
 // The link whose accessible name holds the entry's name.
@@ -91,6 +91,17 @@ it('mixes the sections in the recent adds, each newest entry linking into its ow
 
   expect(screen.queryByRole('link', { name: /^Add/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();
+});
+
+it('opens the recent adds with entries that have a photo, one from each section', async () => {
+  renderHome();
+
+  const recentAdds = await screen.findByRole('list', { name: 'Recently added' });
+  const firstCards = within(recentAdds).getAllByRole('listitem').slice(0, Object.values(SectionUtil).length);
+
+  for (const card of firstCards) {
+    expect(within(card).queryByRole('img', { name: /\(no image yet\)$/ })).not.toBeInTheDocument();
+  }
 });
 
 it('searches every section from its search box, opening the Search page with the query', async () => {

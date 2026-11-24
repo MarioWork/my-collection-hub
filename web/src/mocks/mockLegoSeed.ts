@@ -35,6 +35,7 @@ const SEED_LEGO_SETS: SeedLegoSet[] = [
   { name: 'Bonsai Tree', theme: 'Botanicals', setNumber: '10281', pieceCount: 878, year: 2021 },
   // Loose bricks, with no set number or year: the set number and year sorts put it last both ways.
   { name: 'Loose Bricks', imageCount: 0 },
+  { name: 'Bucket of Mixed Parts', pieceCount: 1500, imageCount: 0 },
   { name: 'AT-AT', theme: 'Star Wars', setNumber: '75313', pieceCount: 6785, year: 2021, imageCount: 2 },
   { name: 'Imperial Star Destroyer', theme: 'Star Wars', setNumber: '75252', pieceCount: 4784, year: 2019 },
   { name: 'Razor Crest', theme: 'Star Wars', setNumber: '75331', pieceCount: 6187, year: 2022 },
@@ -83,7 +84,6 @@ const SEED_LEGO_SETS: SeedLegoSet[] = [
   { name: 'Space Shuttle Discovery', setNumber: '10283', pieceCount: 2354, year: 2021 },
   // A home-made build: a piece count, nothing else.
   { name: 'Castle MOC', pieceCount: 1200 },
-  { name: 'Bucket of Mixed Parts', pieceCount: 1500, imageCount: 0 },
 ];
 
 const SEED_ITEMS: MockSeedItem[] = [

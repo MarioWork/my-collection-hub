@@ -55,6 +55,8 @@ export const BOOKS: SeedBook[] = [
     volumeNumber: 1,
   },
   { name: 'Dune', author: 'Frank Herbert', format: 'HARDCOVER' },
+  // Only a name: no category, author, series, ISBN, format, volume or photo.
+  { name: 'Second-hand Atlas', imageCount: 0 },
   {
     name: 'Sourcery',
     category: 'Fantasy',
@@ -280,8 +282,6 @@ export const BOOKS: SeedBook[] = [
     isbn: '9780553380163',
     format: 'PAPERBACK',
   },
-  // Only a name: no category, author, series, ISBN, format, volume or photo.
-  { name: 'Second-hand Atlas', imageCount: 0 },
 ];
 
 export const BOOK_ITEMS: SeedItem[] = [

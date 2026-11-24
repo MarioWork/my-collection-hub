@@ -74,6 +74,8 @@ const SEED_TITLES: SeedMediaTitle[] = [
     year: 1985,
     imageCount: 0,
   },
+  // Only a name: no category, type, format, platform, year or photo.
+  { name: 'Bargain Bin DVD', imageCount: 0 },
   {
     name: 'My Neighbor Totoro',
     category: 'Animation',
@@ -223,8 +225,6 @@ const SEED_TITLES: SeedMediaTitle[] = [
   { name: 'OK Computer', category: 'Rock', type: MediaTypeUtil.MUSIC, format: MediaFormatUtil.CD, year: 1997 },
   { name: 'Kind of Blue', type: MediaTypeUtil.MUSIC, format: MediaFormatUtil.VINYL, year: 1959 },
   { name: 'Random Access Memories', type: MediaTypeUtil.MUSIC, format: MediaFormatUtil.VINYL, year: 2013 },
-  // Only a name: no category, type, format, platform, year or photo.
-  { name: 'Bargain Bin DVD', imageCount: 0 },
 ];
 
 const SEED_ITEMS: MockSeedItem[] = [
