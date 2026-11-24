@@ -84,7 +84,7 @@ export async function buildApp() {
   await app.register(swagger, {
     openapi: { info: { title: 'MyCollectionHub API', version: '1.0.0' } },
     // `transform` converts each route's zod schemas; `transformObject` lifts every schema with `.meta({ id })` into
-    // components/schemas so the document has one `Funko`, one `ErrorResponse`, and so on.
+    // components/schemas so the document has one `ErrorResponse`, one `Collection`, and so on.
     transform: jsonSchemaTransform,
     transformObject: openApiTransformObject,
   });

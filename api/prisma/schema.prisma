@@ -127,8 +127,8 @@ model Category {
   @@map("categories")
 }
 
-// The show, film or game a figure comes from: "Daredevil: Born Again", "The Mandalorian". Every funko has one. Names
-// are unique per section.
+// The show, film or game a funko comes from ("Daredevil: Born Again", "The Mandalorian"), or a run of books
+// ("Discworld"). Every funko has one; a book may. Names are unique per section.
 model Series {
   id        Int      @id @default(autoincrement())
   section   Section
@@ -379,7 +379,7 @@ model Collection {
   @@map("collections")
 }
 
-// One entry (a funko, for now) inside one collection: a copy. Doubles are `quantity`, not a second row.
+// One entry (of any section) inside one collection of its section: a copy. Doubles are `quantity`, not a second row.
 model CollectionItem {
   id                 Int            @id @default(autoincrement())
   collectionId       Int            @map("collection_id")

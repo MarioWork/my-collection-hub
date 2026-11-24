@@ -306,7 +306,7 @@ export function toFormData(files: { buffer: Buffer; name?: string; field?: strin
   const form = new FormData();
 
   for (const file of files) {
-    form.append(file.field ?? 'file', new Blob([new Uint8Array(file.buffer)]), file.name ?? 'photo.png');
+    form.append(file.field ?? 'file', new Blob([new Uint8Array(file.buffer)]), file.name ?? 'image.png');
   }
 
   return form;
