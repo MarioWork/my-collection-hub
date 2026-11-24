@@ -2,7 +2,6 @@ import { Link } from 'react-router';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { Card, CardContent, CardHeader } from '@components/ui/card';
 import { CARD_HOVER_CLASS } from '@utils/cardUtils';
-import { formatCents } from '@utils/moneyUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
 import { SECTION_LABELS } from '@utils/sectionUtils';
 import type { SectionTotals } from '../types';
@@ -53,20 +52,16 @@ type SectionFiguresProps = {
   stats: SectionTotals['stats'];
 };
 
-// How many entries are in the section's collections, and what was paid for every copy in them.
+// How many entries are in the section's collections.
 function SectionFigures({ stats }: SectionFiguresProps) {
-  const valueCents = stats.collections.reduce((sum, collection) => sum + collection.totalSpentCents, 0);
-
   return (
-    <dl className="grid grid-cols-2 gap-3 tabular-nums">
+    <dl className="tabular-nums">
       <SectionFigure label="In your collections" value={String(stats.entryCount)} />
-      <SectionFigure label="Value" value={formatCents(valueCents)} />
     </dl>
   );
 }
 
-// One section: its name (a link to its home, stretched over the card), how many entries are in its collections, and
-// what they are worth (what was paid for every copy in them). Both numbers cover all the section's collections.
+// One section: its name (a link to its home, stretched over the card) and how many entries are in its collections.
 function SectionCard({ sectionTotals: { section, stats } }: Props) {
   const headingId = `section-card-${section}`;
 

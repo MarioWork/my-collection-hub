@@ -20,7 +20,7 @@ test('home shows a card per live section with its count from the stats endpoint,
     await expect(home.sectionCard(section)).toContainText(`In your collections${count}`);
   }
   await expect(home.sectionCard('Funko')).toContainText(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
-  await expect(home.sectionCard('Funko')).toContainText(/Value.*€/);
+  await expect(home.sectionCard('Funko')).not.toContainText('Value');
   await expect(home.recentlyAddedHeading).toBeVisible();
   await expect(home.addLinks).toHaveCount(0);
 });
