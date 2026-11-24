@@ -9,7 +9,7 @@ export class FunkoListPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.tiles = page.getByRole('list', { name: 'Funkos' }).getByRole('link');
+    this.tiles = page.getByRole('list', { name: 'Funkos', exact: true }).getByRole('link');
     this.emptyState = page.getByRole('heading', { name: 'Nothing matches' });
   }
 
