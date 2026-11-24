@@ -110,9 +110,9 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 
 ## Pages
 
-The app is split into six sections (`docs/adr/0004-fixed-sections.md`): Funko, Statues, Media, Games, Lego and Books, all
-live and built from the same shared pieces. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of live sections: the routes, the
-navigation, the Home cards, the global search and the recent adds are all built from it.
+The app is split into six sections (`docs/adr/0004-fixed-sections.md`): Funko, Statues, Media, Games, Lego and Books,
+all live and built from the same shared pieces. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of
+live sections: the routes, the navigation, the Home cards, the global search and the recent adds are all built from it.
 
 - **Paths.** `sectionRoutesPaths(section)` (`application/routes/routesUtils.ts`) builds every path of a section from its
   segment (`/funko/...`). Pages any section can show (collections, items, tags, Configurations) link with
@@ -129,9 +129,9 @@ navigation, the Home cards, the global search and the recent adds are all built 
 
 ### Adding a section
 
-Statues was the first section built from the shared entry pieces; Books, Media, Games and Lego follow the same steps (do the
-API side first, `api/README.md` "Adding a section"). Copy the Statues files and rename; only what is the section's own
-changes.
+Statues was the first section built from the shared entry pieces; Books, Media, Games and Lego follow the same steps (do
+the API side first, `api/README.md` "Adding a section"). Copy the Statues files and rename; only what is the section's
+own changes.
 
 1. **Types and service.** `types/models/<entry>ApiModel.type.ts` + `<entry>DetailApiModel.type.ts` (exported from
    the barrel), `common/api/services/<entry>Service/` (`get<Plural>`, `get<Entry>`, `add`, `update`, `delete` with
@@ -187,21 +187,27 @@ changes.
    `home.e2e.test.ts`), the section-order lists (`testUtils/sectionsOnScreen.ts`, the Settings Sections card tests,
    `sectionPreferenceUtils.test.ts`, `sectionPreferences.e2e.test.ts`, and any `saveShownSections` call that lists
    every section), and an e2e file (`e2e/tests/<section>.e2e.test.ts` on the shared `SectionPage` page object).
-7. **A brand-new section** (not only making an existing one live, like Games in issue #128): its value in
-   `SectionUtil`, `LIVE_SECTIONS` in its place in the default order, its words in `SECTION_LABELS`,
-   `SECTION_ENTRY_LABELS`, `SECTION_ENTRY_NOUNS` and `SECTION_CATEGORY_NOUNS`, its segment and list name in
-   `routesUtils.ts`, its icon in `navigationUtils.ts`, its layouts in `layoutUtils.ts`, its conditions in
-   `SECTION_ITEM_CONDITIONS` (`ItemConditionUtil` for a new value), its row in `mockStoreUtils.ts`'s
-   `SEED_SECTION_ORDER` (the API seed's order) and in `OTHER_SECTIONS` (`mockSeed.ts`, in the API's collection id
-   order). The compiler asks for every `Record<SectionUtil, ...>`.
+7. **Adding a brand-new section** (one the app did not have at all, as Games was in issue #128): first give the
+   app the section itself, then do steps 1 to 6:
+   - its value in `SectionUtil` (mirroring the API's `SECTIONS`) and in `LIVE_SECTIONS`, in its place in the default
+     order (new sections also appear in Settings' Sections card, shown at the end for anyone with a saved order);
+   - its words in `SECTION_LABELS`, `SECTION_ENTRY_LABELS`, `SECTION_ENTRY_NOUNS` and `SECTION_CATEGORY_NOUNS`
+     (`@utils/sectionUtils`), its segment and list name in `routesUtils.ts`, its icon in `navigationUtils.ts`, its
+     layouts in `layoutUtils.ts` and its conditions in `SECTION_ITEM_CONDITIONS` (a new value in `ItemConditionUtil`);
+   - in the mocks, its place in `SEED_SECTION_ORDER` (`mockStoreUtils.ts`, the API seed's order) and in
+     `OTHER_SECTIONS` (`mockSeed.ts`, the order the API's migrations inserted its Owned and Wishlist).
 
-There is no catalogue (ADR 0005 in `docs/adr/`): an entry exists only while it has a copy in a collection of its section.
-Each section has one list, named after its entries (Funkos, Statues, Titles, Games, Sets, Books; never "catalogue", and not
-"items": an item is a copy), at `/<section>/<entries>`. Taking away an entry's last copy asks "This is the last copy of
-<name>. Delete <name> and its images?" (`EntryDeleteDialog`): the entry page knows its copies and also hears the API's
-409 (`useLastCopyRefusal`), a stale page included; a collection's page reads the API's 409 `LAST_COPY` (`isLastCopyFailure`, `@utils/lastCopyUtils`) and stays. Deleting a collection that
-holds some entries' last copy asks again before deleting them with it (`force`). Owned and Wishlist are built into every section and
-never deleted (the collection's `isBuiltIn`; the API answers 409 `BUILT_IN_COLLECTION`): their Delete is disabled, with the reason.
+   The compiler then asks for every `Record<SectionUtil, ...>` that misses it.
+
+There is no catalogue (ADR 0005 in `docs/adr/`): an entry exists only while it has a copy in a collection of its
+section. Each section has one list, named after its entries (Funkos, Statues, Titles, Games, Sets, Books; never
+"catalogue", and not "items": an item is a copy), at `/<section>/<entries>`. Taking away an entry's last copy asks "This
+is the last copy of <name>. Delete <name> and its images?" (`EntryDeleteDialog`): the entry page knows its copies and
+also hears the API's 409 (`useLastCopyRefusal`), a stale page included; a collection's page reads the API's 409
+`LAST_COPY` (`isLastCopyFailure`, `@utils/lastCopyUtils`) and stays. Deleting a collection that holds some entries' last
+copy asks again before deleting them with it (`force`). Owned and Wishlist are built into every section and never
+deleted (the collection's `isBuiltIn`; the API answers 409 `BUILT_IN_COLLECTION`): their Delete is disabled, with the
+reason.
 
 | Path                                                   | What                                                                                                                                                                                                       |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

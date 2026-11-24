@@ -1,5 +1,5 @@
-// What the Statues, Media, Lego and Books seeds share: their tags, copies and placeholder images, built from rows
-// that name each other (an entry, a tag) the way api/prisma/seedData/ does.
+// What the Statues, Media, Games, Lego and Books seeds share: their tags, copies and placeholder images, built from
+// rows that name each other (an entry, a tag) the way api/prisma/seedData/ does.
 import type { SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { createExtraEntries, createExtraImages, createExtraItems } from './mockExtraEntries';

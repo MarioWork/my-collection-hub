@@ -2,8 +2,8 @@
 
 Decided 2026-11-23 (issues #58 and #59). The app grows from a Funko tracker into MyCollectionHub: one person's
 collections of Funko Pops, statues, books, media (films, games, music) and Lego. Each of these is a **section**, and
-there were exactly five (six since issue #128, below), defined in code (a Postgres enum and one constant on each side). The user cannot add, rename or
-remove one; a new section is a code change with its own migration.
+there were exactly five (six since issue #128, below), defined in code (a Postgres enum and one constant on each side).
+The user cannot add, rename or remove one; a new section is a code change with its own migration.
 
 How the data is shaped:
 

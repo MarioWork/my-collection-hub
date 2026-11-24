@@ -8,13 +8,13 @@ Games and Lego. What exists in each, which lists it is in, and where each copy i
 ### Sections
 
 **Section**:
-One kind of thing collected: Funko, Statues, Books, Media, Games or Lego. There are exactly these six; the user cannot add,
-rename or remove one. Every entry, category, series, collection and tag belongs to exactly one section.
+One kind of thing collected: Funko, Statues, Books, Media, Games or Lego. There are exactly these six; the user cannot
+add, rename or remove one. Every entry, category, series, collection and tag belongs to exactly one section.
 _Avoid_: Category, type, area, hub
 
 **Entry**:
-One thing the user collects in a section: a funko, a statue, a book, a title (a film, series or album), a game, a
-Lego set. It exists only while it has at least one item in a collection; owning two copies is still one entry. Every entry
+One thing the user collects in a section: a funko, a statue, a book, a title (a film, series or album), a game, a Lego
+set. It exists only while it has at least one item in a collection; owning two copies is still one entry. Every entry
 has a name; the rest of its facts depend on its section. A section's list of its entries is named after them (Funkos,
 Statues, Books, Titles, Games, Sets).
 _Avoid_: Product, record, catalogue, catalog item, item
@@ -194,8 +194,8 @@ _Avoid_: Count, copies
 
 **Condition**:
 The state of what the user has, in its section's own words: Funko and Statues mint in box, box damaged or out of box;
-Books new, like new, good or worn; Media sealed, like new, good or scratched; Games sealed, complete in box or disc or cartridge only;
-Lego sealed, complete or incomplete.
+Books new, like new, good or worn; Media sealed, like new, good or scratched; Games sealed, complete in box or disc or
+cartridge only; Lego sealed, complete or incomplete.
 An item only takes a condition of its entry's section. Empty on an item not bought yet.
 _Avoid_: Grade, state
 
