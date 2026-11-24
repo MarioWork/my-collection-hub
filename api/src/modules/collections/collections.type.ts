@@ -2,11 +2,11 @@
 // item limits, and the facts of one copy (an item without its entry), which a new entry's first copies take too.
 import { z } from 'zod';
 import { IdSchema } from '../../lib/ids.ts';
+import { ITEM_CONDITIONS } from '../../lib/itemConditions.ts';
 import { IsoDateSchema } from '../../lib/queryParams.ts';
 
-// Matches the `ItemCondition` enum in prisma/schema.prisma; the repositories fail to compile if the two drift apart.
-export const ITEM_CONDITIONS = ['MINT_IN_BOX', 'BOX_DAMAGED', 'OUT_OF_BOX'] as const;
-export type ItemCondition = (typeof ITEM_CONDITIONS)[number];
+// Every section's conditions; which one a copy may take is its entry's section's (`assertConditionInSection`).
+export { ITEM_CONDITIONS, type ItemCondition } from '../../lib/itemConditions.ts';
 
 // The most an item may hold, and the most tags it may carry: the request schemas check them.
 export const MAX_QUANTITY = 1000;

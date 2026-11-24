@@ -166,7 +166,9 @@ How many of the same entry an item holds. Doubles raise the quantity; they never
 _Avoid_: Count, copies
 
 **Condition**:
-The state of what the user has: mint in box, box damaged, or out of box. Empty on an item not bought yet.
+The state of what the user has, in its section's own words: Funko and Statues mint in box, box damaged or out of box;
+Books new, like new, good or worn; Media sealed, like new, good or scratched; Lego sealed, complete or incomplete.
+An item only takes a condition of its entry's section. Empty on an item not bought yet.
 _Avoid_: Grade, state
 
 **Tag**:

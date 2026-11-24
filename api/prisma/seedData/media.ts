@@ -130,7 +130,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Blade Runner',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'LIKE_NEW',
     priceCents: 2999,
     purchasedAt: '2023-08-19',
     tags: ['Living room'],
@@ -139,7 +139,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'The Matrix',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 999,
     purchasedAt: '2021-06-04',
     tags: ['Living room'],
@@ -147,7 +147,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Jurassic Park',
     collection: 'Owned',
-    condition: 'BOX_DAMAGED',
+    condition: 'SCRATCHED',
     priceCents: 499,
     purchasedAt: '2020-01-12',
     tags: ['Bedroom shelf'],
@@ -156,7 +156,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'My Neighbor Totoro',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 1799,
     purchasedAt: '2024-12-21',
     tags: ['Bedroom shelf'],
@@ -164,7 +164,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Breaking Bad: The Complete Series',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 5999,
     purchasedAt: '2022-11-25',
     tags: ['Living room', 'Lent out'],
@@ -172,7 +172,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Cowboy Bebop',
     collection: 'Owned',
-    condition: 'MINT_IN_BOX',
+    condition: 'SEALED',
     priceCents: 4499,
     purchasedAt: '2025-04-02',
     tags: ['Bedroom shelf'],
@@ -180,7 +180,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Super Mario 64',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 3500,
     purchasedAt: '2019-07-30',
     tags: ['Bedroom shelf'],
@@ -190,7 +190,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
     entry: 'Pokémon Red',
     collection: 'Owned',
     quantity: 2,
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 4000,
     purchasedAt: '2018-03-15',
     tags: ['Bedroom shelf'],
@@ -198,7 +198,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Elden Ring',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 5999,
     purchasedAt: '2022-02-25',
     tags: ['Living room'],
@@ -206,7 +206,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'God of War Ragnarök',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 6999,
     purchasedAt: '2022-11-09',
     tags: ['Living room', 'Lent out'],
@@ -214,7 +214,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Super Mario Odyssey',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 4999,
     purchasedAt: '2017-10-27',
     tags: ['Living room'],
@@ -222,7 +222,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'The Dark Side of the Moon',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 2899,
     purchasedAt: '2023-03-01',
     tags: ['Living room'],
@@ -230,7 +230,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Rumours',
     collection: 'Owned',
-    condition: 'MINT_IN_BOX',
+    condition: 'SEALED',
     priceCents: 2699,
     purchasedAt: '2024-08-08',
     tags: ['Living room'],
@@ -240,7 +240,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
     entry: 'Nevermind',
     collection: 'Owned',
     quantity: 2,
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 899,
     purchasedAt: '2016-09-24',
     tags: ['Bedroom shelf'],
