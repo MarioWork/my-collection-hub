@@ -6,6 +6,7 @@ import { IdSchema } from '../../lib/ids.ts';
 import { CopyFactsSchema } from '../collections/collections.type.ts';
 import { PaginationQuerySchema } from '../../lib/pagination.ts';
 import { BooleanQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts';
+import { ENTRY_SORT_KEYS } from '../../lib/entryFilters.ts';
 import { SectionSchema } from '../../lib/sections.ts';
 
 export const ENTRY_NAME_MAX_LENGTH = 150;
@@ -13,8 +14,8 @@ export const ENTRY_SEARCH_MAX_LENGTH = 200;
 // A new entry goes in at least one collection (ADR 0005) and in at most this many at once.
 export const MAX_COLLECTIONS_PER_NEW_ENTRY = 50;
 
-// How a new section's list sorts. Funko has more (number, series, relevance) on its own list.
-export const ENTRY_SORT_FIELDS = ['NAME', 'CREATION_DATE'] as const;
+// How every section's list sorts (lib/entryFilters.ts). A section may add its own (Funko's number, a set's year).
+export const ENTRY_SORT_FIELDS = ENTRY_SORT_KEYS;
 export type EntrySortField = (typeof ENTRY_SORT_FIELDS)[number];
 
 export const PrimaryImageSchema = z
@@ -57,13 +58,18 @@ export const EntrySummarySchema = z
   .meta({ id: 'EntrySummary' });
 
 // The list query every section's list understands: `q` searches the shared fields (name, category, collection,
-// tag) plus whatever the section adds; the ids narrow one field each. All are ANDed.
+// tag) plus whatever the section adds; the ids narrow one field each, and hasTags / hasImages find what is missing.
+// All are ANDed.
 export const EntryListQuerySchema = PaginationQuerySchema.extend({
-  sorting_fields: z.enum(ENTRY_SORT_FIELDS).default('NAME'),
+  // Absent: RELEVANCE while searching, NAME otherwise.
+  sorting_fields: z.enum(ENTRY_SORT_FIELDS).optional(),
   q: z.string().trim().max(ENTRY_SEARCH_MAX_LENGTH).optional(),
   categoryId: IdListQuerySchema.optional(),
   collectionId: IdListQuerySchema.optional(),
   tagId: IdListQuerySchema.optional(),
+  // false: none of its copies carries a tag; true: at least one does.
+  hasTags: BooleanQuerySchema.optional(),
+  hasImages: BooleanQuerySchema.optional(),
 });
 
 // Every section's create body: the collections the new entry's first copies go in, all of its section. An entry

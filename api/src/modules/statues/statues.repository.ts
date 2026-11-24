@@ -2,15 +2,15 @@
 // id is called the statue id.
 import type { Prisma } from '../../generated/prisma/client.ts';
 import {
-  entryListOrderBy,
+  entryListParts,
   entryListWhere,
   NAMED_SELECT,
+  readEntryListPage,
   type NamedRow,
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
 import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
-import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { STATUES_SECTION } from '../../lib/sections.ts';
 import type { CreateStatue, ListStatuesQuery, UpdateStatue } from './statues.schema.ts';
@@ -75,18 +75,14 @@ export const statuesRepository = {
   findById,
 
   list: async (query: ListStatuesQuery): Promise<{ data: StatueRow[]; totalResultNumber: number }> => {
-    const where = buildListWhere(query);
-    const [rows, totalResultNumber] = await prisma.$transaction([
-      prisma.entry.findMany({
-        where,
-        select: STATUE_SELECT,
-        orderBy: entryListOrderBy(query.sorting_fields, query.direction),
-        ...toSkipTake(query),
-      }),
-      prisma.entry.count({ where }),
-    ]);
+    const { data, totalResultNumber } = await readEntryListPage(
+      buildListWhere(query),
+      entryListParts(query),
+      query,
+      (read) => prisma.entry.findMany({ ...read, select: STATUE_SELECT }),
+    );
 
-    return { data: rows.map(toRow), totalResultNumber };
+    return { data: data.map(toRow), totalResultNumber };
   },
 
   // The entry and its details in one write.
