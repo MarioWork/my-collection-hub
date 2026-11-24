@@ -4,9 +4,9 @@
 // to the result, and its own sorts through `entryListParts`; `readEntryListPage` then reads one page. Funko keeps its
 // raw-SQL list, with the same filters and sorts.
 import type { Prisma } from '../generated/prisma/client.ts';
-import { containsText, escapeLike } from './likePatterns.ts';
+import { containsText, equalsText, startsWithText } from './likePatterns.ts';
 import { toOrderDirection, toSkipTake, type PaginationQuery, type SortDirection } from './pagination.ts';
-import { prisma } from './prisma.ts';
+import { prisma, type DbExecutor } from './prisma.ts';
 import type { Section } from './sections.ts';
 
 const WORD_SEPARATOR = /\s+/;
@@ -152,10 +152,8 @@ function relevanceParts(query: string | undefined, direction: SortDirection): En
 
   if (search.length === 0) return [{ where: NO_FILTER, orderBy: BY_NAME }];
 
-  // Prisma runs both as ILIKE without escaping (verified on Prisma 7), so `%` and `_` in the search are escaped.
-  const escaped = escapeLike(search);
-  const exactName: Prisma.EntryWhereInput = { name: { equals: escaped, mode: 'insensitive' } };
-  const namePrefix: Prisma.EntryWhereInput = { name: { startsWith: escaped, mode: 'insensitive' } };
+  const exactName: Prisma.EntryWhereInput = { name: equalsText(search) };
+  const namePrefix: Prisma.EntryWhereInput = { name: startsWithText(search) };
   const tiers = [exactName, { AND: [namePrefix, { NOT: exactName }] }, { NOT: namePrefix }];
   const ordered = direction === 'DESC' ? tiers.reverse() : tiers;
 
@@ -225,13 +223,16 @@ export async function readEntryListPage<Row>(
   where: Prisma.EntryWhereInput,
   parts: EntryListPart[],
   page: PaginationQuery,
-  findMany: (read: EntryPageRead) => Prisma.PrismaPromise<Row[]>,
+  findMany: (db: DbExecutor, read: EntryPageRead) => Promise<Row[]>,
 ): Promise<{ data: Row[]; totalResultNumber: number }> {
   const withPart = (part: EntryListPart): Prisma.EntryWhereInput => ({ AND: [where, part.where] });
 
-  const counts = await prisma.$transaction(parts.map((part) => prisma.entry.count({ where: withPart(part) })));
-  const reads = partReads(parts, counts, page);
-  const slices = await prisma.$transaction(reads.map((read) => findMany({ ...read, where: withPart(read) })));
+  // One transaction, so the total and the page agree (node-ts-api §8).
+  return prisma.$transaction(async (tx) => {
+    const counts = await Promise.all(parts.map((part) => tx.entry.count({ where: withPart(part) })));
+    const reads = partReads(parts, counts, page);
+    const slices = await Promise.all(reads.map((read) => findMany(tx, { ...read, where: withPart(read) })));
 
-  return { data: slices.flat(), totalResultNumber: counts.reduce((total, count) => total + count, 0) };
+    return { data: slices.flat(), totalResultNumber: counts.reduce((total, count) => total + count, 0) };
+  });
 }

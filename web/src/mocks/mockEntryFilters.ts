@@ -133,7 +133,9 @@ export function orderBySharedSort<Row extends MockSortableEntry>(
   params: URLSearchParams,
   query: string,
 ): Row[] | undefined {
-  const isSearching = query.trim().length > 0;
+  // The API trims `q` before it ranks, so " hulk" still finds "Hulk" exact.
+  const search = query.trim();
+  const isSearching = search.length > 0;
   const defaultField = isSearching ? EntrySharedSortFields.RELEVANCE : undefined;
   const field = params.get(ApiUrlParamsUtil.sorting_fields) ?? defaultField;
 
@@ -143,7 +145,7 @@ export function orderBySharedSort<Row extends MockSortableEntry>(
   if (field !== EntrySharedSortFields.RELEVANCE) return undefined;
 
   const sign = params.get(ApiUrlParamsUtil.sortingDirection) === SortingDirectionUtil.DESC ? -1 : 1;
-  const byRank = (row: Row, other: Row) => sign * (relevance(row.name, query) - relevance(other.name, query));
+  const byRank = (row: Row, other: Row) => sign * (relevance(row.name, search) - relevance(other.name, search));
 
   return [...rows].sort((row, other) => byRank(row, other) || row.name.localeCompare(other.name));
 }

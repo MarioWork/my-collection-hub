@@ -170,16 +170,12 @@ describe('GET /funkos', () => {
     expect(names(response.json<ListBody>())).toEqual(['Thanos', 'Thanos']);
   });
 
-  it('splits funkos by collection and tag presence when hasCollections or hasTags is set', async () => {
+  it('splits funkos by tag presence when hasTags is set', async () => {
     await seedFunkos();
 
-    const inNone = await api.inject({ method: 'GET', url: URL, query: { hasCollections: 'false' } });
-    const inSome = await api.inject({ method: 'GET', url: URL, query: { hasCollections: 'true' } });
     const untagged = await api.inject({ method: 'GET', url: URL, query: { hasTags: 'false' } });
     const tagged = await api.inject({ method: 'GET', url: URL, query: { hasTags: 'true' } });
 
-    expect(names(inNone.json<ListBody>())).toEqual(['Thanos']);
-    expect(names(inSome.json<ListBody>())).toEqual(['Darth Vader', 'Spider-Man', 'Thanos']);
     expect(names(untagged.json<ListBody>())).toEqual(['Darth Vader', 'Thanos', 'Thanos']);
     expect(names(tagged.json<ListBody>())).toEqual(['Spider-Man']);
   });

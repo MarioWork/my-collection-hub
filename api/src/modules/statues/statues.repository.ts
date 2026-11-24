@@ -79,7 +79,7 @@ export const statuesRepository = {
       buildListWhere(query),
       entryListParts(query),
       query,
-      (read) => prisma.entry.findMany({ ...read, select: STATUE_SELECT }),
+      (db, read) => db.entry.findMany({ ...read, select: STATUE_SELECT }),
     );
 
     return { data: data.map(toRow), totalResultNumber };

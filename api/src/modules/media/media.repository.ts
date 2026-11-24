@@ -102,7 +102,7 @@ export const mediaRepository = {
       buildListWhere(query),
       buildListParts(query),
       query,
-      (read) => prisma.entry.findMany({ ...read, select: MEDIA_TITLE_SELECT }),
+      (db, read) => db.entry.findMany({ ...read, select: MEDIA_TITLE_SELECT }),
     );
 
     return { data: data.map(toRow), totalResultNumber };
