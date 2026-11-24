@@ -43,21 +43,15 @@ export class AddPage {
     return this.page.getByRole('list', { name: 'Images to upload' }).getByRole('listitem');
   }
 
-  // One card per picked collection, named by its heading. A folded card's heading row also shows a summary
-  // ("Owned ×1"), so match the start of each.
+  // The collections picked, as chips in the picker. Base UI's combobox chips have no role; data-slot is the shadcn
+  // wrapper's hook for them.
   pickedCollections() {
-    return this.main.getByRole('article').getByRole('heading', { level: 3 });
+    return this.main.getByRole('region', { name: 'Collections' }).locator('[data-slot=combobox-chip]');
   }
 
-  // Picking another collection folds the others, so the card is unfolded first when it needs to be.
-  async fillPrice(collectionName: string, price: string) {
-    const card = this.main.getByRole('article', { name: collectionName });
-    const toggle = card.getByRole('button', { name: collectionName, exact: true });
-    const isFolded = (await toggle.getAttribute('aria-expanded')) === 'false';
-
-    if (isFolded) await toggle.click();
-
-    await card.getByLabel('Paid (EUR)').fill(price);
+  // The one set of copy details, for every picked collection.
+  async fillPrice(price: string) {
+    await this.main.getByRole('region', { name: 'Collections' }).getByLabel('Paid (EUR)').fill(price);
   }
 
   async pickCollection(name: string) {
