@@ -231,6 +231,8 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] Every field comes filled in; Save with no changes just closes, with no request and no toast.
 - [ ] Changing any field (a funko's category, series, name or number; a statue's maker; a book's ISBN...) saves and
       shows on the page; clearing an optional field (back to None) saves too.
+- [ ] Editing into a twin is refused with an **Open it** link to the other entry: the same funko, a set number
+      another set has, an ISBN another book has.
 - [ ] **Images:** upload more, make one the main image, move left and right, rotate, delete; each acts at once.
 - [ ] Menu items that cannot apply (move the first one left, make the main one main) are disabled with a reason.
 - [ ] **Delete:** it asks first ("Delete <name>?", "It leaves every collection, and its images are deleted too");
@@ -278,7 +280,7 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 
 ## 10. Images page
 
-- [ ] The header says "N images stored" ("1 image stored" for one); the footer "All N images" at the end.
+- [ ] The header says "N images stored" ("1 image stored" for one); the footer "All N images" ("All 1 image") at the end.
 - [ ] The list shows facts only (no pictures): entry, file name, dimensions, size, date, and labels Main,
       Not being used, "1 of 3 sizes".
 - [ ] The default sort is Size, biggest first; Date added and Name work both ways.
