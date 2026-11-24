@@ -15,9 +15,8 @@ import { addMediaTitle, deleteMediaTitle, getMediaTitle, getMediaTitles, updateM
 
 const TAGS = ['media'];
 
-// The Media section's one job, under /media: its titles (films, series, games, music). A title's images are an
-// entry's (`/entries/:entryId/images`), its copies are collection items, and its platform is a managed list
-// (/platforms).
+// The Media section's one job, under /media: its titles (films, series, music). A title's images are an entry's
+// (`/entries/:entryId/images`) and its copies are collection items.
 
 export const mediaRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
@@ -26,7 +25,7 @@ export const mediaRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: 'List and search titles (q searches name, category, platform, collection and tag)',
+        summary: 'List and search titles (q searches name, category, collection and tag)',
         querystring: ListMediaTitlesQuerySchema,
         response: { 200: MediaTitleListResponseSchema, 400: ErrorResponseSchema },
       },

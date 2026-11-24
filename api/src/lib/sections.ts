@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-// The app's five fixed sections (docs/adr/0004-fixed-sections.md). Matches the `Section` enum in
+// The app's six fixed sections (docs/adr/0004-fixed-sections.md). Matches the `Section` enum in
 // prisma/schema.prisma; the repositories fail to compile if the two drift apart.
-export const SECTIONS = ['FUNKO', 'STATUES', 'BOOKS', 'MEDIA', 'LEGO'] as const;
+export const SECTIONS = ['FUNKO', 'STATUES', 'BOOKS', 'MEDIA', 'GAMES', 'LEGO'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 // The section every funko's entry belongs to.
@@ -11,8 +11,11 @@ export const FUNKO_SECTION = 'FUNKO' satisfies Section;
 // The section whose entries are statues.
 export const STATUES_SECTION = 'STATUES' satisfies Section;
 
-// The section whose entries are films, series, games and music: titles.
+// The section whose entries are films, series and music: titles.
 export const MEDIA_SECTION = 'MEDIA' satisfies Section;
+
+// The section whose entries are games.
+export const GAMES_SECTION = 'GAMES' satisfies Section;
 
 // The section whose entries are Lego sets.
 export const LEGO_SECTION = 'LEGO' satisfies Section;
@@ -26,6 +29,7 @@ export const SECTION_NAMES: Record<Section, string> = {
   STATUES: 'Statues',
   BOOKS: 'Books',
   MEDIA: 'Media',
+  GAMES: 'Games',
   LEGO: 'Lego',
 };
 
@@ -35,6 +39,7 @@ export const SECTION_ENTRY_NOUNS: Record<Section, string> = {
   STATUES: 'Statue',
   BOOKS: 'Book',
   MEDIA: 'Title',
+  GAMES: 'Game',
   LEGO: 'Set',
 };
 
@@ -44,6 +49,7 @@ export const SECTION_ENTRY_PLURALS: Record<Section, string> = {
   STATUES: 'Statues',
   BOOKS: 'Books',
   MEDIA: 'Titles',
+  GAMES: 'Games',
   LEGO: 'Sets',
 };
 
@@ -53,6 +59,7 @@ export const SECTION_CATEGORY_NOUNS: Record<Section, string> = {
   STATUES: 'category',
   BOOKS: 'category',
   MEDIA: 'category',
+  GAMES: 'genre',
   LEGO: 'theme',
 };
 

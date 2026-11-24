@@ -2,6 +2,7 @@
 import type { BookFormat } from '../../src/modules/books/books.type.ts';
 import type { ItemCondition } from '../../src/modules/collections/collections.type.ts';
 import type { FunkoType } from '../../src/modules/funkos/funkos.type.ts';
+import type { GameFormat } from '../../src/modules/games/games.type.ts';
 import type { MediaFormat, MediaType } from '../../src/modules/media/media.type.ts';
 
 // A copy of an entry in a section's "Owned" or "Wishlist", the entry named by its name (unique in its section).
@@ -38,7 +39,14 @@ export type SeedMediaTitle = SeedImageCount & {
   category?: string;
   type?: MediaType;
   format?: MediaFormat;
+  year?: number;
+};
+
+export type SeedGame = SeedImageCount & {
+  name: string;
+  genre?: string;
   platform?: string;
+  format?: GameFormat;
   year?: number;
 };
 

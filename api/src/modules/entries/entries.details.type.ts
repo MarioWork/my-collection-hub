@@ -3,9 +3,17 @@
 // summary. Kept apart from entries.type.ts, which the section modules' own .type.ts files import: reading their value
 // sets from there would make a cycle.
 import { z } from 'zod';
-import { BOOKS_SECTION, FUNKO_SECTION, LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
+import {
+  BOOKS_SECTION,
+  FUNKO_SECTION,
+  GAMES_SECTION,
+  LEGO_SECTION,
+  MEDIA_SECTION,
+  STATUES_SECTION,
+} from '../../lib/sections.ts';
 import { BOOK_FORMATS } from '../books/books.type.ts';
 import { FUNKO_TYPES } from '../funkos/funkos.type.ts';
+import { GAME_FORMATS } from '../games/games.type.ts';
 import { MEDIA_FORMATS, MEDIA_TYPES } from '../media/media.type.ts';
 import { NamedRefSchema } from './entries.type.ts';
 
@@ -36,7 +44,13 @@ const MediaDetailsSchema = z.object({
   section: z.literal(MEDIA_SECTION),
   type: z.enum(MEDIA_TYPES).nullable(),
   format: z.enum(MEDIA_FORMATS).nullable(),
+  year: z.number().int().nullable(),
+});
+
+const GameDetailsSchema = z.object({
+  section: z.literal(GAMES_SECTION),
   platform: NamedRefSchema.nullable(),
+  format: z.enum(GAME_FORMATS).nullable(),
   year: z.number().int().nullable(),
 });
 
@@ -53,6 +67,7 @@ export const EntryDetailsSchema = z
     StatueDetailsSchema,
     BookDetailsSchema,
     MediaDetailsSchema,
+    GameDetailsSchema,
     LegoDetailsSchema,
   ])
   .meta({ id: 'EntryDetails' });

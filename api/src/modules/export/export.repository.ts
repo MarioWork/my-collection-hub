@@ -5,6 +5,7 @@ import { BOOKS_ENTRY_WHERE } from '../books/books.type.ts';
 import { FUNKO_ENTRY_WHERE } from '../funkos/funkos.type.ts';
 import { LEGO_ENTRY_WHERE } from '../lego/lego.type.ts';
 import { MEDIA_ENTRY_WHERE } from '../media/media.type.ts';
+import { GAMES_ENTRY_WHERE } from '../games/games.type.ts';
 import { STATUES_ENTRY_WHERE } from '../statues/statues.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
@@ -64,7 +65,8 @@ const ENTRY_SELECT = {
   categoryId: true,
   funkoDetails: { select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true } },
   statueDetails: { select: { makerId: true, scaleId: true } },
-  mediaDetails: { select: { type: true, format: true, platformId: true, year: true } },
+  mediaDetails: { select: { type: true, format: true, year: true } },
+  gameDetails: { select: { platformId: true, format: true, year: true } },
   legoDetails: { select: { setNumber: true, pieceCount: true, year: true } },
   bookDetails: { select: { authorId: true, seriesId: true, isbn: true, format: true, volumeNumber: true } },
 } as const satisfies Prisma.EntrySelect;
@@ -82,7 +84,16 @@ const MEDIA_TITLE_SELECT = {
   id: true,
   name: true,
   categoryId: true,
-  mediaDetails: { select: { type: true, format: true, platformId: true, year: true } },
+  mediaDetails: { select: { type: true, format: true, year: true } },
+  createdAt: true,
+  updatedAt: true,
+} as const satisfies Prisma.EntrySelect;
+
+const GAME_SELECT = {
+  id: true,
+  name: true,
+  categoryId: true,
+  gameDetails: { select: { platformId: true, format: true, year: true } },
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
@@ -174,8 +185,19 @@ export const exportRepository = {
       ...entry,
       type: mediaDetails?.type ?? null,
       format: mediaDetails?.format ?? null,
-      platformId: mediaDetails?.platformId ?? null,
       year: mediaDetails?.year ?? null,
+    }));
+  },
+
+  // One flat row per game: the entry's columns and its details'.
+  games: async () => {
+    const entries = await prisma.entry.findMany({ where: GAMES_ENTRY_WHERE, select: GAME_SELECT, orderBy: BY_ID });
+
+    return entries.map(({ gameDetails, ...entry }) => ({
+      ...entry,
+      platformId: gameDetails?.platformId ?? null,
+      format: gameDetails?.format ?? null,
+      year: gameDetails?.year ?? null,
     }));
   },
 

@@ -10,12 +10,12 @@ export const MEDIA_ENTRY_WHERE = {
 } as const satisfies Prisma.EntryWhereInput;
 
 // What a title is. Matches the `MediaType` enum in prisma/schema.prisma; the repository fails to compile if the two
-// drift apart.
-export const MEDIA_TYPES = ['MOVIE', 'TV_SERIES', 'GAME', 'MUSIC'] as const;
+// drift apart. Games are their own section.
+export const MEDIA_TYPES = ['MOVIE', 'TV_SERIES', 'MUSIC'] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
 
 // What a title comes on. Matches the `MediaFormat` enum in prisma/schema.prisma.
-export const MEDIA_FORMATS = ['DVD', 'BLU_RAY', 'UHD_4K', 'CD', 'VINYL', 'GAME_DISC', 'CARTRIDGE'] as const;
+export const MEDIA_FORMATS = ['DVD', 'BLU_RAY', 'UHD_4K', 'CD', 'VINYL'] as const;
 export type MediaFormat = (typeof MEDIA_FORMATS)[number];
 
 // A plausible release year. Matches the `media_details_year_chk` check in the media migration.

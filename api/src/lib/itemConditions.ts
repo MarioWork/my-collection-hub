@@ -16,16 +16,19 @@ export const ITEM_CONDITIONS = [
   'SCRATCHED',
   'COMPLETE',
   'INCOMPLETE',
+  'COMPLETE_IN_BOX',
+  'LOOSE',
 ] as const;
 export type ItemCondition = (typeof ITEM_CONDITIONS)[number];
 
 // Each section's own conditions, best first: boxes for figures and statues, wear for books and discs, completeness
-// for sets.
+// for games and sets.
 export const SECTION_CONDITIONS: Record<Section, readonly ItemCondition[]> = {
   FUNKO: ['MINT_IN_BOX', 'BOX_DAMAGED', 'OUT_OF_BOX'],
   STATUES: ['MINT_IN_BOX', 'BOX_DAMAGED', 'OUT_OF_BOX'],
   BOOKS: ['NEW', 'LIKE_NEW', 'GOOD', 'WORN'],
   MEDIA: ['SEALED', 'LIKE_NEW', 'GOOD', 'SCRATCHED'],
+  GAMES: ['SEALED', 'COMPLETE_IN_BOX', 'LOOSE'],
   LEGO: ['SEALED', 'COMPLETE', 'INCOMPLETE'],
 };
 
@@ -42,6 +45,8 @@ export const CONDITION_LABELS: Record<ItemCondition, string> = {
   SCRATCHED: 'Scratched',
   COMPLETE: 'Complete',
   INCOMPLETE: 'Incomplete',
+  COMPLETE_IN_BOX: 'Complete in box',
+  LOOSE: 'Disc or cartridge only',
 };
 
 // A copy's condition is one of its entry's section's: 400 in words otherwise. No condition (absent or null) is fine.

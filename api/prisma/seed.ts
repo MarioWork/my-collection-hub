@@ -11,6 +11,7 @@ import { prisma } from '../src/lib/prisma.ts';
 import {
   BOOKS_SECTION,
   FUNKO_SECTION,
+  GAMES_SECTION,
   LEGO_SECTION,
   MEDIA_SECTION,
   STATUES_SECTION,
@@ -25,8 +26,9 @@ import {
   BOOKS,
 } from './seedData/books.ts';
 import { FUNKO_CATEGORY_NAMES, FUNKO_ITEMS, FUNKO_SERIES_NAMES, FUNKO_TAG_NAMES, FUNKOS } from './seedData/funko.ts';
+import { GAME_GENRE_NAMES, GAME_ITEMS, GAME_TAG_NAMES, GAMES, PLATFORM_NAMES } from './seedData/games.ts';
 import { LEGO_ITEMS, LEGO_SETS, LEGO_TAG_NAMES, LEGO_THEME_NAMES } from './seedData/lego.ts';
-import { MEDIA_CATEGORY_NAMES, MEDIA_ITEMS, MEDIA_TAG_NAMES, MEDIA_TITLES, PLATFORM_NAMES } from './seedData/media.ts';
+import { MEDIA_CATEGORY_NAMES, MEDIA_ITEMS, MEDIA_TAG_NAMES, MEDIA_TITLES } from './seedData/media.ts';
 import type { SeedImageCount, SeedItem } from './seedData/seedData.type.ts';
 import {
   MAKER_NAMES,
@@ -66,7 +68,14 @@ const NAME_SELECT = { id: true, name: true } as const;
 // The seed's dates: one entry a day from 5 January 2026, the sections in this order (the mock seed's too).
 const SEED_FIRST_DATE = Date.UTC(2026, 0, 5, 9, 30);
 const DAY_MS = 24 * 60 * 60 * 1000;
-const SEED_SECTION_ORDER: Section[] = [FUNKO_SECTION, STATUES_SECTION, MEDIA_SECTION, LEGO_SECTION, BOOKS_SECTION];
+const SEED_SECTION_ORDER: Section[] = [
+  FUNKO_SECTION,
+  STATUES_SECTION,
+  MEDIA_SECTION,
+  GAMES_SECTION,
+  LEGO_SECTION,
+  BOOKS_SECTION,
+];
 
 if (env.NODE_ENV === 'production') {
   throw new Error('Refusing to seed a production database');
@@ -200,8 +209,8 @@ function connectTo(id: number | null): RelationConnect | undefined {
   return { connect: { id } };
 }
 
-// The day an entry counts as added: the sections take turns, one entry each a day (Funko, Statues, Media, Lego,
-// Books), so recent adds mix the sections and each section's "date added" sort follows its seed order. Keep in
+// The day an entry counts as added: the sections take turns, one entry each a day (Funko, Statues, Media, Games,
+// Lego, Books), so recent adds mix the sections and each section's "date added" sort follows its seed order. Keep in
 // step with seedEntryDate() in web/src/mocks/mockStoreUtils.ts.
 function seedEntryDate(section: Section, index: number): Date {
   const day = index * SEED_SECTION_ORDER.length + SEED_SECTION_ORDER.indexOf(section);
@@ -320,9 +329,6 @@ const statueEntries = await createSectionEntries(
 // ---- Media ----
 
 const mediaCategoryIds = await createCategories(MEDIA_SECTION, MEDIA_CATEGORY_NAMES);
-const platformIds = await namedRowsIn(() =>
-  prisma.platform.createManyAndReturn({ data: sectionRows(MEDIA_SECTION, PLATFORM_NAMES), select: NAME_SELECT }),
-);
 
 await createTags(MEDIA_SECTION, MEDIA_TAG_NAMES);
 
@@ -337,12 +343,38 @@ const mediaEntries = await createSectionEntries(
       create: {
         type: title.type ?? null,
         format: title.format ?? null,
-        platform: connectTo(optionalIdFor(platformIds, 'platform', title.platform)),
         year: title.year ?? null,
       },
     },
   }),
   MEDIA_ITEMS,
+);
+
+// ---- Games ----
+
+const gameGenreIds = await createCategories(GAMES_SECTION, GAME_GENRE_NAMES);
+const platformIds = await namedRowsIn(() =>
+  prisma.platform.createManyAndReturn({ data: sectionRows(GAMES_SECTION, PLATFORM_NAMES), select: NAME_SELECT }),
+);
+
+await createTags(GAMES_SECTION, GAME_TAG_NAMES);
+
+const gameEntries = await createSectionEntries(
+  GAMES_SECTION,
+  GAMES,
+  (game) => ({
+    section: GAMES_SECTION,
+    name: game.name,
+    category: connectTo(optionalIdFor(gameGenreIds, 'game genre', game.genre)),
+    gameDetails: {
+      create: {
+        platform: connectTo(optionalIdFor(platformIds, 'platform', game.platform)),
+        format: game.format ?? null,
+        year: game.year ?? null,
+      },
+    },
+  }),
+  GAME_ITEMS,
 );
 
 // ---- Lego ----
@@ -420,7 +452,7 @@ async function createImages(entry: SeededEntry, entryIndex: number): Promise<voi
   }
 }
 
-const allEntries = [...funkoEntries, ...statueEntries, ...mediaEntries, ...legoEntries, ...bookEntries];
+const allEntries = [...funkoEntries, ...statueEntries, ...mediaEntries, ...gameEntries, ...legoEntries, ...bookEntries];
 
 for (const [index, entry] of allEntries.entries()) {
   await createImages(entry, index);
@@ -431,9 +463,16 @@ logger.info(
     funkos: FUNKOS.length,
     statues: STATUES.length,
     mediaTitles: MEDIA_TITLES.length,
+    games: GAMES.length,
     legoSets: LEGO_SETS.length,
     books: BOOKS.length,
-    items: FUNKO_ITEMS.length + STATUE_ITEMS.length + MEDIA_ITEMS.length + LEGO_ITEMS.length + BOOK_ITEMS.length,
+    items:
+      FUNKO_ITEMS.length +
+      STATUE_ITEMS.length +
+      MEDIA_ITEMS.length +
+      GAME_ITEMS.length +
+      LEGO_ITEMS.length +
+      BOOK_ITEMS.length,
     images: allEntries.reduce((total, entry) => total + entry.imageCount, 0),
   },
   'seeded',

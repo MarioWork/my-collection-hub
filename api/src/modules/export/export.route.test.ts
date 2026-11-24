@@ -6,6 +6,7 @@ import {
   createCategory,
   createCollection,
   createFunko,
+  createGame,
   createItem,
   createLegoSet,
   createMaker,
@@ -109,25 +110,47 @@ describe('GET /export', () => {
   });
 
   it('carries the Media section in its own block when titles exist', async () => {
-    const platform = await createPlatform('Switch');
     const owned = await createCollection({ name: 'Owned', section: 'MEDIA' });
-    const zelda = await createMediaTitle({ name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 });
+    const alien = await createMediaTitle({ name: 'Alien', type: 'MOVIE', year: 1979 });
+    await createItem(owned.id, alien.id);
+
+    const response = await api.inject({ method: 'GET', url: '/export' });
+
+    const body = response.json<{
+      media: { titles: { id: number; name: string; type: string | null; year: number | null }[]; items: object[] };
+    }>();
+    expect(body.media.titles).toEqual([
+      expect.objectContaining({ id: alien.id, name: 'Alien', type: 'MOVIE', year: 1979 }),
+    ]);
+    expect(body.media.items).toEqual([expect.objectContaining({ entryId: alien.id })]);
+  });
+
+  it('carries the Games section in its own block when games exist', async () => {
+    const platform = await createPlatform('Switch');
+    const owned = await createCollection({ name: 'Owned', section: 'GAMES' });
+    const zelda = await createGame({ name: 'Zelda', platformId: platform.id, format: 'CARTRIDGE', year: 2023 });
     await createItem(owned.id, zelda.id);
 
     const response = await api.inject({ method: 'GET', url: '/export' });
 
     const body = response.json<{
-      media: {
+      games: {
         platforms: { id: number; name: string }[];
-        titles: { id: number; name: string; type: string | null; platformId: number | null; year: number | null }[];
+        games: { id: number; name: string; platformId: number | null; format: string | null; year: number | null }[];
         items: { entryId: number }[];
       };
     }>();
-    expect(body.media.platforms).toEqual([{ id: platform.id, name: 'Switch' }]);
-    expect(body.media.titles).toEqual([
-      expect.objectContaining({ id: zelda.id, name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 }),
+    expect(body.games.platforms).toEqual([{ id: platform.id, name: 'Switch' }]);
+    expect(body.games.games).toEqual([
+      expect.objectContaining({
+        id: zelda.id,
+        name: 'Zelda',
+        platformId: platform.id,
+        format: 'CARTRIDGE',
+        year: 2023,
+      }),
     ]);
-    expect(body.media.items).toEqual([expect.objectContaining({ entryId: zelda.id })]);
+    expect(body.games.items).toEqual([expect.objectContaining({ entryId: zelda.id })]);
   });
 
   it('carries the Lego section in its own block when sets exist', async () => {
@@ -186,7 +209,7 @@ describe('GET /export/items.csv', () => {
     expect(response.headers['content-type']).toBe('text/csv; charset=utf-8');
     const [header, line] = response.body.split('\r\n');
     expect(header).toBe(
-      'section,collection,entry_id,name,category,number,series,type,is_chase,exclusive,maker,scale,author,volume_number,isbn,format,platform,year,set_number,piece_count,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
+      'section,collection,entry_id,name,category,number,series,type,is_chase,exclusive,maker,scale,author,volume_number,isbn,format,year,platform,set_number,piece_count,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
     );
     expect(line).toBe(
       `Funko,Owned,${funko.id},"Spider-Man, ""Classic""",Pop! Marvel,03,Homecoming,POP,false,,,,,,,,,,,,1,,14.99,EUR,2024-03-02,Box 3,,`,
@@ -211,7 +234,7 @@ describe('GET /export/items.csv', () => {
       `Statues,Owned,${groot.id},Groot,,,,,,,Sideshow,,,,,,,,,,1,,,EUR,,,,`,
     );
     expect(lines.find((line) => line.startsWith('Lego,'))).toBe(
-      `Lego,Owned,${falcon.id},Falcon,,,,,,,,,,,,,,2017,75192,,1,,,EUR,,,,`,
+      `Lego,Owned,${falcon.id},Falcon,,,,,,,,,,,,,2017,,75192,,1,,,EUR,,,,`,
     );
   });
 
@@ -547,20 +570,20 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     ]);
   });
 
-  it('nests each platform’s titles with the Media columns when platforms are exported with entries', async () => {
+  it('nests each platform’s games with the Games columns when platforms are exported with entries', async () => {
     const platform = await createPlatform('Switch');
-    await createMediaTitle({ name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 });
+    await createGame({ name: 'Zelda', platformId: platform.id, format: 'CARTRIDGE', year: 2023 });
 
     const response = await api.inject({
       method: 'GET',
       url: '/export/platforms.json',
-      query: { section: 'MEDIA', includeEntries: 'true' },
+      query: { section: 'GAMES', includeEntries: 'true' },
     });
 
     const body = response.json<{ section: string; rows: { name: string; entries: object[] }[] }>();
-    expect(body.section).toBe('MEDIA');
+    expect(body.section).toBe('GAMES');
     expect(body.rows[0]?.entries).toEqual([
-      expect.objectContaining({ section: 'MEDIA', name: 'Zelda', type: 'GAME', platform: 'Switch', year: 2023 }),
+      expect.objectContaining({ section: 'GAMES', name: 'Zelda', platform: 'Switch', format: 'CARTRIDGE', year: 2023 }),
     ]);
   });
 

@@ -131,18 +131,18 @@ const scalesTable: ManagedListTable = {
   delete: async (id) => deletedIdOrUndefined(id, await prisma.scale.deleteMany({ where: { id } })),
 };
 
-// --- Platforms: what a Media title (a game) runs on ---------------------------------------------------------------
+// --- Platforms: what a game runs on ------------------------------------------------------------------------------
 
 const PLATFORM_SELECT = {
   ...VALUE_COLUMNS,
-  _count: { select: { mediaDetails: true } },
+  _count: { select: { gameDetails: true } },
 } as const satisfies Prisma.PlatformSelect;
 
 function toPlatformRow({
   _count,
   ...platform
 }: Prisma.PlatformGetPayload<{ select: typeof PLATFORM_SELECT }>): ManagedValueRow {
-  return { ...platform, entryCount: _count.mediaDetails };
+  return { ...platform, entryCount: _count.gameDetails };
 }
 
 async function findPlatform(id: number): Promise<ManagedValueRow | undefined> {
