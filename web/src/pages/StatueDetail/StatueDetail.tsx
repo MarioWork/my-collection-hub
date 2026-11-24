@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Outlet, useLoaderData } from 'react-router';
 import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
@@ -6,6 +5,7 @@ import BackLink from '@components/BackLink';
 import EntryCollectionToggles from '@components/EntryCollectionToggles';
 import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import EntryDetailColumns from '@components/EntryDetailColumns';
+import { useEntryDeleteDialog } from '@hooks/useEntryDeleteDialog';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import StatueActions from './components/StatueActions';
 import StatueSummary from './components/StatueSummary';
@@ -18,7 +18,7 @@ const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 function StatueDetail() {
   const childPage = useMobileChildPage();
   const { statue, collections, items } = useLoaderData<LoaderDataUtil<typeof loader>>();
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const deleteDialog = useEntryDeleteDialog();
 
   // On phones Edit is its own page.
   if (childPage) return childPage;
@@ -28,8 +28,13 @@ function StatueDetail() {
       statue={statue}
       actions={
         <>
-          <EntryCollectionToggles entryId={statue.id} collections={collections} items={items} />
-          <StatueActions statueId={statue.id} statueName={statue.name} onDelete={() => setIsDeleteOpen(true)} />
+          <EntryCollectionToggles
+            entryId={statue.id}
+            collections={collections}
+            items={items}
+            onLastCopy={deleteDialog.openLastCopy}
+          />
+          <StatueActions statueId={statue.id} statueName={statue.name} onDelete={deleteDialog.openDelete} />
         </>
       }
     />
@@ -37,9 +42,14 @@ function StatueDetail() {
 
   return (
     <div className="flex flex-col gap-4">
-      <BackLink fallbackTo={STATUES_PATHS.catalogue.BASE} />
-      <EntryDetailColumns entry={statue} items={items} summary={summary} />
-      <EntryDeleteDialog entry={statue} items={items} isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
+      <BackLink fallbackTo={STATUES_PATHS.entries.BASE} />
+      <EntryDetailColumns entry={statue} items={items} summary={summary} onLastCopy={deleteDialog.openLastCopy} />
+      <EntryDeleteDialog
+        entry={statue}
+        isOpen={deleteDialog.isOpen}
+        isLastCopy={deleteDialog.isLastCopy}
+        onClose={deleteDialog.close}
+      />
       <Outlet />
     </div>
   );

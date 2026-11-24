@@ -1,4 +1,4 @@
-import type { CategoryApiModel, CollectionApiModel, NamedApiModel, TagApiModel } from '@app-types/models';
+import type { CategoryApiModel, NamedApiModel, TagApiModel } from '@app-types/models';
 import { ApiUrlParamsUtil, ITEM_CONDITION_LABELS, type ItemConditionUtil } from '@app-types/utility';
 import type { FilterChip } from '@components/FilterChips';
 import type { SortOption } from '@components/SortSelect';
@@ -9,12 +9,9 @@ import { useListParams } from './useListParams';
 type Options = {
   categories: CategoryApiModel[];
   tags: TagApiModel[];
-  collections: CollectionApiModel[];
-  hasCollectionFilter: boolean;
 };
 
 const ITEM_FILTER_FIELDS = [
-  ItemApiSearchFields.COLLECTION_ID,
   ItemApiSearchFields.TAG_ID,
   ItemApiSearchFields.CATEGORY_ID,
   ItemApiSearchFields.CONDITION,
@@ -24,13 +21,11 @@ const ITEM_FILTER_FIELDS = [
 
 export type ItemFilterField = (typeof ITEM_FILTER_FIELDS)[number];
 
-// The items list's URL state: search text, filters (with chip labels), sort.
-export function useItemListParams({ categories, tags, collections, hasCollectionFilter }: Options) {
+// A collection's items list's URL state: search text, filters (with chip labels), sort.
+export function useItemListParams({ categories, tags }: Options) {
   const { getParam, setParams, clearParams } = useListParams();
   const nameOf = (rows: NamedApiModel[], id: string) => rows.find((row) => String(row.id) === id)?.name ?? id;
-  const activeFields = ITEM_FILTER_FIELDS.filter(
-    (field) => hasCollectionFilter || field !== ItemApiSearchFields.COLLECTION_ID,
-  );
+  const activeFields = ITEM_FILTER_FIELDS;
 
   const query = getParam(ItemApiSearchFields.NAME) ?? '';
   const filters = Object.fromEntries(activeFields.map((field) => [field, getParam(field)])) as Record<
@@ -39,7 +34,6 @@ export function useItemListParams({ categories, tags, collections, hasCollection
   >;
 
   const chipLabels: Record<ItemFilterField, (value: string) => string> = {
-    [ItemApiSearchFields.COLLECTION_ID]: (value) => `Collection: ${nameOf(collections, value)}`,
     [ItemApiSearchFields.TAG_ID]: (value) => `Tag: ${nameOf(tags, value)}`,
     [ItemApiSearchFields.CATEGORY_ID]: (value) => `Category: ${nameOf(categories, value)}`,
     [ItemApiSearchFields.CONDITION]: (value) =>

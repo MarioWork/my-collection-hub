@@ -79,13 +79,14 @@ it('says another book has the ISBN, and links to it', async () => {
   expect(screen.getByRole('link', { name: 'Open it' })).toBeVisible();
 });
 
-it('leaves the book out of every collection when the boxes are unticked', async () => {
+it('saves nothing, and says why under the boxes, when no collection is ticked', async () => {
   renderAdd();
 
-  await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Mort');
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Never saved');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Owned' }));
   await userEvent.click(screen.getByRole('button', { name: 'Save book' }));
 
-  expect(await screen.findByRole('heading', { level: 1, name: 'Mort' })).toBeVisible();
-  expect(screen.getByText(/Not in any collection yet/)).toBeVisible();
+  expect(await screen.findByText('Pick at least one collection')).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: 'Wishlist' })).toHaveAttribute('aria-invalid', 'true');
+  expect(mockStore.books.some((row) => row.name === 'Never saved')).toBe(false);
 });

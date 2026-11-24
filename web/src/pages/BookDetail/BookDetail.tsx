@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Outlet, useLoaderData } from 'react-router';
 import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
@@ -6,6 +5,7 @@ import BackLink from '@components/BackLink';
 import EntryCollectionToggles from '@components/EntryCollectionToggles';
 import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import EntryDetailColumns from '@components/EntryDetailColumns';
+import { useEntryDeleteDialog } from '@hooks/useEntryDeleteDialog';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import BookActions from './components/BookActions';
 import BookSummary from './components/BookSummary';
@@ -18,7 +18,7 @@ const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 function BookDetail() {
   const childPage = useMobileChildPage();
   const { book, collections, items } = useLoaderData<LoaderDataUtil<typeof loader>>();
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const deleteDialog = useEntryDeleteDialog();
 
   // On phones Edit is its own page.
   if (childPage) return childPage;
@@ -28,8 +28,13 @@ function BookDetail() {
       book={book}
       actions={
         <>
-          <EntryCollectionToggles entryId={book.id} collections={collections} items={items} />
-          <BookActions bookId={book.id} bookName={book.name} onDelete={() => setIsDeleteOpen(true)} />
+          <EntryCollectionToggles
+            entryId={book.id}
+            collections={collections}
+            items={items}
+            onLastCopy={deleteDialog.openLastCopy}
+          />
+          <BookActions bookId={book.id} bookName={book.name} onDelete={deleteDialog.openDelete} />
         </>
       }
     />
@@ -37,9 +42,14 @@ function BookDetail() {
 
   return (
     <div className="flex flex-col gap-4">
-      <BackLink fallbackTo={BOOKS_PATHS.catalogue.BASE} />
-      <EntryDetailColumns entry={book} items={items} summary={summary} />
-      <EntryDeleteDialog entry={book} items={items} isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
+      <BackLink fallbackTo={BOOKS_PATHS.entries.BASE} />
+      <EntryDetailColumns entry={book} items={items} summary={summary} onLastCopy={deleteDialog.openLastCopy} />
+      <EntryDeleteDialog
+        entry={book}
+        isOpen={deleteDialog.isOpen}
+        isLastCopy={deleteDialog.isLastCopy}
+        onClose={deleteDialog.close}
+      />
       <Outlet />
     </div>
   );

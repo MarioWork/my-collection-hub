@@ -1,26 +1,16 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import { DEFAULT_FIRST_PAGE } from '@app-types/utility';
 import { getAllCollections } from '@api/optionLists';
 import { sectionContext } from '@application/routes/sectionMiddleware';
-import collectionItemService, { ItemApiSearchFields } from '@services/collectionItemService/collectionItemService';
-import { ENTRY_ITEMS_PAGE_SIZE } from '@utils/entryMembershipUtils';
 import bookService from '@services/bookService/bookService';
+import { getEntryItems } from '@utils/entryMembershipUtils';
 
-// The book with its images, the section's collections (for the toggles) and its items (one per collection).
+// The book with its images, the section's collections (for the toggles) and its copies (one per collection).
 export async function loader({ context, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
   const bookId = Number(params.entryId);
-  const pagination = { page: DEFAULT_FIRST_PAGE, size: ENTRY_ITEMS_PAGE_SIZE };
 
-  const [book, collections, itemsResponse] = await Promise.all([
-    bookService.getBook(bookId),
-    getAllCollections(section),
-    collectionItemService.getItems({
-      pagination,
-      [ItemApiSearchFields.ENTRY_ID]: String(bookId),
-      [ItemApiSearchFields.SECTION]: section,
-    }),
-  ]);
+  const [book, collections] = await Promise.all([bookService.getBook(bookId), getAllCollections(section)]);
+  const items = await getEntryItems(book);
 
-  return { book, collections, items: itemsResponse.data };
+  return { book, collections, items };
 }

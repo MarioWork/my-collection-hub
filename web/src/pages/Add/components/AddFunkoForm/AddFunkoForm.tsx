@@ -11,6 +11,7 @@ import FunkoFormFields, {
   type FunkoFormValues,
 } from '@components/FunkoFormFields';
 import { useFormCompat } from '@hooks/useFormCompat';
+import { NO_COLLECTION_MESSAGE } from '@utils/entryUtils';
 import type { loader } from '../../addLoader';
 import AddCollectionsSection from './components/AddCollectionsSection';
 import AddImagesSection from './components/AddImagesSection';
@@ -58,6 +59,7 @@ function AddFunkoForm({
   // Shown once Save was pressed, and gone as soon as an image is picked.
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
   const isMissingImages = hasTriedSubmit && pendingImages.images.length === 0;
+  const isMissingCollection = hasTriedSubmit && collectionIds.length === 0;
   const collectionNames = collections
     .filter((collection) => collectionIds.includes(collection.id))
     .map((collection) => collection.name);
@@ -71,8 +73,9 @@ function AddFunkoForm({
 
     await handleSubmit((values) => {
       const hasImages = pendingImages.images.length > 0;
+      const hasCollection = collectionIds.length > 0;
 
-      if (items === null || !hasImages) return;
+      if (items === null || !hasImages || !hasCollection) return;
 
       onSubmit({ funko: toFunkoPayload(values), items, images: pendingImages.images });
     })();
@@ -101,6 +104,7 @@ function AddFunkoForm({
           onToggle={toggle}
           onOpen={open}
           onRegister={itemForms.register}
+          errorMessage={isMissingCollection ? NO_COLLECTION_MESSAGE : undefined}
         />
       </div>
       <AddSaveBar

@@ -16,7 +16,7 @@ const TAGS_ID = 'add-default-tags';
 
 // Where "Add" puts things on this device: collections and tags, kept in the browser, changeable on the Add page too.
 function AddDefaultsSection({ collections, tags }: Props) {
-  const { destination, isCatalogOnly, selectedTags, setCollectionIds, setTags } = useAddDestination({
+  const { destination, selectedTags, setCollectionIds, setTags } = useAddDestination({
     collections,
     tags,
   });
@@ -30,19 +30,17 @@ function AddDefaultsSection({ collections, tags }: Props) {
         value={destination.collectionIds}
         onChange={setCollectionIds}
       />
-      {isCatalogOnly ? null : (
-        <Field>
-          <FieldLabel htmlFor={TAGS_ID}>Tags</FieldLabel>
-          <TagPicker
-            createActionPath={FUNKO_SECTION_PATHS.tags.BASE}
-            id={TAGS_ID}
-            tags={tags}
-            value={selectedTags}
-            onChange={setTags}
-          />
-          <FieldDescription>Put on every new item, like the box you are filling right now.</FieldDescription>
-        </Field>
-      )}
+      <Field>
+        <FieldLabel htmlFor={TAGS_ID}>Tags</FieldLabel>
+        <TagPicker
+          createActionPath={FUNKO_SECTION_PATHS.tags.BASE}
+          id={TAGS_ID}
+          tags={tags}
+          value={selectedTags}
+          onChange={setTags}
+        />
+        <FieldDescription>Put on every new item, like the box you are filling right now.</FieldDescription>
+      </Field>
     </SettingsSection>
   );
 }

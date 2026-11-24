@@ -48,7 +48,6 @@ function CollectionDetail() {
         categories={data.categories}
         tags={data.tags}
         collections={data.collections}
-        hasCollectionFilter={false}
         emptyTitle={`Nothing in ${collection.name} yet`}
         emptyDescription={`Add ${entriesWord} to it from a ${SECTION_ENTRY_NOUNS[section]}'s page.`}
       />

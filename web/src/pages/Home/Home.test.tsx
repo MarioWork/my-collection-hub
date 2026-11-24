@@ -4,13 +4,13 @@ import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@app
 // An entry of a section, by name.
 type SectionEntryName = { section: SectionUtil; name: string };
 
-// How many seeded entries of each section have a copy in one of its collections (Funko: 20 of its 30 funkos).
+// How many seeded entries each section has: every one has a copy in one of its collections.
 const COUNT_IN_COLLECTIONS: Record<SectionUtil, number> = {
-  [SectionUtil.FUNKO]: 20,
-  [SectionUtil.STATUES]: 20,
-  [SectionUtil.MEDIA]: 22,
-  [SectionUtil.LEGO]: 21,
-  [SectionUtil.BOOKS]: 21,
+  [SectionUtil.FUNKO]: 30,
+  [SectionUtil.STATUES]: 38,
+  [SectionUtil.MEDIA]: 38,
+  [SectionUtil.LEGO]: 38,
+  [SectionUtil.BOOKS]: 37,
 };
 
 // The newest seeded entry of each section besides Funko: the sections take turns, so all four are recent adds.
@@ -86,7 +86,7 @@ it('mixes the sections in the recent adds, each newest entry linking into its ow
   expect(await screen.findByRole('heading', { name: 'Recently added' })).toBeVisible();
 
   for (const { section, name } of NEWEST_SEEDED_ENTRIES) {
-    expect(linkTo(name)).toHaveAttribute('href', expect.stringContaining(sectionRoutesPaths(section).catalogue.BASE));
+    expect(linkTo(name)).toHaveAttribute('href', expect.stringContaining(sectionRoutesPaths(section).entries.BASE));
   }
 
   expect(screen.queryByRole('link', { name: /^Add/ })).not.toBeInTheDocument();

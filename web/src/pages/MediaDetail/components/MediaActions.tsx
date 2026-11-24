@@ -17,7 +17,7 @@ function MediaActions({ titleId, titleName, onDelete }: Props) {
   return (
     <>
       <LinkButton
-        to={MEDIA_PATHS.catalogue.edit(String(titleId))}
+        to={MEDIA_PATHS.entries.edit(String(titleId))}
         variant="outline"
         size="icon"
         aria-label={`Edit ${titleName}`}

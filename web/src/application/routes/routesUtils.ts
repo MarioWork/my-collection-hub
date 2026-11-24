@@ -22,9 +22,17 @@ const SECTION_SEGMENTS: Record<SectionUtil, string> = {
   [SectionUtil.LEGO]: '/lego',
 };
 
-// A section's entries: its catalogue and each entry's page, with the dialogs and actions below it.
-function cataloguePaths(sectionPath: string) {
-  const base = `${sectionPath}/catalogue`;
+// Each section's list of entries is named after them, below the section: /funko/funkos, /media/titles, /lego/sets.
+const SECTION_LIST_SEGMENTS: Record<SectionUtil, string> = {
+  [SectionUtil.FUNKO]: 'funkos',
+  [SectionUtil.STATUES]: 'statues',
+  [SectionUtil.BOOKS]: 'books',
+  [SectionUtil.MEDIA]: 'titles',
+  [SectionUtil.LEGO]: 'sets',
+};
+
+// A section's entries: its list (one card per entry) and each entry's page, with the dialogs and actions below it.
+function entryPaths(base: string) {
   const entry = (entryId?: string) => `${base}/${entryId ?? ':entryId'}`;
 
   return {
@@ -103,9 +111,13 @@ export function sectionRoutesPaths(section: SectionUtil) {
     // The section's own home: its totals, recent adds, search and Add.
     HOME: sectionPath,
     ADD: `${sectionPath}/add`,
-    // Every item across the section's collections.
-    ITEMS: `${sectionPath}/items`,
-    catalogue: cataloguePaths(sectionPath),
+    entries: entryPaths(`${sectionPath}/${SECTION_LIST_SEGMENTS[section]}`),
+    // Addresses from before the one list per section: the catalogue (an entry's page below it too) and All items.
+    // Both redirect to the list, query kept.
+    retired: {
+      CATALOGUE: `${sectionPath}/catalogue`,
+      ITEMS: `${sectionPath}/items`,
+    },
     collections: collectionPaths(sectionPath),
     tags: tagPaths(sectionPath),
     configurations: configurationPaths(sectionPath),
@@ -114,12 +126,12 @@ export function sectionRoutesPaths(section: SectionUtil) {
 
 export type SectionRoutesPaths = ReturnType<typeof sectionRoutesPaths>;
 
-// The Funko section's paths, for the code that only ever means Funko (its catalogue, its forms, Settings' Add
+// The Funko section's paths, for the code that only ever means Funko (its list, its forms, Settings' Add
 // defaults). Pages any section can show read their own section's paths with useSectionPaths instead.
 export const FUNKO_SECTION_PATHS = sectionRoutesPaths(SectionUtil.FUNKO);
 
-// The Funko catalogue and each funko's page.
-export const FUNKO_ROUTES_PATHS = FUNKO_SECTION_PATHS.catalogue;
+// The Funko list and each funko's page.
+export const FUNKO_ROUTES_PATHS = FUNKO_SECTION_PATHS.entries;
 
 // Every stored image.
 export const IMAGE_ROUTES_PATHS = {

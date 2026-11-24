@@ -12,6 +12,8 @@ import MembershipDetails from './components/MembershipDetails';
 
 type Props = {
   items: CollectionItemApiModel[];
+  // Removing its only collection's copy: the page asks to delete the entry instead.
+  onLastCopy: () => void;
 };
 
 type RowProps = {
@@ -66,8 +68,10 @@ function MembershipRow({ item, isBusy, onRemove }: RowProps) {
 // The collections this entry (a funko, a statue) sits in: one tile, a compact row per collection divided by hairlines. Removal is
 // undoable from the toast. It may shrink (min-h-0): beside the gallery it fills what is left of the screen and its
 // list scrolls inside it instead of the page.
-function EntryMemberships({ items }: Props) {
+function EntryMemberships({ items, onLastCopy }: Props) {
   const { busyItemId, remove } = useItemActions();
+  const isLastCopy = items.length === 1;
+  const removeCopy = isLastCopy ? onLastCopy : remove;
 
   return (
     <section aria-labelledby={HEADING_ID} className="flex min-h-0 flex-col gap-3 rounded-xl border bg-card p-4">
@@ -80,7 +84,7 @@ function EntryMemberships({ items }: Props) {
         <ul className="-mr-3 -ml-1 flex min-h-0 flex-col divide-y overflow-y-auto pr-3 pl-1">
           {items.map((item) => (
             <ViewTransition key={item.id} default={LIST_ITEM_TRANSITION_CLASS}>
-              <MembershipRow item={item} isBusy={busyItemId === item.id} onRemove={remove} />
+              <MembershipRow item={item} isBusy={busyItemId === item.id} onRemove={removeCopy} />
             </ViewTransition>
           ))}
         </ul>

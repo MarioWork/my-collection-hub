@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
+import { mockStore } from '@mocks/mockStore';
 import { TEST_BASE_API_URL, server } from '@mocks/server';
 import collectionService, { CollectionApiSearchFields, CollectionApiSortingFields } from './collectionService';
 
@@ -50,8 +51,8 @@ describe('getCollections', () => {
         totalSpentCents,
       ]),
     ).toEqual([
-      ['Owned', true, 15, 16, 25384],
-      ['Wishlist', false, 5, 5, 0],
+      ['Owned', true, 24, 25, 25384],
+      ['Wishlist', false, 6, 6, 0],
     ]);
   });
 });
@@ -100,8 +101,19 @@ describe('updateCollection', () => {
 });
 
 describe('deleteCollection', () => {
-  it('deletes a collection that is not the default', async () => {
+  it('returns the 409 LAST_COPY envelope, naming the funkos, while it holds their only copy', async () => {
     const result = await collectionService.deleteCollection(WISHLIST_COLLECTION_ID);
+
+    expect(result).toMatchObject({ success: false, error: { statusCode: 409, code: 'LAST_COPY' } });
+    expect(result.error?.entryIds).toHaveLength(6);
+  });
+
+  it('deletes a collection that is not the default, with the funkos only in it when forced', async () => {
+    const wishlistOnlyIds = mockStore.items
+      .filter((item) => item.collectionId === WISHLIST_COLLECTION_ID)
+      .map((item) => item.entryId);
+
+    const result = await collectionService.deleteCollection(WISHLIST_COLLECTION_ID, { force: true });
     const remaining = await collectionService.getCollections({
       section: SectionUtil.FUNKO,
       pagination: { page: '1', size: '10' },
@@ -109,6 +121,19 @@ describe('deleteCollection', () => {
 
     expect(result.success).toBe(true);
     expect(remaining.data.map((collection) => collection.name)).toEqual(['Owned']);
+    expect(mockStore.funkos.some((funko) => wishlistOnlyIds.includes(funko.id))).toBe(false);
+  });
+
+  it('sends force=true only when asked', async () => {
+    let receivedForce: string | null = 'unset';
+    server.events.on('request:start', ({ request }) => {
+      receivedForce = new URL(request.url).searchParams.get('force');
+    });
+
+    await collectionService.deleteCollection(WISHLIST_COLLECTION_ID);
+
+    server.events.removeAllListeners();
+    expect(receivedForce).toBeNull();
   });
 
   it('returns the 409 envelope for the default collection', async () => {

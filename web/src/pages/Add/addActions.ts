@@ -5,25 +5,27 @@ import collectionItemService from '@services/collectionItemService/collectionIte
 import { CreateCollectionItemSchema } from '@services/collectionItemService/collectionItemService.type';
 import entryImageService from '@services/entryImageService/entryImageService';
 import funkoService from '@services/funkoService/funkoService';
-import { CreateFunkoSchema, type CreateFunko } from '@services/funkoService/funkoService.type';
+import { CreateFunkoSchema, type FunkoFields } from '@services/funkoService/funkoService.type';
+import { failWhenInvalid } from '@utils/actionUtils';
+import { findEntryItem } from '@utils/entryMembershipUtils';
 import { parseFormData } from '@utils/formDataUtils';
 import { IMAGE_FIELD } from '@utils/pendingImageUtils';
 import { collectionIdSchema, type AddItem, type AddResult } from './addUtils';
-import { failWhenInvalid } from '@utils/actionUtils';
 
 type CreateFormData = {
-  funko: CreateFunko;
-  // One per chosen collection; none means the catalogue only.
+  funko: FunkoFields;
+  // One per chosen collection (at least one): which collection, and what is known about that copy.
   items: AddItem[];
 };
 
 export type AddActionData = JSONResponseUtil<AddResult>;
 
 const MIN_IMAGES = 1;
-const IMAGES_REQUIRED = 'Add at least one image.';
+const NEW_ITEM_QUANTITY = 1;
 const NEW_ITEM_DETAILS_SCHEMA = CreateCollectionItemSchema.omit(['entryId']);
+const IMAGES_REQUIRED = 'Add at least one image.';
 const IMAGES_FAILED = 'The images did not upload, so nothing was saved. Please try again.';
-const COLLECTION_FAILED = 'It could not be added to one of the lists, so nothing was saved. Please try again.';
+const COPY_DETAILS_FAILED = 'The details of a copy could not be saved, so nothing was saved. Please try again.';
 // The undo itself failed: the funko is there without everything, and the error links to it (existingId).
 const PARTLY_SAVED = 'It was saved, but not completely. Open it to finish.';
 
@@ -37,7 +39,7 @@ async function uploadImages(funkoId: number, images: File[]): Promise<StepResult
   return { success: false, message: uploaded.error?.message ?? IMAGES_FAILED };
 }
 
-// Checked before anything is written: a bad item must stop the save before the funko exists.
+// Checked before anything is written: a bad copy must stop the save before the funko exists.
 async function validateItem({ collectionId, ...details }: AddItem): Promise<AddItem> {
   const validCollectionId = await collectionIdSchema.validate(collectionId);
   const validDetails = await NEW_ITEM_DETAILS_SCHEMA.validate(details);
@@ -45,21 +47,37 @@ async function validateItem({ collectionId, ...details }: AddItem): Promise<AddI
   return { ...validDetails, collectionId: validCollectionId };
 }
 
-async function fileInCollections(funkoId: number, items: AddItem[]): Promise<StepResult> {
-  const results = await Promise.all(
-    items.map(({ collectionId, ...details }) =>
-      collectionItemService.addCollectionItem(collectionId, { ...details, entryId: funkoId }),
-    ),
-  );
-  const hasFailure = results.some((result) => !result.success);
+// Whether the card says more about its copy than the create already saved (one copy, nothing else known).
+function hasCopyDetails({ quantity, condition, purchasePriceCents, purchasedAt, notes, tagIds }: AddItem): boolean {
+  const isMoreThanOne = quantity !== NEW_ITEM_QUANTITY;
+  const hasPurchase = purchasePriceCents !== null || purchasedAt !== null;
+  const hasNotes = notes !== null && notes !== '';
 
-  if (hasFailure) return { success: false, message: COLLECTION_FAILED };
+  return isMoreThanOne || condition !== null || hasPurchase || hasNotes || (tagIds ?? []).length > 0;
+}
+
+// The create made one plain copy per collection; each card with more to say patches its copy.
+async function saveCopyDetails(funkoId: number, items: AddItem[]): Promise<StepResult> {
+  const results = await Promise.all(
+    items.filter(hasCopyDetails).map(async ({ collectionId, ...details }) => {
+      const item = await findEntryItem(funkoId, collectionId);
+
+      if (!item) return false;
+
+      const updated = await collectionItemService.updateCollectionItem(collectionId, item.id, details);
+
+      return updated.success;
+    }),
+  );
+  const isEverySaved = results.every((isSaved) => isSaved);
+
+  if (!isEverySaved) return { success: false, message: COPY_DETAILS_FAILED };
 
   return { success: true };
 }
 
-// All or nothing: a later step failed, so the new funko goes again (force: out of any list it already reached,
-// its images with it) and the form shows why. If even that fails, the error links to the half-saved funko.
+// All or nothing: a later step failed, so the new funko goes again (force: its copies and images with it) and the
+// form shows why. If even that fails, the error links to the half-saved funko.
 async function undoCreate(funkoId: number, message: string): Promise<AddActionData> {
   const removed = await funkoService.deleteFunko(funkoId, { force: true });
 
@@ -80,11 +98,15 @@ async function latestFunko(fallback: FunkoApiModel): Promise<FunkoApiModel> {
   }
 }
 
-// Needs at least one image. Creates the funko first (the images and items need its id), then uploads the images and
-// files it in every chosen collection, each with its own details. All or nothing: if a later step fails, the funko is deleted again.
+// Needs at least one image and one collection. Creates the funko with a copy in every chosen collection (one
+// request), then uploads the images and saves what each card says about its copy. All or nothing: if a later step
+// fails, the funko is deleted again.
 async function createAndFile({ funko, items }: CreateFormData, images: File[]): Promise<AddActionData> {
-  const validFunko = await CreateFunkoSchema.validate(funko);
   const validItems = await Promise.all(items.map(validateItem));
+  const validFunko = await CreateFunkoSchema.validate({
+    ...funko,
+    collectionIds: validItems.map((item) => item.collectionId),
+  });
 
   if (images.length < MIN_IMAGES) return { success: false, error: { message: IMAGES_REQUIRED } };
 
@@ -97,9 +119,9 @@ async function createAndFile({ funko, items }: CreateFormData, images: File[]): 
 
   if (!imagesResult.success) return undoCreate(funkoId, imagesResult.message);
 
-  const collectionsResult = await fileInCollections(funkoId, validItems);
+  const detailsResult = await saveCopyDetails(funkoId, validItems);
 
-  if (!collectionsResult.success) return undoCreate(funkoId, collectionsResult.message);
+  if (!detailsResult.success) return undoCreate(funkoId, detailsResult.message);
 
   return { success: true, data: { funko: await latestFunko(created.data) } };
 }
@@ -109,5 +131,5 @@ export const addFunkoAction = async ({ request }: ActionFunctionArgs): Promise<A
   const images = formData.getAll(IMAGE_FIELD).filter((value): value is File => value instanceof File);
   const data = parseFormData<CreateFormData>(formData);
 
-  return failWhenInvalid(() => createAndFile(data, images));
+  return failWhenInvalid(() => createAndFile({ funko: data.funko, items: data.items ?? [] }, images));
 };

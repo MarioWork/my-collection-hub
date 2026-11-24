@@ -12,7 +12,6 @@ import {
   Library,
   Package,
   PenLine,
-  Rows3,
   Ruler,
   Search,
   Settings,
@@ -30,7 +29,6 @@ export const PAGE_ICONS = {
   HOME: House,
   OVERVIEW: LayoutDashboard,
   FUNKOS: Package,
-  ITEMS: Rows3,
   COLLECTIONS: FolderHeart,
   SEARCH: Search,
   CATEGORIES: Book,
@@ -71,7 +69,7 @@ export type SectionNavigation = {
   managePages: NavigationItem[];
 };
 
-// The same pages for every section, from its own paths: Overview (its home), its catalogue, All items and
+// The same pages for every section, from its own paths: Overview (its home), its list (named after its entries) and
 // Collections, then Tags and Configurations.
 function sectionNavigationOf(section: SectionUtil): SectionNavigation {
   const paths = sectionRoutesPaths(section);
@@ -82,8 +80,7 @@ function sectionNavigationOf(section: SectionUtil): SectionNavigation {
     icon: SECTION_ICONS[section],
     pages: [
       { label: 'Overview', to: paths.HOME, icon: PAGE_ICONS.OVERVIEW, isExact: true },
-      { label: SECTION_ENTRY_LABELS[section], to: paths.catalogue.BASE, icon: SECTION_ICONS[section] },
-      { label: 'All items', to: paths.ITEMS, icon: PAGE_ICONS.ITEMS },
+      { label: SECTION_ENTRY_LABELS[section], to: paths.entries.BASE, icon: SECTION_ICONS[section] },
       { label: 'Collections', to: paths.collections.BASE, icon: PAGE_ICONS.COLLECTIONS },
     ],
     managePages: [
@@ -105,13 +102,13 @@ export const GLOBAL_ITEMS: NavigationItem[] = [
 const [FIRST_SECTION_PATHS] = LIVE_SECTIONS.map(sectionRoutesPaths);
 const [FIRST_SECTION] = LIVE_SECTIONS;
 
-// The four tabs of the phone's bottom bar: Home, the first section's catalogue and collections, Search. Every
+// The four tabs of the phone's bottom bar: Home, the first section's list and collections, Search. Every
 // section is in the phone's menu. "Add" is an action, so it is a button, never a tab.
 export const BOTTOM_NAV_ITEMS: NavigationItem[] = [
   { label: 'Home', to: BASE_ROUTES_PATHS.HOME, icon: PAGE_ICONS.HOME },
   {
     label: SECTION_ENTRY_LABELS[FIRST_SECTION],
-    to: FIRST_SECTION_PATHS.catalogue.BASE,
+    to: FIRST_SECTION_PATHS.entries.BASE,
     icon: SECTION_ICONS[FIRST_SECTION],
   },
   { label: 'Collections', to: FIRST_SECTION_PATHS.collections.BASE, icon: PAGE_ICONS.COLLECTIONS },

@@ -1,31 +1,19 @@
-import { redirect, type ActionFunctionArgs } from 'react-router';
+import type { ActionFunctionArgs } from 'react-router';
 import { SectionUtil, type JSONResponseUtil } from '@app-types/utility';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import bookService from '@services/bookService/bookService';
-import { CreateBookSchema, type CreateBook } from '@services/bookService/bookService.type';
+import { CreateBookSchema, type BookFields } from '@services/bookService/bookService.type';
 import { failWhenInvalid } from '@utils/actionUtils';
-import { addNewEntryToCollections, NewEntryCollectionIdsSchema, partlySavedEntry } from '@utils/entryMembershipUtils';
+import { openCreatedEntry, type NewEntryFormData } from '@utils/entryRouteActions';
 import { parseFormData } from '@utils/formDataUtils';
 
-type AddBookFormData = { book: CreateBook; collectionIds: number[] };
-
-const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
-
-// Creates the book, files it in the ticked collections, then opens its page (where images are added).
+// Creates the book with its first copy in each ticked collection (one request, all or nothing), then opens its
+// page (where images are added). An ISBN another book has comes back as the API's 409, naming it.
 export const createBookAction = async ({ request }: ActionFunctionArgs): Promise<JSONResponseUtil | Response> => {
-  const { book, collectionIds } = parseFormData<AddBookFormData>(await request.formData());
+  const { entry, collectionIds } = parseFormData<NewEntryFormData<BookFields>>(await request.formData());
 
   return failWhenInvalid(async () => {
-    const validBook = await CreateBookSchema.validate(book);
-    const validCollectionIds = await NewEntryCollectionIdsSchema.validate(collectionIds ?? []);
-    const created = await bookService.addBook(validBook);
+    const valid = await CreateBookSchema.validate({ ...entry, collectionIds });
 
-    if (!created.success || !created.data) return created;
-
-    const failedNames = await addNewEntryToCollections(created.data.id, validCollectionIds, SectionUtil.BOOKS);
-
-    if (failedNames.length > 0) return partlySavedEntry(created.data, failedNames);
-
-    return redirect(BOOKS_PATHS.catalogue.detail(String(created.data.id)));
+    return openCreatedEntry(await bookService.addBook(valid), SectionUtil.BOOKS);
   });
 };

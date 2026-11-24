@@ -12,7 +12,7 @@ import {
   useComboboxAnchor,
 } from '@components/ui/combobox';
 import InfoHint from '@components/InfoHint';
-import { Field, FieldLabel } from '@components/ui/field';
+import { Field, FieldError, FieldLabel } from '@components/ui/field';
 
 type Props = {
   id: string;
@@ -20,19 +20,25 @@ type Props = {
   collections: CollectionApiModel[];
   value: CollectionId[];
   onChange: (collectionIds: CollectionId[]) => void;
+  // Why the choice is refused ("Pick at least one collection"), shown under the picker and linked to it.
+  errorMessage?: string;
 };
 
-// Multi-select with chips over the collections: type to filter, Enter to pick, Backspace to drop the last chip.
-// None picked means the funko only goes in the catalogue.
-function CollectionPicker({ id, label, collections, value, onChange }: Props) {
+// Multi-select with chips over the collections: type to filter, Enter to pick, Backspace to drop the last chip. At
+// least one is needed: a funko exists only while it has a copy in a collection.
+function CollectionPicker({ id, label, collections, value, onChange, errorMessage }: Props) {
   const anchor = useComboboxAnchor();
   const selected = collections.filter((collection) => value.includes(collection.id));
+  const errorId = `${id}-error`;
+  const hasError = errorMessage !== undefined;
 
   return (
-    <Field>
+    <Field data-invalid={hasError}>
       <div className="flex items-center gap-1">
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        <InfoHint label={`About ${label.toLowerCase()}`}>If none is selected, it saves to the catalogue only.</InfoHint>
+        <InfoHint label={`About ${label.toLowerCase()}`}>
+          Pick at least one. Each collection gets its own copy.
+        </InfoHint>
       </div>
       <Combobox
         multiple
@@ -52,7 +58,12 @@ function CollectionPicker({ id, label, collections, value, onChange }: Props) {
                     {collection.name}
                   </ComboboxChip>
                 ))}
-                <ComboboxChipsInput id={id} placeholder={chosen.length === 0 ? 'Pick collections…' : ''} />
+                <ComboboxChipsInput
+                  id={id}
+                  placeholder={chosen.length === 0 ? 'Pick collections…' : ''}
+                  aria-invalid={hasError}
+                  aria-describedby={hasError ? errorId : undefined}
+                />
               </>
             )}
           </ComboboxValue>
@@ -68,6 +79,7 @@ function CollectionPicker({ id, label, collections, value, onChange }: Props) {
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
+      {hasError ? <FieldError id={errorId}>{errorMessage}</FieldError> : null}
     </Field>
   );
 }

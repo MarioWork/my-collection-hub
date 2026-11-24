@@ -20,7 +20,7 @@ export const SECTION_LABELS: Record<SectionUtil, string> = {
   [SectionUtil.LEGO]: 'Lego',
 };
 
-// What a section calls its entries, as the navigation names its catalogue.
+// What a section calls its entries: the name of its list (never "catalogue", and not "items": an item is a copy).
 export const SECTION_ENTRY_LABELS: Record<SectionUtil, string> = {
   [SectionUtil.FUNKO]: 'Funkos',
   [SectionUtil.STATUES]: 'Statues',

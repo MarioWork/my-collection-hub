@@ -1,4 +1,4 @@
-import { object, type InferType } from 'yup';
+import { boolean, object, type InferType } from 'yup';
 import { collectionIsDefaultSchema, collectionNameSchema, collectionNotesSchema } from '@utils/collectionUtils';
 import { sectionSchema } from '@utils/sectionUtils';
 
@@ -14,3 +14,11 @@ export const UpdateCollectionSchema = CreateCollectionSchema.omit(['section']).p
 
 export type CreateCollection = InferType<typeof CreateCollectionSchema>;
 export type UpdateCollection = InferType<typeof UpdateCollectionSchema>;
+
+export const DeleteCollectionSchema = object({
+  // Also deletes the entries whose only copy is in the collection (and their images); without it the API answers
+  // 409 LAST_COPY while there are any.
+  force: boolean().default(false),
+});
+
+export type DeleteCollectionOptions = InferType<typeof DeleteCollectionSchema>;

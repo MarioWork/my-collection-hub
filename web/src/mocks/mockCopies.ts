@@ -1,0 +1,140 @@
+// The rule behind every entry, as the API keeps it: an entry exists only while it has at least one copy (item) in a
+// collection of its section. New entries name their first collections; a write that would take an entry's last copy
+// away answers 409 LAST_COPY, naming the entries.
+import { HttpResponse } from 'msw/http';
+import type { SectionUtil } from '@app-types/utility';
+import { CONFLICT_STATUS, BAD_REQUEST_STATUS } from '@utils/httpStatusUtils';
+import { NEW_ENTRY_COLLECTIONS_MAX, NO_COLLECTION_MESSAGE } from '@utils/entryUtils';
+import { LAST_COPY_ERROR_CODE } from '@utils/lastCopyUtils';
+import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
+import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS, SECTION_LABELS } from '@utils/sectionUtils';
+import { findEntryRow, removeEntry } from './mockEntries';
+import { badRequest, VALIDATION_ERROR_CODE, VALIDATION_MESSAGE } from './mockResponses';
+import { mockStore } from './mockStore';
+import type { MockCollectionRow, MockEntryRow, MockItemRow } from './mockStore.type';
+import { nextId, nowIso } from './mockStoreUtils';
+
+const COLLECTION_IDS_PATH = '/collectionIds';
+// How many entries a refused collection delete names before "and <k> more".
+const NAMED_ENTRIES_MAX = 3;
+
+type NewEntryCollections = { refusal: Response } | { collectionIds: number[] };
+
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0;
+}
+
+// The 400 for a missing, empty or oversized `collectionIds`, worded like the API's schema check.
+function collectionIdsValidationError(): Response {
+  return HttpResponse.json(
+    {
+      code: VALIDATION_ERROR_CODE,
+      message: VALIDATION_MESSAGE,
+      issues: [{ path: COLLECTION_IDS_PATH, message: NO_COLLECTION_MESSAGE }],
+    },
+    { status: BAD_REQUEST_STATUS },
+  );
+}
+
+// A create's `collectionIds`, checked like the API: 1 to 50 positive ids (duplicates ignored), each a collection of
+// the entry's section. Either the ids to file the new entry in, or the 400 to answer.
+export function newEntryCollections(section: SectionUtil, value: unknown): NewEntryCollections {
+  const isList = Array.isArray(value) && value.every(isPositiveInteger);
+
+  if (!isList || value.length === 0 || value.length > NEW_ENTRY_COLLECTIONS_MAX) {
+    return { refusal: collectionIdsValidationError() };
+  }
+
+  const collectionIds = [...new Set(value)];
+  const foreignId = collectionIds.find(
+    (collectionId) =>
+      !mockStore.collections.some((collection) => collection.id === collectionId && collection.section === section),
+  );
+
+  if (foreignId !== undefined) {
+    return {
+      refusal: badRequest(`Collection ${foreignId} is not a collection of the ${SECTION_LABELS[section]} section`),
+    };
+  }
+
+  return { collectionIds };
+}
+
+// The new entry's first copies, one plain item per collection (one copy, nothing else known), in the same write.
+export function addFirstCopies(entryId: number, collectionIds: number[]): void {
+  collectionIds.forEach((collectionId) => {
+    const row: MockItemRow = {
+      id: nextId(mockStore.items),
+      collectionId,
+      entryId,
+      quantity: 1,
+      condition: null,
+      purchasePriceCents: null,
+      purchaseCurrency: DEFAULT_CURRENCY,
+      purchasedAt: null,
+      notes: null,
+      tagIds: [],
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    };
+
+    mockStore.items.push(row);
+  });
+}
+
+function lastCopy(message: string, entryIds: number[]): Response {
+  return HttpResponse.json({ code: LAST_COPY_ERROR_CODE, message, entryIds }, { status: CONFLICT_STATUS });
+}
+
+function copyCount(entryId: number): number {
+  return mockStore.items.filter((item) => item.entryId === entryId).length;
+}
+
+// The 409 for removing an entry's only item; undefined while it has another copy.
+export function lastCopyOfItemRefusal(item: MockItemRow): Response | undefined {
+  const isLastCopy = copyCount(item.entryId) === 1;
+  const entry = findEntryRow(item.entryId);
+
+  if (!isLastCopy || !entry) return undefined;
+
+  const message = `This is the last copy of "${entry.name}". Delete the ${SECTION_ENTRY_NOUNS[entry.section]} instead`;
+
+  return lastCopy(message, [entry.id]);
+}
+
+// The entries whose only copy is in this collection: deleting it would leave them with none.
+export function entriesOnlyIn(collection: MockCollectionRow): MockEntryRow[] {
+  const entryIds = mockStore.items.filter((item) => item.collectionId === collection.id).map((item) => item.entryId);
+
+  return entryIds
+    .filter((entryId) => copyCount(entryId) === 1)
+    .map((entryId) => findEntryRow(entryId))
+    .filter((entry): entry is MockEntryRow => entry !== undefined);
+}
+
+// "1 funko", "2 funkos": the count with the section's word for its entries.
+function entryCount(section: SectionUtil, count: number): string {
+  const noun = count === 1 ? SECTION_ENTRY_NOUNS[section] : SECTION_ENTRY_LABELS[section].toLowerCase();
+
+  return `${count} ${noun}`;
+}
+
+// The 409 for deleting a collection that holds the only copy of some entries (at most three named).
+export function lastCopiesInCollectionRefusal(collection: MockCollectionRow, entries: MockEntryRow[]): Response {
+  const named = entries.slice(0, NAMED_ENTRIES_MAX).map((entry) => `"${entry.name}"`);
+  const more = entries.length - named.length;
+  const names = more > 0 ? `${named.join(', ')} and ${more} more` : named.join(', ');
+  const message =
+    `Deleting "${collection.name}" would leave ${entryCount(collection.section, entries.length)} with no copy: ` +
+    `${names}. Send force=true to delete them, and their images, with the collection`;
+
+  return lastCopy(
+    message,
+    entries.map((entry) => entry.id),
+  );
+}
+
+// A forced collection delete takes those entries (their images too) with it.
+export function removeEntries(entries: MockEntryRow[]): void {
+  entries.forEach(removeEntry);
+}

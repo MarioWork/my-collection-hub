@@ -1,8 +1,7 @@
 import type { SectionNamedApiModel } from '@app-types/models';
 import { FUNKO_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
-import { ItemApiSearchFields } from '@services/collectionItemService/collectionItemService';
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
-import { entriesInCategoryPath, entriesInSeriesPath } from '@utils/entryLinkUtils';
+import { entriesInCategoryPath, entriesInSeriesPath, entriesWithTagPath } from '@utils/entryLinkUtils';
 
 export type SearchGroup = {
   heading: string;
@@ -10,8 +9,8 @@ export type SearchGroup = {
   toPath: (entry: SectionNamedApiModel) => string;
 };
 
-// Where each kind of hit leads, in the hit's own section: a category or series filters that section's catalogue, a
-// tag filters its items, a collection opens.
+// Where each kind of hit leads, in the hit's own section: a category, series or tag filters that section's list, a
+// collection opens.
 export const categoryPath = ({ id, section }: SectionNamedApiModel) => entriesInCategoryPath(section, id);
 
 export const seriesPath = ({ id, section }: SectionNamedApiModel) => entriesInSeriesPath(section, id);
@@ -19,8 +18,7 @@ export const seriesPath = ({ id, section }: SectionNamedApiModel) => entriesInSe
 export const collectionPath = ({ id, section }: SectionNamedApiModel) =>
   sectionRoutesPaths(section).collections.detail(String(id));
 
-export const tagPath = ({ id, section }: SectionNamedApiModel) =>
-  `${sectionRoutesPaths(section).ITEMS}?${ItemApiSearchFields.TAG_ID}=${id}`;
+export const tagPath = ({ id, section }: SectionNamedApiModel) => entriesWithTagPath(section, id);
 
 // The funkos only come from the Funko section.
 export const allFunkosPath = (query: string) =>

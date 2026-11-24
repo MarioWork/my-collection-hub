@@ -33,7 +33,7 @@ function LegoSetList() {
       <PageHeader
         icon={SECTION_ICONS[SectionUtil.LEGO]}
         title="Sets"
-        description={isFiltered ? `${total} matching` : `${total} in your catalogue`}
+        description={isFiltered ? `${total} matching` : `${total} in your collections`}
         actions={
           <LinkButton to={LEGO_PATHS.ADD} aria-label="New set">
             <Blocks data-icon="inline-start" aria-hidden="true" />
@@ -57,7 +57,7 @@ function LegoSetList() {
           <EntryResultsGrid
             label="Sets"
             entries={legoSets}
-            pathOf={(legoSet) => LEGO_PATHS.catalogue.detail(String(legoSet.id))}
+            pathOf={(legoSet) => LEGO_PATHS.entries.detail(String(legoSet.id))}
             detailsOf={legoSetCardDetails}
           />
         )}

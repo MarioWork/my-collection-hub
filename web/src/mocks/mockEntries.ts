@@ -1,6 +1,6 @@
 // Entries of every section at once, as the API's `entries` table sees them: every section shares one id space, so a
 // new entry of any section takes the next id after all of them. A new section adds its rows to entryRows().
-import { ApiUrlParamsUtil, type SectionUtil } from '@app-types/utility';
+import { ApiUrlParamsUtil, SectionUtil } from '@app-types/utility';
 import { SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 import { isTrueParam } from './mockListUtils';
 import { inCollections, noContent } from './mockResponses';
@@ -29,6 +29,31 @@ export function nextEntryId(): number {
 function forgetEntryRows(entryId: number): void {
   mockStore.items = mockStore.items.filter((item) => item.entryId !== entryId);
   mockStore.images = mockStore.images.filter((image) => image.entryId !== entryId);
+}
+
+// Drops an entry's row from its section's table.
+const SECTION_ROW_REMOVERS: Record<SectionUtil, (entryId: number) => void> = {
+  [SectionUtil.FUNKO]: (entryId) => {
+    mockStore.funkos = mockStore.funkos.filter((row) => row.id !== entryId);
+  },
+  [SectionUtil.STATUES]: (entryId) => {
+    mockStore.statues = mockStore.statues.filter((row) => row.id !== entryId);
+  },
+  [SectionUtil.MEDIA]: (entryId) => {
+    mockStore.mediaTitles = mockStore.mediaTitles.filter((row) => row.id !== entryId);
+  },
+  [SectionUtil.LEGO]: (entryId) => {
+    mockStore.legoSets = mockStore.legoSets.filter((row) => row.id !== entryId);
+  },
+  [SectionUtil.BOOKS]: (entryId) => {
+    mockStore.books = mockStore.books.filter((row) => row.id !== entryId);
+  },
+};
+
+// An entry gone with everything it had (items, images, its row), whatever its section: a forced collection delete.
+export function removeEntry(entry: MockEntryRow): void {
+  forgetEntryRows(entry.id);
+  SECTION_ROW_REMOVERS[entry.section](entry.id);
 }
 
 // The API's 409 words for an entry still in collections, the collections by name: "The statue is in "Owned",

@@ -19,26 +19,3 @@ export function getItemGridFacts(item: CollectionItemApiModel): string[] {
 
   return [condition, price].filter((fact): fact is string => fact !== null);
 }
-
-const CHASE_LINE = 'Chase';
-
-type AllItemsCardLines = {
-  // "#353 Pikachu".
-  title: string;
-  // The series, then "Chase" and "Exclusive: <name>" when the funko is one, in that order.
-  details: string[];
-};
-
-// The text under an All items card: the funko's number and name, then its series, chase and exclusive lines. Another
-// section's entry shows its name and category.
-export function getAllItemsCardLines({ entry, funko }: CollectionItemApiModel): AllItemsCardLines {
-  if (!funko) return { title: entry.name, details: entry.category ? [entry.category.name] : [] };
-
-  const chase = funko.isChase ? CHASE_LINE : null;
-  const exclusive = funko.exclusive ? `Exclusive: ${funko.exclusive}` : null;
-
-  return {
-    title: `#${funko.number} ${funko.name}`,
-    details: [funko.series.name, chase, exclusive].filter((line): line is string => line !== null),
-  };
-}

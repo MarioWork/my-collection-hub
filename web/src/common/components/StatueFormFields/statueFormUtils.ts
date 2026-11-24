@@ -1,6 +1,6 @@
 import { object, string, type InferType } from 'yup';
 import type { NamedApiModel, StatueApiModel } from '@app-types/models';
-import type { CreateStatue } from '@services/statueService/statueService.type';
+import type { StatueFields } from '@services/statueService/statueService.type';
 import { entryNameSchema } from '@utils/entryUtils';
 import { numberOrNull, numberText } from '@utils/formValueUtils';
 
@@ -31,7 +31,7 @@ export function getInitialStatueValues(statue: StatueApiModel | null): StatueFor
   };
 }
 
-export function toStatuePayload(values: StatueFormValues): CreateStatue {
+export function toStatuePayload(values: StatueFormValues): StatueFields {
   return {
     name: values.name.trim(),
     categoryId: numberOrNull(values.categoryId),

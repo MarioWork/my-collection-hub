@@ -5,7 +5,7 @@ import { mockStore } from '@mocks/mockStore';
 import { BookApiSearchFields, BookApiSortingFields } from '@services/bookService/bookService';
 import { BOOK_PAGE_SIZE } from '@utils/bookUtils';
 import {
-  catalogueUrl,
+  listUrl,
   expectCardsInOrder,
   expectCardsOf,
   filterCatalogueBy,
@@ -18,7 +18,7 @@ import {
 
 const SECTION = SectionUtil.BOOKS;
 
-const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
+const renderList = (path: string = listUrl(SECTION)) => renderSectionPage(path);
 
 function booksBy(author: string) {
   const authorId = rowNamed(mockStore.authors, author).id;
@@ -78,7 +78,7 @@ it('narrows to one format with its filter in the filters panel', async () => {
 
 it('searches by series and sorts by date added', async () => {
   renderList(
-    catalogueUrl(SECTION, {
+    listUrl(SECTION, {
       [BookApiSearchFields.QUERY]: 'mistborn',
       ...sortParams(BookApiSortingFields.CREATION_DATE, SortingDirectionUtil.DESC),
     }),
@@ -87,13 +87,13 @@ it('searches by series and sorts by date added', async () => {
 });
 
 it('searches by ISBN, typed with hyphens or not', async () => {
-  renderList(catalogueUrl(SECTION, { [BookApiSearchFields.QUERY]: '978-1-56931-901-7' }));
+  renderList(listUrl(SECTION, { [BookApiSearchFields.QUERY]: '978-1-56931-901-7' }));
 
   expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Romance Dawn')]);
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {
-  renderList(catalogueUrl(SECTION, { [BookApiSearchFields.QUERY]: 'nothing-like-this' }));
+  renderList(listUrl(SECTION, { [BookApiSearchFields.QUERY]: 'nothing-like-this' }));
 
   expect(await screen.findByText('No book matches')).toBeVisible();
 

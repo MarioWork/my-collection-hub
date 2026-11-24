@@ -2,6 +2,7 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { addFirstCopies, newEntryCollections } from '@mocks/mockCopies';
 import { validEntryName } from '@mocks/mockEntryBodies';
 import { nextEntryId } from '@mocks/mockEntries';
 import { badRequest, created, toLegoSetModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
@@ -17,7 +18,7 @@ export default (baseUrl: string) => [
   http.post(`${baseUrl}/lego`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    const sent = (await request.json()) as Partial<CreateLegoSet>;
+    const { collectionIds, ...sent } = (await request.json()) as Partial<CreateLegoSet>;
     const name = validEntryName(sent.name);
 
     if (name === undefined) return badRequest(VALIDATION_MESSAGE);
@@ -43,7 +44,12 @@ export default (baseUrl: string) => [
       updatedAt: nowIso(),
     };
 
+    const copies = newEntryCollections(SectionUtil.LEGO, collectionIds);
+
+    if ('refusal' in copies) return copies.refusal;
+
     mockStore.legoSets.push(row);
+    addFirstCopies(row.id, copies.collectionIds);
 
     return created(toLegoSetModel(row));
   }),

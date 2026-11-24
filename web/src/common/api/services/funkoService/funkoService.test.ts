@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
-import { FunkoTypeUtil, SortingDirectionUtil } from '@app-types/utility';
+import { FunkoTypeUtil, SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { TEST_BASE_API_URL, server } from '@mocks/server';
+import { defaultCollectionIdOf } from '@test-utils/mockRows';
 import funkoService, { FunkoApiSearchFields, FunkoApiSortingFields } from './funkoService';
 
 describe('getFunkos', () => {
@@ -57,10 +58,11 @@ describe('addFunko', () => {
       seriesId: 1,
       isChase: false,
       exclusive: '',
+      collectionIds: [defaultCollectionIdOf(SectionUtil.FUNKO)],
     });
 
     expect(result.success).toBe(true);
-    expect(result.data).toMatchObject({ name: 'Groot', number: '9001', collections: [] });
+    expect(result.data).toMatchObject({ name: 'Groot', number: '9001', collections: [{ name: 'Owned' }] });
   });
 
   it('returns the 409 envelope with the existing id instead of throwing', async () => {
@@ -72,6 +74,7 @@ describe('addFunko', () => {
       seriesId: 1,
       isChase: false,
       exclusive: '',
+      collectionIds: [defaultCollectionIdOf(SectionUtil.FUNKO)],
     });
 
     expect(result).toEqual({

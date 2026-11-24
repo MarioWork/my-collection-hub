@@ -38,8 +38,13 @@ it('exports the funko as a spreadsheet, CSV or JSON from the Export submenu of i
   );
 });
 
-it('announces why the delete failed, as an alert in the dialog, when the funko is still in a collection', async () => {
+it('announces, as an alert in the dialog, that the delete failed', async () => {
   const [funko] = mockStore.funkos;
+  server.use(
+    http.delete(`${TEST_BASE_API_URL}/funkos/:funkoId`, () =>
+      HttpResponse.json({ code: 'INTERNAL_ERROR', message: 'Something went wrong' }, { status: SERVER_ERROR_STATUS }),
+    ),
+  );
   renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
 
   await userEvent.click(await screen.findByRole('button', { name: `Actions for ${funko?.name}` }));
@@ -47,7 +52,7 @@ it('announces why the delete failed, as an alert in the dialog, when the funko i
   const dialog = await screen.findByRole('alertdialog');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
-  expect(await within(dialog).findByRole('alert')).toHaveTextContent(/still in a collection/);
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent(/Please try again/);
 });
 
 it('shows the Wishlist toggle pressed at once and flips it back when the add fails', async () => {

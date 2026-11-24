@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw/http';
-import { SortingDirectionUtil } from '@app-types/utility';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
+import { defaultCollectionIdOf } from '@test-utils/mockRows';
 import legoSetService, { LegoSetApiSearchFields, LegoSetApiSortingFields } from './legoSetService';
 
 const UNKNOWN_ID = 999;
@@ -50,14 +51,23 @@ describe('getLegoSets', () => {
 
 describe('addLegoSet', () => {
   it('creates a set from only its name', async () => {
-    const result = await legoSetService.addLegoSet({ name: 'Rivendell', ...EMPTY_SET });
+    const result = await legoSetService.addLegoSet({
+      name: 'Rivendell',
+      ...EMPTY_SET,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.LEGO)],
+    });
 
     expect(result.success).toBe(true);
     expect(result.data).toMatchObject({ name: 'Rivendell', setNumber: null, category: null });
   });
 
   it('returns the 409 envelope, in words and with the holder, for a set number another set has', async () => {
-    const result = await legoSetService.addLegoSet({ ...EMPTY_SET, name: 'Falcon again', setNumber: '75192' });
+    const result = await legoSetService.addLegoSet({
+      ...EMPTY_SET,
+      name: 'Falcon again',
+      setNumber: '75192',
+      collectionIds: [defaultCollectionIdOf(SectionUtil.LEGO)],
+    });
 
     expect(result).toMatchObject({
       success: false,

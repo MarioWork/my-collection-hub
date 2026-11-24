@@ -17,13 +17,8 @@ type Props = {
 };
 
 function ItemsToolbar({ resultCount, sort, layout, onLayoutChange }: Props) {
-  const { categories, tags, collections, hasCollectionFilter } = useItemsListContext();
-  const { query, filters, chips, setQuery, setFilter, setSort, clearFilters } = useItemListParams({
-    categories,
-    tags,
-    collections,
-    hasCollectionFilter,
-  });
+  const { categories, tags } = useItemsListContext();
+  const { query, filters, chips, setQuery, setFilter, setSort, clearFilters } = useItemListParams({ categories, tags });
 
   return (
     <div className="flex flex-col gap-3">

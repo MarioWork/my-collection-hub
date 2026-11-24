@@ -33,7 +33,7 @@ it('offers to create a tag no one has yet, and picks it once created', async () 
   await waitFor(() => expect(screen.getByText('Shelf 9', { selector: '[data-slot=combobox-chip]' })).toBeVisible());
 });
 
-it('gives the default collection its own card with the copy details, and drops it when removed', async () => {
+it('gives the default collection its own card with the copy details, and asks for one when it is removed', async () => {
   renderAddForm();
 
   const ownedCard = await screen.findByRole('article', { name: 'Owned' });
@@ -44,7 +44,11 @@ it('gives the default collection its own card with the copy details, and drops i
   await userEvent.click(within(ownedCard).getByRole('button', { name: "Don't add to Owned" }));
 
   expect(screen.queryByRole('article', { name: 'Owned' })).not.toBeInTheDocument();
-  expect(screen.getByText(/saved to the catalogue only/)).toBeVisible();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Save funko' }));
+
+  expect(await screen.findByText('Pick at least one collection')).toBeVisible();
+  expect(screen.getByRole('combobox', { name: 'Add to collections' })).toHaveAttribute('aria-invalid', 'true');
 });
 
 it('folds a collection card to one row that still shows what it holds', async () => {

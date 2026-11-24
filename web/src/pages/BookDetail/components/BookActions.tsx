@@ -17,7 +17,7 @@ function BookActions({ bookId, bookName, onDelete }: Props) {
   return (
     <>
       <LinkButton
-        to={BOOKS_PATHS.catalogue.edit(String(bookId))}
+        to={BOOKS_PATHS.entries.edit(String(bookId))}
         variant="outline"
         size="icon"
         aria-label={`Edit ${bookName}`}

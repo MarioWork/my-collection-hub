@@ -17,7 +17,7 @@ function LegoSetActions({ legoSetId, legoSetName, onDelete }: Props) {
   return (
     <>
       <LinkButton
-        to={LEGO_PATHS.catalogue.edit(String(legoSetId))}
+        to={LEGO_PATHS.entries.edit(String(legoSetId))}
         variant="outline"
         size="icon"
         aria-label={`Edit ${legoSetName}`}

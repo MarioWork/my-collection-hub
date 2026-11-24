@@ -1,7 +1,7 @@
 import { object, string, type InferType } from 'yup';
 import type { BookApiModel, NamedApiModel } from '@app-types/models';
 import { BookFormatUtil } from '@app-types/utility';
-import type { CreateBook } from '@services/bookService/bookService.type';
+import type { BookFields } from '@services/bookService/bookService.type';
 import { BOOK_VOLUME_MESSAGE, ISBN_MESSAGE, isIsbnOrEmpty, normalizeIsbn } from '@utils/bookUtils';
 import { entryNameSchema } from '@utils/entryUtils';
 import { fixedOrNull } from '@utils/fixedSetUtils';
@@ -43,7 +43,7 @@ export function getInitialBookValues(book: BookApiModel | null): BookFormValues 
   };
 }
 
-export function toBookPayload(values: BookFormValues): CreateBook {
+export function toBookPayload(values: BookFormValues): BookFields {
   return {
     name: values.name.trim(),
     categoryId: numberOrNull(values.categoryId),

@@ -251,6 +251,17 @@ const SEED_ITEMS: SeedItem[] = [
   { funkoId: 23, collectionId: WISHLIST_COLLECTION_ID },
   { funkoId: 29, collectionId: WISHLIST_COLLECTION_ID },
   { funkoId: 7, collectionId: WISHLIST_COLLECTION_ID, notes: 'Wait for a sale' },
+  // Every funko has a copy (an entry exists only while it is in a collection): one plain item each for the rest.
+  { funkoId: 3, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 6, collectionId: WISHLIST_COLLECTION_ID },
+  { funkoId: 8, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 11, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 13, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 15, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 19, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 21, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 24, collectionId: OWNED_COLLECTION_ID },
+  { funkoId: 27, collectionId: OWNED_COLLECTION_ID },
 ];
 
 const IMAGES_PER_FUNKO = 2;

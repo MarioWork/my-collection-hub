@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useFetcher, useLoaderData } from 'react-router';
-import type { CollectionId } from '@app-types/models';
-import { HttpVerbsUtil, SectionUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
+import { useLoaderData } from 'react-router';
+import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryAddForm from '@components/EntryAddForm';
 import LegoSetFormFields from '@components/LegoSetFormFields';
@@ -12,8 +10,8 @@ import {
   toLegoSetPayload,
 } from '@components/LegoSetFormFields/legoSetFormUtils';
 import PageHeader from '@components/PageHeader';
+import { useEntryAdd } from '@hooks/useEntryAdd';
 import { useFormCompat } from '@hooks/useFormCompat';
-import { createFormData } from '@utils/formDataUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
 import type { loader } from './legoSetAddLoader';
 
@@ -25,21 +23,13 @@ const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 // in. Saving opens its page, where images are added. A set number another set has is refused with a link to that set.
 function LegoSetAdd() {
   const { options, collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
-  const fetcher = useFetcher<JSONResponseUtil>();
-  const defaultIds = collections.filter((collection) => collection.isDefault).map((collection) => collection.id);
-  const [collectionIds, setCollectionIds] = useState<CollectionId[]>(defaultIds);
+  const { collectionIds, setCollectionIds, submitEntry, isSubmitting, failure } = useEntryAdd(collections);
   const { control, handleSubmit } = useFormCompat({
     defaultValues: getInitialLegoSetValues(null),
     resolver: yupResolver(legoSetFormSchema),
   });
-  const isSubmitting = fetcher.state !== 'idle';
-  const failure = fetcher.data?.success === false ? fetcher.data.error : undefined;
 
-  const onSubmit = handleSubmit((values) => {
-    void fetcher.submit(createFormData({ legoSet: toLegoSetPayload(values), collectionIds }), {
-      method: HttpVerbsUtil.POST,
-    });
-  });
+  const onSubmit = handleSubmit((values) => submitEntry(toLegoSetPayload(values)));
 
   return (
     <div className="flex flex-col gap-4">
@@ -47,7 +37,7 @@ function LegoSetAdd() {
         icon={SECTION_ICONS[SectionUtil.LEGO]}
         title="Add set"
         description="Only the name is needed; the rest can wait."
-        backTo={LEGO_PATHS.catalogue.BASE}
+        backTo={LEGO_PATHS.entries.BASE}
         backLabel="Sets"
       />
       <EntryAddForm
@@ -58,7 +48,7 @@ function LegoSetAdd() {
         checkedCollectionIds={collectionIds}
         onCollectionsChange={setCollectionIds}
         failure={failure}
-        existingEntryPath={LEGO_PATHS.catalogue.detail}
+        existingEntryPath={LEGO_PATHS.entries.detail}
         isSubmitting={isSubmitting}
         submitLabel="Save set"
         onSubmit={(event) => void onSubmit(event)}

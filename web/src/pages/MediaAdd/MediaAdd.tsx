@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useFetcher, useLoaderData } from 'react-router';
-import type { CollectionId } from '@app-types/models';
-import { HttpVerbsUtil, SectionUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
+import { useLoaderData } from 'react-router';
+import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryAddForm from '@components/EntryAddForm';
 import MediaFormFields from '@components/MediaFormFields';
@@ -12,8 +10,8 @@ import {
   toMediaTitlePayload,
 } from '@components/MediaFormFields/mediaFormUtils';
 import PageHeader from '@components/PageHeader';
+import { useEntryAdd } from '@hooks/useEntryAdd';
 import { useFormCompat } from '@hooks/useFormCompat';
-import { createFormData } from '@utils/formDataUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
 import type { loader } from './mediaAddLoader';
 
@@ -25,21 +23,13 @@ const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 // it goes in. Saving opens its page, where images are added.
 function MediaAdd() {
   const { options, collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
-  const fetcher = useFetcher<JSONResponseUtil>();
-  const defaultIds = collections.filter((collection) => collection.isDefault).map((collection) => collection.id);
-  const [collectionIds, setCollectionIds] = useState<CollectionId[]>(defaultIds);
+  const { collectionIds, setCollectionIds, submitEntry, isSubmitting, failure } = useEntryAdd(collections);
   const { control, handleSubmit } = useFormCompat({
     defaultValues: getInitialMediaTitleValues(null),
     resolver: yupResolver(mediaTitleFormSchema),
   });
-  const isSubmitting = fetcher.state !== 'idle';
-  const failure = fetcher.data?.success === false ? fetcher.data.error : undefined;
 
-  const onSubmit = handleSubmit((values) => {
-    void fetcher.submit(createFormData({ title: toMediaTitlePayload(values), collectionIds }), {
-      method: HttpVerbsUtil.POST,
-    });
-  });
+  const onSubmit = handleSubmit((values) => submitEntry(toMediaTitlePayload(values)));
 
   return (
     <div className="flex flex-col gap-4">
@@ -47,7 +37,7 @@ function MediaAdd() {
         icon={SECTION_ICONS[SectionUtil.MEDIA]}
         title="Add title"
         description="Only the name is needed; the rest can wait."
-        backTo={MEDIA_PATHS.catalogue.BASE}
+        backTo={MEDIA_PATHS.entries.BASE}
         backLabel="Titles"
       />
       <EntryAddForm
@@ -58,7 +48,7 @@ function MediaAdd() {
         checkedCollectionIds={collectionIds}
         onCollectionsChange={setCollectionIds}
         failure={failure}
-        existingEntryPath={MEDIA_PATHS.catalogue.detail}
+        existingEntryPath={MEDIA_PATHS.entries.detail}
         isSubmitting={isSubmitting}
         submitLabel="Save title"
         onSubmit={(event) => void onSubmit(event)}

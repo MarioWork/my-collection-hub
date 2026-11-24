@@ -24,7 +24,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
   [SectionUtil.STATUES]: ({ id, name, primaryImage, maker, scale }) => (
     <EntryCard
       entry={{ name, primaryImage }}
-      to={sectionRoutesPaths(SectionUtil.STATUES).catalogue.detail(String(id))}
+      to={sectionRoutesPaths(SectionUtil.STATUES).entries.detail(String(id))}
       details={statueCardDetails({ maker, scale })}
       density={EntryGridDensityUtil.COMPACT}
     />
@@ -32,7 +32,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
   [SectionUtil.MEDIA]: ({ id, name, primaryImage, year, format }) => (
     <EntryCard
       entry={{ name, primaryImage }}
-      to={sectionRoutesPaths(SectionUtil.MEDIA).catalogue.detail(String(id))}
+      to={sectionRoutesPaths(SectionUtil.MEDIA).entries.detail(String(id))}
       details={mediaTitleCardDetails({ year, format })}
       density={EntryGridDensityUtil.COMPACT}
     />
@@ -40,7 +40,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
   [SectionUtil.LEGO]: ({ id, name, primaryImage, setNumber, year }) => (
     <EntryCard
       entry={{ name, primaryImage }}
-      to={sectionRoutesPaths(SectionUtil.LEGO).catalogue.detail(String(id))}
+      to={sectionRoutesPaths(SectionUtil.LEGO).entries.detail(String(id))}
       details={legoSetCardDetails({ setNumber, year })}
       density={EntryGridDensityUtil.COMPACT}
     />
@@ -48,7 +48,7 @@ const RECENT_ADD_CARDS: RecentAddCards = {
   [SectionUtil.BOOKS]: ({ id, name, primaryImage, author, series, volumeNumber }) => (
     <EntryCard
       entry={{ name, primaryImage }}
-      to={sectionRoutesPaths(SectionUtil.BOOKS).catalogue.detail(String(id))}
+      to={sectionRoutesPaths(SectionUtil.BOOKS).entries.detail(String(id))}
       details={bookCardDetails({ author, series, volumeNumber })}
       density={EntryGridDensityUtil.COMPACT}
     />
