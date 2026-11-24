@@ -9,18 +9,12 @@ import {
 } from '@utils/navigationUtils';
 import { BASE_ROUTES_PATHS } from '@application/routes/routesUtils';
 import AppLogo from '@components/AppLogo';
+import SidebarDivider from './SidebarDivider';
 import SidebarEdgeToggle from './SidebarEdgeToggle';
 import SidebarNavigationEntry from './SidebarNavigationEntry';
 import SidebarSectionGroup from './SidebarSectionGroup';
 import ThemeToggle from './ThemeToggle';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarSeparator,
-} from '@components/ui/sidebar';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu } from '@components/ui/sidebar';
 
 // The logo, a link home.
 function SidebarBrand() {
@@ -63,7 +57,7 @@ function AppSidebar() {
         {SECTION_NAVIGATION.map((sectionNavigation) => (
           <SidebarSectionGroup key={sectionNavigation.section} sectionNavigation={sectionNavigation} />
         ))}
-        <SidebarSeparator />
+        <SidebarDivider />
         <SidebarMenu className="gap-2 p-2 group-data-[collapsible=icon]:items-center">
           {MANAGE_ITEMS.map((item) => (
             <SidebarNavigationEntry key={item.to} item={item} isActive={isNavigationItemActive(item, pathname)} />
