@@ -33,7 +33,7 @@ const routes = [
 
 const renderHome = () => renderRoutes(routes, { initialEntries: [BASE_ROUTES_PATHS.HOME] });
 
-it('shows a card for each of the five sections, with its count and value, linking to the section’s home', async () => {
+it('shows a card for each of the five sections, with its count and no value, linking to the section’s home', async () => {
   renderHome();
 
   const sections = await screen.findByRole('region', { name: 'Sections' });
@@ -45,7 +45,7 @@ it('shows a card for each of the five sections, with its count and value, linkin
 
   expect(within(funkoCard).getByRole('link', { name: 'Funko' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
   expect(funkoCard).toHaveTextContent(`In your collections${COUNT_IN_COLLECTIONS[SectionUtil.FUNKO]}`);
-  expect(funkoCard).toHaveTextContent(/Value.*€/);
+  expect(funkoCard).not.toHaveTextContent(/Value|€/);
 
   const statuesCard = within(sections).getByRole('article', { name: 'Statues' });
 
