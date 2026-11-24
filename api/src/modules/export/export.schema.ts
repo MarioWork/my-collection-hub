@@ -312,10 +312,12 @@ export type ExportBooksSection = z.infer<typeof ExportBooksSectionSchema>;
 
 // One stored image as the image export lists it: no file, only what it is and links to it.
 const ImageExportSchema = z.object({
-  // The entry it belongs to (any section); null for a loose file. The number is a funko's, empty for other entries.
+  // The entry it belongs to (any section); null for a loose file. The code is what tells the entry apart in its
+  // section, as on `GET /images`: a funko's number, a Lego set's number, a book's ISBN; null for the others.
   entryId: z.number().int().nullable(),
+  entrySection: SectionSchema.nullable(),
   entryName: z.string().nullable(),
-  entryNumber: z.string().nullable(),
+  entryCode: z.string().nullable(),
   fileName: z.string(),
   // Its entry's first image; a loose file (no entry) is never main.
   isMain: z.boolean(),

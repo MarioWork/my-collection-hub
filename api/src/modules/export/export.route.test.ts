@@ -696,7 +696,13 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
     expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-images.json"');
     const body = response.json<{ images: { entryId: number; entryName: string; isMain: boolean; url: string }[] }>();
     expect(body.images).toHaveLength(1);
-    expect(body.images[0]).toMatchObject({ entryId: funko.id, entryName: 'Spider-Man, "Classic"', isMain: true });
+    expect(body.images[0]).toMatchObject({
+      entryId: funko.id,
+      entrySection: 'FUNKO',
+      entryName: 'Spider-Man, "Classic"',
+      entryCode: '03',
+      isMain: true,
+    });
     expect(body.images[0]?.url).toMatch(/^http:\/\/localhost:5173\/uploads\/entries\/\d+\/.+\.webp$/);
   });
 
@@ -712,7 +718,7 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
 
     const lines = response.body.trim().split('\r\n');
     expect(lines[0]).toBe(
-      'entry_id,entry_name,entry_number,file_name,is_main,width,height,size_bytes,uploaded_at,url,medium_url,small_url',
+      'entry_id,entry_section,entry_name,entry_code,file_name,is_main,width,height,size_bytes,uploaded_at,url,medium_url,small_url',
     );
     expect(lines).toHaveLength(3);
   });
