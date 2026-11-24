@@ -19,7 +19,8 @@ type Props = {
 
 function ItemsToolbar({ resultCount, sort, layout, onLayoutChange }: Props) {
   const { categories, tags } = useItemsListContext();
-  const sortFields = itemSortFields(useSection());
+  const section = useSection();
+  const sortFields = itemSortFields(section);
   const { query, filters, chips, setQuery, setFilter, setSort, clearFilters } = useItemListParams({ categories, tags });
 
   return (

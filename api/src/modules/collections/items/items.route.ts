@@ -58,7 +58,7 @@ export const collectionItemsRoutes: FastifyPluginAsyncZod = async (app) => {
       prefixTrailingSlash: 'no-slash',
       schema: {
         tags: TAGS,
-        summary: 'Add a funko to a collection (409 with existingId when it is already there)',
+        summary: 'Add an entry to a collection of its section (409 with existingId when it is already there)',
         params: CollectionItemsParamsSchema,
         body: CreateCollectionItemSchema,
         response: {
