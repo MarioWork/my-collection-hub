@@ -2,7 +2,7 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { addFirstCopies, newEntryCollections } from '@mocks/mockCopies';
+import { addFirstCopies, newEntryCopies, type MockNewEntryBody } from '@mocks/mockCopies';
 import { validEntryName } from '@mocks/mockEntryBodies';
 import { nextEntryId } from '@mocks/mockEntries';
 import { badRequest, created, toMediaTitleModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
@@ -17,7 +17,7 @@ export default (baseUrl: string) => [
   http.post(`${baseUrl}/media`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    const { collectionIds, ...body } = (await request.json()) as Partial<CreateMediaTitle>;
+    const { collectionIds, copies, ...body } = (await request.json()) as Partial<CreateMediaTitle> & MockNewEntryBody;
     const name = validEntryName(body.name);
 
     if (name === undefined) return badRequest(VALIDATION_MESSAGE);
@@ -39,12 +39,12 @@ export default (baseUrl: string) => [
       updatedAt: nowIso(),
     };
 
-    const copies = newEntryCollections(SectionUtil.MEDIA, collectionIds);
+    const firstCopies = newEntryCopies(SectionUtil.MEDIA, collectionIds, copies);
 
-    if ('refusal' in copies) return copies.refusal;
+    if ('refusal' in firstCopies) return firstCopies.refusal;
 
     mockStore.mediaTitles.push(row);
-    addFirstCopies(row.id, copies.collectionIds);
+    addFirstCopies(row.id, firstCopies);
 
     return created(toMediaTitleModel(row));
   }),

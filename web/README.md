@@ -176,10 +176,10 @@ changes.
 There is no catalogue (ADR 0005 in `docs/adr/`): an entry exists only while it has a copy in a collection of its section.
 Each section has one list, named after its entries (Funkos, Statues, Titles, Sets, Books; never "catalogue", and not
 "items": an item is a copy), at `/<section>/<entries>`. Taking away an entry's last copy asks "This is the last copy of
-<name>. Delete <name> and its images?" (`EntryDeleteDialog`): the entry page knows its copies; a collection's page
-reads the API's 409 `LAST_COPY` (`isLastCopyFailure`, `@utils/lastCopyUtils`) and stays. Deleting a collection that
+<name>. Delete <name> and its images?" (`EntryDeleteDialog`): the entry page knows its copies and also hears the API's
+409 (`useLastCopyRefusal`), a stale page included; a collection's page reads the API's 409 `LAST_COPY` (`isLastCopyFailure`, `@utils/lastCopyUtils`) and stays. Deleting a collection that
 holds some entries' last copy asks again before deleting them with it (`force`). Owned and Wishlist are built into every section and
-never deleted (`isBuiltInCollection`; the API answers 409 `BUILT_IN_COLLECTION`): their Delete is disabled, with the reason.
+never deleted (the collection's `isBuiltIn`; the API answers 409 `BUILT_IN_COLLECTION`): their Delete is disabled, with the reason.
 
 The old addresses (`/funkos/...`, `/collections/...`, `/items`, `/add`, `/tags/...`, `/categories`, `/series`)
 redirect to their Funko pages, and each section's old catalogue (`/<section>/catalogue/...`) and All items

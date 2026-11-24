@@ -31,6 +31,8 @@ export type MockCollectionRow = {
   name: string;
   notes: string | null;
   isDefault: boolean;
+  // Owned and the Wishlist of each section, like the API's `is_built_in`.
+  isBuiltIn: boolean;
   createdAt: string;
   updatedAt: string;
 };

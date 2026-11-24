@@ -8,7 +8,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@components/ui/dropdown-menu';
-import { isBuiltInCollection } from '@utils/collectionUtils';
 import { DISABLED_REASONS, firstReason, reasonWhen } from '@utils/disabledReasonUtils';
 import ExportSubmenu from './ExportSubmenu';
 import { useSection } from '@hooks/useSection';
@@ -81,7 +80,7 @@ function CollectionMenu({ collection, isBusy, onMakeDefault, onDelete }: Props) 
   const busyReason = reasonWhen(isBusy, DISABLED_REASONS.WORKING);
   const makeDefaultReason = firstReason(reasonWhen(collection.isDefault, IS_DEFAULT_REASON), busyReason);
   const deleteReason = firstReason(
-    reasonWhen(isBuiltInCollection(collection), DELETE_BUILT_IN_REASON),
+    reasonWhen(collection.isBuiltIn, DELETE_BUILT_IN_REASON),
     reasonWhen(collection.isDefault, DELETE_DEFAULT_REASON),
     busyReason,
   );

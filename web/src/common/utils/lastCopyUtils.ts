@@ -7,21 +7,19 @@ export const LAST_COPY_ERROR_CODE = 'LAST_COPY';
 
 // How many entries a LAST_COPY answer names (at least one: the API always names them).
 export function lastCopyEntryCount(answer: JSONResponseUtil | undefined): number {
-  const count = answer?.error?.entryIds?.length ?? 0;
+  const count = answer?.error?.entries?.length ?? answer?.error?.entryIds?.length ?? 0;
 
   return Math.max(count, 1);
 }
 
-// The API names the entries a collection delete would strand after a colon, up to its advice: `... with no copy:
-// "Groot", "Thanos" and 2 more. Send force=true ...`.
-const NAMED_ENTRIES_PATTERN = /: (.+?)\. Send force=true/;
-
-// The entries a refused collection delete names, as the API words them ('"Groot", "Thanos" and 2 more'), or
-// undefined when its message does not name them.
+// The entries a refused collection delete would strand, by name in the API's order ('"Groot", "Thanos"'), or
+// undefined when the answer lists none.
 export function lastCopyEntryNames(answer: JSONResponseUtil | undefined): string | undefined {
-  const message = answer?.error?.message ?? '';
+  const entries = answer?.error?.entries ?? [];
 
-  return NAMED_ENTRIES_PATTERN.exec(message)?.[1];
+  if (entries.length === 0) return undefined;
+
+  return entries.map((entry) => `"${entry.name}"`).join(', ');
 }
 
 // Whether a write was refused because it would remove an entry's last copy.
