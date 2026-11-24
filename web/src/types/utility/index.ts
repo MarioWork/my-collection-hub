@@ -16,6 +16,7 @@ export { ExportFunkosScopeUtil } from './exportFunkosScopeUtil.type';
 export { ExportFormatUtil } from './exportFormatUtil.type';
 export { ExportListKindUtil } from './exportListKindUtil.type';
 export { SidebarStartUtil } from './sidebarStartUtil.type';
+export { SidebarSectionsStartUtil } from './sidebarSectionsStartUtil.type';
 export { EntryLayoutUtil } from './entryLayoutUtil.type';
 export { EntryGridDensityUtil } from './entryGridDensityUtil.type';
 export { CollectionLayoutUtil } from './collectionLayoutUtil.type';

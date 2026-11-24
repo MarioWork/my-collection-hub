@@ -1,33 +1,45 @@
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { SidebarStartUtil } from '@app-types/utility';
-import SegmentedToggle, { type SegmentedOption } from '@components/SegmentedToggle';
+import { ChevronsDownUp, ChevronsUpDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { SidebarSectionsStartUtil, SidebarStartUtil } from '@app-types/utility';
+import type { SegmentedOption } from '@components/SegmentedToggle';
 import ThemeSwitcher from '@components/ThemeSwitcher';
+import { useSidebarSectionsStart } from '@hooks/useSidebarSectionsStart';
 import { useSidebarStart } from '@hooks/useSidebarStart';
 import SettingsSection from './SettingsSection';
+import SidebarPreferenceRow from './SidebarPreferenceRow';
 
 const SIDEBAR_START_OPTIONS: SegmentedOption<SidebarStartUtil>[] = [
   { value: SidebarStartUtil.EXPANDED, label: 'Expanded', icon: PanelLeftOpen },
   { value: SidebarStartUtil.COLLAPSED, label: 'Collapsed', icon: PanelLeftClose },
 ];
 
-// The theme, and how the sidebar opens on a computer (phones have no sidebar). Both stay on this device.
+const SIDEBAR_SECTIONS_OPTIONS: SegmentedOption<SidebarSectionsStartUtil>[] = [
+  { value: SidebarSectionsStartUtil.COLLAPSED, label: 'Start collapsed', icon: ChevronsDownUp },
+  { value: SidebarSectionsStartUtil.EXPANDED, label: 'Start expanded', icon: ChevronsUpDown },
+];
+
+// The theme, how the sidebar opens on a computer (phones have no sidebar), and how its section groups open (in the
+// sidebar and the phone menu). All stay on this device.
 function AppearanceSection() {
   const [sidebarStart, setSidebarStart] = useSidebarStart();
+  const [sidebarSectionsStart, setSidebarSectionsStart] = useSidebarSectionsStart();
 
   return (
     <SettingsSection title="Appearance" description="System follows your device and switches with it.">
       <ThemeSwitcher />
-      <div className="flex flex-col gap-2">
-        {/* Visible title; the toggle group carries the same name for assistive tech. */}
-        <p className="text-sm font-medium">Sidebar starts</p>
-        <SegmentedToggle
-          label="Sidebar starts"
-          options={SIDEBAR_START_OPTIONS}
-          value={sidebarStart}
-          onChange={setSidebarStart}
-        />
-        <p className="text-sm text-muted-foreground">On a computer, each time the app opens.</p>
-      </div>
+      <SidebarPreferenceRow
+        label="Sidebar starts"
+        hint="On a computer, each time the app opens."
+        options={SIDEBAR_START_OPTIONS}
+        value={sidebarStart}
+        onChange={setSidebarStart}
+      />
+      <SidebarPreferenceRow
+        label="Sidebar sections"
+        hint="In the sidebar and the phone menu. The section you are in always opens."
+        options={SIDEBAR_SECTIONS_OPTIONS}
+        value={sidebarSectionsStart}
+        onChange={setSidebarSectionsStart}
+      />
     </SettingsSection>
   );
 }
