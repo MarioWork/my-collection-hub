@@ -6,6 +6,7 @@ import { getPrismaErrorCode, PRISMA_RECORD_NOT_FOUND } from '../../lib/databaseE
 import { InternalError } from '../../lib/errors.ts';
 import { BadRequestError, InCollectionsError, LastCopyError, NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl, removeEntryFolder } from '../../lib/imageStorage.ts';
+import { assertConditionInSection } from '../../lib/itemConditions.ts';
 import { logger } from '../../lib/logger.ts';
 import { SECTION_ENTRY_NOUNS, SECTION_ENTRY_PLURALS, SECTION_NAMES, type Section } from '../../lib/sections.ts';
 import { assertTagsInSection } from '../tags/tags.service.ts';
@@ -175,8 +176,8 @@ export async function deleteEntry(id: number, section: Section, { force }: Delet
   log.info({ entryId: id, section, force }, 'entry deleted');
 }
 
-// Every section's create: checks the new entry's collections and its copies' tags, then runs `create` (the entry,
-// its details and its first copies in one write). A collection or tag deleted between the two makes the write fail
+// Every section's create: checks the new entry's collections and its copies' condition and tags, then runs `create`
+// (the entry, its details and its first copies in one write). A collection or tag deleted between the two makes the write fail
 // on its missing row; that answers the same 400 (or 404 for a tag) in words, not a bare "Record not found".
 export async function addWithFirstCopies<Row>(
   newEntry: NewEntryCopies,
@@ -196,6 +197,7 @@ export async function addWithFirstCopies<Row>(
 
 async function assertNewEntryCopies({ collectionIds, copies }: NewEntryCopies, section: Section): Promise<void> {
   await assertNewEntryCollections(collectionIds, section);
+  assertConditionInSection(copies?.condition, section);
   await assertTagsInSection(copies?.tagIds ?? [], section);
 }
 

@@ -684,3 +684,82 @@ describe("items' section details", () => {
     }
   });
 });
+
+describe("items' conditions per section", () => {
+  const BOOKS_CONDITIONS_MESSAGE = 'Books take one of these conditions: New, Like new, Good, Worn';
+
+  async function booksSeed() {
+    const owned = await createCollection({ name: 'Owned', section: 'BOOKS' });
+    const dune = await createBook({ name: 'Dune' });
+
+    return { owned, dune };
+  }
+
+  it("adds a book copy when its condition is one of the Books section's", async () => {
+    const { owned, dune } = await booksSeed();
+
+    const response = await api.inject({
+      method: 'POST',
+      url: itemsUrl(owned.id),
+      payload: { entryId: dune.id, condition: 'LIKE_NEW' },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json<ItemBody>().condition).toBe('LIKE_NEW');
+  });
+
+  it('returns 400 in words naming the Books conditions and adds nothing when a book copy has a box condition', async () => {
+    const { owned, dune } = await booksSeed();
+
+    const response = await api.inject({
+      method: 'POST',
+      url: itemsUrl(owned.id),
+      payload: { entryId: dune.id, condition: 'MINT_IN_BOX' },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR', message: BOOKS_CONDITIONS_MESSAGE });
+    expect(await prisma.collectionItem.count()).toBe(0);
+  });
+
+  it('returns 400 and keeps the condition when a funko copy is patched to a Lego condition', async () => {
+    const { owned, spiderMan } = await seed();
+    const item = await createItem(owned.id, spiderMan.id, { condition: 'MINT_IN_BOX' });
+
+    const response = await api.inject({
+      method: 'PATCH',
+      url: `${itemsUrl(owned.id)}/${item.id}`,
+      payload: { condition: 'SEALED' },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      message: 'Funkos take one of these conditions: Mint in box, Box damaged, Out of box',
+    });
+    const stored = await prisma.collectionItem.findUnique({ where: { id: item.id }, select: { condition: true } });
+    expect(stored).toEqual({ condition: 'MINT_IN_BOX' });
+  });
+
+  it('clears the condition when a patch sends null', async () => {
+    const { owned, dune } = await booksSeed();
+    const item = await createItem(owned.id, dune.id, { condition: 'WORN' });
+
+    const response = await api.inject({
+      method: 'PATCH',
+      url: `${itemsUrl(owned.id)}/${item.id}`,
+      payload: { condition: null },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json<ItemBody>().condition).toBeNull();
+  });
+
+  it("returns 400 in words when a collection's list is filtered by another section's condition", async () => {
+    const { owned } = await booksSeed();
+
+    const response = await api.inject({ method: 'GET', url: itemsUrl(owned.id), query: { condition: 'OUT_OF_BOX' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ message: BOOKS_CONDITIONS_MESSAGE });
+  });
+});

@@ -2,6 +2,7 @@
 // least one collection of its section, entry and copies together.
 import { buildApp, type App } from '../../app.ts';
 import { firstCopiesCreate } from '../../lib/entryCopies.ts';
+import { SECTION_CONDITIONS, type ItemCondition } from '../../lib/itemConditions.ts';
 import { prisma } from '../../lib/prisma.ts';
 import { SECTION_NAMES, type Section } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
@@ -21,6 +22,13 @@ const MISSING_ID = 999;
 type CreateCase = { section: Section; url: string; body: () => Promise<Record<string, unknown>> };
 
 type CreatedBody = { id: number; collections: { id: number; name: string }[] };
+
+// A condition of some other section: a box one for the sections that have none, a seal for the boxed ones.
+function otherSectionCondition(section: Section): ItemCondition {
+  const isBoxed = SECTION_CONDITIONS[section].includes('MINT_IN_BOX');
+
+  return isBoxed ? 'SEALED' : 'MINT_IN_BOX';
+}
 
 // The smallest valid body of each section; a funko also needs its number, category and series.
 const CREATE_CASES: CreateCase[] = [
@@ -78,6 +86,7 @@ describe.each(CREATE_CASES)('POST $url', ({ section, url, body }) => {
     const owned = await defaultCollectionId(section);
     const wishlist = await createCollection({ name: 'Wishlist', section });
     const box = await createTag('Box 3', section);
+    const [condition] = SECTION_CONDITIONS[section];
 
     const response = await api.inject({
       method: 'POST',
@@ -85,7 +94,7 @@ describe.each(CREATE_CASES)('POST $url', ({ section, url, body }) => {
       payload: {
         ...(await body()),
         collectionIds: [owned, wishlist.id],
-        copies: { quantity: 2, condition: 'MINT_IN_BOX', purchasePriceCents: 1499, notes: 'Gift', tagIds: [box.id] },
+        copies: { quantity: 2, condition, purchasePriceCents: 1499, notes: 'Gift', tagIds: [box.id] },
       },
     });
 
@@ -102,7 +111,7 @@ describe.each(CREATE_CASES)('POST $url', ({ section, url, body }) => {
     });
     const expected = {
       quantity: 2,
-      condition: 'MINT_IN_BOX',
+      condition,
       purchasePriceCents: 1499,
       notes: 'Gift',
       itemTags: [{ tagId: box.id }],
@@ -129,6 +138,20 @@ describe.each(CREATE_CASES)('POST $url', ({ section, url, body }) => {
 
     expect(misfit.statusCode).toBe(400);
     expect(unknown.statusCode).toBe(400);
+    expect(await prisma.entry.count()).toBe(0);
+  });
+
+  it("returns 400 in words and saves nothing when the copies' condition is another section's", async () => {
+    const owned = await defaultCollectionId(section);
+
+    const response = await api.inject({
+      method: 'POST',
+      url,
+      payload: { ...(await body()), collectionIds: [owned], copies: { condition: otherSectionCondition(section) } },
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ message: string }>().message).toMatch(/take one of these conditions/);
     expect(await prisma.entry.count()).toBe(0);
   });
 

@@ -299,7 +299,7 @@ export const BOOK_ITEMS: SeedItem[] = [
   {
     entry: 'Guards! Guards!',
     collection: 'Owned',
-    condition: 'MINT_IN_BOX',
+    condition: 'NEW',
     priceCents: 2499,
     purchasedAt: '2021-11-30',
     tags: ['Signed', 'Read'],
@@ -325,7 +325,7 @@ export const BOOK_ITEMS: SeedItem[] = [
   {
     entry: 'The Fellowship of the Ring',
     collection: 'Owned',
-    condition: 'BOX_DAMAGED',
+    condition: 'WORN',
     priceCents: 2999,
     purchasedAt: '2017-12-24',
     tags: ['Read'],
@@ -344,7 +344,7 @@ export const BOOK_ITEMS: SeedItem[] = [
     entry: 'Watchmen',
     collection: 'Owned',
     quantity: 2,
-    condition: 'OUT_OF_BOX',
+    condition: 'GOOD',
     priceCents: 2499,
     purchasedAt: '2021-07-17',
     tags: ['Read'],
