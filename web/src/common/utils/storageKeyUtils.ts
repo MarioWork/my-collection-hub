@@ -1,6 +1,8 @@
-import { SIDEBAR_START_STORAGE_KEY } from '@hooks/useSidebarStart';
 import { FUNKO_LAYOUT_STORAGE_KEY } from './layoutUtils';
 import { THEME_STORAGE_KEY } from './themeUtils';
+
+// How the desktop sidebar opens (Settings); read by useSidebarStart.
+export const SIDEBAR_START_STORAGE_KEY = 'collectionhub.sidebarStart';
 
 // The keys these preferences had before the app was MyCollectionHub (issue #98), mapped to their new names.
 const OLD_STORAGE_KEY_MAP: Record<string, string> = {
@@ -24,7 +26,9 @@ function moveStorageKey(oldKey: string, newKey: string): void {
 // Runs once at start: a preference saved under its old key moves to the new one, so nobody loses a setting.
 export function moveOldStorageKeys(): void {
   try {
-    for (const [oldKey, newKey] of Object.entries(OLD_STORAGE_KEY_MAP)) moveStorageKey(oldKey, newKey);
+    for (const [oldKey, newKey] of Object.entries(OLD_STORAGE_KEY_MAP)) {
+      moveStorageKey(oldKey, newKey);
+    }
   } catch {
     // Blocked storage: there is nothing saved to move.
   }

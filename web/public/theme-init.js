@@ -1,4 +1,5 @@
-// Applies the stored or system theme before the first paint, so there is no flash. Mirrors themeUtils.ts.
+// Applies the stored or system theme before the first paint, so there is no flash. Mirrors themeUtils.ts: keep
+// the key in step with THEME_STORAGE_KEY there.
 // Loaded as a blocking classic script from index.html (not inline, so the CSP needs no 'unsafe-inline').
 (function () {
   try {
