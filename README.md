@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/funko-catalogue.webp" alt="The Funko section's catalogue: a grid of funko images with search, sort, filters and quick filters" width="900" />
+  <img src="docs/screenshots/funko-list.webp" alt="The Funko section's Funkos list: a grid of funko images with search, sort, filters and quick filters" width="900" />
 </p>
 
 ---
@@ -71,14 +71,22 @@ right next to the shelf.
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/home.webp" alt="The global Home with search everywhere, the five section cards and the recently added entries" /></td>
-    <td width="50%"><img src="docs/screenshots/statues-catalogue.webp" alt="The Statues section's catalogue: a grid of statue images" /></td>
+    <td width="50%"><img src="docs/screenshots/statues-list.webp" alt="The Statues section's Statues list: a grid of statue images with their makers and scales" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Home: every section at a glance, and one search for all of them.</sub></td>
-    <td align="center"><sub>Five sections: Funko, Statues, Books, Media and Lego, each with its own catalogue.</sub></td>
+    <td align="center"><sub>Five sections: Funko, Statues, Books, Media and Lego, each with its own list.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/funko-entry.webp" alt="A funko's entry page with its image gallery, details and collections" /></td>
+    <td width="50%"><img src="docs/screenshots/books-home.webp" alt="The Books section's home: its totals, a search of its books, the recently added books, its collections and its categories" /></td>
+    <td width="50%"><img src="docs/screenshots/statues-configurations.webp" alt="The Statues section's Configurations page: its preferences and its categories, makers and scales" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Every section has its own home: totals, recent adds, collections.</sub></td>
+    <td align="center"><sub>Configurations: where new entries go, and each section's own lists.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/funko-entry.webp" alt="A funko's page with its image gallery, details and collections" /></td>
     <td width="50%"><img src="docs/screenshots/images.webp" alt="The Images page grouped by entry, with image counts and total sizes" /></td>
   </tr>
   <tr>
@@ -86,8 +94,8 @@ right next to the shelf.
     <td align="center"><sub>The Images page shows what your images take up, per entry.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/funko-catalogue-dark.webp" alt="The Funko section's catalogue in dark mode" /></td>
-    <td width="50%"><img src="docs/screenshots/lego-catalogue.webp" alt="The Lego section's catalogue: a grid of set images with their numbers and years" /></td>
+    <td width="50%"><img src="docs/screenshots/funko-list-dark.webp" alt="The Funko section's Funkos list in dark mode" /></td>
+    <td width="50%"><img src="docs/screenshots/lego-list.webp" alt="The Lego section's Sets list: a grid of set images with their numbers and years" /></td>
   </tr>
   <tr>
     <td align="center"><sub>Dark mode, for late-night shelf sorting.</sub></td>
@@ -96,7 +104,7 @@ right next to the shelf.
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/phone-funko-catalogue.webp" alt="The Funko section's catalogue on a phone" width="260" />
+  <img src="docs/screenshots/phone-funko-list.webp" alt="The Funko section's Funkos list on a phone" width="260" />
   &nbsp;&nbsp;
   <img src="docs/screenshots/phone-add.webp" alt="Adding a new funko on a phone" width="260" />
 </p>
