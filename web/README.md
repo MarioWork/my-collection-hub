@@ -166,11 +166,14 @@ changes.
    its card line in `ENTRY_DETAILS_FACTS` (`ItemsList/itemsListUtils.ts`, shown by the collection grid, rows and table)
    and its reader in the mock's `ENTRY_DETAILS_READERS` (`mocks/mockResponses.ts`).
    **For free**: items in collections (`item.entry`), the section's home
-   (`SectionHome`, the index route of every section), the Home card and stats, the global search (`EntryGroup`, from `suggestions.entries`), Tags, Collections, the image list.
+   (`SectionHome`, the index route of every section), the Home card and stats, Tags, Collections, the image list.
+   The global search groups hits per section (`SectionGroup`, with "All … matching" into the section's list search):
+   add its hit type to `suggestEntryApiModel.type.ts` and its line under the name to `SUGGEST_ENTRY_DETAILS`
+   (`SearchResults/searchResultsUtils.ts`); both are mapped types that fail to compile until it is there.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
-   (`mocks/handlers/<entry>/`, copy `statue/`; the list handler filters with `filterEntries` from
-   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), its block in the full-backup mock and its entries in `ENTRY_READERS` / `SECTION_FIELDS`
+   (`mocks/handlers/<entry>/`, copy `statue/`; the list's filters live in `<entry>SearchUtils.ts` on top of
+   `filterEntries` from `mocks/mockEntryFilters.ts`, so the `/suggest` mock reuses them; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), its block in the full-backup mock and its entries in `ENTRY_READERS` / `SECTION_FIELDS`
    (`mocks/handlers/export/entriesExportMockUtils.ts`, the API's columns). Its create
    handler checks `collectionIds` and files the first copies (`newEntryCollections` / `addFirstCopies`,
    `mocks/mockCopies.ts`), and every seeded entry gets at least one item (`mockSeed.test.ts` checks it). A section whose entries use series also counts them in `toSeriesModel` and the
@@ -216,7 +219,7 @@ redirect to their Funko pages, and each section's old catalogue (`/<section>/cat
 | `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                           |
 | `/funko/tags`                                  | The section's tags (storage boxes)                                                                                                                                       |
 | `/funko/configurations`                        | The section's managed lists (`/funko/configurations/:listKind`): categories and series, each with New, rename, delete (refused while in use) and Export                  |
-| `/search`                                      | Every section at once; the phone's search tab; on desktop press ⌘K / Ctrl+K anywhere                                                                                     |
+| `/search`                                      | Every section at once, each found by its own fields and grouped per section; the phone's search tab; on desktop ⌘K / Ctrl+K                                              |
 | `/settings`                                    | Theme, default collection, "Adding to" defaults, exports                                                                                                                 |
 | `/images`                                      | Every stored image, loose files included, and when it was uploaded                                                                                                       |
 | `/settings` → Security                         | Passkeys (add, remove), sign out, sign out everywhere                                                                                                                    |

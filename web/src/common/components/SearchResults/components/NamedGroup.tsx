@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { SECTION_LABELS } from '@utils/sectionUtils';
 import { RESULT_LINK_CLASS, type SearchGroup } from '../searchResultsUtils';
 
 type Props = {
@@ -6,6 +7,7 @@ type Props = {
   onPick?: () => void;
 };
 
+// A category, series, collection or tag hit, saying the section it belongs to (a name can be in several).
 function NamedGroup({ group, onPick }: Props) {
   if (group.entries.length === 0) return null;
 
@@ -16,7 +18,8 @@ function NamedGroup({ group, onPick }: Props) {
         {group.entries.map((entry) => (
           <li key={entry.id}>
             <Link viewTransition to={group.toPath(entry)} onClick={onPick} className={RESULT_LINK_CLASS}>
-              {entry.name}
+              <span className="min-w-0 truncate">{entry.name}</span>
+              <span className="ml-auto shrink-0 text-xs text-muted-foreground">{SECTION_LABELS[entry.section]}</span>
             </Link>
           </li>
         ))}

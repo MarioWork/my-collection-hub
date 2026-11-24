@@ -1,7 +1,13 @@
-import type { SectionNamedApiModel } from '@app-types/models';
-import { FUNKO_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
-import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
+import type { SectionNamedApiModel, SuggestEntryOfApiModel } from '@app-types/models';
+import { SectionUtil, type CardDetailsUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import { bookCardDetails } from '@utils/bookUtils';
 import { entriesInCategoryPath, entriesInSeriesPath, entriesWithTagPath } from '@utils/entryLinkUtils';
+import { legoSetCardDetails } from '@utils/legoSetUtils';
+import { mediaTitleCardDetails } from '@utils/mediaUtils';
+import { statueCardDetails } from '@utils/statueUtils';
+
+const DETAIL_SEPARATOR = ' · ';
 
 export type SearchGroup = {
   heading: string;
@@ -20,9 +26,26 @@ export const collectionPath = ({ id, section }: SectionNamedApiModel) =>
 
 export const tagPath = ({ id, section }: SectionNamedApiModel) => entriesWithTagPath(section, id);
 
-// The funkos only come from the Funko section.
-export const allFunkosPath = (query: string) =>
-  `${FUNKO_ROUTES_PATHS.BASE}?${FunkoApiSearchFields.QUERY}=${encodeURIComponent(query)}`;
+type SuggestEntryDetails = { [Section in SectionUtil]: (entry: SuggestEntryOfApiModel<Section>) => CardDetailsUtil };
+
+// What each section's hit shows under its name: what its card shows. A new section adds its line here.
+const SUGGEST_ENTRY_DETAILS: SuggestEntryDetails = {
+  [SectionUtil.FUNKO]: ({ number, category }) => [`#${number}`, category?.name],
+  [SectionUtil.STATUES]: statueCardDetails,
+  [SectionUtil.BOOKS]: bookCardDetails,
+  [SectionUtil.MEDIA]: ({ platform, year, format }) => [platform?.name, ...mediaTitleCardDetails({ year, format })],
+  [SectionUtil.LEGO]: legoSetCardDetails,
+};
+
+// One hit's line under its name ("Sideshow · 1:4"); its category when its section's details are all empty.
+export function suggestEntryDetailLine<Section extends SectionUtil>(entry: SuggestEntryOfApiModel<Section>): string {
+  const detailsOf: (entry: SuggestEntryOfApiModel<Section>) => CardDetailsUtil = SUGGEST_ENTRY_DETAILS[entry.section];
+  const line = detailsOf(entry)
+    .filter((detail) => Boolean(detail))
+    .join(DETAIL_SEPARATOR);
+
+  return line || (entry.category?.name ?? '');
+}
 
 // One result row: the whole row is the link.
 export const RESULT_LINK_CLASS =

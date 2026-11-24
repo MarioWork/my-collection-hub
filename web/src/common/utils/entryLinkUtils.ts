@@ -21,6 +21,7 @@ type SeriesListSearchField = FunkoApiSearchFields & BookApiSearchFields;
 const CATEGORY_ID_PARAM: EveryListSearchField = FunkoApiSearchFields.CATEGORY_ID;
 const TAG_ID_PARAM: EveryListSearchField = FunkoApiSearchFields.TAG_ID;
 const SERIES_ID_PARAM: SeriesListSearchField = FunkoApiSearchFields.SERIES_ID;
+const QUERY_PARAM: EveryListSearchField = FunkoApiSearchFields.QUERY;
 
 type LinkedEntry = { id: EntryId; section: SectionUtil };
 
@@ -42,4 +43,9 @@ export function entriesInSeriesPath(section: SectionUtil, seriesId: SeriesId): s
 // A section's list narrowed to the entries with a copy carrying one tag (a storage box).
 export function entriesWithTagPath(section: SectionUtil, tagId: TagId): string {
   return `${sectionRoutesPaths(section).entries.BASE}?${TAG_ID_PARAM}=${tagId}`;
+}
+
+// A section's list searched for the query, as its own search box would (the search's "All … matching").
+export function entriesMatchingPath(section: SectionUtil, query: string): string {
+  return `${sectionRoutesPaths(section).entries.BASE}?${QUERY_PARAM}=${encodeURIComponent(query)}`;
 }

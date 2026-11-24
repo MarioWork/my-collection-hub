@@ -36,7 +36,8 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   one image, the server makes three WebP sizes (2000 / 1200 / 480 px) plus a blur placeholder.
   Keep them sharp; never shrink below these sizes.
 - Search: each section's list takes `?q=` (every field it shows; named params narrow one field, as on
-  `GET /funkos`), and `GET /suggest` searches across sections. No separate `/search` endpoint.
+  `GET /funkos`), and `GET /suggest` runs each requested section's own list search (one `entries` array, each
+  with its `section` and details) plus categories, series, collections and tags. No separate `/search` endpoint.
 - One user (`docs/adr/0003-single-user.md`): the entries, collections, items and tags are the app's, with no owner
   column and no ownership checks. No roles, read-only users, submissions, review, merge, notifications, admin-made
   users or temporary passwords; do not bring them back without asking. The `users` table exists only so passkeys and
