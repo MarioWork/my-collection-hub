@@ -1,11 +1,9 @@
 import type { SuggestApiModel } from '@app-types/models';
 import EmptyState from '@components/EmptyState';
 import { Spinner } from '@components/ui/spinner';
-import { SectionUtil } from '@app-types/utility';
 import { LIVE_SECTIONS } from '@utils/sectionUtils';
-import EntryGroup from './components/EntryGroup';
-import FunkoGroup from './components/FunkoGroup';
 import NamedGroup from './components/NamedGroup';
+import SectionGroup from './components/SectionGroup';
 import { categoryPath, collectionPath, seriesPath, tagPath, type SearchGroup } from './searchResultsUtils';
 
 type Props = {
@@ -17,18 +15,14 @@ type Props = {
 };
 
 const countHits = (suggestions: SuggestApiModel) =>
-  suggestions.funkos.length +
   suggestions.entries.length +
   suggestions.categories.length +
   suggestions.series.length +
   suggestions.collections.length +
   suggestions.tags.length;
 
-// The live sections other than Funko, whose entries come back from /suggest as `entries`.
-const ENTRY_SECTIONS = LIVE_SECTIONS.filter((section) => section !== SectionUtil.FUNKO);
-
-// Hits from /suggest grouped Funkos / each other section / Categories / Collections / Tags, plus "all results" into
-// the funko list's search.
+// Hits from /suggest grouped by section (each with "all results" into that section's list search), then Categories /
+// Series / Collections / Tags. A group with no hit is left out.
 function SearchResults({ query, suggestions, isLoading, onPick }: Props) {
   if (!query) {
     return (
@@ -71,11 +65,11 @@ function SearchResults({ query, suggestions, isLoading, onPick }: Props) {
 
   return (
     <div className="flex flex-col gap-4" aria-busy={isLoading}>
-      <FunkoGroup query={query} funkos={suggestions.funkos} onPick={onPick} />
-      {ENTRY_SECTIONS.map((section) => (
-        <EntryGroup
+      {LIVE_SECTIONS.map((section) => (
+        <SectionGroup
           key={section}
           section={section}
+          query={query}
           entries={suggestions.entries.filter((entry) => entry.section === section)}
           onPick={onPick}
         />
