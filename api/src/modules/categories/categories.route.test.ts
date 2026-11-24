@@ -1,7 +1,13 @@
 import { buildApp, type App } from '../../app.ts';
-import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { createCategory, createFunko, createLegoSet, type SignedInClient, signIn } from '../../testFixtures.ts';
+import {
+  createCategory,
+  createFunko,
+  createLegoSet,
+  expectSectionRequired,
+  type SignedInClient,
+  signIn,
+} from '../../testFixtures.ts';
 
 const URL = '/categories';
 const MISSING_ID = 999;
@@ -250,9 +256,6 @@ describe('/categories without a section', () => {
   ] as const)('answers 400 in words when %s %s names no section', async (method, url, payload) => {
     const response = await api.inject({ method, url, payload });
 
-    expect(response.statusCode).toBe(400);
-    expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
-      SECTION_REQUIRED_MESSAGE,
-    ]);
+    expectSectionRequired(response);
   });
 });

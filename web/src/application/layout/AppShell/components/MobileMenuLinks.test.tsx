@@ -1,18 +1,10 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
-import { SectionUtil, SidebarSectionsStartUtil } from '@app-types/utility';
+import { SidebarSectionsStartUtil } from '@app-types/utility';
+import { SECTIONS_ON_SCREEN } from '@test-utils/sectionsOnScreen';
 import { SIDEBAR_SECTIONS_START_STORAGE_KEY } from '@hooks/useSidebarSectionsStart';
 import MobileMenuLinks from './MobileMenuLinks';
 import SidebarSectionsProvider from './SidebarSectionsProvider';
-
-// Each section, its name in the navigation and the name of its list.
-const SECTIONS_ON_SCREEN = [
-  [SectionUtil.FUNKO, 'Funko', 'Funkos'],
-  [SectionUtil.STATUES, 'Statues', 'Statues'],
-  [SectionUtil.MEDIA, 'Media', 'Titles'],
-  [SectionUtil.LEGO, 'Lego', 'Sets'],
-  [SectionUtil.BOOKS, 'Books', 'Books'],
-] as const;
 
 const renderPhoneMenu = (path: string) =>
   renderRoutes(

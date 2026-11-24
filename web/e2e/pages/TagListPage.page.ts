@@ -15,6 +15,11 @@ export class TagListPage {
     this.main = page.getByRole('main');
   }
 
+  // Each tag's row carries a Rename button named after it: the row's handle by role.
+  renameButton(name: string): Locator {
+    return this.main.getByRole('button', { name: `Rename ${name}`, exact: true });
+  }
+
   async goto(section: SectionUtil) {
     await this.page.goto(sectionRoutesPaths(section).tags.BASE);
   }
