@@ -77,6 +77,8 @@ const SEED_BOOKS: SeedBook[] = [
     volumeNumber: 1,
   },
   { name: 'Dune', author: 'Frank Herbert', format: BookFormatUtil.HARDCOVER },
+  // Only a name: no category, author, series, ISBN, format, volume or photo.
+  { name: 'Second-hand Atlas', imageCount: 0 },
   {
     name: 'Sourcery',
     category: 'Fantasy',
@@ -332,8 +334,6 @@ const SEED_BOOKS: SeedBook[] = [
     isbn: '9780553380163',
     format: BookFormatUtil.PAPERBACK,
   },
-  // Only a name: no category, author, series, ISBN, format, volume or photo.
-  { name: 'Second-hand Atlas', imageCount: 0 },
 ];
 
 const SEED_ITEMS: MockSeedItem[] = [
