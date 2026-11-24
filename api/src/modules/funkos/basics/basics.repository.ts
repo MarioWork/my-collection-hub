@@ -302,14 +302,14 @@ export const basicsRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, collectionIds, ...details }: NewFunko): Promise<FunkoRow> => {
+  create: async ({ name, categoryId, collectionIds, copies, ...details }: NewFunko): Promise<FunkoRow> => {
     const created = await prisma.entry.create({
       data: {
         section: FUNKO_SECTION,
         name,
         categoryId,
         funkoDetails: { create: details },
-        collectionItems: firstCopiesCreate(collectionIds),
+        collectionItems: firstCopiesCreate(collectionIds, copies),
       },
       select: FUNKO_SELECT,
     });

@@ -235,12 +235,12 @@ describe('PATCH /collections/:collectionId', () => {
 describe('DELETE /collections/:collectionId', () => {
   it('removes the collection and its items and keeps the funkos when each has a copy elsewhere', async () => {
     const owned = await createCollection({ name: 'Owned' });
-    const wishlist = await createCollection({ name: 'Wishlist' });
+    const shelf = await createCollection({ name: 'Shelf 2' });
     const funko = await createFunko();
     await createItem(owned.id, funko.id);
-    await createItem(wishlist.id, funko.id);
+    await createItem(shelf.id, funko.id);
 
-    const response = await api.inject({ method: 'DELETE', url: `${URL}/${wishlist.id}` });
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${shelf.id}` });
 
     expect(response.statusCode).toBe(204);
     const funkoResponse = await api.inject({ method: 'GET', url: `/funkos/${funko.id}` });
@@ -249,48 +249,74 @@ describe('DELETE /collections/:collectionId', () => {
   });
 
   it('returns 409 LAST_COPY naming the funkos and keeps everything when it holds their only copies', async () => {
-    const wishlist = await createCollection({ name: 'Wishlist' });
+    const shelf = await createCollection({ name: 'Shelf 2' });
     const funkos = await Promise.all(
       ['Groot', 'Luffy', 'Vecna', 'Ahsoka Tano'].map((name) => createFunko({ name, number: name })),
     );
-    for (const funko of funkos) await createItem(wishlist.id, funko.id);
+    for (const funko of funkos) await createItem(shelf.id, funko.id);
 
-    const response = await api.inject({ method: 'DELETE', url: `${URL}/${wishlist.id}` });
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${shelf.id}` });
 
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({
       code: 'LAST_COPY',
       message:
-        'Deleting "Wishlist" would leave 4 funkos with no copy: "Ahsoka Tano", "Groot", "Luffy" and 1 more. ' +
+        'Deleting "Shelf 2" would leave 4 funkos with no copy: "Ahsoka Tano", "Groot", "Luffy" and 1 more. ' +
         'Send force=true to delete them, and their images, with the collection',
       // By name, as the message names them.
       entryIds: [3, 0, 1, 2].map((index) => funkos[index]?.id),
+      entries: [3, 0, 1, 2].map((index) => ({ id: funkos[index]?.id, name: funkos[index]?.name })),
     });
-    expect((await api.inject({ method: 'GET', url: `${URL}/${wishlist.id}` })).statusCode).toBe(200);
+    expect((await api.inject({ method: 'GET', url: `${URL}/${shelf.id}` })).statusCode).toBe(200);
   });
 
   it('deletes the funkos whose only copy it held, and keeps the others, when force=true', async () => {
     const owned = await createCollection({ name: 'Owned' });
-    const wishlist = await createCollection({ name: 'Wishlist' });
+    const shelf = await createCollection({ name: 'Shelf 2' });
     const onlyHere = await createFunko({ name: 'Groot' });
     const alsoOwned = await createFunko({ name: 'Luffy' });
-    await createItem(wishlist.id, onlyHere.id);
-    await createItem(wishlist.id, alsoOwned.id);
+    await createItem(shelf.id, onlyHere.id);
+    await createItem(shelf.id, alsoOwned.id);
     await createItem(owned.id, alsoOwned.id);
 
-    const response = await api.inject({ method: 'DELETE', url: `${URL}/${wishlist.id}`, query: { force: 'true' } });
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${shelf.id}`, query: { force: 'true' } });
 
     expect(response.statusCode).toBe(204);
     expect((await api.inject({ method: 'GET', url: `/funkos/${onlyHere.id}` })).statusCode).toBe(404);
     expect((await api.inject({ method: 'GET', url: `/funkos/${alsoOwned.id}` })).statusCode).toBe(200);
   });
 
-  it('returns 409 when it is the default collection', async () => {
-    const owned = await createCollection({ name: 'Owned', isDefault: true });
+  it.each(['Owned', 'Wishlist'])(
+    'returns 409 BUILT_IN_COLLECTION and keeps %s even when renamed, empty and not the default',
+    async (name) => {
+      const builtIn = await createCollection({ name, section: 'STATUES' });
+      await createCollection({ name: 'Shelf 2', section: 'STATUES', isDefault: true });
+      await api.inject({ method: 'PATCH', url: `${URL}/${builtIn.id}`, payload: { name: 'Renamed' } });
 
-    const response = await api.inject({ method: 'DELETE', url: `${URL}/${owned.id}` });
+      const response = await api.inject({
+        method: 'DELETE',
+        url: `${URL}/${builtIn.id}`,
+        query: { force: 'true' },
+      });
+
+      expect(response.statusCode).toBe(409);
+      expect(response.json()).toEqual({
+        code: 'BUILT_IN_COLLECTION',
+        message: '"Renamed" is built in and cannot be deleted',
+      });
+      expect((await api.inject({ method: 'GET', url: `${URL}/${builtIn.id}` })).json()).toMatchObject({
+        isBuiltIn: true,
+      });
+    },
+  );
+
+  it('returns 409 when it is the default collection', async () => {
+    const shelf = await createCollection({ name: 'Shelf 2', isDefault: true });
+
+    const response = await api.inject({ method: 'DELETE', url: `${URL}/${shelf.id}` });
 
     expect(response.statusCode).toBe(409);
+    expect(response.json()).toMatchObject({ code: 'CONFLICT', message: 'The default collection cannot be deleted' });
   });
 
   it('returns 400 when the id is not a positive integer', async () => {

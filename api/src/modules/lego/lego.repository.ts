@@ -110,7 +110,7 @@ export const legoRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, collectionIds, ...details }: CreateLegoSet): Promise<LegoSetRow> => {
+  create: async ({ name, categoryId, collectionIds, copies, ...details }: CreateLegoSet): Promise<LegoSetRow> => {
     const detailFields: DetailFields = details;
 
     const created = await prisma.entry.create({
@@ -119,7 +119,7 @@ export const legoRepository = {
         name,
         categoryId,
         legoDetails: { create: detailFields },
-        collectionItems: firstCopiesCreate(collectionIds),
+        collectionItems: firstCopiesCreate(collectionIds, copies),
       },
       select: LEGO_SET_SELECT,
     });

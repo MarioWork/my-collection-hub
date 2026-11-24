@@ -134,7 +134,7 @@ model Series {
   @@map("series")
 }
 
-// One thing in the catalogue of a section: what every section has. What only one section has lives in that
+// One thing a section holds: what every section has. What only one section has lives in that
 // section's details table (`funko_details` for a funko, `statue_details` for a statue), keyed by the entry's id. The
 // category is optional, except for a funko (a check in the migration: Funko entries always have one).
 model Entry {
@@ -357,6 +357,8 @@ model Collection {
   name      String
   notes     String?
   isDefault Boolean  @default(false) @map("is_default")
+  // Owned and Wishlist, inserted by the migrations: part of the app, never deleted (ADR 0005). Renaming is fine.
+  isBuiltIn Boolean  @default(false) @map("is_built_in")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 

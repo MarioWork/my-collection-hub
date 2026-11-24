@@ -78,7 +78,7 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `book_details`         | What only a book has, keyed by its entry: author, series, ISBN (unique), format, volume                                   |
 | `authors`              | The Books section's managed list; an author a book uses cannot be deleted                                                 |
 | `entry_images`         | An image of an entry: position, byte size, three WebP sizes + blur placeholder, upload time                               |
-| `collections`          | A list in one section (name unique per section): "Owned" (its one default), "Wishlist"                                    |
+| `collections`          | A list in one section (name unique per section): "Owned" (its one default), "Wishlist" (both built in)                    |
 | `collection_items`     | One entry in one collection: quantity, condition, price, currency, date, notes                                            |
 | `collection_item_tags` | Item ↔ tag                                                                                                                |
 | `tags`                 | A label for one section's items (name unique per section), mainly the box ("Box 3")                                       |
@@ -92,7 +92,7 @@ Value sets: funko `type` is one of `POP`, `POP_DELUXE`, `POP_RIDES`, `POP_MOMENT
 `POP_JUMBO`, `POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is `MINT_IN_BOX`,
 `BOX_DAMAGED`, `OUT_OF_BOX` or null; `section` is `FUNKO`, `STATUES`, `BOOKS`, `MEDIA` or `LEGO`
 (`docs/adr/0004-fixed-sections.md`). The migrations insert an "Owned" (the default) and a "Wishlist" in every
-section. An item's collection and tags are in its entry's section; a funko's category and series are Funko ones.
+section, marked `is_built_in`: they can be renamed, never deleted. An item's collection and tags are in its entry's section; a funko's category and series are Funko ones.
 
 ## Sign-in
 
@@ -188,11 +188,11 @@ change it, and names are unique per section.
 | `PATCH /entries/:id/images/order`                                  | `{ imageIds }`: the first one is the primary                                                                                                                                                                                                                                                                                                                                                                      |
 | `POST /entries/:id/images/:imageId/rotate`                         | `{ degrees: 90 \| 180 \| 270 }` clockwise; the image gets new URLs                                                                                                                                                                                                                                                                                                                                                |
 | `DELETE /entries/:id/images/:imageId`                              |                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `GET /collections`                                                 | List with counts and money spent; sort `NAME` \| `CREATION_DATE`                                                                                                                                                                                                                                                                                                                                                  |
+| `GET /collections`                                                 | List with counts, money spent and `isBuiltIn`; sort `NAME` \| `CREATION_DATE`                                                                                                                                                                                                                                                                                                                                     |
 | `GET /collections/:id`                                             |                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `POST /collections`                                                | `{ name, notes?, isDefault? }`                                                                                                                                                                                                                                                                                                                                                                                    |
 | `PATCH /collections/:id`                                           | `isDefault: true` moves the default here                                                                                                                                                                                                                                                                                                                                                                          |
-| `DELETE /collections/:id`                                          | Removes its items; 409 for the default one; 409 `LAST_COPY` (with `entryIds`) while it holds some entries' only copy, unless `?force=true`, which deletes those entries and their images too                                                                                                                                                                                                                      |
+| `DELETE /collections/:id`                                          | Removes its items; 409 `BUILT_IN_COLLECTION` for an Owned or Wishlist (first); 409 for the default one; 409 `LAST_COPY` (with `entryIds`) while it holds some entries' only copy, unless `?force=true`, which deletes those entries and their images too                                                                                                                                                          |
 | `GET /collections/:id/items`                                       | Items of one collection (filters below)                                                                                                                                                                                                                                                                                                                                                                           |
 | `GET /collections/:id/items/:itemId`                               |                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `POST /collections/:id/items`                                      | `{ entryId, quantity?, condition?, purchasePriceCents?, purchaseCurrency?, purchasedAt?, notes?, tagIds? }`; 409 with `existingId` when already there                                                                                                                                                                                                                                                             |
@@ -222,7 +222,9 @@ required `seriesId` (every funko has a series: left out or null answers 400 on a
 
 Every section's create (`POST /funkos`, `/statues`, `/media`, `/lego`, `/books`) takes `collectionIds`: one or more
 collections of the entry's section (at most 50; duplicates count once). The entry, its details and one plain item
-per collection are saved together, or nothing: none answers 400 ("Pick at least one collection"), a collection of
+per collection are saved together, or nothing. An optional `copies` object (the fields of
+`POST /collections/:id/items` but `entryId`: quantity, condition, price, currency, date, notes, `tagIds` of the
+section) goes on each of those items: none answers 400 ("Pick at least one collection"), a collection of
 another section or none at all 400 ("Collection 7 is not a collection of the Statues section"). A `PATCH` never
 takes it; copies change through the collection item routes. An entry is never left without a copy
 (`docs/adr/0005-no-catalogue.md`): removing its last item answers 409 `LAST_COPY`, moving one is always fine.
@@ -232,7 +234,8 @@ Item list filters: `name`, `entryId`, `tagId`, `categoryId`, `seriesId`, `condit
 
 ### Errors
 
-One envelope: `{ code, message, issues?, existingId?, entryIds? }`.
+One envelope: `{ code, message, issues?, existingId?, entryIds?, entries? }` (`entries`: `{ id, name }` of each entry
+a `LAST_COPY` names).
 
 | Status | `code`                                                   | When                                                                                           |
 | ------ | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -244,6 +247,7 @@ One envelope: `{ code, message, issues?, existingId?, entryIds? }`.
 | 404    | `NOT_FOUND`                                              |                                                                                                |
 | 409    | `CONFLICT`                                               | Duplicate or still referenced; `existingId` points at the twin                                 |
 | 409    | `IN_COLLECTIONS`                                         | Deleting an entry that sits in a collection (naming them) without `?force=true`                |
+| 409    | `BUILT_IN_COLLECTION`                                    | Deleting a section's Owned or Wishlist (whatever its name)                                     |
 | 409    | `LAST_COPY`                                              | Removing an entry's only copy, or deleting a collection that holds some; `entryIds` names them |
 | 409    | `ALREADY_SET_UP`, `NOT_SET_UP`, `LAST_PASSKEY`           | Setup done already / not yet; the only passkey                                                 |
 | 413    | `PAYLOAD_TOO_LARGE`                                      | Image over `MAX_IMAGE_BYTES`                                                                   |
@@ -327,7 +331,7 @@ writes, and what it gets for free:
      details row, the details typed as `DetailFields`; create also writes its first copies with
      `collectionItems: firstCopiesCreate(collectionIds)` (`lib/entryCopies.ts`).
    - `<section>.service.ts`: `ENTITY = SECTION_ENTRY_NOUNS[<SECTION>_SECTION]`, the reference checks (each id must be
-     the section's: 400), `assertNewEntryCollections` before a create, `getEntryExtras` for the image and
+     the section's: 400), the create through `addWithFirstCopies`, `getEntryExtras` for the image and
      collections, `deleteEntry` for the delete. A unique
      detail is checked before the write and again on the unique index (`isUniqueViolation`), both answering the
      same 409 with `existingId`.

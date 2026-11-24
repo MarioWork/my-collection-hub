@@ -18,6 +18,7 @@ import type {
 } from './items.schema.ts';
 
 const ENTITY = 'Collection item';
+const CHANGED_MEANWHILE = 'The item changed while it was being removed. Try again';
 
 function toResponse(
   row: ItemRow,
@@ -176,15 +177,14 @@ export async function moveCollectionItem(
 // An entry only exists while it has a copy (ADR 0005): its last one answers 409 LAST_COPY and stays.
 export async function deleteCollectionItem(collectionId: number, itemId: number): Promise<void> {
   const current = await findItem(collectionId, itemId);
+  const result = await itemsRepository.delete(collectionId, itemId);
 
-  await assertNotLastCopy(current.entryId, collectionId);
+  if (result === 'NOT_FOUND') throw new NotFoundError(ENTITY, itemId);
 
-  const deleted = await itemsRepository.delete(collectionId, itemId);
+  if (result === 'LAST_COPY') {
+    await assertNotLastCopy(current.entryId, collectionId);
 
-  if (deleted) return;
-
-  // Gone meanwhile, or its other copy was: say which.
-  await assertNotLastCopy(current.entryId, collectionId);
-
-  throw new NotFoundError(ENTITY, itemId);
+    // Its other copy came back meanwhile.
+    throw new ConflictError(CHANGED_MEANWHILE);
+  }
 }

@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../../app.ts';
+import { prisma } from '../../../lib/prisma.ts';
 import { resetTestDb } from '../../../testDb.ts';
 import {
   createCategory,
@@ -503,8 +504,23 @@ describe('DELETE /collections/:collectionId/items/:itemId', () => {
       code: 'LAST_COPY',
       message: 'This is the last copy of "Spider-Man". Delete the funko instead',
       entryIds: [spiderMan.id],
+      entries: [{ id: spiderMan.id, name: 'Spider-Man' }],
     });
     expect((await api.inject({ method: 'GET', url: `${itemsUrl(owned.id)}/${item.id}` })).statusCode).toBe(200);
+  });
+
+  it("removes one and keeps the other when both of a funko's copies are removed at once", async () => {
+    const { owned, wishlist, spiderMan } = await seed();
+    const first = await createItem(owned.id, spiderMan.id);
+    const second = await createItem(wishlist.id, spiderMan.id);
+
+    const responses = await Promise.all([
+      api.inject({ method: 'DELETE', url: `${itemsUrl(owned.id)}/${first.id}` }),
+      api.inject({ method: 'DELETE', url: `${itemsUrl(wishlist.id)}/${second.id}` }),
+    ]);
+
+    expect(responses.map((response) => response.statusCode).sort()).toEqual([204, 409]);
+    expect(await prisma.collectionItem.count({ where: { entryId: spiderMan.id } })).toBe(1);
   });
 
   it("names the section's own noun when a statue's only copy is removed", async () => {

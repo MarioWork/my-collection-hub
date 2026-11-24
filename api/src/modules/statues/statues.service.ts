@@ -3,7 +3,7 @@ import { logger } from '../../lib/logger.ts';
 import { STATUES_SECTION, SECTION_ENTRY_NOUNS, type Section } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
 import {
-  assertNewEntryCollections,
+  addWithFirstCopies,
   deleteEntry,
   getEntryExtras,
   getEntryExtrasOf,
@@ -90,9 +90,7 @@ export async function getStatue(id: number): Promise<StatueDetailResponse> {
 
 export async function addStatue(data: CreateStatue): Promise<StatueResponse> {
   await assertReferences(data);
-  await assertNewEntryCollections(data.collectionIds, STATUES_SECTION);
-
-  const row = await statuesRepository.create(data);
+  const row = await addWithFirstCopies(data, STATUES_SECTION, () => statuesRepository.create(data));
 
   log.info({ statueId: row.id }, 'statue created');
 

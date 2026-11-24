@@ -54,7 +54,7 @@ async function seed() {
 }
 
 describe('GET /export', () => {
-  it('returns every table as one JSON download when the catalog has data', async () => {
+  it('returns every table as one JSON download when there is data', async () => {
     const { funko, box, homecoming } = await seed();
 
     const response = await api.inject({ method: 'GET', url: '/export' });

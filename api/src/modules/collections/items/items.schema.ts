@@ -4,12 +4,7 @@ import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pag
 import { ContainsQuerySchema, IdListQuerySchema, IsoDateSchema } from '../../../lib/queryParams.ts';
 import { EntrySummarySchema } from '../../entries/entries.type.ts';
 import { FunkoSummarySchema } from '../../funkos/funkos.type.ts';
-import { ITEM_CONDITIONS, MAX_QUANTITY, MAX_TAGS_PER_ITEM } from '../collections.type.ts';
-
-export const ITEM_NOTES_MAX_LENGTH = 2000;
-export const CURRENCY_LENGTH = 3;
-// The price column is a Postgres integer: 21 million in cents is far past any funko, and the cap keeps a typo a 400.
-export const MAX_PRICE_CENTS = 2_147_483_647;
+import { CopyFactsSchema, ITEM_CONDITIONS } from '../collections.type.ts';
 
 export const ITEM_SORT_FIELDS = [
   'NAME',
@@ -21,8 +16,6 @@ export const ITEM_SORT_FIELDS = [
 ] as const;
 export type ItemSortField = (typeof ITEM_SORT_FIELDS)[number];
 
-const CURRENCY_PATTERN = /^[A-Z]{3}$/;
-
 // Mounted under /collections/:collectionId/items.
 export const CollectionItemsParamsSchema = z.object({
   collectionId: IdParamSchema,
@@ -32,22 +25,13 @@ export const CollectionItemParamsSchema = CollectionItemsParamsSchema.extend({
   itemId: IdParamSchema,
 });
 
-const TagIdsSchema = z.array(IdSchema).max(MAX_TAGS_PER_ITEM);
-
-export const CreateCollectionItemSchema = z.strictObject({
-  // The entry it is a copy of, of the collection's section.
+// The entry it is a copy of, of the collection's section, and the copy's facts.
+export const CreateCollectionItemSchema = CopyFactsSchema.extend({
   entryId: IdSchema,
-  quantity: z.number().int().min(1).max(MAX_QUANTITY).optional(),
-  condition: z.enum(ITEM_CONDITIONS).nullable().optional(),
-  purchasePriceCents: z.number().int().min(0).max(MAX_PRICE_CENTS).nullable().optional(),
-  purchaseCurrency: z.string().length(CURRENCY_LENGTH).regex(CURRENCY_PATTERN).optional(),
-  purchasedAt: IsoDateSchema.nullable().optional(),
-  notes: z.string().trim().max(ITEM_NOTES_MAX_LENGTH).nullable().optional(),
-  tagIds: TagIdsSchema.optional(),
 });
 
 // A patch never changes the entry: delete the item and add another, or move it to a different collection.
-export const UpdateCollectionItemSchema = CreateCollectionItemSchema.omit({ entryId: true }).partial();
+export const UpdateCollectionItemSchema = CopyFactsSchema.partial();
 
 export const MoveCollectionItemSchema = z.strictObject({
   toCollectionId: IdSchema,

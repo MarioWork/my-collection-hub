@@ -120,7 +120,7 @@ export const booksRepository = {
   },
 
   // The entry and its details in one write.
-  create: async ({ name, categoryId, collectionIds, ...details }: CreateBook): Promise<BookRow> => {
+  create: async ({ name, categoryId, collectionIds, copies, ...details }: CreateBook): Promise<BookRow> => {
     const detailFields: DetailFields = details;
 
     const created = await prisma.entry.create({
@@ -129,7 +129,7 @@ export const booksRepository = {
         name,
         categoryId,
         bookDetails: { create: detailFields },
-        collectionItems: firstCopiesCreate(collectionIds),
+        collectionItems: firstCopiesCreate(collectionIds, copies),
       },
       select: BOOK_SELECT,
     });

@@ -13,7 +13,7 @@ type CollectionTotalsRow = {
 
 type CategoryTotalsRow = { id: number; name: string; entryCount: number };
 
-// A section's home counts its collections and the entries in them, not the whole catalogue.
+// A section's home counts its collections and the entries in them.
 function inACollection(section: Section): Prisma.EntryWhereInput {
   return { section, collectionItems: { some: {} } };
 }

@@ -1,4 +1,4 @@
-// The Media section's catalogue (issue #63): titles, built from the shared entry pieces like Statues.
+// The Media section's entries (issue #63): titles, built from the shared entry pieces like Statues.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {

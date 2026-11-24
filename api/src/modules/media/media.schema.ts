@@ -5,6 +5,7 @@ import { enumListQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts
 import {
   ENTRY_NAME_MAX_LENGTH,
   NewEntryCollectionIdsSchema,
+  NewEntryCopiesSchema,
   ENTRY_SORT_FIELDS,
   EntryImageResponseSchema,
   EntryListQuerySchema,
@@ -26,6 +27,7 @@ export const MediaTitleParamsSchema = z.object({
 export const CreateMediaTitleSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
   collectionIds: NewEntryCollectionIdsSchema,
+  copies: NewEntryCopiesSchema,
   categoryId: IdSchema.nullable().optional(),
   type: z.enum(MEDIA_TYPES).nullable().optional(),
   format: z.enum(MEDIA_FORMATS).nullable().optional(),
@@ -34,7 +36,7 @@ export const CreateMediaTitleSchema = z.strictObject({
 });
 
 // Its copies change through collection items, never here.
-export const UpdateMediaTitleSchema = CreateMediaTitleSchema.omit({ collectionIds: true }).partial();
+export const UpdateMediaTitleSchema = CreateMediaTitleSchema.omit({ collectionIds: true, copies: true }).partial();
 
 // The shared entry filters, plus the title's own.
 export const ListMediaTitlesQuerySchema = EntryListQuerySchema.extend({

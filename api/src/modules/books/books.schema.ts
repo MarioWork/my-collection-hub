@@ -5,6 +5,7 @@ import { enumListQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts
 import {
   ENTRY_NAME_MAX_LENGTH,
   NewEntryCollectionIdsSchema,
+  NewEntryCopiesSchema,
   EntryImageResponseSchema,
   EntryListQuerySchema,
   NamedRefSchema,
@@ -29,6 +30,7 @@ const IsbnSchema = z
 export const CreateBookSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
   collectionIds: NewEntryCollectionIdsSchema,
+  copies: NewEntryCopiesSchema,
   categoryId: IdSchema.nullable().optional(),
   authorId: IdSchema.nullable().optional(),
   seriesId: IdSchema.nullable().optional(),
@@ -38,7 +40,7 @@ export const CreateBookSchema = z.strictObject({
 });
 
 // Its copies change through collection items, never here.
-export const UpdateBookSchema = CreateBookSchema.omit({ collectionIds: true }).partial();
+export const UpdateBookSchema = CreateBookSchema.omit({ collectionIds: true, copies: true }).partial();
 
 // The shared entry filters, plus the book's own.
 export const ListBooksQuerySchema = EntryListQuerySchema.extend({
