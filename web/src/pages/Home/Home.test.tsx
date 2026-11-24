@@ -15,9 +15,12 @@ const COUNT_IN_COLLECTIONS: Record<SectionUtil, number> = {
   [SectionUtil.BOOKS]: 37,
 };
 
-// The newest seeded entry of each of the longest sections: the sections take turns, so all three are recent adds.
+// The newest seeded entry of each section besides Funko: the seed's dates count back from every section's last entry,
+// taking turns, so all five are recent adds whatever each section's length.
 const NEWEST_SEEDED_ENTRIES: SectionEntryName[] = [
   { section: SectionUtil.STATUES, name: 'Smaug' },
+  { section: SectionUtil.MEDIA, name: 'Random Access Memories' },
+  { section: SectionUtil.GAMES, name: 'Stardew Valley' },
   { section: SectionUtil.LEGO, name: 'Castle MOC' },
   { section: SectionUtil.BOOKS, name: 'A Brief History of Time' },
 ];

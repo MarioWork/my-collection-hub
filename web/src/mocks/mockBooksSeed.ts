@@ -459,8 +459,8 @@ export function createBooksSeed(start: BooksSeedStart): BooksSeed {
     isbn: seed.isbn ?? null,
     format: seed.format ?? null,
     volumeNumber: seed.volumeNumber ?? null,
-    createdAt: seedEntryDate(SectionUtil.BOOKS, index),
-    updatedAt: seedEntryDate(SectionUtil.BOOKS, index),
+    createdAt: seedEntryDate(SectionUtil.BOOKS, index, SEED_BOOKS.length),
+    updatedAt: seedEntryDate(SectionUtil.BOOKS, index, SEED_BOOKS.length),
   }));
   const { entries, items, images } = sectionEntryRows(seededBooks, SEED_BOOKS, SEED_ITEMS, tags, start);
 

@@ -239,8 +239,8 @@ export function createLegoSeed(start: SectionSeedStart): LegoSeed {
     setNumber: seed.setNumber ?? null,
     pieceCount: seed.pieceCount ?? null,
     year: seed.year ?? null,
-    createdAt: seedEntryDate(SectionUtil.LEGO, index),
-    updatedAt: seedEntryDate(SectionUtil.LEGO, index),
+    createdAt: seedEntryDate(SectionUtil.LEGO, index, SEED_LEGO_SETS.length),
+    updatedAt: seedEntryDate(SectionUtil.LEGO, index, SEED_LEGO_SETS.length),
   }));
   const { entries, items, images } = sectionEntryRows(seededSets, SEED_LEGO_SETS, SEED_ITEMS, tags, start);
 
