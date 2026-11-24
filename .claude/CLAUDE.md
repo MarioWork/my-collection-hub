@@ -1,7 +1,7 @@
 # MyCollectionHub
 
-A self-hosted collection tracker for one person, with five sections (Funko, Statues, Books, Media, Lego), run with
-Docker Compose on a LAN-only home server. One user signs in with a passkey or a username and password.
+A self-hosted collection tracker for one person, with six sections (Funko, Statues, Books, Media, Games, Lego), run
+with Docker Compose on a LAN-only home server. One user signs in with a passkey or a username and password.
 The global React/Node conventions apply; this file holds only what is specific to this repo.
 
 ## Layout
@@ -62,8 +62,8 @@ never "photo". "Variant" means a funko version (chase, glow), never an image siz
   the app and can never be deleted: 409 `BUILT_IN_COLLECTION`, checked first (renaming them is allowed). Deleting
   another collection removes its items; when it holds some entries' last copies it answers 409 `LAST_COPY`, and
   `?force=true` deletes those entries (and their images) too.
-- Five fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
-  `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
+- Six fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
+  `GAMES`, `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
   categories, series and tags each belong to one; their list and create endpoints (and `/stats`, `/suggest`, the
   per-section exports) require `section`: without it, 400 `Name a section: ...` (`SECTION_REQUIRED_MESSAGE`), never a
   Funko default. An item only goes in a collection of its entry's section, a tag only on an item of the same
@@ -190,8 +190,8 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   share, named `<module>.<kind>.ts` (`funkos.repository.ts` for the shared row reads, `auth.service.ts`), the types
   other modules read (`<module>.type.ts`) and tests that cross its jobs (`auth.route.test.ts`). A module's plain
   create/read/update/delete job is `basics/`. A module with one job stays flat (`categories`, `series`, `tags`,
-  `images`, `export`, `stats`, `suggest`, `health`, `managedLists`, and the sections `statues`, `media`, `lego`,
-  `books`). `entries` is the shared root every section uses (`entries.service.ts`, `.repository.ts`, `.type.ts`)
+  `images`, `export`, `stats`, `suggest`, `health`, `managedLists`, and the sections `statues`, `media`, `games`,
+  `lego`, `books`). `entries` is the shared root every section uses (`entries.service.ts`, `.repository.ts`, `.type.ts`)
   plus one job, `images/` (`/entries/:entryId/images`). Another module is reached through its service (or
   `.type.ts`), never its `.repository.ts`; a module's own repository may query any table with Prisma. Only the auth
   jobs take the `AuthSession` (a recent sign-in, the token); no other service knows who is signed in.
