@@ -3,12 +3,12 @@ import { IdParamSchema } from '../../lib/ids.ts';
 import { BOOK_FORMATS } from '../books/books.type.ts';
 import { ITEM_CONDITIONS } from '../collections/collections.type.ts';
 import { FUNKO_TYPES } from '../funkos/funkos.type.ts';
+import type { CellValue } from './export.sectionFields.ts';
 import { MEDIA_FORMATS, MEDIA_TYPES } from '../media/media.type.ts';
 import { BooleanQuerySchema } from '../../lib/queryParams.ts';
+import { SectionSchema, SectionWithDefaultSchema, type Section } from '../../lib/sections.ts';
 
-const ExportCategorySchema = z.object({ id: z.number().int(), name: z.string() });
-
-const ExportSeriesSchema = z.object({ id: z.number().int(), name: z.string() });
+const ExportNamedSchema = z.object({ id: z.number().int(), name: z.string() });
 
 const ExportImageSchema = z.object({ id: z.number().int(), fileKey: z.string(), position: z.number().int() });
 
@@ -38,7 +38,7 @@ const ExportTagSchema = z.object({ id: z.number().int(), name: z.string(), notes
 const ExportItemSchema = z.object({
   id: z.number().int(),
   collectionId: z.number().int(),
-  funkoId: z.number().int(),
+  entryId: z.number().int(),
   quantity: z.number().int(),
   condition: z.enum(ITEM_CONDITIONS).nullable(),
   purchasePriceCents: z.number().int().nullable(),
@@ -49,8 +49,6 @@ const ExportItemSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
-
-const ExportNamedSchema = z.object({ id: z.number().int(), name: z.string() });
 
 const ExportStatueSchema = z.object({
   id: z.number().int(),
@@ -63,8 +61,15 @@ const ExportStatueSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-// An item of any section other than Funko names its entry.
-const ExportEntryItemSchema = ExportItemSchema.omit({ funkoId: true }).extend({ entryId: z.number().int() });
+// The Funko section, in the full backup: its own lists, funkos, collections, tags and items.
+const ExportFunkoSectionSchema = z.object({
+  categories: z.array(ExportNamedSchema),
+  series: z.array(ExportNamedSchema),
+  funkos: z.array(ExportFunkoSchema),
+  collections: z.array(ExportCollectionSchema),
+  tags: z.array(ExportTagSchema),
+  items: z.array(ExportItemSchema),
+});
 
 // The Statues section, in the full backup: its own lists, statues, collections, tags and items.
 const ExportStatuesSectionSchema = z.object({
@@ -74,7 +79,7 @@ const ExportStatuesSectionSchema = z.object({
   statues: z.array(ExportStatueSchema),
   collections: z.array(ExportCollectionSchema),
   tags: z.array(ExportTagSchema),
-  items: z.array(ExportEntryItemSchema),
+  items: z.array(ExportItemSchema),
 });
 
 const ExportMediaTitleSchema = z.object({
@@ -112,7 +117,7 @@ const ExportBooksSectionSchema = z.object({
   books: z.array(ExportBookSchema),
   collections: z.array(ExportCollectionSchema),
   tags: z.array(ExportTagSchema),
-  items: z.array(ExportEntryItemSchema),
+  items: z.array(ExportItemSchema),
 });
 
 // The Media section, in the full backup: its own lists, titles, collections, tags and items.
@@ -122,7 +127,7 @@ const ExportMediaSectionSchema = z.object({
   titles: z.array(ExportMediaTitleSchema),
   collections: z.array(ExportCollectionSchema),
   tags: z.array(ExportTagSchema),
-  items: z.array(ExportEntryItemSchema),
+  items: z.array(ExportItemSchema),
 });
 
 const ExportLegoSetSchema = z.object({
@@ -143,19 +148,14 @@ const ExportLegoSectionSchema = z.object({
   sets: z.array(ExportLegoSetSchema),
   collections: z.array(ExportCollectionSchema),
   tags: z.array(ExportTagSchema),
-  items: z.array(ExportEntryItemSchema),
+  items: z.array(ExportItemSchema),
 });
 
 export const ExportResponseSchema = z
   .object({
     exportedAt: z.iso.datetime(),
-    categories: z.array(ExportCategorySchema),
-    series: z.array(ExportSeriesSchema),
-    funkos: z.array(ExportFunkoSchema),
-    collections: z.array(ExportCollectionSchema),
-    tags: z.array(ExportTagSchema),
-    items: z.array(ExportItemSchema),
-    // Every other built section has a block of its own.
+    // Every section has a block of its own.
+    funko: ExportFunkoSectionSchema,
     statues: ExportStatuesSectionSchema,
     media: ExportMediaSectionSchema,
     lego: ExportLegoSectionSchema,
@@ -165,25 +165,56 @@ export const ExportResponseSchema = z
 
 const OptionalIdSchema = IdParamSchema.optional();
 
-// One filter at most: the funkos of one category, series, collection or tag, or one funko. None: every funko.
-export const ExportFunkosQuerySchema = z
+// The filters that narrow an entries export, one at most: the entries of one category, series, maker, scale,
+// platform, author, collection or tag, or one entry.
+export const EXPORT_SCOPE_FILTERS = [
+  'categoryId',
+  'seriesId',
+  'makerId',
+  'scaleId',
+  'platformId',
+  'authorId',
+  'collectionId',
+  'tagId',
+  'entryId',
+] as const;
+
+export type ExportScopeFilter = (typeof EXPORT_SCOPE_FILTERS)[number];
+
+// One section's entries (Funko when `section` is left out), narrowed by one filter at most. No filter: every entry.
+export const ExportEntriesQuerySchema = z
   .object({
+    section: SectionWithDefaultSchema,
     categoryId: OptionalIdSchema,
     seriesId: OptionalIdSchema,
+    makerId: OptionalIdSchema,
+    scaleId: OptionalIdSchema,
+    platformId: OptionalIdSchema,
+    authorId: OptionalIdSchema,
     collectionId: OptionalIdSchema,
     tagId: OptionalIdSchema,
-    funkoId: OptionalIdSchema,
+    entryId: OptionalIdSchema,
   })
-  .refine((query) => Object.values(query).filter((value) => value !== undefined).length <= 1, {
-    message: 'Pick one of categoryId, seriesId, collectionId, tagId or funkoId',
+  .refine((query) => EXPORT_SCOPE_FILTERS.filter((filter) => query[filter] !== undefined).length <= 1, {
+    message: `Pick one of ${EXPORT_SCOPE_FILTERS.join(', ')}`,
   });
 
-export type ExportFunkosQuery = z.infer<typeof ExportFunkosQuerySchema>;
+export type ExportEntriesQuery = z.infer<typeof ExportEntriesQuerySchema>;
 
-export const EXPORT_SCOPE_KINDS = ['category', 'series', 'collection', 'tag', 'funko'] as const;
+export const EXPORT_SCOPE_KINDS = [
+  'category',
+  'series',
+  'maker',
+  'scale',
+  'platform',
+  'author',
+  'collection',
+  'tag',
+  'entry',
+] as const;
 
-// One funko in its readable form (names, not ids), as the CSV, spreadsheet and JSON exports show it.
-const FunkoExportItemSchema = z.object({
+// One item in its readable form (names, not ids), as the CSV, spreadsheet and JSON exports show it.
+const EntryExportItemSchema = z.object({
   collection: z.string(),
   quantity: z.number().int(),
   condition: z.enum(ITEM_CONDITIONS).nullable(),
@@ -195,57 +226,78 @@ const FunkoExportItemSchema = z.object({
   notes: z.string().nullable(),
 });
 
-const FunkoExportFieldsSchema = z.object({
+// One entry in its readable form. Its section's own fields sit between `category` and `imageUrls`: a funko's
+// number, series, type, isChase and exclusive; a statue's maker and scale; a book's author, series, volumeNumber,
+// isbn and format; a title's type, format, platform and year; a set's setNumber, pieceCount and year.
+const EntryExportSchema = z.looseObject({
   id: z.number().int(),
+  section: SectionSchema,
   name: z.string(),
-  number: z.string(),
-  category: z.string(),
-  series: z.string(),
-  type: z.enum(FUNKO_TYPES),
-  isChase: z.boolean(),
-  exclusive: z.string(),
+  category: z.string().nullable(),
   // A full-size link to each image, main first. It opens for a signed-in browser.
   imageUrls: z.array(z.string()),
+  items: z.array(EntryExportItemSchema),
 });
 
-const FunkoExportSchema = FunkoExportFieldsSchema.extend({ items: z.array(FunkoExportItemSchema) });
-
-export const FunkosExportResponseSchema = z
+export const EntriesExportResponseSchema = z
   .object({
     exportedAt: z.iso.datetime(),
-    // What the file was narrowed to; null for every funko.
+    section: SectionSchema,
+    // What the file was narrowed to; null for every entry of the section.
     scope: z.object({ kind: z.enum(EXPORT_SCOPE_KINDS), name: z.string() }).nullable(),
-    funkos: z.array(FunkoExportSchema),
+    entries: z.array(EntryExportSchema),
   })
-  .meta({ id: 'FunkosExport' });
+  .meta({ id: 'EntriesExport' });
 
-export type FunkoExportItem = z.infer<typeof FunkoExportItemSchema>;
-export type FunkoExportFields = z.infer<typeof FunkoExportFieldsSchema>;
-export type FunkoExport = z.infer<typeof FunkoExportSchema>;
-export type FunkosExportResponse = z.infer<typeof FunkosExportResponseSchema>;
+export type EntryExportItem = z.infer<typeof EntryExportItemSchema>;
+export type EntryExport = z.infer<typeof EntryExportSchema>;
+export type EntriesExportResponse = z.infer<typeof EntriesExportResponseSchema>;
 export type ExportScopeKind = (typeof EXPORT_SCOPE_KINDS)[number];
-// One line of the flat exports: a funko and one of its items, or no item when it is in no collection.
-// `itemId` tells two lines of the same item apart from two items (an item can sit under two tags).
-export type FunkoExportLine = { funko: FunkoExportFields; item: FunkoExportItem | null; itemId: number | null };
 
-export const EXPORT_LIST_KINDS = ['categories', 'series', 'collections', 'tags'] as const;
+// An entry's readable fields, its section's own by key.
+export type EntryExportFields = {
+  id: number;
+  section: Section;
+  name: string;
+  category: string | null;
+  details: Record<string, CellValue>;
+  imageUrls: string[];
+};
+
+// One line of the flat exports: an entry and one of its items, or no item when it is in no collection.
+// `itemId` tells two lines of the same item apart from two items (an item can sit under two tags).
+export type EntryExportLine = { entry: EntryExportFields; item: EntryExportItem | null; itemId: number | null };
+
+export const EXPORT_LIST_KINDS = [
+  'categories',
+  'series',
+  'makers',
+  'scales',
+  'platforms',
+  'authors',
+  'collections',
+  'tags',
+] as const;
 export type ExportListKind = (typeof EXPORT_LIST_KINDS)[number];
 
 export const ExportListQuerySchema = z.object({
-  // Also export the funkos of every entry (a second sheet, the CSV's lines, or nested in the JSON).
-  includeFunkos: BooleanQuerySchema.default(false),
+  // Whose list: Funko when left out. A list the section does not have (Funko's makers) is empty.
+  section: SectionWithDefaultSchema,
+  // Also export the entries of every row (folded under it, the CSV's lines, or nested in the JSON).
+  includeEntries: BooleanQuerySchema.default(false),
 });
 
 export type ExportListQuery = z.infer<typeof ExportListQuerySchema>;
 
-// Each entry is the list's own columns (name, counts, notes...), plus `funkos` when they were asked for.
+// Each row is the list's own columns (name, counts, notes...), plus `entries` when they were asked for.
 export const ListExportResponseSchema = z
   .object({
     exportedAt: z.iso.datetime(),
+    section: SectionSchema,
     kind: z.enum(EXPORT_LIST_KINDS),
-    includesFunkos: z.boolean(),
-    entries: z.array(
-      z.looseObject({ id: z.number().int(), name: z.string(), funkos: z.array(FunkoExportSchema).optional() }),
+    includesEntries: z.boolean(),
+    rows: z.array(
+      z.looseObject({ id: z.number().int(), name: z.string(), entries: z.array(EntryExportSchema).optional() }),
     ),
   })
   .meta({ id: 'ListExport' });
@@ -253,6 +305,7 @@ export const ListExportResponseSchema = z
 export type ListExportResponse = z.infer<typeof ListExportResponseSchema>;
 export type ExportResponse = z.infer<typeof ExportResponseSchema>;
 export type ExportFunko = z.infer<typeof ExportFunkoSchema>;
+export type ExportFunkoSection = z.infer<typeof ExportFunkoSectionSchema>;
 export type ExportItem = z.infer<typeof ExportItemSchema>;
 export type ExportStatuesSection = z.infer<typeof ExportStatuesSectionSchema>;
 export type ExportMediaSection = z.infer<typeof ExportMediaSectionSchema>;

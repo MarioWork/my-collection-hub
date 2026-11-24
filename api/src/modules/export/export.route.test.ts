@@ -12,6 +12,7 @@ import {
   createStatue,
   createMediaTitle,
   createPlatform,
+  createScale,
   createSeries,
   createTag,
   makeImage,
@@ -54,7 +55,7 @@ async function seed() {
 }
 
 describe('GET /export', () => {
-  it('returns every table as one JSON download when there is data', async () => {
+  it('carries the Funko section in its own block when there is data', async () => {
     const { funko, box, homecoming } = await seed();
 
     const response = await api.inject({ method: 'GET', url: '/export' });
@@ -62,19 +63,22 @@ describe('GET /export', () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toContain('attachment');
     const body = response.json<{
-      funkos: { id: number; seriesId: number | null }[];
-      series: { id: number; name: string }[];
-      items: { tagIds: number[] }[];
-      collections: unknown[];
-      categories: unknown[];
-      tags: unknown[];
+      funko: {
+        funkos: { id: number; seriesId: number | null }[];
+        series: { id: number; name: string }[];
+        items: { entryId: number; tagIds: number[] }[];
+        collections: unknown[];
+        categories: unknown[];
+        tags: unknown[];
+      };
     }>();
-    expect(body.funkos.map((row) => [row.id, row.seriesId])).toEqual([[funko.id, homecoming.id]]);
-    expect(body.series).toEqual([{ id: homecoming.id, name: 'Homecoming' }]);
-    expect(body.items[0]?.tagIds).toEqual([box.id]);
-    expect(body.categories).toHaveLength(1);
-    expect(body.collections).toHaveLength(2);
-    expect(body.tags).toHaveLength(1);
+    expect(body).not.toHaveProperty('funkos');
+    expect(body.funko.funkos.map((row) => [row.id, row.seriesId])).toEqual([[funko.id, homecoming.id]]);
+    expect(body.funko.series).toEqual([{ id: homecoming.id, name: 'Homecoming' }]);
+    expect(body.funko.items[0]).toMatchObject({ entryId: funko.id, tagIds: [box.id] });
+    expect(body.funko.categories).toHaveLength(1);
+    expect(body.funko.collections).toHaveLength(2);
+    expect(body.funko.tags).toHaveLength(1);
   });
   it('carries the Statues section in its own block when statues exist', async () => {
     const maker = await createMaker('Sideshow');
@@ -85,14 +89,14 @@ describe('GET /export', () => {
     const response = await api.inject({ method: 'GET', url: '/export' });
 
     const body = response.json<{
-      funkos: unknown[];
+      funko: { funkos: unknown[] };
       statues: {
         makers: { id: number; name: string }[];
         statues: { id: number; name: string; makerId: number | null }[];
         items: { entryId: number }[];
       };
     }>();
-    expect(body.funkos).toEqual([]);
+    expect(body.funko.funkos).toEqual([]);
     expect(body.statues.makers).toEqual([{ id: maker.id, name: 'Sideshow' }]);
     expect(body.statues.statues).toEqual([expect.objectContaining({ id: groot.id, name: 'Groot', makerId: maker.id })]);
     expect(body.statues.items).toEqual([expect.objectContaining({ entryId: groot.id })]);
@@ -176,10 +180,32 @@ describe('GET /export/items.csv', () => {
     expect(response.headers['content-type']).toBe('text/csv; charset=utf-8');
     const [header, line] = response.body.split('\r\n');
     expect(header).toBe(
-      'collection,funko_id,name,number,category,series,type,is_chase,exclusive,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
+      'section,collection,entry_id,name,category,number,series,type,is_chase,exclusive,maker,scale,author,volume_number,isbn,format,platform,year,set_number,piece_count,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
     );
     expect(line).toBe(
-      `Owned,${funko.id},"Spider-Man, ""Classic""",03,Pop! Marvel,Homecoming,POP,false,,1,,14.99,EUR,2024-03-02,Box 3,,`,
+      `Funko,Owned,${funko.id},"Spider-Man, ""Classic""",Pop! Marvel,03,Homecoming,POP,false,,,,,,,,,,,,1,,14.99,EUR,2024-03-02,Box 3,,`,
+    );
+  });
+
+  it('writes the items of every section, each with its own columns, when several sections have items', async () => {
+    await seed();
+    const maker = await createMaker('Sideshow');
+    const statuesOwned = await createCollection({ name: 'Owned', section: 'STATUES' });
+    const groot = await createStatue({ name: 'Groot', makerId: maker.id });
+    await createItem(statuesOwned.id, groot.id);
+    const legoOwned = await createCollection({ name: 'Owned', section: 'LEGO' });
+    const falcon = await createLegoSet({ name: 'Falcon', setNumber: '75192', year: 2017 });
+    await createItem(legoOwned.id, falcon.id);
+
+    const response = await api.inject({ method: 'GET', url: '/export/items.csv' });
+
+    const lines = response.body.trim().split('\r\n');
+    expect(lines).toHaveLength(4);
+    expect(lines.find((line) => line.startsWith('Statues,'))).toBe(
+      `Statues,Owned,${groot.id},Groot,,,,,,,Sideshow,,,,,,,,,,1,,,EUR,,,,`,
+    );
+    expect(lines.find((line) => line.startsWith('Lego,'))).toBe(
+      `Lego,Owned,${falcon.id},Falcon,,,,,,,,,,,,,,2017,75192,,1,,,EUR,,,,`,
     );
   });
 
@@ -200,7 +226,7 @@ describe('GET /export/items.csv', () => {
   });
 });
 
-describe('GET /export/funkos.csv', () => {
+describe('GET /export/entries.csv', () => {
   function csvLines(body: string): string[] {
     return body.trim().split('\r\n');
   }
@@ -213,7 +239,7 @@ describe('GET /export/funkos.csv', () => {
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.csv',
+      url: '/export/entries.csv',
       query: { categoryId: String(marvel.id) },
     });
 
@@ -233,7 +259,7 @@ describe('GET /export/funkos.csv', () => {
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.csv',
+      url: '/export/entries.csv',
       query: { collectionId: String(owned.id) },
     });
 
@@ -247,7 +273,7 @@ describe('GET /export/funkos.csv', () => {
     const { box, owned } = await seed();
     await createItem(owned.id, (await createFunko({ name: 'Untagged' })).id);
 
-    const response = await api.inject({ method: 'GET', url: '/export/funkos.csv', query: { tagId: String(box.id) } });
+    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { tagId: String(box.id) } });
 
     expect(response.headers['content-disposition']).toBe('attachment; filename="tag-box-3.csv"');
     expect(csvLines(response.body)).toHaveLength(2);
@@ -260,7 +286,7 @@ describe('GET /export/funkos.csv', () => {
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.csv',
+      url: '/export/entries.csv',
       query: { seriesId: String(homecoming.id) },
     });
 
@@ -269,23 +295,70 @@ describe('GET /export/funkos.csv', () => {
   });
 
   it('returns 404 when the category does not exist', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/funkos.csv', query: { categoryId: '999' } });
+    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { categoryId: '999' } });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
   });
 
   it.each([['seriesId'], ['collectionId'], ['tagId']])('returns 404 when the %s does not exist', async (filter) => {
-    const response = await api.inject({ method: 'GET', url: '/export/funkos.csv', query: { [filter]: '999' } });
+    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { [filter]: '999' } });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
   });
 
+  it('returns a statue section’s columns when one maker’s statues are exported', async () => {
+    const sideshow = await createMaker('Sideshow');
+    const scale = await createScale('1:4');
+    const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
+    const groot = await createStatue({ name: 'Groot', makerId: sideshow.id, scaleId: scale.id });
+    await createItem(owned.id, groot.id);
+    await createStatue({ name: 'Other maker' });
+
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.csv',
+      query: { section: 'STATUES', makerId: String(sideshow.id) },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-disposition']).toBe('attachment; filename="maker-sideshow.csv"');
+    expect(csvLines(response.body)).toEqual([
+      'collection,entry_id,name,category,maker,scale,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
+      `Owned,${groot.id},Groot,,Sideshow,1:4,1,,,EUR,,,,`,
+    ]);
+  });
+
+  it('returns every entry of the section, named after it, when no filter is sent', async () => {
+    const author = await createAuthor('Terry Pratchett');
+    await createBook({ name: 'Mort', authorId: author.id, isbn: '9780552131063' });
+    await seed();
+
+    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { section: 'BOOKS' } });
+
+    expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-books.csv"');
+    const lines = csvLines(response.body);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toMatch(/^,\d+,Mort,,Terry Pratchett,,,9780552131063,,/);
+  });
+
+  it('returns 404 when the filter belongs to another section', async () => {
+    const { marvel } = await seed();
+
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.csv',
+      query: { section: 'STATUES', categoryId: String(marvel.id) },
+    });
+
+    expect(response.statusCode).toBe(404);
+  });
+
   it('returns 400 when two filters are sent at once', async () => {
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.csv',
+      url: '/export/entries.csv',
       query: { categoryId: '1', tagId: '1' },
     });
 
@@ -294,7 +367,7 @@ describe('GET /export/funkos.csv', () => {
   });
 });
 
-describe('GET /export/funkos.json', () => {
+describe('GET /export/entries.json', () => {
   it('returns one entry per funko with its items inside when filtered by category', async () => {
     const { marvel, funko } = await seed();
     const wishlist = await createCollection({ name: 'Wishlist' });
@@ -304,33 +377,35 @@ describe('GET /export/funkos.json', () => {
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.json',
+      url: '/export/entries.json',
       query: { categoryId: String(marvel.id) },
     });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toBe('attachment; filename="category-pop-marvel.json"');
     const body = response.json<{
+      section: string;
       scope: unknown;
-      funkos: { name: string; series: string; items: unknown[] }[];
+      entries: { name: string; series: string; items: unknown[] }[];
     }>();
+    expect(body.section).toBe('FUNKO');
     expect(body.scope).toEqual({ kind: 'category', name: 'Pop! Marvel' });
-    expect(body.funkos.map(({ name, series, items }) => ({ name, series, itemCount: items.length }))).toEqual([
+    expect(body.entries.map(({ name, series, items }) => ({ name, series, itemCount: items.length }))).toEqual([
       { name: 'Spider-Man, "Classic"', series: 'Homecoming', itemCount: 2 },
       { name: 'Loose Hulk', series: 'The Incredible Hulk', itemCount: 0 },
     ]);
-    expect(body.funkos[0]?.items[0]).toMatchObject({ collection: 'Owned', purchasePrice: 14.99, tags: ['Box 3'] });
+    expect(body.entries[0]?.items[0]).toMatchObject({ collection: 'Owned', purchasePrice: 14.99, tags: ['Box 3'] });
   });
 
   it('returns 404 when the tag does not exist', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/funkos.json', query: { tagId: '999' } });
+    const response = await api.inject({ method: 'GET', url: '/export/entries.json', query: { tagId: '999' } });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
   });
 });
 
-describe('GET /export/funkos.xlsx', () => {
+describe('GET /export/entries.xlsx', () => {
   // An .xlsx is a zip file: it starts with the bytes "PK".
   const ZIP_SIGNATURE = 'PK';
 
@@ -339,7 +414,7 @@ describe('GET /export/funkos.xlsx', () => {
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.xlsx',
+      url: '/export/entries.xlsx',
       query: { collectionId: String(owned.id) },
     });
 
@@ -350,7 +425,7 @@ describe('GET /export/funkos.xlsx', () => {
   });
 
   it('returns 400 when the id is not a number', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/funkos.xlsx', query: { seriesId: 'abc' } });
+    const response = await api.inject({ method: 'GET', url: '/export/entries.xlsx', query: { seriesId: 'abc' } });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
@@ -362,30 +437,32 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     return body.trim().split('\r\n');
   }
 
-  it('returns every category with its funko count as CSV when funkos are not included', async () => {
+  it('returns every category with its entry count as CSV when entries are not included', async () => {
     await seed();
     await createCategory('Empty line');
 
     const response = await api.inject({ method: 'GET', url: '/export/categories.csv' });
 
     expect(response.statusCode).toBe(200);
-    expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-categories.csv"');
+    expect(response.headers['content-disposition']).toBe(
+      'attachment; filename="my-collection-hub-funko-categories.csv"',
+    );
     expect(csvLines(response.body)).toEqual([
-      'id,name,funko_count',
+      'id,name,entry_count',
       expect.stringMatching(/^\d+,Empty line,0$/),
       expect.stringMatching(/^\d+,Pop! Marvel,1$/),
     ]);
   });
 
-  it('returns each tagged item once when tags are exported with their funkos', async () => {
+  it('returns each tagged item once when tags are exported with their entries', async () => {
     const { owned, box, funko } = await seed();
     const shelf = await createTag('Shelf');
     await createItem(owned.id, (await createFunko({ name: 'Two tags' })).id, { tagIds: [box.id, shelf.id] });
 
-    const response = await api.inject({ method: 'GET', url: '/export/tags.csv', query: { includeFunkos: 'true' } });
+    const response = await api.inject({ method: 'GET', url: '/export/tags.csv', query: { includeEntries: 'true' } });
 
     expect(response.headers['content-disposition']).toBe(
-      'attachment; filename="my-collection-hub-tags-with-funkos.csv"',
+      'attachment; filename="my-collection-hub-funko-tags-with-entries.csv"',
     );
     const lines = csvLines(response.body);
     expect(lines).toHaveLength(3);
@@ -393,46 +470,92 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     expect(response.body).toContain(String(funko.id));
   });
 
-  it('nests each collection’s funkos when collections are exported as JSON with funkos', async () => {
+  it('nests each collection’s entries when collections are exported as JSON with entries', async () => {
     const { owned } = await seed();
     await createCollection({ name: 'Wishlist' });
 
     const response = await api.inject({
       method: 'GET',
       url: '/export/collections.json',
-      query: { includeFunkos: 'true' },
+      query: { includeEntries: 'true' },
     });
 
     expect(response.statusCode).toBe(200);
     const body = response.json<{
-      includesFunkos: boolean;
-      entries: { id: number; name: string; totalSpent: number; funkos: unknown[] }[];
+      includesEntries: boolean;
+      rows: { id: number; name: string; totalSpent: number; entries: unknown[] }[];
     }>();
-    expect(body.includesFunkos).toBe(true);
-    expect(body.entries.map(({ name, funkos }) => [name, funkos.length])).toEqual([
+    expect(body.includesEntries).toBe(true);
+    expect(body.rows.map(({ name, entries }) => [name, entries.length])).toEqual([
       ['Owned', 1],
       ['Wishlist', 0],
     ]);
-    expect(body.entries.find((entry) => entry.id === owned.id)?.totalSpent).toBe(14.99);
+    expect(body.rows.find((row) => row.id === owned.id)?.totalSpent).toBe(14.99);
   });
 
-  it('leaves the funkos out of the JSON when they are not asked for', async () => {
+  it('leaves the entries out of the JSON when they are not asked for', async () => {
     await seed();
 
     const response = await api.inject({ method: 'GET', url: '/export/series.json' });
 
-    expect(response.json<{ entries: object[] }>().entries[0]).not.toHaveProperty('funkos');
+    expect(response.json<{ rows: object[] }>().rows[0]).not.toHaveProperty('entries');
   });
 
-  it('folds each series shut over its funkos, on one sheet, when funkos are included', async () => {
+  it('returns one section’s makers with their statue count when makers are exported', async () => {
+    const sideshow = await createMaker('Sideshow');
+    await createMaker('Prime 1');
+    await createStatue({ name: 'Groot', makerId: sideshow.id });
+
+    const response = await api.inject({ method: 'GET', url: '/export/makers.csv', query: { section: 'STATUES' } });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-statues-makers.csv"');
+    expect(csvLines(response.body)).toEqual([
+      'id,name,entry_count',
+      expect.stringMatching(/^\d+,Prime 1,0$/),
+      `${sideshow.id},Sideshow,1`,
+    ]);
+  });
+
+  it('nests each platform’s titles with the Media columns when platforms are exported with entries', async () => {
+    const platform = await createPlatform('Switch');
+    await createMediaTitle({ name: 'Zelda', type: 'GAME', platformId: platform.id, year: 2023 });
+
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/platforms.json',
+      query: { section: 'MEDIA', includeEntries: 'true' },
+    });
+
+    const body = response.json<{ section: string; rows: { name: string; entries: object[] }[] }>();
+    expect(body.section).toBe('MEDIA');
+    expect(body.rows[0]?.entries).toEqual([
+      expect.objectContaining({ section: 'MEDIA', name: 'Zelda', type: 'GAME', platform: 'Switch', year: 2023 }),
+    ]);
+  });
+
+  it('returns only that section’s collections when another section is asked for', async () => {
+    await seed();
+    await createCollection({ name: 'Funko shelf' });
+    await createCollection({ name: 'Shelf', section: 'LEGO' });
+
+    const response = await api.inject({ method: 'GET', url: '/export/collections.csv', query: { section: 'LEGO' } });
+
+    const lines = csvLines(response.body);
+    expect(lines[0]).toBe('id,name,is_default,item_count,pieces,total_spent,notes');
+    expect(lines.slice(1).map((line) => line.split(',')[1])).toEqual(['Owned', 'Shelf', 'Wishlist']);
+    expect(lines).toContainEqual(expect.stringMatching(/^\d+,Shelf,false,0,0,0\.00,$/));
+  });
+
+  it('folds each series shut over its entries, on one sheet, when entries are included', async () => {
     await seed();
     await createSeries('Empty series');
 
-    const response = await api.inject({ method: 'GET', url: '/export/series.xlsx', query: { includeFunkos: 'true' } });
+    const response = await api.inject({ method: 'GET', url: '/export/series.xlsx', query: { includeEntries: 'true' } });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toBe(
-      'attachment; filename="my-collection-hub-series-with-funkos.xlsx"',
+      'attachment; filename="my-collection-hub-funko-series-with-entries.xlsx"',
     );
     expect(readXlsxFile(response.rawPayload, 'xl/worksheets/sheet2.xml')).toBeUndefined();
     const sheet = readXlsxFile(response.rawPayload, 'xl/worksheets/sheet1.xml') ?? '';
@@ -443,7 +566,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     expect(sheet).not.toContain('<autoFilter');
   });
 
-  it('keeps the plain table when funkos are not included', async () => {
+  it('keeps the plain table when entries are not included', async () => {
     await seed();
 
     const response = await api.inject({ method: 'GET', url: '/export/series.xlsx' });
@@ -453,15 +576,15 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     expect(sheet).toContain('<autoFilter ref="A1:C2"/>');
   });
 
-  it('returns 400 when includeFunkos is not true or false', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/tags.csv', query: { includeFunkos: 'yes' } });
+  it('returns 400 when includeEntries is not true or false', async () => {
+    const response = await api.inject({ method: 'GET', url: '/export/tags.csv', query: { includeEntries: 'yes' } });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 });
 
-describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
+describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
   async function seedWithPhotos() {
     const { funko } = await seed();
     const images = [await makeImage({ width: 600, height: 800 }), await makeImage({ width: 800, height: 600 })];
@@ -474,46 +597,46 @@ describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
     return funko;
   }
 
-  it('links every image in full size when one funko is exported as JSON', async () => {
+  it('links every image in full size when one entry is exported as JSON', async () => {
     const funko = await seedWithPhotos();
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.json',
-      query: { funkoId: String(funko.id) },
+      url: '/export/entries.json',
+      query: { entryId: String(funko.id) },
     });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toBe('attachment; filename="funko-spider-man-classic.json"');
-    const body = response.json<{ scope: unknown; funkos: { imageUrls: string[] }[] }>();
-    expect(body.scope).toEqual({ kind: 'funko', name: 'Spider-Man, "Classic"' });
-    expect(body.funkos).toHaveLength(1);
-    expect(body.funkos[0]?.imageUrls).toEqual([
+    const body = response.json<{ scope: unknown; entries: { imageUrls: string[] }[] }>();
+    expect(body.scope).toEqual({ kind: 'entry', name: 'Spider-Man, "Classic"' });
+    expect(body.entries).toHaveLength(1);
+    expect(body.entries[0]?.imageUrls).toEqual([
       expect.stringMatching(new RegExp(`^http://localhost:5173/uploads/entries/${funko.id}/.+\\.webp$`)),
       expect.stringMatching(/\.webp$/),
     ]);
   });
 
-  it('puts the image links in the last CSV column when one funko is exported as CSV', async () => {
+  it('puts the image links in the last CSV column when one entry is exported as CSV', async () => {
     const funko = await seedWithPhotos();
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.csv',
-      query: { funkoId: String(funko.id) },
+      url: '/export/entries.csv',
+      query: { entryId: String(funko.id) },
     });
 
     const [, line] = response.body.trim().split('\r\n');
     expect(line?.split(',').at(-1)?.split(' ')).toHaveLength(2);
   });
 
-  it('embeds the images on a sheet of their own when one funko is exported as a spreadsheet', async () => {
+  it('embeds the images on a sheet of their own when one entry is exported as a spreadsheet', async () => {
     const funko = await seedWithPhotos();
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.xlsx',
-      query: { funkoId: String(funko.id) },
+      url: '/export/entries.xlsx',
+      query: { entryId: String(funko.id) },
     });
 
     expect(response.statusCode).toBe(200);
@@ -523,13 +646,13 @@ describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
     expect(response.rawPayload.includes('xl/media/sheet2-image2.jpeg')).toBe(true);
   });
 
-  it('gives each image its own short Open link when one funko is exported as a spreadsheet', async () => {
+  it('gives each image its own short Open link when one entry is exported as a spreadsheet', async () => {
     const funko = await seedWithPhotos();
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.xlsx',
-      query: { funkoId: String(funko.id) },
+      url: '/export/entries.xlsx',
+      query: { entryId: String(funko.id) },
     });
 
     const sheet = readXlsxFile(response.rawPayload, 'xl/worksheets/sheet1.xml') ?? '';
@@ -538,20 +661,20 @@ describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
     );
   });
 
-  it('keeps the spreadsheet to one sheet when the funko has no images', async () => {
+  it('keeps the spreadsheet to one sheet when the entry has no images', async () => {
     const { funko } = await seed();
 
     const response = await api.inject({
       method: 'GET',
-      url: '/export/funkos.xlsx',
-      query: { funkoId: String(funko.id) },
+      url: '/export/entries.xlsx',
+      query: { entryId: String(funko.id) },
     });
 
     expect(response.rawPayload.includes('xl/worksheets/sheet2.xml')).toBe(false);
   });
 
-  it('returns 404 when the funko does not exist', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/funkos.csv', query: { funkoId: '999' } });
+  it('returns 404 when the entry does not exist', async () => {
+    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { entryId: '999' } });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
@@ -559,7 +682,7 @@ describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
 });
 
 describe('GET /export/images.{csv,json,xlsx}', () => {
-  it('lists every stored image with its funko and absolute links, but no file, when exported as JSON', async () => {
+  it('lists every stored image with its entry and absolute links, but no file, when exported as JSON', async () => {
     const { funko } = await seed();
     await api.inject({
       method: 'POST',

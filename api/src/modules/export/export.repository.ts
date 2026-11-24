@@ -9,8 +9,7 @@ import { STATUES_ENTRY_WHERE } from '../statues/statues.type.ts';
 
 const NAME_SELECT = { id: true, name: true } as const;
 
-// The export covers the Funko section: its entries with their details (FUNKO_ENTRY_WHERE), and the images and items
-// of those entries.
+// The backup's funkos: the Funko section's entries with their details (FUNKO_ENTRY_WHERE).
 const FUNKO_SELECT = {
   id: true,
   name: true,
@@ -55,6 +54,20 @@ const ITEM_SELECT = {
 const ITEM_TAG_SELECT = { collectionItemId: true, tagId: true } as const satisfies Prisma.CollectionItemTagSelect;
 
 const BY_ID = { id: 'asc' } as const;
+const BY_ENTRY_AND_POSITION: Prisma.EntryImageOrderByWithRelationInput[] = [{ entryId: 'asc' }, { position: 'asc' }];
+
+// Any section's entry with every details table (only its own section's is set), for the readable exports.
+const ENTRY_SELECT = {
+  id: true,
+  section: true,
+  name: true,
+  categoryId: true,
+  funkoDetails: { select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true } },
+  statueDetails: { select: { makerId: true, scaleId: true } },
+  mediaDetails: { select: { type: true, format: true, platformId: true, year: true } },
+  legoDetails: { select: { setNumber: true, pieceCount: true, year: true } },
+  bookDetails: { select: { authorId: true, seriesId: true, isbn: true, format: true, volumeNumber: true } },
+} as const satisfies Prisma.EntrySelect;
 
 const STATUE_SELECT = {
   id: true,
@@ -92,6 +105,8 @@ const BOOK_SELECT = {
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
 
+// One entry of any section with its details, as the readable exports read it.
+export type ExportEntryRow = Prisma.EntryGetPayload<{ select: typeof ENTRY_SELECT }>;
 // One item or image of any section's entry, as the export reads it.
 export type ExportEntryItemRow = Prisma.CollectionItemGetPayload<{ select: typeof ITEM_SELECT }>;
 export type ExportEntryImageRow = Prisma.EntryImageGetPayload<{ select: typeof IMAGE_SELECT }>;
@@ -113,30 +128,21 @@ export const exportRepository = {
     );
   },
 
-  images: async () => {
-    const images = await prisma.entryImage.findMany({
-      where: { entry: FUNKO_ENTRY_WHERE },
-      select: IMAGE_SELECT,
-      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
-    });
+  // Every entry of one section, with its details.
+  entries: (section: Section) => prisma.entry.findMany({ where: { section }, select: ENTRY_SELECT, orderBy: BY_ID }),
 
-    return images.map(({ entryId, ...image }) => ({ ...image, funkoId: entryId }));
-  },
+  // The images of one section's entries, each entry's main image first.
+  images: (section: Section) =>
+    prisma.entryImage.findMany({ where: { entry: { section } }, select: IMAGE_SELECT, orderBy: BY_ENTRY_AND_POSITION }),
+
+  // The items of one section's entries.
+  items: (section: Section) =>
+    prisma.collectionItem.findMany({ where: { entry: { section } }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   collections: (section: Section) =>
     prisma.collection.findMany({ where: { section }, select: COLLECTION_SELECT, orderBy: BY_ID }),
 
   tags: (section: Section) => prisma.tag.findMany({ where: { section }, select: TAG_SELECT, orderBy: BY_ID }),
-
-  items: async () => {
-    const items = await prisma.collectionItem.findMany({
-      where: { entry: FUNKO_ENTRY_WHERE },
-      select: ITEM_SELECT,
-      orderBy: BY_ID,
-    });
-
-    return items.map(({ entryId, ...item }) => ({ ...item, funkoId: entryId }));
-  },
 
   makers: (section: Section) => prisma.maker.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
 
@@ -152,16 +158,6 @@ export const exportRepository = {
       scaleId: statueDetails?.scaleId ?? null,
     }));
   },
-
-  statueImages: () =>
-    prisma.entryImage.findMany({
-      where: { entry: STATUES_ENTRY_WHERE },
-      select: IMAGE_SELECT,
-      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
-    }),
-
-  statueItems: () =>
-    prisma.collectionItem.findMany({ where: { entry: STATUES_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   platforms: (section: Section) =>
     prisma.platform.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
@@ -183,16 +179,6 @@ export const exportRepository = {
     }));
   },
 
-  mediaImages: () =>
-    prisma.entryImage.findMany({
-      where: { entry: MEDIA_ENTRY_WHERE },
-      select: IMAGE_SELECT,
-      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
-    }),
-
-  mediaItems: () =>
-    prisma.collectionItem.findMany({ where: { entry: MEDIA_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
-
   authors: (section: Section) => prisma.author.findMany({ where: { section }, select: NAME_SELECT, orderBy: BY_ID }),
 
   // One flat row per book: the entry's columns and its details'.
@@ -209,16 +195,6 @@ export const exportRepository = {
     }));
   },
 
-  bookImages: () =>
-    prisma.entryImage.findMany({
-      where: { entry: BOOKS_ENTRY_WHERE },
-      select: IMAGE_SELECT,
-      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
-    }),
-
-  bookItems: () =>
-    prisma.collectionItem.findMany({ where: { entry: BOOKS_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
-
   // One flat row per Lego set: the entry's columns and its details'.
   legoSets: async () => {
     const entries = await prisma.entry.findMany({ where: LEGO_ENTRY_WHERE, select: LEGO_SET_SELECT, orderBy: BY_ID });
@@ -230,16 +206,6 @@ export const exportRepository = {
       year: legoDetails?.year ?? null,
     }));
   },
-
-  legoImages: () =>
-    prisma.entryImage.findMany({
-      where: { entry: LEGO_ENTRY_WHERE },
-      select: IMAGE_SELECT,
-      orderBy: [{ entryId: 'asc' }, { position: 'asc' }],
-    }),
-
-  legoItems: () =>
-    prisma.collectionItem.findMany({ where: { entry: LEGO_ENTRY_WHERE }, select: ITEM_SELECT, orderBy: BY_ID }),
 
   itemTags: async () => {
     const rows = await prisma.collectionItemTag.findMany({

@@ -1,32 +1,30 @@
 // The .xlsx exports: typed cells, a coloured frozen header with filter arrows, striped rows, chase funkos in gold,
-// long text wrapped instead of spilling, one short "Open" link per image, a list's funkos folded under each entry,
-// and a funko's images on a sheet of their own.
+// long text wrapped instead of spilling, one short "Open" link per image, a list's entries folded under each row,
+// and an entry's images on a sheet of their own.
 import writeExcelFile, { type Cell, type Row } from 'write-excel-file/node';
+import { SECTION_ENTRY_NOUNS, SECTION_ENTRY_PLURALS, type Section } from '../../lib/sections.ts';
 import {
-  COLUMNS,
   IMAGE_COLUMNS,
-  LIST_COLUMNS,
+  IMAGES_COLUMN_HEADER,
   PRICE_DECIMALS,
-  type CellValue,
+  type ExportColumn,
+  type ListColumn,
   type SheetColumn,
 } from './export.formats.ts';
-import type { ListEntry } from './export.lines.ts';
-import type { ExportListKind, FunkoExportLine, ImageExport } from './export.schema.ts';
+import type { ListRow } from './export.lines.ts';
+import type { EntryExportLine, ExportListKind, ImageExport } from './export.schema.ts';
+import type { CellValue } from './export.sectionFields.ts';
 import { organizeSheets, type SheetOrganization } from './export.sheetFeatures.ts';
 
 // A sheet as the Node build of the library takes it.
 type Sheet = Parameters<typeof writeExcelFile>[0][number];
 
-const FUNKOS_SHEET_NAME = 'Funkos';
 const IMAGES_SHEET_NAME = 'Images';
 const HEADER_ROWS = 1;
 const FIRST_DATA_ROW = HEADER_ROWS + 1;
 const CHASE_COLUMN_HEADER = 'is_chase';
-const IMAGES_COLUMN_HEADER = 'image_urls';
-// Text that may be long wraps inside its column (taller row) instead of running over the next ones.
-const WRAPPED_COLUMN_HEADERS = new Set(['collection', 'name', 'category', 'series', 'exclusive', 'tags', 'notes']);
 // One column per image ("Image 1" is the main one), each a short link; a cell holds one link only. As many
-// columns as the funko with the most images needs.
+// columns as the entry with the most images needs.
 const IMAGE_LINK_COLUMN_WIDTH = 9;
 const IMAGE_LINK_TEXT = 'Open';
 // Row height for wrapped text: Excel does not grow a row by itself when a file is opened, so it is estimated here.
@@ -53,34 +51,48 @@ const CHAR_CODE_A = 65;
 const LIST_SHEET_NAMES: Record<ExportListKind, string> = {
   categories: 'Categories',
   series: 'Series',
+  makers: 'Makers',
+  scales: 'Scales',
+  platforms: 'Platforms',
+  authors: 'Authors',
   collections: 'Collections',
   tags: 'Tags',
 };
 
-const TEXT_COLUMNS = COLUMNS.filter((column) => column.csvHeader !== IMAGES_COLUMN_HEADER);
-
-const CHASE_COLUMN = TEXT_COLUMNS.findIndex((column) => column.csvHeader === CHASE_COLUMN_HEADER) + 1;
-
 const NAME_SPAN = 3;
 
-// What an entry's own row says beside its name, read off its summary.
-const ENTRY_SUMMARIES: Record<ExportListKind, (summary: ListEntry['summary']) => string> = {
-  categories: (summary) => countLabel(summary.funkoCount, 'funko', 'funkos'),
-  series: (summary) => countLabel(summary.funkoCount, 'funko', 'funkos'),
+type RowSummary = (summary: ListRow['summary'], section: Section) => string;
+
+// A managed list's row says how many of the section's entries use it ("3 statues").
+const entryCountSummary: RowSummary = (summary, section) =>
+  countLabel(
+    summary.entryCount,
+    SECTION_ENTRY_NOUNS[section].toLowerCase(),
+    SECTION_ENTRY_PLURALS[section].toLowerCase(),
+  );
+
+// What a row's title line says beside its name, read off its summary.
+const ROW_SUMMARIES: Record<ExportListKind, RowSummary> = {
+  categories: entryCountSummary,
+  series: entryCountSummary,
+  makers: entryCountSummary,
+  scales: entryCountSummary,
+  platforms: entryCountSummary,
+  authors: entryCountSummary,
   tags: (summary) => countLabel(summary.itemCount, 'item', 'items'),
   collections: (summary) => {
     const totalSpent = typeof summary.totalSpent === 'number' ? summary.totalSpent : 0;
     const spent = totalSpent.toFixed(PRICE_DECIMALS);
 
     return [
-      countLabel(summary.itemCount, 'funko', 'funkos'),
+      countLabel(summary.itemCount, 'item', 'items'),
       countLabel(summary.totalQuantity, 'piece', 'pieces'),
       `${spent} spent`,
     ].join(' · ');
   },
 };
 
-const FUNKO_IMAGES_SHEET_NAME = 'Images';
+const ENTRY_IMAGES_SHEET_NAME = 'Images';
 const JPEG_CONTENT_TYPE = 'image/jpeg';
 // Each photo is shown this wide, its height kept in proportion, in a row exactly that tall (Excel, Numbers and
 // LibreOffice disagree on the default row height, so counting default rows would make photos overlap).
@@ -134,11 +146,15 @@ function linesNeeded(value: CellValue, width: number): number {
   return Math.min(MAX_LINES_PER_ROW, Math.ceil(value.length / (width * CHARACTERS_PER_WIDTH_UNIT)));
 }
 
-// The columns that hold text, then one "Image n" column per image of the funko with the most: the spreadsheet's
-// funko columns for these lines.
-function sheetFunkoColumns(lines: FunkoExportLine[]): SheetColumn[] {
-  const imageColumnCount = Math.max(0, ...lines.map((line) => line.funko.imageUrls.length));
-  const textColumns = COLUMNS.filter((column) => column.csvHeader !== IMAGES_COLUMN_HEADER);
+// The columns that hold text: every column but the image links, which become one column per image.
+function textColumnsOf(columns: ExportColumn[]): ExportColumn[] {
+  return columns.filter((column) => column.csvHeader !== IMAGES_COLUMN_HEADER);
+}
+
+// The text columns, then one "Image n" column per image of the entry with the most: the spreadsheet's columns for
+// these lines.
+function sheetEntryColumns(textColumns: ExportColumn[], lines: EntryExportLine[]): SheetColumn[] {
+  const imageColumnCount = Math.max(0, ...lines.map((line) => line.entry.imageUrls.length));
   const imageColumns = Array.from({ length: imageColumnCount }, (_, index) => ({
     title: `Image ${index + 1}`,
     width: IMAGE_LINK_COLUMN_WIDTH,
@@ -147,27 +163,23 @@ function sheetFunkoColumns(lines: FunkoExportLine[]): SheetColumn[] {
   return [...textColumns, ...imageColumns];
 }
 
-// A funko line as sheet cells: everything at the top of its row, long text wrapped (the row grown to fit), then an
-// "Open" link per image, up to `imageColumnCount` (blank where this funko has fewer).
-function toFunkoRow(line: FunkoExportLine, imageColumnCount: number): Row {
-  const lineCount = Math.max(
-    ...TEXT_COLUMNS.filter((column) => WRAPPED_COLUMN_HEADERS.has(column.csvHeader)).map((column) =>
-      linesNeeded(column.valueOf(line), column.width),
-    ),
-  );
+// An entry line as sheet cells: everything at the top of its row, long text wrapped (the row grown to fit), then an
+// "Open" link per image, up to `imageColumnCount` (blank where this entry has fewer).
+function toEntryRow(line: EntryExportLine, textColumns: ExportColumn[], imageColumnCount: number): Row {
+  const wrappedColumns = textColumns.filter((column) => column.isWrapped);
+  const lineCount = Math.max(1, ...wrappedColumns.map((column) => linesNeeded(column.valueOf(line), column.width)));
   const height = lineCount > 1 ? lineCount * LINE_HEIGHT_POINTS : undefined;
-  const textCells: Row = TEXT_COLUMNS.map((column, index) => {
+  const textCells: Row = textColumns.map((column, index) => {
     const value = column.valueOf(line);
 
     if (value === null) return null;
 
-    const wrap = WRAPPED_COLUMN_HEADERS.has(column.csvHeader);
     const rowHeight = index === 0 ? { height } : {};
 
-    return { value, format: column.format, wrap, alignVertical: 'top', ...rowHeight };
+    return { value, format: column.format, wrap: column.isWrapped, alignVertical: 'top', ...rowHeight };
   });
   const imageCells: Row = Array.from({ length: imageColumnCount }, (_, index) => {
-    const url = line.funko.imageUrls[index];
+    const url = line.entry.imageUrls[index];
 
     return url ? toLinkCell(url, IMAGE_LINK_TEXT) : null;
   });
@@ -175,8 +187,11 @@ function toFunkoRow(line: FunkoExportLine, imageColumnCount: number): Row {
   return [...textCells, ...imageCells];
 }
 
-function imageColumnCountOf(columns: SheetColumn[]): number {
-  return columns.length - TEXT_COLUMNS.length;
+// The 1-based column of the yes/no "chase" cell, when these columns have one (Funko's).
+function chaseColumnOf(textColumns: ExportColumn[]): number | undefined {
+  const index = textColumns.findIndex((column) => column.csvHeader === CHASE_COLUMN_HEADER);
+
+  return index === -1 ? undefined : index + 1;
 }
 
 // A table sheet: coloured frozen header with filter arrows, sized columns, optional stripes and chase highlight.
@@ -233,20 +248,22 @@ function columnLetter(column: number): string {
   return letters;
 }
 
-function toFunkosSheet(lines: FunkoExportLine[]): BuiltSheet {
-  const columns = sheetFunkoColumns(lines);
+function toEntriesSheet(name: string, columns: ExportColumn[], lines: EntryExportLine[]): BuiltSheet {
+  const textColumns = textColumnsOf(columns);
+  const sheetColumns = sheetEntryColumns(textColumns, lines);
+  const imageColumnCount = sheetColumns.length - textColumns.length;
 
   return toTableSheet({
-    name: FUNKOS_SHEET_NAME,
-    columns,
-    rows: lines.map((line) => toFunkoRow(line, imageColumnCountOf(columns))),
+    name,
+    columns: sheetColumns,
+    rows: lines.map((line) => toEntryRow(line, textColumns, imageColumnCount)),
     isStriped: true,
-    chaseColumn: CHASE_COLUMN,
+    chaseColumn: chaseColumnOf(textColumns),
   });
 }
 
-// One entry of a list with its funkos: the entry's own row, then its lines.
-export type FunkoGroup = { entry: ListEntry; lines: FunkoExportLine[] };
+// One row of a list with its entries: the row's title line, then its lines.
+export type RowGroup = { row: ListRow; lines: EntryExportLine[] };
 
 function countLabel(count: unknown, singular: string, plural: string): string {
   const total = typeof count === 'number' ? count : 0;
@@ -254,43 +271,49 @@ function countLabel(count: unknown, singular: string, plural: string): string {
   return `${total} ${total === 1 ? singular : plural}`;
 }
 
-// The entry's row: its name (bold) across the first columns, its totals across the rest.
-function toEntryRow(kind: ExportListKind, entry: ListEntry, columnCount: number): Row {
+// The row's title line: its name (bold) across the first columns, its totals across the rest.
+function toGroupTitleRow(kind: ExportListKind, section: Section, row: ListRow, columnCount: number): Row {
   const restSpan = columnCount - NAME_SPAN;
+  const summary = ROW_SUMMARIES[kind](row.summary, section);
 
   return [
-    { value: entry.name, columnSpan: NAME_SPAN, ...GROUP_TITLE_STYLE },
+    { value: row.name, columnSpan: NAME_SPAN, ...GROUP_TITLE_STYLE },
     null,
     null,
-    { value: ENTRY_SUMMARIES[kind](entry.summary), columnSpan: restSpan, ...GROUP_TITLE_STYLE, fontWeight: undefined },
+    { value: summary, columnSpan: restSpan, ...GROUP_TITLE_STYLE, fontWeight: undefined },
     ...Array.from({ length: restSpan - 1 }, () => null),
   ];
 }
 
-// The whole list on one sheet: a row per entry, each folded shut over its funkos; the "+" beside an entry opens
-// them. An entry with no funkos is still listed, with nothing to open.
-function toFoldedListSheet(kind: ExportListKind, groups: FunkoGroup[]): BuiltSheet {
+type FoldedListOptions = { kind: ExportListKind; section: Section; columns: ExportColumn[]; groups: RowGroup[] };
+
+// The whole list on one sheet: a title line per row, each folded shut over its entries; the "+" beside a row opens
+// them. A row with no entries is still listed, with nothing to open.
+function toFoldedListSheet({ kind, section, columns, groups }: FoldedListOptions): BuiltSheet {
   const rows: Row[] = [];
   const memberRows = new Set<number>();
   const titleRows = new Set<number>();
-  const columns = sheetFunkoColumns(groups.flatMap((group) => group.lines));
+  const textColumns = textColumnsOf(columns);
+  const allLines = groups.flatMap((group) => group.lines);
+  const sheetColumns = sheetEntryColumns(textColumns, allLines);
+  const imageColumnCount = sheetColumns.length - textColumns.length;
 
   for (const group of groups) {
-    rows.push(toEntryRow(kind, group.entry, columns.length));
+    rows.push(toGroupTitleRow(kind, section, group.row, sheetColumns.length));
     titleRows.add(rows.length + HEADER_ROWS);
 
     for (const line of group.lines) {
-      rows.push(toFunkoRow(line, imageColumnCountOf(columns)));
+      rows.push(toEntryRow(line, textColumns, imageColumnCount));
       memberRows.add(rows.length + HEADER_ROWS);
     }
   }
 
   return toTableSheet({
     name: LIST_SHEET_NAMES[kind],
-    columns,
+    columns: sheetColumns,
     rows,
     isStriped: false,
-    chaseColumn: CHASE_COLUMN,
+    chaseColumn: chaseColumnOf(textColumns),
     groups: { memberRows, titleRows, isCollapsed: true },
   });
 }
@@ -302,13 +325,13 @@ async function writeWorkbook(builtSheets: BuiltSheet[], extraSheets: Sheet[] = [
   return writeExcelFile(sheets, { features: [organizeSheets(organizations)] }).toBuffer();
 }
 
-// --- A funko's images ---------------------------------------------------------------------------------------------
+// --- An entry's images --------------------------------------------------------------------------------------------
 
 // An image to place on the Images sheet, already JPEG (Excel cannot show WebP).
 export type SheetImage = { content: Buffer; width: number; height: number };
 
 // One image per row, its number beside it at the top.
-function toFunkoImagesSheet(photos: SheetImage[]): Sheet {
+function toEntryImagesSheet(photos: SheetImage[]): Sheet {
   const heights = photos.map((photo) => Math.round((photo.height / photo.width) * PHOTO_DISPLAY_WIDTH));
   const data: Row[] = heights.map((height, index) => [
     {
@@ -327,7 +350,7 @@ function toFunkoImagesSheet(photos: SheetImage[]): Sheet {
   }));
 
   return {
-    sheet: FUNKO_IMAGES_SHEET_NAME,
+    sheet: ENTRY_IMAGES_SHEET_NAME,
     data,
     columns: [{ width: LABEL_COLUMN_WIDTH }, { width: PHOTO_COLUMN_WIDTH }],
     images,
@@ -336,27 +359,44 @@ function toFunkoImagesSheet(photos: SheetImage[]): Sheet {
 
 // --- The downloads ------------------------------------------------------------------------------------------------
 
-// The funkos of a scope; with `photos` (a single funko's images), a second sheet shows them.
-export async function toSpreadsheet(lines: FunkoExportLine[], photos: SheetImage[] = []): Promise<Buffer> {
-  const photoSheets = photos.length > 0 ? [toFunkoImagesSheet(photos)] : [];
+type EntriesSpreadsheet = {
+  sheetName: string;
+  columns: ExportColumn[];
+  lines: EntryExportLine[];
+  // A single entry's images: a second sheet shows them.
+  photos?: SheetImage[];
+};
 
-  return writeWorkbook([toFunkosSheet(lines)], photoSheets);
+// The entries of a scope on one sheet; a single entry's images on a second.
+export async function toSpreadsheet({ sheetName, columns, lines, photos = [] }: EntriesSpreadsheet): Promise<Buffer> {
+  const photoSheets = photos.length > 0 ? [toEntryImagesSheet(photos)] : [];
+
+  return writeWorkbook([toEntriesSheet(sheetName, columns, lines)], photoSheets);
 }
 
-// The list as a table; with `groups`, one sheet where each entry folds open onto its funkos.
-export async function toListSpreadsheet(
-  kind: ExportListKind,
-  entries: ListEntry[],
-  groups: FunkoGroup[] | null,
-): Promise<Buffer> {
-  if (groups) return writeWorkbook([toFoldedListSheet(kind, groups)]);
+type ListSpreadsheet = {
+  kind: ExportListKind;
+  section: Section;
+  listColumns: ListColumn[];
+  rows: ListRow[];
+  // With entries: their columns and each row's lines, folded under it.
+  entries: { columns: ExportColumn[]; groups: RowGroup[] } | null;
+};
 
-  const columns = LIST_COLUMNS[kind];
-  const rows = entries.map((entry) =>
-    columns.map((column) => toCell(entry.summary[column.key] ?? null, column.format)),
-  );
+// The list as a table; with `entries`, one sheet where each row folds open onto its entries.
+export async function toListSpreadsheet({
+  kind,
+  section,
+  listColumns,
+  rows,
+  entries,
+}: ListSpreadsheet): Promise<Buffer> {
+  if (entries) return writeWorkbook([toFoldedListSheet({ kind, section, ...entries })]);
 
-  return writeWorkbook([toTableSheet({ name: LIST_SHEET_NAMES[kind], columns, rows, isStriped: true })]);
+  const cells = rows.map((row) => listColumns.map((column) => toCell(row.summary[column.key] ?? null, column.format)));
+  const sheet = toTableSheet({ name: LIST_SHEET_NAMES[kind], columns: listColumns, rows: cells, isStriped: true });
+
+  return writeWorkbook([sheet]);
 }
 
 // Every image, its three sizes as short "Open" links.

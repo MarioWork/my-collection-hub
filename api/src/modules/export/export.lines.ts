@@ -1,96 +1,142 @@
-// The data side of every export: loads the tables once, resolves ids to names, and builds export lines (a funko
-// and one of its items) for a scope (one category, series, collection or tag, or everything).
+// The data side of every readable export: loads one section's tables once, resolves ids to names, and builds export
+// lines (an entry and one of its items) for a scope (one category, series, maker, collection, tag... or everything).
 import { env } from '../../config/env.ts';
 import { NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl } from '../../lib/imageStorage.ts';
-import { FUNKO_SECTION } from '../../lib/sections.ts';
-import { exportRepository } from './export.repository.ts';
-import type { ExportFunkosQuery, ExportListKind, ExportScopeKind, FunkoExportLine } from './export.schema.ts';
+import {
+  SECTION_CATEGORY_NOUNS,
+  SECTION_ENTRY_NOUNS,
+  SECTION_ENTRY_PLURALS,
+  type Section,
+} from '../../lib/sections.ts';
+import { exportRepository, type ExportEntryItemRow, type ExportEntryRow } from './export.repository.ts';
+import type {
+  EntryExportLine,
+  ExportEntriesQuery,
+  ExportListKind,
+  ExportScopeFilter,
+  ExportScopeKind,
+} from './export.schema.ts';
+import { EXPORT_SCOPE_FILTERS } from './export.schema.ts';
+import { ENTRY_LIST_IDS, sectionDetailsOf, type CellValue } from './export.sectionFields.ts';
 
 const CENTS_PER_UNIT = 100;
-const ALL_FUNKOS_FILE_BASE = 'my-collection-hub-funkos';
+const FILE_PREFIX = 'my-collection-hub';
 const FALLBACK_FILE_NAME_SLUG = 'export';
 const NON_FILE_NAME_CHARACTERS = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-+|-+$/g;
 
-const SCOPE_READERS: Record<ScopeFilter, ScopeReader> = {
+type EntryRow = ExportEntryRow;
+type ItemRow = ExportEntryItemRow;
+
+type ScopeReader = {
+  // The thing a missing id names in the 404 ("Category 9 not found"), and the label's kind.
+  entity: (section: Section) => string;
+  kind: ExportScopeKind;
+  // The first word of the file name ("theme-star-wars.csv", "statue-groot.json").
+  fileKind: (section: Section) => string;
+  names: (lookups: Lookups) => Map<number, string>;
+  // Category, series, maker... and the entry itself narrow the entries; collection and tag narrow their items.
+  entryFilter?: (id: number) => (entry: EntryRow) => boolean;
+  itemFilter?: (id: number, lookups: Lookups) => (item: ItemRow) => boolean;
+};
+
+// A managed list's filter: the entries that point at the value.
+function managedScope(
+  entity: string,
+  kind: ExportScopeKind,
+  names: (lookups: Lookups) => Map<number, string>,
+  idOf: (entry: EntryRow) => number | null,
+): ScopeReader {
+  return {
+    entity: () => entity,
+    kind,
+    fileKind: () => kind,
+    names,
+    entryFilter: (id) => (entry) => idOf(entry) === id,
+  };
+}
+
+const SCOPE_READERS: Record<ExportScopeFilter, ScopeReader> = {
   categoryId: {
-    entity: 'Category',
-    fileKind: 'category',
+    entity: () => 'Category',
+    kind: 'category',
+    fileKind: (section) => SECTION_CATEGORY_NOUNS[section],
     names: (lookups) => lookups.categoryNames,
-    funkoFilter: (id) => (funko) => funko.categoryId === id,
+    entryFilter: (id) => (entry) => entry.categoryId === id,
   },
-  seriesId: {
-    entity: 'Series',
-    fileKind: 'series',
-    names: (lookups) => lookups.seriesNames,
-    funkoFilter: (id) => (funko) => funko.seriesId === id,
-  },
+  seriesId: managedScope('Series', 'series', (lookups) => lookups.listNames.series, ENTRY_LIST_IDS.seriesId),
+  makerId: managedScope('Maker', 'maker', (lookups) => lookups.listNames.makers, ENTRY_LIST_IDS.makerId),
+  scaleId: managedScope('Scale', 'scale', (lookups) => lookups.listNames.scales, ENTRY_LIST_IDS.scaleId),
+  platformId: managedScope('Platform', 'platform', (lookups) => lookups.listNames.platforms, ENTRY_LIST_IDS.platformId),
+  authorId: managedScope('Author', 'author', (lookups) => lookups.listNames.authors, ENTRY_LIST_IDS.authorId),
   collectionId: {
-    entity: 'Collection',
-    fileKind: 'collection',
+    entity: () => 'Collection',
+    kind: 'collection',
+    fileKind: () => 'collection',
     names: (lookups) => lookups.collectionNames,
     itemFilter: (id) => (item) => item.collectionId === id,
   },
-  funkoId: {
-    entity: 'Funko',
-    fileKind: 'funko',
-    names: (lookups) => lookups.funkoNames,
-    funkoFilter: (id) => (funko) => funko.id === id,
-  },
   tagId: {
-    entity: 'Tag',
-    fileKind: 'tag',
+    entity: () => 'Tag',
+    kind: 'tag',
+    fileKind: () => 'tag',
     names: (lookups) => lookups.tagNames,
     itemFilter: (id, lookups) => (item) => itemTagIds(item, lookups).includes(id),
   },
+  entryId: {
+    entity: (section) => SECTION_ENTRY_NOUNS[section],
+    kind: 'entry',
+    fileKind: (section) => SECTION_ENTRY_NOUNS[section].toLowerCase(),
+    names: (lookups) => lookups.entryNames,
+    entryFilter: (id) => (entry) => entry.id === id,
+  },
 };
 
-const EVERY_FUNKO_SCOPE: FunkosCsvScope = { fileBase: ALL_FUNKOS_FILE_BASE, label: null, isFunkoIncluded: () => true };
+// A list row's managed values: each with the number of the section's entries that point at it.
+function managedRows(values: NamedRow[], data: SectionData, idOf: (entry: EntryRow) => number | null): ListRow[] {
+  const entryCounts = countBy(data.entries, idOf);
+
+  return values.map(({ id, name }) => ({ id, name, summary: { id, name, entryCount: entryCounts.get(id) ?? 0 } }));
+}
 
 const LIST_READERS: Record<ExportListKind, ListReader> = {
   categories: {
     scopeFilter: 'categoryId',
-    entries: (data) => {
-      const funkoCounts = countBy(data.funkos, (funko) => funko.categoryId);
-
-      return data.categories
-        .map(({ id, name }) => ({ id, name, summary: { id, name, funkoCount: funkoCounts.get(id) ?? 0 } }))
-        .sort(byName);
-    },
+    rows: (data) => managedRows(data.categories, data, (entry) => entry.categoryId),
   },
-  series: {
-    scopeFilter: 'seriesId',
-    entries: (data) => {
-      const funkoCounts = countBy(data.funkos, (funko) => funko.seriesId);
-
-      return data.series
-        .map(({ id, name }) => ({ id, name, summary: { id, name, funkoCount: funkoCounts.get(id) ?? 0 } }))
-        .sort(byName);
-    },
+  series: { scopeFilter: 'seriesId', rows: (data) => managedRows(data.series, data, ENTRY_LIST_IDS.seriesId) },
+  makers: { scopeFilter: 'makerId', rows: (data) => managedRows(data.makers, data, ENTRY_LIST_IDS.makerId) },
+  scales: { scopeFilter: 'scaleId', rows: (data) => managedRows(data.scales, data, ENTRY_LIST_IDS.scaleId) },
+  platforms: {
+    scopeFilter: 'platformId',
+    rows: (data) => managedRows(data.platforms, data, ENTRY_LIST_IDS.platformId),
   },
+  authors: { scopeFilter: 'authorId', rows: (data) => managedRows(data.authors, data, ENTRY_LIST_IDS.authorId) },
   collections: {
     scopeFilter: 'collectionId',
-    entries: (data) => {
+    rows: (data) => {
       const itemsByCollection = groupBy(data.items, (item) => item.collectionId);
 
-      return data.collections
-        .map(({ id, name, notes, isDefault }) => ({
-          id,
-          name,
-          summary: { id, name, notes, isDefault, ...collectionTotals(itemsByCollection.get(id) ?? []) },
-        }))
-        .sort(byName);
+      return data.collections.map(({ id, name, notes, isDefault }) => ({
+        id,
+        name,
+        summary: { id, name, notes, isDefault, ...collectionTotals(itemsByCollection.get(id) ?? []) },
+      }));
     },
   },
   tags: {
     scopeFilter: 'tagId',
-    entries: (data) => {
-      const itemCounts = countBy(data.itemTags, (itemTag) => itemTag.tagId);
+    rows: (data) => {
+      const itemIds = new Set(data.items.map((item) => item.id));
+      const sectionItemTags = data.itemTags.filter((itemTag) => itemIds.has(itemTag.itemId));
+      const itemCounts = countBy(sectionItemTags, (itemTag) => itemTag.tagId);
 
-      return data.tags
-        .map(({ id, name, notes }) => ({ id, name, summary: { id, name, notes, itemCount: itemCounts.get(id) ?? 0 } }))
-        .sort(byName);
+      return data.tags.map(({ id, name, notes }) => ({
+        id,
+        name,
+        summary: { id, name, notes, itemCount: itemCounts.get(id) ?? 0 },
+      }));
     },
   },
 };
@@ -109,75 +155,101 @@ export function groupBy<Row, Key>(rows: Row[], keyOf: (row: Row) => Key): Map<Ke
   return grouped;
 }
 
-// Everything one export needs: the funkos and the lists, all Funko for now (every funko is in that section).
-export async function loadEverything() {
-  const [categories, series, funkos, images, collections, tags, items, itemTags] = await Promise.all([
-    exportRepository.categories(FUNKO_SECTION),
-    exportRepository.series(FUNKO_SECTION),
-    exportRepository.funkos(),
-    exportRepository.images(),
-    exportRepository.collections(FUNKO_SECTION),
-    exportRepository.tags(FUNKO_SECTION),
-    exportRepository.items(),
-    exportRepository.itemTags(),
-  ]);
+// Everything one section's export needs: its entries and their images and items, and its lists. A list the section
+// does not have comes back empty.
+export async function loadSection(section: Section) {
+  const [entries, images, items, itemTags, categories, series, makers, scales, platforms, authors, collections, tags] =
+    await Promise.all([
+      exportRepository.entries(section),
+      exportRepository.images(section),
+      exportRepository.items(section),
+      exportRepository.itemTags(),
+      exportRepository.categories(section),
+      exportRepository.series(section),
+      exportRepository.makers(section),
+      exportRepository.scales(section),
+      exportRepository.platforms(section),
+      exportRepository.authors(section),
+      exportRepository.collections(section),
+      exportRepository.tags(section),
+    ]);
 
-  return { categories, series, funkos, images, collections, tags, items, itemTags };
-}
-
-export type EverythingData = Awaited<ReturnType<typeof loadEverything>>;
-export type FunkoRow = EverythingData['funkos'][number];
-export type ItemRow = EverythingData['items'][number];
-
-// Names by id, built once per export, for the readable columns.
-export function buildLookups(data: EverythingData) {
   return {
-    categoryNames: new Map(data.categories.map((category) => [category.id, category.name])),
-    seriesNames: new Map(data.series.map((oneSeries) => [oneSeries.id, oneSeries.name])),
-    collectionNames: new Map(data.collections.map((collection) => [collection.id, collection.name])),
-    tagNames: new Map(data.tags.map((tag) => [tag.id, tag.name])),
-    tagIdsByItem: groupBy(data.itemTags, (itemTag) => itemTag.itemId),
-    funkoNames: new Map(data.funkos.map((funko) => [funko.id, funko.name])),
-    // Already ordered by position, so the main image comes first.
-    imagesByFunko: groupBy(data.images, (image) => image.funkoId),
+    section,
+    entries,
+    images,
+    items,
+    itemTags,
+    categories,
+    series,
+    makers,
+    scales,
+    platforms,
+    authors,
+    collections,
+    tags,
   };
 }
 
-// Absolute links, so a link copied out of a spreadsheet still opens the image.
-function imageUrlsOf(funkoId: number, lookups: Lookups): string[] {
-  const images = lookups.imagesByFunko.get(funkoId) ?? [];
+export type SectionData = Awaited<ReturnType<typeof loadSection>>;
+type NamedRow = { id: number; name: string };
 
-  return images.map((image) => new URL(sizeUrl(funkoId, image.fileKey, 'large'), env.APP_ORIGIN).toString());
+function namesById(rows: NamedRow[]): Map<number, string> {
+  return new Map(rows.map((row) => [row.id, row.name]));
+}
+
+// Names by id, built once per export, for the readable columns.
+export function buildLookups(data: SectionData) {
+  return {
+    categoryNames: namesById(data.categories),
+    collectionNames: namesById(data.collections),
+    tagNames: namesById(data.tags),
+    entryNames: namesById(data.entries),
+    listNames: {
+      series: namesById(data.series),
+      makers: namesById(data.makers),
+      scales: namesById(data.scales),
+      platforms: namesById(data.platforms),
+      authors: namesById(data.authors),
+    },
+    tagIdsByItem: groupBy(data.itemTags, (itemTag) => itemTag.itemId),
+    // Already ordered by position, so the main image comes first.
+    imagesByEntry: groupBy(data.images, (image) => image.entryId),
+  };
 }
 
 export type Lookups = ReturnType<typeof buildLookups>;
+
+// Absolute links, so a link copied out of a spreadsheet still opens the image.
+function imageUrlsOf(entryId: number, lookups: Lookups): string[] {
+  const images = lookups.imagesByEntry.get(entryId) ?? [];
+
+  return images.map((image) => new URL(sizeUrl(entryId, image.fileKey, 'large'), env.APP_ORIGIN).toString());
+}
 
 function itemTagIds(item: ItemRow, lookups: Lookups): number[] {
   return (lookups.tagIdsByItem.get(item.id) ?? []).map((itemTag) => itemTag.tagId);
 }
 
-export function centsToUnits(cents: number | null): number | null {
+function centsToUnits(cents: number | null): number | null {
   return cents === null ? null : cents / CENTS_PER_UNIT;
 }
 
-// A funko and one of its items in readable form (names, not ids): the unit every export format is built from.
-export function toExportLine(funko: FunkoRow, item: ItemRow | null, lookups: Lookups): FunkoExportLine {
+// An entry and one of its items in readable form (names, not ids): the unit every export format is built from.
+export function toExportLine(entry: EntryRow, item: ItemRow | null, lookups: Lookups): EntryExportLine {
   const fields = {
-    id: funko.id,
-    name: funko.name,
-    number: funko.number,
-    category: lookups.categoryNames.get(funko.categoryId) ?? '',
-    series: lookups.seriesNames.get(funko.seriesId) ?? '',
-    type: funko.type,
-    isChase: funko.isChase,
-    exclusive: funko.exclusive,
-    imageUrls: imageUrlsOf(funko.id, lookups),
+    id: entry.id,
+    section: entry.section,
+    name: entry.name,
+    category: entry.categoryId === null ? null : (lookups.categoryNames.get(entry.categoryId) ?? null),
+    details: sectionDetailsOf(entry, lookups.listNames),
+    imageUrls: imageUrlsOf(entry.id, lookups),
   };
 
-  if (!item) return { funko: fields, item: null, itemId: null };
+  if (!item) return { entry: fields, item: null, itemId: null };
 
   return {
-    funko: fields,
+    entry: fields,
     itemId: item.id,
     item: {
       collection: lookups.collectionNames.get(item.collectionId) ?? '',
@@ -192,90 +264,98 @@ export function toExportLine(funko: FunkoRow, item: ItemRow | null, lookups: Loo
   };
 }
 
-export function toFileBase(kind: string, name: string): string {
+// One line per item of the section, in item order: the items CSV.
+export function collectItemLines(data: SectionData, lookups: Lookups): EntryExportLine[] {
+  const entriesById = new Map(data.entries.map((entry) => [entry.id, entry]));
+
+  return data.items.flatMap((item) => {
+    const entry = entriesById.get(item.entryId);
+
+    return entry ? [toExportLine(entry, item, lookups)] : [];
+  });
+}
+
+function toFileBase(kind: string, name: string): string {
   const slug = name.toLowerCase().replace(NON_FILE_NAME_CHARACTERS, '-').replace(EDGE_DASHES, '');
 
   return `${kind}-${slug || FALLBACK_FILE_NAME_SLUG}`;
 }
-export type FunkosCsvScope = {
-  // The download's name without its extension, and what it was narrowed to (null: every funko).
+
+// The query's filters (its `section` is the data's).
+type ScopeFilters = Partial<Pick<ExportEntriesQuery, ExportScopeFilter>>;
+
+export type EntriesScope = {
+  // The download's name without its extension, and what it was narrowed to (null: every entry of the section).
   fileBase: string;
   label: { kind: ExportScopeKind; name: string } | null;
-  isFunkoIncluded: (funko: FunkoRow) => boolean;
-  // Undefined: every item of an included funko, and one line for a funko in no collection.
+  isEntryIncluded: (entry: EntryRow) => boolean;
+  // Undefined: every item of an included entry, and one line for an entry in no collection.
   isItemIncluded?: (item: ItemRow) => boolean;
 };
 
-export type ScopeFilter = keyof ExportFunkosQuery;
-
-type ScopeReader = {
-  entity: string;
-  fileKind: ExportScopeKind;
-  names: (lookups: Lookups) => Map<number, string>;
-  // Category and series narrow the funkos; collection and tag narrow their items.
-  funkoFilter?: (id: number) => (funko: FunkoRow) => boolean;
-  itemFilter?: (id: number, lookups: Lookups) => (item: ItemRow) => boolean;
-};
-
 // The one filter the query sets, with its id; undefined when it sets none (the schema allows one at most).
-function readScopeFilter(query: ExportFunkosQuery): [ScopeFilter, number] | undefined {
-  const filters = Object.keys(SCOPE_READERS) as ScopeFilter[];
-  const filter = filters.find((key) => query[key] !== undefined);
+function readScopeFilter(query: ScopeFilters): [ExportScopeFilter, number] | undefined {
+  const filter = EXPORT_SCOPE_FILTERS.find((key) => query[key] !== undefined);
   const id = filter ? query[filter] : undefined;
 
   return filter && id !== undefined ? [filter, id] : undefined;
 }
 
-// Which funkos (and which of their items) one filter keeps, and the file it downloads as. A filter id that does
-// not exist is a 404, not an empty file.
-export function toFunkosCsvScope(query: ExportFunkosQuery, data: EverythingData, lookups: Lookups): FunkosCsvScope {
+// Which entries (and which of their items) one filter keeps, and the file it downloads as. A filter id the section
+// does not have is a 404, not an empty file.
+export function toEntriesScope(query: ScopeFilters, data: SectionData, lookups: Lookups): EntriesScope {
   const scopeFilter = readScopeFilter(query);
 
-  if (!scopeFilter) return EVERY_FUNKO_SCOPE;
+  if (!scopeFilter) {
+    const fileBase = `${FILE_PREFIX}-${SECTION_ENTRY_PLURALS[data.section].toLowerCase()}`;
+
+    return { fileBase, label: null, isEntryIncluded: () => true };
+  }
 
   const [filter, id] = scopeFilter;
   const reader = SCOPE_READERS[filter];
   const name = reader.names(lookups).get(id);
 
-  if (name === undefined) throw new NotFoundError(reader.entity, id);
+  if (name === undefined) throw new NotFoundError(reader.entity(data.section), id);
 
-  const fileBase = toFileBase(reader.fileKind, name);
-  const label = { kind: reader.fileKind, name };
+  const fileBase = toFileBase(reader.fileKind(data.section), name);
+  const label = { kind: reader.kind, name };
 
-  if (reader.funkoFilter) return { fileBase, label, isFunkoIncluded: reader.funkoFilter(id) };
+  if (reader.entryFilter) return { fileBase, label, isEntryIncluded: reader.entryFilter(id) };
 
   const isItemIncluded = reader.itemFilter?.(id, lookups) ?? (() => true);
-  const funkoIds = new Set(data.items.filter(isItemIncluded).map((item) => item.funkoId));
+  const entryIds = new Set(data.items.filter(isItemIncluded).map((item) => item.entryId));
 
-  return { fileBase, label, isFunkoIncluded: (funko) => funkoIds.has(funko.id), isItemIncluded };
+  return { fileBase, label, isEntryIncluded: (entry) => entryIds.has(entry.id), isItemIncluded };
 }
 
-// The lines a scope keeps: one per funko and item it has there, or one with no item for a funko in no collection
-// (category, series and no filter only).
-export function collectScopedLines(scope: FunkosCsvScope, data: EverythingData, lookups: Lookups): FunkoExportLine[] {
-  const itemsByFunko = groupBy(data.items, (item) => item.funkoId);
+// The lines a scope keeps: one per entry and item it has there, or one with no item for an entry in no collection
+// (every filter but collection and tag).
+export function collectScopedLines(scope: EntriesScope, data: SectionData, lookups: Lookups): EntryExportLine[] {
+  const itemsByEntry = groupBy(data.items, (item) => item.entryId);
 
-  return data.funkos.filter(scope.isFunkoIncluded).flatMap((funko) => {
-    const funkoItems = itemsByFunko.get(funko.id) ?? [];
+  return data.entries.filter(scope.isEntryIncluded).flatMap((entry) => {
+    const entryItems = itemsByEntry.get(entry.id) ?? [];
 
     if (scope.isItemIncluded) {
-      return funkoItems.filter(scope.isItemIncluded).map((item) => toExportLine(funko, item, lookups));
+      return entryItems.filter(scope.isItemIncluded).map((item) => toExportLine(entry, item, lookups));
     }
 
-    if (funkoItems.length === 0) return [toExportLine(funko, null, lookups)];
+    if (entryItems.length === 0) return [toExportLine(entry, null, lookups)];
 
-    return funkoItems.map((item) => toExportLine(funko, item, lookups));
+    return entryItems.map((item) => toExportLine(entry, item, lookups));
   });
 }
 
-// --- Whole lists (every category, series, collection or tag) ----------------------------------------------------
+// --- Whole lists (every category, series, maker... collection or tag of a section) ------------------------------
 
-// One entry of a list export: its id and name, its summary columns, and the filter that selects its funkos.
-export type ListEntry = { id: number; name: string; summary: Record<string, string | number | boolean | null> };
+// One row of a list export: its id and name, and its summary columns.
+export type ListRow = { id: number; name: string; summary: Record<string, CellValue> };
 
 type ListReader = {
-  scopeFilter: ScopeFilter;
-  entries: (data: EverythingData, lookups: Lookups) => ListEntry[];
+  // The filter that selects a row's entries.
+  scopeFilter: ExportScopeFilter;
+  rows: (data: SectionData) => ListRow[];
 };
 
 function countBy<Row>(rows: Row[], keyOf: (row: Row) => number | null): Map<number | null, number> {
@@ -286,7 +366,7 @@ function countBy<Row>(rows: Row[], keyOf: (row: Row) => number | null): Map<numb
   return counts;
 }
 
-function byName(first: ListEntry, second: ListEntry): number {
+function byName(first: ListRow, second: ListRow): number {
   return first.name.localeCompare(second.name);
 }
 
@@ -297,18 +377,19 @@ function collectionTotals(items: ItemRow[]) {
   return { itemCount: items.length, totalQuantity, totalSpent: totalSpentCents / CENTS_PER_UNIT };
 }
 
-export function toListEntries(kind: ExportListKind, data: EverythingData, lookups: Lookups): ListEntry[] {
-  return LIST_READERS[kind].entries(data, lookups);
+// The list's rows, by name.
+export function toListRows(kind: ExportListKind, data: SectionData): ListRow[] {
+  return LIST_READERS[kind].rows(data).sort(byName);
 }
 
-// The lines one entry of a list holds (its funkos and their items there).
-export function collectEntryLines(
+// The lines one row of a list holds (its entries and their items there).
+export function collectRowLines(
   kind: ExportListKind,
-  entry: ListEntry,
-  data: EverythingData,
+  row: ListRow,
+  data: SectionData,
   lookups: Lookups,
-): FunkoExportLine[] {
-  const scope = toFunkosCsvScope({ [LIST_READERS[kind].scopeFilter]: entry.id }, data, lookups);
+): EntryExportLine[] {
+  const scope = toEntriesScope({ [LIST_READERS[kind].scopeFilter]: row.id }, data, lookups);
 
   return collectScopedLines(scope, data, lookups);
 }
