@@ -8,6 +8,7 @@ import {
   funkoTypeSchema,
 } from '@utils/funkoUtils';
 import { entryNameSchema, newEntryCollectionIdsSchema } from '@utils/entryUtils';
+import { CreateCollectionItemSchema } from '@services/collectionItemService/collectionItemService.type';
 
 // The funko's own fields: what its form sends, and what a patch may change.
 export const FunkoFieldsSchema = object({
@@ -20,9 +21,14 @@ export const FunkoFieldsSchema = object({
   exclusive: funkoExclusiveSchema,
 });
 
-// A new funko also names the collections its first copies go in (at least one), saved with it in one go.
+// What every first copy of a new funko holds (an item's facts, minus its entry); left out, plain copies.
+export const NewFunkoCopiesSchema = CreateCollectionItemSchema.omit(['entryId']).default(undefined).optional();
+
+// A new funko also names the collections its first copies go in (at least one), and what those copies hold, saved
+// with it in one go.
 export const CreateFunkoSchema = FunkoFieldsSchema.shape({
   collectionIds: newEntryCollectionIdsSchema,
+  copies: NewFunkoCopiesSchema,
 });
 
 export const UpdateFunkoSchema = FunkoFieldsSchema.partial();

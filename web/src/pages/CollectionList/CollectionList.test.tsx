@@ -60,7 +60,12 @@ function ownCollectionWithLastCopy() {
 
   if (!wishlistCopy || !funko) throw new Error('The mock seed has no Wishlist item');
 
-  mockStore.collections.push({ ...rowNamed(mockStore.collections, 'Wishlist'), id: collectionId, name: 'For sale' });
+  mockStore.collections.push({
+    ...rowNamed(mockStore.collections, 'Wishlist'),
+    id: collectionId,
+    name: 'For sale',
+    isBuiltIn: false,
+  });
   wishlistCopy.collectionId = collectionId;
 
   return { collectionId, funko };

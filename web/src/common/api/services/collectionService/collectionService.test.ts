@@ -134,7 +134,7 @@ describe('deleteCollection', () => {
 
     expect(result).toMatchObject({
       success: false,
-      error: { statusCode: 409, code: 'LAST_COPY', entryIds: [entryId] },
+      error: { statusCode: 409, code: 'LAST_COPY', entryIds: [entryId], entries: [{ id: entryId }] },
     });
   });
 

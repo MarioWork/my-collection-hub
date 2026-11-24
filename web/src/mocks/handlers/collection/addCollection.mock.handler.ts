@@ -28,6 +28,7 @@ export default (baseUrl: string) => [
       name: body.name,
       notes: body.notes ?? null,
       isDefault: body.isDefault ?? false,
+      isBuiltIn: false,
       createdAt: nowIso(),
       updatedAt: nowIso(),
     };

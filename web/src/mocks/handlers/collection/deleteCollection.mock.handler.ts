@@ -2,7 +2,6 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { ApiUrlParamsUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { isBuiltInCollection } from '@utils/collectionUtils';
 import { entriesOnlyIn, lastCopiesInCollectionRefusal, removeEntries } from '@mocks/mockCopies';
 import { isTrueParam } from '@mocks/mockListUtils';
 import { builtInCollection, conflict, noContent, notFound } from '@mocks/mockResponses';
@@ -16,7 +15,7 @@ export default (baseUrl: string) => [
     const row = mockStore.collections[index];
 
     if (!row) return notFound('Collection', String(params.collectionId));
-    if (isBuiltInCollection(row)) return builtInCollection(row.name);
+    if (row.isBuiltIn) return builtInCollection(row.name);
     if (row.isDefault) return conflict('The default collection cannot be deleted');
 
     const isForced = isTrueParam(new URL(request.url).searchParams.get(ApiUrlParamsUtil.force));

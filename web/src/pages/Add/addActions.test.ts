@@ -107,6 +107,16 @@ it('deletes the new funko again and says why when the image upload fails', async
   expect(isNewFunkoStored()).toBe(false);
 });
 
+it('saves a lone card’s copy facts with the create itself, in one request', async () => {
+  server.use(http.patch(`${TEST_BASE_API_URL}/collections/:collectionId/items/:itemId`, failWith500));
+
+  const result = await submitNewFunko([newItem(OWNED_ID, { quantity: 2, purchasePriceCents: PAID_CENTS })]);
+  const copy = mockStore.items.find((item) => item.entryId === result.data?.funko.id);
+
+  expect(result.success).toBe(true);
+  expect(copy).toMatchObject({ quantity: 2, purchasePriceCents: PAID_CENTS });
+});
+
 it('saves nothing when no collection is picked', async () => {
   const result = await submitNewFunko([]);
 
@@ -117,7 +127,7 @@ it('saves nothing when no collection is picked', async () => {
 it('deletes the new funko again when the details of a copy cannot be saved', async () => {
   server.use(http.patch(`${TEST_BASE_API_URL}/collections/:collectionId/items/:itemId`, failWith500));
 
-  const result = await submitNewFunko([newItem(OWNED_ID, { quantity: 2 })]);
+  const result = await submitNewFunko([newItem(OWNED_ID), newItem(WISHLIST_ID, { quantity: 2 })]);
 
   expect(result.success).toBe(false);
   expect(result.error?.message).toContain('nothing was saved');
@@ -130,7 +140,7 @@ it('points at the half-saved funko when even the undo fails', async () => {
     http.delete(`${TEST_BASE_API_URL}/funkos/:funkoId`, failWith500),
   );
 
-  const result = await submitNewFunko([newItem(OWNED_ID, { quantity: 2 })]);
+  const result = await submitNewFunko([newItem(OWNED_ID), newItem(WISHLIST_ID, { quantity: 2 })]);
   const halfSaved = mockStore.funkos.find((funko) => funko.name === NEW_FUNKO_NAME);
 
   expect(halfSaved).toBeDefined();
