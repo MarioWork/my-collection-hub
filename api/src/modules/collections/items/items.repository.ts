@@ -27,6 +27,20 @@ const ITEM_TAG_SELECT = {
   tag: { select: { id: true, name: true } },
 } as const satisfies Prisma.CollectionItemTagSelect;
 
+const NAMED_SELECT = { select: { id: true, name: true } } as const;
+
+// Every section's details row of an entry; only its own section's is there.
+const ENTRY_DETAILS_SELECT = {
+  id: true,
+  funkoDetails: { select: { number: true, type: true, isChase: true, exclusive: true, series: NAMED_SELECT } },
+  statueDetails: { select: { maker: NAMED_SELECT, scale: NAMED_SELECT } },
+  bookDetails: { select: { format: true, volumeNumber: true, author: NAMED_SELECT, series: NAMED_SELECT } },
+  mediaDetails: { select: { type: true, format: true, year: true, platform: NAMED_SELECT } },
+  legoDetails: { select: { setNumber: true, pieceCount: true, year: true } },
+} as const satisfies Prisma.EntrySelect;
+
+export type EntryDetailsRow = Prisma.EntryGetPayload<{ select: typeof ENTRY_DETAILS_SELECT }>;
+
 export type ItemRow = {
   id: number;
   collectionId: number;
@@ -53,12 +67,13 @@ type ItemUpdate = Omit<UpdateCollectionItem, 'tagIds'>;
 type CountRow = { total: number };
 
 // The list is raw SQL: Prisma cannot sort by a funko number's numeric value. `i` is the item, `c` its collection,
-// `e` its entry (any section) and `d` the entry's funko details (none for another section's entry, which sorts as no
-// number).
+// `e` its entry (any section), `d` the entry's funko details and `b` its book details (the two sections with a
+// series; either is missing for any other section's entry).
 const ITEMS_FROM = Prisma.sql`collection_items i
   join collections c on c.id = i.collection_id
   join entries e on e.id = i.entry_id
-  left join funko_details d on d.entry_id = e.id`;
+  left join funko_details d on d.entry_id = e.id
+  left join book_details b on b.entry_id = e.id`;
 
 const SORT_FIELD_MAP: Record<ItemSortField, Prisma.Sql> = {
   NAME: Prisma.sql`e.name`,
@@ -75,6 +90,11 @@ function hasAnyTag(tagIds: number[]): Prisma.Sql {
   )`;
 }
 
+// A funko's or a book's series.
+function inSeries(seriesIds: number[]): Prisma.Sql {
+  return Prisma.sql`(${inList(Prisma.sql`d.series_id`, seriesIds)} or ${inList(Prisma.sql`b.series_id`, seriesIds)})`;
+}
+
 function buildListFilter(query: ItemListFilters): Prisma.Sql {
   return allOf([
     inList(Prisma.sql`i.collection_id`, query.collectionId),
@@ -82,7 +102,7 @@ function buildListFilter(query: ItemListFilters): Prisma.Sql {
     query.entryId ? inList(Prisma.sql`i.entry_id`, query.entryId) : undefined,
     query.tagId ? hasAnyTag(query.tagId) : undefined,
     query.categoryId ? inList(Prisma.sql`e.category_id`, query.categoryId) : undefined,
-    query.seriesId ? inList(Prisma.sql`d.series_id`, query.seriesId) : undefined,
+    query.seriesId ? inSeries(query.seriesId) : undefined,
     query.condition ? Prisma.sql`i.condition = ${query.condition}::item_condition` : undefined,
     query.purchasedFrom ? Prisma.sql`i.purchased_at >= ${query.purchasedFrom}` : undefined,
     query.purchasedTo ? Prisma.sql`i.purchased_at <= ${query.purchasedTo}` : undefined,
@@ -148,6 +168,18 @@ export const itemsRepository = {
     ]);
 
     return { data, totalResultNumber: totals[0]?.total ?? 0 };
+  },
+
+  // Each entry's details rows, keyed by its id: a page's worth in one query.
+  detailsByEntryIds: async (entryIds: number[]): Promise<Map<number, EntryDetailsRow>> => {
+    if (entryIds.length === 0) return new Map();
+
+    const rows = await prisma.entry.findMany({
+      where: { id: { in: [...new Set(entryIds)] } },
+      select: ENTRY_DETAILS_SELECT,
+    });
+
+    return new Map(rows.map((row) => [row.id, row]));
   },
 
   tagsByItemIds: async (itemIds: number[]): Promise<Map<number, TagRow[]>> => {

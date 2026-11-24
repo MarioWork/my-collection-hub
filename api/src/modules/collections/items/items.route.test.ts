@@ -2,10 +2,17 @@ import { buildApp, type App } from '../../../app.ts';
 import { prisma } from '../../../lib/prisma.ts';
 import { resetTestDb } from '../../../testDb.ts';
 import {
+  createAuthor,
+  createBook,
   createCategory,
   createCollection,
   createFunko,
   createItem,
+  createLegoSet,
+  createMaker,
+  createMediaTitle,
+  createPlatform,
+  createScale,
   createSeries,
   createStatue,
   createTag,
@@ -21,7 +28,8 @@ const PRICE_PAST_INTEGER_RANGE = 2_147_483_648;
 type ItemBody = {
   id: number;
   collection: { id: number; name: string };
-  funko: { id: number; name: string; category: { name: string } };
+  entry: { id: number; name: string; section: string; category: { name: string } | null };
+  details: { section: string } & Record<string, unknown>;
   quantity: number;
   condition: string | null;
   purchasePriceCents: number | null;
@@ -65,7 +73,7 @@ async function seed() {
 }
 
 describe('GET /collections/:collectionId/items', () => {
-  it('lists the items of one collection with funko summary and tags when no params are sent', async () => {
+  it('lists the items of one collection with their entry, funko details and tags when no params are sent', async () => {
     const { owned, wishlist, spiderMan, vader, box } = await seed();
     await createItem(owned.id, spiderMan.id, { tagIds: [box.id], purchasePriceCents: 1499 });
     await createItem(wishlist.id, vader.id);
@@ -77,7 +85,8 @@ describe('GET /collections/:collectionId/items', () => {
     expect(body.totalResultNumber).toBe(1);
     expect(body.data[0]).toMatchObject({
       collection: { name: 'Owned' },
-      funko: { name: 'Spider-Man', category: { name: 'Pop! Marvel' } },
+      entry: { name: 'Spider-Man', section: 'FUNKO', category: { name: 'Pop! Marvel' } },
+      details: { section: 'FUNKO', number: '03', type: 'POP', isChase: false, exclusive: '' },
       purchasePriceCents: 1499,
       purchaseCurrency: 'EUR',
       tags: [{ name: 'Box 3' }],
@@ -121,13 +130,13 @@ describe('GET /collections/:collectionId/items', () => {
       query: { sorting_fields: 'PURCHASE_PRICE', direction: 'DESC' },
     });
 
-    expect(byTag.json<ListBody>().data.map((item) => item.funko.name)).toEqual(['Spider-Man']);
+    expect(byTag.json<ListBody>().data.map((item) => item.entry.name)).toEqual(['Spider-Man']);
     expect(byCondition.json<ListBody>().totalResultNumber).toBe(2);
-    expect(byDate.json<ListBody>().data.map((item) => item.funko.name)).toEqual(['Spider-Man']);
+    expect(byDate.json<ListBody>().data.map((item) => item.entry.name)).toEqual(['Spider-Man']);
     expect(byPrice.json<ListBody>().data.map((item) => item.purchasePriceCents)).toEqual([2999, 1499, 899]);
   });
 
-  it('keeps the series items and embeds the series in the funko summary when seriesId is set', async () => {
+  it('keeps the series items and embeds the series in the funko details when seriesId is set', async () => {
     const { owned, spiderMan, vader } = await seed();
     const mandalorian = await createSeries('The Mandalorian');
     const grogu = await createFunko({ name: 'Grogu', seriesId: mandalorian.id });
@@ -143,10 +152,36 @@ describe('GET /collections/:collectionId/items', () => {
 
     const body = response.json<ListBody>();
     expect(body.totalResultNumber).toBe(1);
-    expect(body.data[0]?.funko).toMatchObject({
-      name: 'Grogu',
-      series: { id: mandalorian.id, name: 'The Mandalorian' },
+    expect(body.data[0]).toMatchObject({
+      entry: { name: 'Grogu' },
+      details: { section: 'FUNKO', series: { id: mandalorian.id, name: 'The Mandalorian' } },
     });
+  });
+
+  it("keeps the series' books when seriesId is set on a Books collection", async () => {
+    const owned = await createCollection({ name: 'Owned', section: 'BOOKS' });
+    const discworld = await createSeries('Discworld', 'BOOKS');
+    const mort = await createBook({ name: 'Mort', seriesId: discworld.id });
+    const dune = await createBook({ name: 'Dune' });
+    await createItem(owned.id, mort.id);
+    await createItem(owned.id, dune.id);
+
+    const response = await api.inject({
+      method: 'GET',
+      url: itemsUrl(owned.id),
+      query: { seriesId: String(discworld.id) },
+    });
+
+    expect(response.json<ListBody>().data.map((item) => item.entry.name)).toEqual(['Mort']);
+  });
+
+  it('returns 400 when a collection of another section than Funko is sorted by number', async () => {
+    const owned = await createCollection({ name: 'Owned', section: 'LEGO' });
+
+    const response = await api.inject({ method: 'GET', url: itemsUrl(owned.id), query: { sorting_fields: 'NUMBER' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ message: 'Only a Funko collection sorts by number' });
   });
 
   it('returns 400 with VALIDATION_ERROR when the condition is unknown', async () => {
@@ -166,7 +201,7 @@ describe('GET /collections/:collectionId/items', () => {
 });
 
 describe('GET /collections/:collectionId/items/:itemId', () => {
-  it('returns the item with its funko and tags when it is in the collection', async () => {
+  it('returns the item with its entry and tags when it is in the collection', async () => {
     const { owned, spiderMan, box } = await seed();
     const item = await createItem(owned.id, spiderMan.id, { tagIds: [box.id], notes: 'Gift' });
 
@@ -176,7 +211,7 @@ describe('GET /collections/:collectionId/items/:itemId', () => {
     expect(response.json()).toMatchObject({
       id: item.id,
       collection: { id: owned.id, name: 'Owned' },
-      funko: { id: spiderMan.id, name: 'Spider-Man' },
+      entry: { id: spiderMan.id, name: 'Spider-Man' },
       notes: 'Gift',
       tags: [{ id: box.id, name: 'Box 3' }],
     });
@@ -555,16 +590,16 @@ describe('DELETE /collections/:collectionId/items/:itemId', () => {
 });
 
 describe('items of a statue', () => {
-  it('returns the entry summary and no funko facts when a statue is added to a Statues collection', async () => {
+  it('returns the entry summary and its statue details when a statue is added to a Statues collection', async () => {
     const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
     const groot = await createStatue({ name: 'Groot' });
 
     const response = await api.inject({ method: 'POST', url: itemsUrl(owned.id), payload: { entryId: groot.id } });
 
     expect(response.statusCode).toBe(201);
-    expect(response.json<{ entry: { name: string; section: string }; funko: null }>()).toMatchObject({
+    expect(response.json<ItemBody>()).toMatchObject({
       entry: { name: 'Groot', section: 'STATUES' },
-      funko: null,
+      details: { section: 'STATUES', maker: null, scale: null },
     });
   });
 
@@ -575,5 +610,65 @@ describe('items of a statue', () => {
     const response = await api.inject({ method: 'POST', url: itemsUrl(funkoOwned.id), payload: { entryId: groot.id } });
 
     expect(response.statusCode).toBe(400);
+  });
+});
+
+describe("items' section details", () => {
+  it("returns each section's own details when its collection is listed", async () => {
+    const sideshow = await createMaker('Sideshow');
+    const quarter = await createScale('1:4');
+    const pratchett = await createAuthor('Terry Pratchett');
+    const discworld = await createSeries('Discworld', 'BOOKS');
+    const switchPlatform = await createPlatform('Switch');
+    const statue = await createStatue({ makerId: sideshow.id, scaleId: quarter.id });
+    const book = await createBook({
+      authorId: pratchett.id,
+      seriesId: discworld.id,
+      format: 'PAPERBACK',
+      volumeNumber: 4,
+    });
+    const title = await createMediaTitle({
+      type: 'GAME',
+      format: 'CARTRIDGE',
+      platformId: switchPlatform.id,
+      year: 2017,
+    });
+    const set = await createLegoSet({ setNumber: '10497', pieceCount: 2861, year: 2022 });
+    const cases = [
+      {
+        section: 'STATUES' as const,
+        entryId: statue.id,
+        details: { maker: { name: 'Sideshow' }, scale: { name: '1:4' } },
+      },
+      {
+        section: 'BOOKS' as const,
+        entryId: book.id,
+        details: {
+          author: { name: 'Terry Pratchett' },
+          series: { name: 'Discworld' },
+          format: 'PAPERBACK',
+          volumeNumber: 4,
+        },
+      },
+      {
+        section: 'MEDIA' as const,
+        entryId: title.id,
+        details: { type: 'GAME', format: 'CARTRIDGE', platform: { name: 'Switch' }, year: 2017 },
+      },
+      {
+        section: 'LEGO' as const,
+        entryId: set.id,
+        details: { setNumber: '10497', pieceCount: 2861, year: 2022 },
+      },
+    ];
+
+    for (const { section, entryId, details } of cases) {
+      const owned = await createCollection({ name: 'Owned', section });
+      await createItem(owned.id, entryId);
+
+      const response = await api.inject({ method: 'GET', url: itemsUrl(owned.id) });
+
+      expect(response.json<ListBody>().data[0]?.details).toMatchObject({ section, ...details });
+    }
   });
 });
