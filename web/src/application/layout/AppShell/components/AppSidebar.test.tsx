@@ -40,7 +40,7 @@ it('lists Home and Search, the Funko section with its pages, and Images', async 
   expect(await screen.findByRole('link', { name: 'Home' })).toHaveAttribute('href', BASE_ROUTES_PATHS.HOME);
   expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('href', BASE_ROUTES_PATHS.SEARCH);
 
-  const funko = screen.getByRole('list', { name: 'Funko' });
+  const funko = screen.getByRole('list', { name: 'Funko pages' });
 
   expect(within(funko).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
   expect(within(funko).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', FUNKO_ROUTES_PATHS.BASE);
@@ -64,13 +64,13 @@ it('shows a collapsed item for each of the five sections outside every section',
 
   for (const section of SECTION_NAMES) {
     expect(screen.getByRole('button', { name: section })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('list', { name: section })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: `${section} pages` })).not.toBeInTheDocument();
   }
 
   expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
 });
 
-it('opens the group holding the page on screen and leaves the others collapsed', async () => {
+it('opens the section holding the page on screen and leaves the others collapsed', async () => {
   renderSidebar(FUNKO_SECTION_PATHS.collections.detail('1'));
 
   expect(await screen.findByRole('button', { name: 'Funko' })).toHaveAttribute('aria-expanded', 'true');
@@ -82,25 +82,25 @@ it('marks the current section’s item, even while it is closed', async () => {
 
   const funkoToggle = await screen.findByRole('button', { name: 'Funko' });
 
-  expect(funkoToggle).toHaveAttribute('data-active');
-  expect(screen.getByRole('button', { name: 'Statues' })).not.toHaveAttribute('data-active');
+  expect(funkoToggle).toHaveAttribute('aria-current', 'true');
+  expect(screen.getByRole('button', { name: 'Statues' })).not.toHaveAttribute('aria-current');
 
   await userEvent.click(funkoToggle);
 
   expect(funkoToggle).toHaveAttribute('aria-expanded', 'false');
-  expect(funkoToggle).toHaveAttribute('data-active');
+  expect(funkoToggle).toHaveAttribute('aria-current', 'true');
 });
 
 it('marks only the page on screen inside the section, not its Overview', async () => {
   renderSidebar(FUNKO_SECTION_PATHS.collections.detail('1'));
 
-  const funko = await screen.findByRole('list', { name: 'Funko' });
+  const funko = await screen.findByRole('list', { name: 'Funko pages' });
 
   expect(within(funko).getByRole('link', { name: 'Collections' })).toHaveAttribute('data-active');
   expect(within(funko).getByRole('link', { name: 'Overview' })).not.toHaveAttribute('data-active');
 });
 
-it('opens and closes a group from its name, with the keyboard too', async () => {
+it('opens and closes a section from its item, with the keyboard too', async () => {
   renderSidebar(BASE_ROUTES_PATHS.HOME);
 
   const statuesToggle = await screen.findByRole('button', { name: 'Statues' });
@@ -108,7 +108,9 @@ it('opens and closes a group from its name, with the keyboard too', async () => 
   await userEvent.click(statuesToggle);
 
   expect(statuesToggle).toHaveAttribute('aria-expanded', 'true');
-  expect(within(screen.getByRole('list', { name: 'Statues' })).getByRole('link', { name: 'Overview' })).toBeVisible();
+  expect(
+    within(screen.getByRole('list', { name: 'Statues pages' })).getByRole('link', { name: 'Overview' }),
+  ).toBeVisible();
 
   await userEvent.click(statuesToggle);
 
@@ -126,7 +128,7 @@ it('opens and closes a group from its name, with the keyboard too', async () => 
   expect(mediaToggle).toHaveAttribute('aria-expanded', 'true');
 });
 
-it('starts every group open when Settings says so', async () => {
+it('starts every section open when Settings says so', async () => {
   window.localStorage.setItem(SIDEBAR_SECTIONS_START_STORAGE_KEY, SidebarSectionsStartUtil.EXPANDED);
 
   renderSidebar(BASE_ROUTES_PATHS.HOME);
@@ -136,15 +138,21 @@ it('starts every group open when Settings says so', async () => {
 });
 
 it('expands the icon-only sidebar and opens the section when its icon is clicked', async () => {
+  window.localStorage.setItem(SIDEBAR_SECTIONS_START_STORAGE_KEY, SidebarSectionsStartUtil.EXPANDED);
+
   renderSidebar(BASE_ROUTES_PATHS.HOME, false);
 
   expect(await screen.findByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
 
   const legoToggle = screen.getByRole('button', { name: 'Lego' });
 
+  expect(legoToggle).toHaveAttribute('aria-expanded', 'false');
+
   await userEvent.click(legoToggle);
 
   expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toBeInTheDocument();
   expect(legoToggle).toHaveAttribute('aria-expanded', 'true');
-  expect(within(screen.getByRole('list', { name: 'Lego' })).getByRole('link', { name: 'Overview' })).toBeVisible();
+  expect(
+    within(screen.getByRole('list', { name: 'Lego pages' })).getByRole('link', { name: 'Overview' }),
+  ).toBeVisible();
 });
