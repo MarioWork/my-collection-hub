@@ -233,7 +233,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Blade Runner',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.LIKE_NEW,
     priceCents: 2999,
     purchasedAt: '2023-08-19',
     tags: ['Living room'],
@@ -242,7 +242,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'The Matrix',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 999,
     purchasedAt: '2021-06-04',
     tags: ['Living room'],
@@ -250,7 +250,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Jurassic Park',
     collection: 'Owned',
-    condition: ItemConditionUtil.BOX_DAMAGED,
+    condition: ItemConditionUtil.SCRATCHED,
     priceCents: 499,
     purchasedAt: '2020-01-12',
     tags: ['Bedroom shelf'],
@@ -259,7 +259,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'My Neighbor Totoro',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 1799,
     purchasedAt: '2024-12-21',
     tags: ['Bedroom shelf'],
@@ -267,7 +267,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Breaking Bad: The Complete Series',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 5999,
     purchasedAt: '2022-11-25',
     tags: ['Living room', 'Lent out'],
@@ -275,7 +275,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Cowboy Bebop',
     collection: 'Owned',
-    condition: ItemConditionUtil.MINT_IN_BOX,
+    condition: ItemConditionUtil.SEALED,
     priceCents: 4499,
     purchasedAt: '2025-04-02',
     tags: ['Bedroom shelf'],
@@ -283,7 +283,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Super Mario 64',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 3500,
     purchasedAt: '2019-07-30',
     tags: ['Bedroom shelf'],
@@ -293,7 +293,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     entry: 'Pokémon Red',
     collection: 'Owned',
     quantity: 2,
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 4000,
     purchasedAt: '2018-03-15',
     tags: ['Bedroom shelf'],
@@ -301,7 +301,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Elden Ring',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 5999,
     purchasedAt: '2022-02-25',
     tags: ['Living room'],
@@ -309,7 +309,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'God of War Ragnarök',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 6999,
     purchasedAt: '2022-11-09',
     tags: ['Living room', 'Lent out'],
@@ -317,7 +317,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Super Mario Odyssey',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 4999,
     purchasedAt: '2017-10-27',
     tags: ['Living room'],
@@ -325,7 +325,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'The Dark Side of the Moon',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 2899,
     purchasedAt: '2023-03-01',
     tags: ['Living room'],
@@ -333,7 +333,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Rumours',
     collection: 'Owned',
-    condition: ItemConditionUtil.MINT_IN_BOX,
+    condition: ItemConditionUtil.SEALED,
     priceCents: 2699,
     purchasedAt: '2024-08-08',
     tags: ['Living room'],
@@ -343,7 +343,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     entry: 'Nevermind',
     collection: 'Owned',
     quantity: 2,
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 899,
     purchasedAt: '2016-09-24',
     tags: ['Bedroom shelf'],

@@ -1,7 +1,8 @@
 import { Controller, type Control } from 'react-hook-form';
-import { ITEM_CONDITION_LABELS, ItemConditionUtil } from '@app-types/utility';
 import { Field, FieldLabel } from '@components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
+import { useSection } from '@hooks/useSection';
+import { sectionConditionOptions } from '@utils/itemConditionUtils';
 import type { ItemFormValues } from '../itemFormUtils';
 
 type Props = {
@@ -9,7 +10,10 @@ type Props = {
   id: string;
 };
 
+// Only the conditions of the section on screen (a book is never "Mint in box").
 function ItemConditionField({ control, id }: Props) {
+  const conditionOptions = sectionConditionOptions(useSection());
+
   return (
     <Controller
       control={control}
@@ -19,9 +23,9 @@ function ItemConditionField({ control, id }: Props) {
           <FieldLabel htmlFor={id}>Condition</FieldLabel>
           <NativeSelect {...field} id={id}>
             <NativeSelectOption value="">Not set</NativeSelectOption>
-            {Object.values(ItemConditionUtil).map((condition) => (
-              <NativeSelectOption key={condition} value={condition}>
-                {ITEM_CONDITION_LABELS[condition]}
+            {conditionOptions.map(({ value, label }) => (
+              <NativeSelectOption key={value} value={value}>
+                {label}
               </NativeSelectOption>
             ))}
           </NativeSelect>

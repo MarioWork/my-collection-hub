@@ -1,13 +1,19 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import type { CollectionItemApiModel } from '@app-types/models';
-import { ApiUrlParamsUtil, SectionUtil, type ResponseWithPaginationUtil } from '@app-types/utility';
+import {
+  ApiUrlParamsUtil,
+  SectionUtil,
+  type ItemConditionUtil,
+  type ResponseWithPaginationUtil,
+} from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { idList, paginateMockList } from '@mocks/mockListUtils';
 import { badRequest, notFound, toItemModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow } from '@mocks/mockStore.type';
 import { ItemApiSearchFields, ItemApiSortingFields } from '@services/collectionItemService/collectionItemService';
+import { conditionRefusalMessage } from '@utils/itemConditionUtils';
 
 // What the API answers when a collection outside Funko is sorted by number.
 const FUNKO_ONLY_SORT_MESSAGE = 'Only a Funko collection sorts by number';
@@ -17,10 +23,13 @@ function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginatio
   const tagIds = idList(params.get(ItemApiSearchFields.TAG_ID));
   const categoryIds = idList(params.get(ItemApiSearchFields.CATEGORY_ID));
   const entryIds = idList(params.get(ItemApiSearchFields.ENTRY_ID));
+  // Exact, like the API's enum: a loose match would let NEW find LIKE_NEW.
+  const condition = params.get(ItemApiSearchFields.CONDITION);
 
   const narrowed = rows
     .filter((row) => !tagIds || tagIds.some((tagId) => row.tagIds.includes(tagId)))
     .filter((row) => !entryIds || entryIds.includes(row.entryId))
+    .filter((row) => !condition || row.condition === condition)
     .map(toItemModel)
     .filter((item): item is CollectionItemApiModel => item !== undefined)
     .filter((item) => !categoryIds || (item.entry.category !== null && categoryIds.includes(item.entry.category.id)));
@@ -28,7 +37,6 @@ function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginatio
   return paginateMockList(request, narrowed, {
     filters: {
       [ItemApiSearchFields.NAME]: (item) => item.entry.name,
-      [ItemApiSearchFields.CONDITION]: (item) => item.condition ?? '',
     },
     ranges: [
       {
@@ -61,6 +69,11 @@ export default (baseUrl: string) => [
     const isFunkoOnlySort = sortField === ItemApiSortingFields.NUMBER;
 
     if (isFunkoOnlySort && collection.section !== SectionUtil.FUNKO) return badRequest(FUNKO_ONLY_SORT_MESSAGE);
+
+    const condition = new URL(request.url).searchParams.get(ItemApiSearchFields.CONDITION) as ItemConditionUtil | null;
+    const conditionRefusal = conditionRefusalMessage(condition, collection.section);
+
+    if (conditionRefusal) return badRequest(conditionRefusal);
 
     return HttpResponse.json(
       listItems(
