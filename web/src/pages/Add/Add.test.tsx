@@ -33,62 +33,39 @@ it('offers to create a tag no one has yet, and picks it once created', async () 
   await waitFor(() => expect(screen.getByText('Shelf 9', { selector: '[data-slot=combobox-chip]' })).toBeVisible());
 });
 
-it('gives the default collection its own card with the copy details, and asks for one when it is removed', async () => {
+it('starts in the default collection, with one set of copy details for every collection', async () => {
   renderAddForm();
 
-  const ownedCard = await screen.findByRole('article', { name: 'Owned' });
+  const collections = await screen.findByRole('region', { name: 'Collections' });
 
-  expect(within(ownedCard).getByRole('spinbutton', { name: 'Quantity' })).toHaveValue(1);
-  expect(within(ownedCard).getByRole('textbox', { name: 'Paid (EUR)' })).toBeVisible();
+  expect(within(collections).getByText('Owned', { selector: '[data-slot=combobox-chip]' })).toBeVisible();
+  expect(within(collections).getByRole('spinbutton', { name: 'Quantity' })).toHaveValue(1);
+  expect(within(collections).getByRole('textbox', { name: 'Paid (EUR)' })).toBeVisible();
+  expect(within(collections).queryByRole('article')).not.toBeInTheDocument();
+});
 
-  await userEvent.click(within(ownedCard).getByRole('button', { name: "Don't add to Owned" }));
+it('asks for a collection when Save is pressed with none picked', async () => {
+  renderAddForm();
 
-  expect(screen.queryByRole('article', { name: 'Owned' })).not.toBeInTheDocument();
+  const picker = await screen.findByRole('combobox', { name: 'Add to collections' });
 
+  await userEvent.click(picker);
+  await userEvent.keyboard('{Backspace}{Escape}');
   await userEvent.click(screen.getByRole('button', { name: 'Save funko' }));
 
   expect(await screen.findByText('Pick at least one collection')).toBeVisible();
-  expect(screen.getByRole('combobox', { name: 'Add to collections' })).toHaveAttribute('aria-invalid', 'true');
+  expect(picker).toHaveAttribute('aria-invalid', 'true');
 });
 
-it('folds a collection card to one row that still shows what it holds', async () => {
+it('shows a bad price under the copy details when Save is pressed', async () => {
   renderAddForm();
 
-  const ownedCard = await screen.findByRole('article', { name: 'Owned' });
-  const toggle = within(ownedCard).getByRole('button', { name: 'Owned' });
+  const collections = await screen.findByRole('region', { name: 'Collections' });
 
-  await userEvent.type(within(ownedCard).getByRole('textbox', { name: 'Paid (EUR)' }), '14.99');
-  await userEvent.click(toggle);
-
-  expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  expect(toggle).toHaveAccessibleDescription(/×1 · 14,99/);
-});
-
-it('folds the other collection cards when another collection is picked', async () => {
-  renderAddForm();
-
-  const ownedToggle = within(await screen.findByRole('article', { name: 'Owned' })).getByRole('button', {
-    name: 'Owned',
-  });
-
-  await userEvent.type(screen.getByRole('combobox', { name: 'Add to collections' }), 'Wish');
-  await userEvent.click(await screen.findByRole('option', { name: 'Wishlist' }));
-
-  const wishlistCard = await screen.findByRole('article', { name: 'Wishlist' });
-
-  expect(within(wishlistCard).getByRole('button', { name: 'Wishlist' })).toHaveAttribute('aria-expanded', 'true');
-  expect(ownedToggle).toHaveAttribute('aria-expanded', 'false');
-});
-
-it('shows a bad price inside its own collection card when Save is pressed', async () => {
-  renderAddForm();
-
-  const ownedCard = await screen.findByRole('article', { name: 'Owned' });
-
-  await userEvent.type(within(ownedCard).getByRole('textbox', { name: 'Paid (EUR)' }), 'lots');
+  await userEvent.type(within(collections).getByRole('textbox', { name: 'Paid (EUR)' }), 'lots');
   await userEvent.click(screen.getByRole('button', { name: 'Save funko' }));
 
-  expect(await within(ownedCard).findByText('Use a number like 14.99')).toBeVisible();
+  expect(await within(collections).findByText('Use a number like 14.99')).toBeVisible();
 });
 
 it('asks for a series and ties the message to the series field when saving without one', async () => {

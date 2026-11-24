@@ -1,55 +1,40 @@
+import type { Control } from 'react-hook-form';
 import type { CollectionApiModel, CollectionId, NamedApiModel } from '@app-types/models';
 import CollectionPicker from '@components/CollectionPicker';
+import ItemFormFields, { type ItemFormValues } from '@components/ItemFormFields';
 import { PAGE_ICONS } from '@utils/navigationUtils';
-import type { ItemFormHandle } from '../hooks/useItemForms';
-import CollectionItemCard from './CollectionItemCard';
 import FormSection from './FormSection';
 
 type Props = {
   collections: CollectionApiModel[];
   tags: NamedApiModel[];
   collectionIds: CollectionId[];
-  // The cards that are unfolded.
-  openIds: CollectionId[];
-  // The tags a new card starts with: the ones used last time.
-  initialTagIds: number[];
-  isSubmitting: boolean;
+  // The one copy-details form: every ticked collection gets a copy holding them.
+  copyControl: Control<ItemFormValues>;
   onCollectionsChange: (collectionIds: CollectionId[]) => void;
-  onToggle: (collectionId: CollectionId) => void;
-  onOpen: (collectionId: CollectionId) => void;
-  onRegister: (collectionId: CollectionId, handle: ItemFormHandle) => () => void;
   // Why the choice is refused ("Pick at least one collection"), once Save was pressed with none.
   errorMessage?: string;
 };
 
 const SECTION_ID = 'add-collections';
+const COPY_ID_PREFIX = 'add-copy';
 
-// Where the funko goes (at least one collection), and for each collection the details of that copy. One card per
-// collection, stacked, in the collections' own order; removing a card is the same as unpicking the collection.
+// Where the funko goes (at least one collection) and what its copies hold: one set of details (how many,
+// condition, price, date, tags, notes) for every ticked collection, the same fields as editing an item later.
 function AddCollectionsSection({
   collections,
   tags,
   collectionIds,
-  openIds,
-  initialTagIds,
-  isSubmitting,
+  copyControl,
   onCollectionsChange,
-  onToggle,
-  onOpen,
-  onRegister,
   errorMessage,
 }: Props) {
-  const chosen = collections.filter((collection) => collectionIds.includes(collection.id));
-
-  const remove = (collectionId: CollectionId) =>
-    onCollectionsChange(collectionIds.filter((candidate) => candidate !== collectionId));
-
   return (
     <FormSection
       id={SECTION_ID}
       icon={PAGE_ICONS.COLLECTIONS}
       title="Collections"
-      description="Each collection gets its own copy: how many, condition, price, where it is."
+      description="Each collection gets a copy with these details: how many, condition, price, where it is."
     >
       <CollectionPicker
         id={`${SECTION_ID}-picker`}
@@ -59,22 +44,7 @@ function AddCollectionsSection({
         onChange={onCollectionsChange}
         errorMessage={errorMessage}
       />
-      <div className="flex flex-col gap-3">
-        {chosen.map((collection) => (
-          <CollectionItemCard
-            key={collection.id}
-            collection={collection}
-            tags={tags}
-            initialTagIds={initialTagIds}
-            isSubmitting={isSubmitting}
-            isOpen={openIds.includes(collection.id)}
-            onToggle={onToggle}
-            onOpen={onOpen}
-            onRegister={onRegister}
-            onRemove={remove}
-          />
-        ))}
-      </div>
+      <ItemFormFields control={copyControl} tags={tags} idPrefix={COPY_ID_PREFIX} />
     </FormSection>
   );
 }
