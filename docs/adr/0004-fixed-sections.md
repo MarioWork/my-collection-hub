@@ -7,7 +7,7 @@ remove one; a new section is a code change with its own migration.
 
 How the data is shaped:
 
-- **Entries: shared fields plus one details table per section.** Every catalogue thing is an entry, in one shared
+- **Entries: shared fields plus one details table per section.** Every thing collected is an entry, in one shared
   `entries` table with what all sections have (section, name, category, photos). What only one section has (a funko's
   number, series, chase and exclusive; a book's author; a statue's maker and scale) lives in that section's details
   table. Funko keeps its required fields (series, number); in the new sections only the name is required.
