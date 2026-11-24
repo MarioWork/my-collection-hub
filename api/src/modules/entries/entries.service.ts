@@ -210,6 +210,6 @@ export async function assertNoLastCopiesIn(collection: CopyCollection): Promise<
 }
 
 // The image files of entries whose rows are already gone (a collection deleted with its last copies).
-export async function removeEntryFiles(ids: number[]): Promise<void> {
+export async function deleteEntryFiles(ids: number[]): Promise<void> {
   for (const id of ids) await removeEntryFolder(id);
 }
