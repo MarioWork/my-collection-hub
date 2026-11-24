@@ -5,7 +5,7 @@ import { FunkoDetailPage } from '../pages/FunkoDetailPage.page';
 
 const IMAGES = ['front.png', 'back.png'].map((file) => path.join(import.meta.dirname, '../fixtures/photos', file));
 
-test('adds a funko by hand with two images into two collections, each with its own details, in one save', async ({
+test('adds a funko by hand with two images into two collections, their copies holding the same details, in one save', async ({
   page,
 }) => {
   const add = new AddPage(page);
@@ -20,7 +20,7 @@ test('adds a funko by hand with two images into two collections, each with its o
 
   await add.pickCollection('Wishlist');
   await expect(add.pickedCollections()).toHaveText([/^Owned/, /^Wishlist/]);
-  await add.fillPrice('Owned', '14.99');
+  await add.fillPrice('14.99');
   await add.save();
 
   await expect(add.savedCard).toContainText('Test Pop');
