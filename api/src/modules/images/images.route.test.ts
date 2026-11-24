@@ -151,7 +151,7 @@ describe('GET /images', () => {
     expect(funko.json<ListBody>().totalResultNumber).toBe(3);
   });
 
-  it("gives each entry its section's code: a funko's number, a set's number, a book's ISBN, none for a statue", async () => {
+  it("gives each entry its section's code (number, set number, ISBN, none) when the images are listed", async () => {
     const groot = await createFunko({ name: 'Groot', number: '1203' });
     const bonsai = await createLegoSet({ name: 'Bonsai Tree', setNumber: '10281' });
     const dune = await createBook({ name: 'Dune', isbn: '9780441013593' });
