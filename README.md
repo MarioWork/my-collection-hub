@@ -3,8 +3,9 @@
 </p>
 
 <p align="center">
-  <strong>Your Funko Pop shelf, in your pocket.</strong><br />
-  A small, self-hosted app to catalog your Pops, snap their photos, and always know which box they're in.
+  <strong>Your collections, in your pocket.</strong><br />
+  A small, self-hosted app for your Funko Pops, statues, books, films and games, and Lego sets: snap their images,
+  keep your lists, and always know which box each one is in.
 </p>
 
 <p align="center">
@@ -36,35 +37,40 @@
 - [Run it locally (development)](#run-it-locally-development)
 - [How it's built](#how-its-built)
   - [How it works](#how-it-works)
-  - [Why no automatic Funko lookup?](#why-no-automatic-funko-lookup)
+  - [Why no automatic lookup?](#why-no-automatic-lookup)
 
 ## Why this exists
 
-Spreadsheets get messy, and catalog apps want an account, a subscription, or your data. **MyCollectionHub**
+Spreadsheets get messy, and collection apps want an account, a subscription, or your data. **MyCollectionHub**
 runs on a machine in your house, keeps everything in one folder you can back up, and works great on your phone,
 right next to the shelf.
 
-- **Yours, not a cloud's.** No sign-up, no tracking, no external Funko database. Your photos stay on your server.
-- **Locked with a passkey.** Face ID, Touch ID or your passkey manager. No password to guess or leak.
+- **Yours, not a cloud's.** No sign-up, no tracking, no outside database of any kind. Your images stay on your
+  server.
+- **Five sections, one app.** Funko, Statues, Books, Media (films, series, games, music) and Lego, each with its own
+  fields, home page and lists.
+- **Locked with a passkey.** Face ID, Touch ID or your passkey manager; a long password works too, if you set one.
 - **Phone-first, desktop-friendly.** Add one on the go, browse a wide grid at your desk.
-- **Built for real shelves.** Tag each Pop with the box it lives in, so "where's my Grogu?" takes two seconds.
+- **Built for real shelves.** Tag each copy with the box it lives in, so "where's my Grogu?" (or the Millennium
+  Falcon) takes two seconds.
 
 ## What it does
 
-|                            |                                                                                                    |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| ➕ **Quick to add**        | One form: photos, details and the collections it goes in, saved with one tap.                      |
-| 🖼️ **Your own photos**     | Upload a photo and it's stored sharp in three sizes, with a blurred preview while it loads.        |
-| 🗂️ **Collections**         | Owned, Wishlist, Display, For sale… one funko can be in several, each with its own price and date. |
-| 🏷️ **Tags**                | Mark where each one is stored ("Box 3", "Display shelf"), plus anything else you like.             |
-| 🎬 **Categories & series** | The line on the box (Pop! Marvel) and the show or film it's from (Stranger Things).                |
-| 🔎 **Search everything**   | One box finds names, numbers, series, tags and boxes. <kbd>⌘K</kbd> from anywhere.                 |
-| 🎛️ **Filter & sort**       | By category, series, collection, tag, chase, images… or what's missing: no series, no collection.  |
-| 💾 **Images page**         | See what your photos take up, grouped by funko, and spot files nothing uses.                       |
-| 📤 **Export**              | Any list, collection, tag or entry of any section (with its images) as a spreadsheet, CSV or JSON. |
-| 🌙 **Light & dark**        | Follows your system, with smooth, calm motion that switches off if you prefer reduced motion.      |
-| ♿ **Accessible**          | Keyboard and screen-reader friendly, aiming at WCAG 2.2 AA.                                        |
-| 🔐 **Passkey sign-in**     | Face ID, Touch ID, Bitwarden or any passkey manager. Photos stay private too.                      |
+|                          |                                                                                                    |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| 📚 **Five sections**     | Funko, Statues, Books, Media and Lego, each with its own fields, home page, list and settings.     |
+| ➕ **Quick to add**      | One form: details and its collections, one tap. Outside Funko only the name is needed.             |
+| 🖼️ **Your own images**   | Upload an image and it's stored sharp in three sizes, with a blurred preview while it loads.       |
+| 🗂️ **Collections**       | Owned, Wishlist, For sale… per section; an entry can be in several, each copy with its own price.  |
+| 🏷️ **Tags**              | Mark where each one is stored ("Box 3", "Display shelf"), plus anything else you like.             |
+| 🎬 **Your own lists**    | Categories (themes for Lego), series for funkos and books, makers, scales, platforms and authors.  |
+| 🔎 **Search everything** | One box for every section: names, numbers, makers, authors, ISBNs, tags. <kbd>⌘K</kbd> anywhere.   |
+| 🎛️ **Filter & sort**     | By each section's own fields (maker, platform, chase…), collection and tag, or no tags, no images. |
+| 💾 **Images page**       | See what your images take up, grouped by entry, and spot files nothing uses.                       |
+| 📤 **Export**            | Any list, collection, tag or entry of any section (with its images) as a spreadsheet, CSV or JSON. |
+| 🌙 **Light & dark**      | Follows your system, with smooth, calm motion that switches off if you prefer reduced motion.      |
+| ♿ **Accessible**        | Keyboard and screen-reader friendly, aiming at WCAG 2.2 AA.                                        |
+| 🔐 **Passkey sign-in**   | Face ID, Touch ID or any passkey manager, or a long password. Images stay private too.             |
 
 ## A quick tour
 
@@ -189,8 +195,9 @@ docker compose exec db pg_dump -U collectionhub -Fc collectionhub > backup-$(dat
 rsync -a data/uploads/ /path/to/backup/uploads/
 ```
 
-Or grab a copy from inside the app: _Settings → Data_ downloads everything as JSON, or your items as a
-spreadsheet (CSV).
+Or grab a copy from inside the app: _Settings → Data_ downloads everything as JSON (a block per section), or every
+section's items as one spreadsheet (CSV). Each section's lists, collections, tags and entries export on their own
+pages too, as a spreadsheet, CSV or JSON.
 
 ### Moving an older install to the new names (once)
 
@@ -286,7 +293,7 @@ cd api
 corepack enable && yarn install
 cp .env.example .env     # already points at postgresql://collectionhub:collectionhub@localhost:5432/collectionhub_dev
 yarn db:migrate          # creates the tables, with Owned and Wishlist
-yarn db:seed             # optional: example entries with photos in every section
+yarn db:seed             # optional: example entries with placeholder images in every section
 
 cd ../web && yarn install
 ```
@@ -332,7 +339,7 @@ Then copy `api/.env.example` to `api/.env` again (or change `DATABASE_URL` in it
 api/          Fastify 5 + zod + Prisma on PostgreSQL, sharp for images (Node 26, TypeScript)
 web/          React 19 + Vite 8 + Tailwind 4 + shadcn/ui (Base UI), React Router data mode
 compose.yaml  the home-server deploy: Caddy (HTTPS, serves the app) in front of the API and Postgres
-docs/         the testing checklist and the screenshots above
+docs/         the glossary, the decisions (adr/), the testing checklist and the screenshots above
 assets/       logo and illustrations
 ```
 
@@ -348,17 +355,18 @@ your phone or laptop
         │
         │  /api and /uploads
         ▼
-       API ──────────── Postgres       your funkos, collections, items, tags
-        └────────────── data/uploads/  your photos, three sizes each
+       API ──────────── Postgres       your entries, collections, items, tags
+        └────────────── data/uploads/  your images, three sizes each
 ```
 
 - **Caddy** is the front door: the only part your devices talk to. It adds HTTPS, which passkeys need.
 - **The web app** is what you see. It stores nothing itself: every screen asks the API.
 - **The API** checks that you're signed in and that a request makes sense, then reads or saves.
-- **Postgres** keeps the list. **`data/uploads/`** keeps the photos.
+- **Postgres** keeps the lists. **`data/uploads/`** keeps the images.
 
 Searching for "Groot": your phone asks Caddy, Caddy passes it to the API, the API checks your sign-in and asks
-Postgres which funkos match, and the web app shows the cards. The photos load straight from `/uploads`.
+Postgres which entries match, in every section, and the web app shows the cards. The images load straight from
+`/uploads`.
 
 Inside the API, every request goes down the same three steps:
 
@@ -372,15 +380,22 @@ On the home server, `docker compose up` starts it in order: Postgres, then `migr
 tables, then stops), then the API, then Caddy. On your computer the Vite dev server plays Caddy's part: it sends
 `/api` and `/uploads` to the API on port 3000.
 
-### Why no automatic Funko lookup?
+### Why no automatic lookup?
 
-Funko has never published an API (and its terms forbid apps that talk to its services), the one real catalog
-charges at least $1,200 for access, and product photos are Funko's copyright wherever they're hosted. So entry is
-manual and the photos are your own.
+The app never looks anything up on its own, in any section: it runs on your own network, and what you own stays
+there.
+
+- **Funko** has never published an API (and its terms forbid apps that talk to its services), the one real catalog
+  charges at least $1,200 for access, and product images are Funko's copyright wherever they're hosted.
+- **Lego sets, books, films and games** do have databases, but each is an outside service with its own terms and
+  limits (most want an account or an API key), every lookup would tell it what you own, and box and cover art
+  belongs to its makers.
+
+So entry is manual (outside Funko, only the name is needed) and the images are your own.
 
 ---
 
 <p align="center">
   <img src="assets/logos/logo-face.png" alt="" width="48" /><br />
-  <sub>A fan-made hobby project. Funko and Pop! are trademarks of Funko, LLC. This project is not affiliated with or endorsed by Funko.</sub>
+  <sub>A fan-made hobby project. Funko and Pop! are trademarks of Funko, LLC. LEGO is a trademark of the LEGO Group. This project is not affiliated with or endorsed by Funko or the LEGO Group.</sub>
 </p>
