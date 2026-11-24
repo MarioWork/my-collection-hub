@@ -40,6 +40,8 @@ it('keeps the last section visited on pages outside every section', async () => 
 
   await userEvent.click(await screen.findByRole('link', { name: 'Home' }));
 
-  expect(within(bottomBar()).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+  // The navigation renders in a transition, which may land after the click resolves under a busy parallel run:
+  // wait for Home to become the current page instead of asserting it at once.
+  expect(await within(bottomBar()).findByRole('link', { name: 'Home', current: 'page' })).toBeInTheDocument();
   expect(within(bottomBar()).getByRole('link', { name: 'Sets' })).toHaveAttribute('href', LEGO_PATHS.entries.BASE);
 });
