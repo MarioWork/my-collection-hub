@@ -23,7 +23,7 @@ export class SectionPage {
     this.page = page;
     this.section = section;
     this.entryNoun = SECTION_ENTRY_NOUNS[section];
-    this.grid = page.getByRole('list', { name: SECTION_ENTRY_LABELS[section] });
+    this.grid = page.getByRole('list', { name: SECTION_ENTRY_LABELS[section], exact: true });
     this.heading = page.getByRole('heading', { level: 1 });
   }
 
