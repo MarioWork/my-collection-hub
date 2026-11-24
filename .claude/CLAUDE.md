@@ -15,7 +15,8 @@ The global React/Node conventions apply; this file holds only what is specific t
   api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
   `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
   Internal names are MyCollectionHub's (issue #98): compose project and containers `my-collection-hub-*`, db role and
-  name `collectionhub` (`collectionhub_dev` locally, tests `collectionhub_test_*`), browser keys `collectionhub.*`.
+  name `collectionhub` (`collectionhub_dev` locally, tests `collectionhub_test_*`), the old `funkos.*` browser keys are
+  `collectionhub.*` (`storageKeyUtils.ts` moves them once).
   Only the live app address keeps `funkos.home.arpa`; "funko" names are for the Funko section's own code.
 - UI decisions to keep: image-first grid, a plain form to add (no barcode scanner), filters as a drawer, toast +
   Undo for undoable writes. Each section has one list of its entries, named after them (Funkos, Statues, Titles,
@@ -32,7 +33,8 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 - No external lookups at runtime, of any kind (Funko, ISBN, Lego sets, film or game databases). Entry is
   manual; images are the user's own. Do not propose them.
 - Images (of any section's entry) are stored on disk under `data/uploads/entries/<entry id>/`: the user uploads
-  one image, the server makes three WebP sizes (2000 / 1200 / 480 px) plus a blur placeholder. Keep them sharp; never shrink below these sizes.
+  one image, the server makes three WebP sizes (2000 / 1200 / 480 px) plus a blur placeholder.
+  Keep them sharp; never shrink below these sizes.
 - Search: each section's list takes `?q=` (every field it shows; named params narrow one field, as on
   `GET /funkos`), and `GET /suggest` searches across sections. No separate `/search` endpoint.
 - One user (`docs/adr/0003-single-user.md`): the entries, collections, items and tags are the app's, with no owner
