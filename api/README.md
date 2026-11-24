@@ -1,7 +1,7 @@
 # MyCollectionHub — API
 
 Fastify 5 + zod 4 + Prisma 7 on PostgreSQL, Node 26, TypeScript. Stores the entries of every section, the collections and their items,
-the tags, and the uploaded photos (three WebP sizes each). Built from `node-fastify-template`.
+the tags, and the uploaded images (three WebP sizes each). Built from `node-fastify-template`.
 
 ## Run
 
@@ -305,7 +305,8 @@ Test helpers sit at the top of `src/`: `setupTests.ts` and `testGlobalSetup.ts` 
 
 Three queries are raw SQL (`$queryRaw`), because Prisma's query API cannot express them: `GET /funkos` (sorted by
 relevance, and numbers as numbers: 2 before 10), `GET /collections/:id/items` (numbers too) and the collection totals
-(price × quantity). Everything else goes through Prisma's query API.
+(price × quantity); so are the row locks of the last-copy rule (`FOR UPDATE` in `lockEntries`, `lib/entryCopies.ts`).
+Everything else goes through Prisma's query API.
 
 Rules that keep it tidy: no `.then()` chains, no cross-module `.repository.ts` imports (go through the other
 module's service), multi-step writes run in one transaction, every route is covered by an `app.inject()` test.
@@ -373,7 +374,7 @@ writes, and what it gets for free:
 
 ## Docker
 
-`Dockerfile` builds two images from one build stage (`node:24-slim`, both run as `node`): `migrate` holds the Prisma
+`Dockerfile` builds two images from one build stage (`node:26-slim`, both run as `node`): `migrate` holds the Prisma
 CLI and the migrations and runs `prisma migrate deploy` once; `runtime` (the default) holds `dist/` and production
 dependencies and listens on 3000. The root `compose.yaml` starts `db` (postgres:18), then `migrate`, then the api
 once `migrate` has exited cleanly, behind Caddy, and keeps `./data` on the host.
