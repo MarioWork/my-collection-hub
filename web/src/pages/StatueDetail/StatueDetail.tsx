@@ -29,7 +29,7 @@ function StatueDetail() {
       actions={
         <>
           <EntryCollectionToggles
-            entryId={statue.id}
+            entry={statue}
             collections={collections}
             items={items}
             onLastCopy={deleteDialog.openLastCopy}

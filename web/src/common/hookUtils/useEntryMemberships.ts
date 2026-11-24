@@ -62,13 +62,16 @@ export function useEntryMemberships({ entryId, items, onLastCopy }: Options) {
     });
   };
 
-  // A stale page can still hear the API refuse the last copy: the same question then.
-  useLastCopyRefusal(fetcher, onLastCopy);
+  // A stale page can still hear the API refuse the last copy: the caller asks the same question then.
+  const { isLastCopyRefused, dismissLastCopyRefusal } = useLastCopyRefusal(fetcher);
 
   useActionToast(fetcher, {
     successMessage: () =>
       fetcher.formMethod === HttpVerbsUtil.DELETE ? 'Removed from the collection' : 'Added to the collection',
   });
 
-  return { memberIds, isBusy: fetcher.state !== 'idle', toggle };
+  return { memberIds, isBusy: fetcher.state !== 'idle', toggle, isLastCopyRefused, dismissLastCopyRefusal };
 }
+
+// What the hook hands back: the memberships, the one write, and a last-copy refusal from the API.
+export type EntryMembershipsState = ReturnType<typeof useEntryMemberships>;

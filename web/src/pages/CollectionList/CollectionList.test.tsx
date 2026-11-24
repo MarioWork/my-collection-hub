@@ -1,7 +1,10 @@
 import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { http, HttpResponse } from 'msw/http';
 import { mockStore } from '@mocks/mockStore';
+import { server, TEST_BASE_API_URL } from '@mocks/server';
+import { CONFLICT_STATUS } from '@utils/httpStatusUtils';
 import { rowNamed } from '@test-utils/mockRows';
 
 const WISHLIST_ID = 2;
@@ -87,4 +90,29 @@ it('asks again, naming the funko, before deleting a collection that holds its la
 
   await waitFor(() => expect(mockStore.collections.some((collection) => collection.id === collectionId)).toBe(false));
   expect(mockStore.funkos.some((row) => row.id === funko.id)).toBe(false);
+});
+
+it('says why in the dialog, and keeps it open, when a delete is refused', async () => {
+  const collectionId = Math.max(...mockStore.collections.map((collection) => collection.id)) + 1;
+  const refusal = 'The collection changed while it was being deleted. Try again';
+  mockStore.collections.push({
+    ...rowNamed(mockStore.collections, 'Wishlist'),
+    id: collectionId,
+    name: 'Trades',
+    isBuiltIn: false,
+  });
+  server.use(
+    http.delete(`${TEST_BASE_API_URL}/collections/:collectionId`, () =>
+      HttpResponse.json({ code: 'CONFLICT', message: refusal }, { status: CONFLICT_STATUS }),
+    ),
+  );
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Actions for Trades' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+  const dialog = await screen.findByRole('alertdialog', { name: 'Delete Trades?' });
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent(refusal);
+  expect(mockStore.collections.some((collection) => collection.id === collectionId)).toBe(true);
 });

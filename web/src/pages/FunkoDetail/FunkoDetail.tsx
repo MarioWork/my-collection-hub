@@ -6,9 +6,10 @@ import EntryCollectionToggles from '@components/EntryCollectionToggles';
 import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import EntryDetailColumns from '@components/EntryDetailColumns';
 import { useEntryDeleteDialog } from '@hooks/useEntryDeleteDialog';
+import { useEntryMemberships } from '@hooks/useEntryMemberships';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import FunkoActionsMenu from './components/FunkoActionsMenu';
-import { FunkoLastCopyContext } from './FunkoLastCopyContext';
+import { FunkoListsContext } from './FunkoListsContext';
 import FunkoSummary from './components/FunkoSummary';
 import type { loader } from './funkoDetailLoader';
 
@@ -18,32 +19,35 @@ function FunkoDetail() {
   const childPage = useMobileChildPage();
   const { funko, collections, items } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const deleteDialog = useEntryDeleteDialog();
+  // The Lists submenu's memberships, here so they outlive the menu.
+  const lists = useEntryMemberships({ entryId: funko.id, items, onLastCopy: deleteDialog.openLastCopy });
+  const isLastCopyQuestion = deleteDialog.isLastCopy || lists.isLastCopyRefused;
+
+  const closeDeleteDialog = () => {
+    deleteDialog.close();
+    lists.dismissLastCopyRefusal();
+  };
 
   // On phones Edit is its own page.
   if (childPage) return childPage;
 
   const summary = (
-    <FunkoLastCopyContext value={deleteDialog.openLastCopy}>
+    <FunkoListsContext value={lists}>
       <FunkoSummary
         funko={funko}
         actions={
           <>
             <EntryCollectionToggles
-              entryId={funko.id}
+              entry={funko}
               collections={collections}
               items={items}
               onLastCopy={deleteDialog.openLastCopy}
             />
-            <FunkoActionsMenu
-              funko={funko}
-              collections={collections}
-              items={items}
-              onDelete={deleteDialog.openDelete}
-            />
+            <FunkoActionsMenu funko={funko} collections={collections} onDelete={deleteDialog.openDelete} />
           </>
         }
       />
-    </FunkoLastCopyContext>
+    </FunkoListsContext>
   );
 
   return (
@@ -53,9 +57,9 @@ function FunkoDetail() {
       <EntryDetailColumns entry={funko} items={items} summary={summary} onLastCopy={deleteDialog.openLastCopy} />
       <EntryDeleteDialog
         entry={funko}
-        isOpen={deleteDialog.isOpen}
-        isLastCopy={deleteDialog.isLastCopy}
-        onClose={deleteDialog.close}
+        isOpen={deleteDialog.isOpen || lists.isLastCopyRefused}
+        isLastCopy={isLastCopyQuestion}
+        onClose={closeDeleteDialog}
       />
       <Outlet />
     </div>

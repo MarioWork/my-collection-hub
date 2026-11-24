@@ -1,9 +1,11 @@
 import { useFetcher, useLoaderData, useNavigate } from 'react-router';
 import type { FunkoApiModel } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
+import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import FormPanel from '@components/FormPanel';
 import { funkoToFormValues, toFunkoPayload } from '@components/FunkoFormFields';
 import { useCloseOnSuccess } from '@hooks/useCloseOnSuccess';
+import { useLastCopyRefusal } from '@hooks/useLastCopyRefusal';
 import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData, isSamePayload } from '@utils/formDataUtils';
 import FunkoEditForm from './components/FunkoEditForm';
@@ -19,7 +21,9 @@ function FunkoEdit() {
   const fetcher = useFetcher<JSONResponseUtil<FunkoApiModel>>();
   const navigate = useNavigate();
   const isSubmitting = fetcher.state !== 'idle';
-  const failure = fetcher.data?.success === false ? fetcher.data.error : undefined;
+  // A stale page took away the funko's last copy: the API refused it, and the delete question replaces the error.
+  const { isLastCopyRefused, dismissLastCopyRefusal } = useLastCopyRefusal(fetcher);
+  const failure = fetcher.data?.success === false && !isLastCopyRefused ? fetcher.data.error : undefined;
 
   const close = () => void navigate(BACK);
 
@@ -59,6 +63,7 @@ function FunkoEdit() {
         existingFunkoId={failure?.existingId}
         onSubmit={submit}
       />
+      <EntryDeleteDialog entry={funko} isOpen={isLastCopyRefused} isLastCopy onClose={dismissLastCopyRefusal} />
     </FormPanel>
   );
 }
