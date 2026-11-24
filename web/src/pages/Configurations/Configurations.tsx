@@ -24,7 +24,7 @@ function Configurations() {
         title="Configurations"
         description={`Preferences and lists for ${SECTION_LABELS[section]}. A value still in use cannot be deleted.`}
       />
-      <div className="grid items-start gap-4 @4xl:grid-cols-2">
+      <div className="flex max-w-3xl flex-col gap-4">
         <SectionPreferences collections={collections} />
         {lists.map(({ kind, values }) => (
           <ManagedListSection key={kind} kind={kind} values={values} />

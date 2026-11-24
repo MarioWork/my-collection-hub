@@ -99,20 +99,46 @@ it('links to the funko that already exists when an edit makes it a copy of one',
   );
 });
 
-it('folds each collection to a quick look and unfolds it to every labelled detail, notes included', async () => {
-  const itemWithNotes = mockStore.items.find((item) => item.notes !== null);
-  const collection = mockStore.collections.find((candidate) => candidate.id === itemWithNotes?.collectionId);
-  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(itemWithNotes?.entryId))] });
+it('starts with an only collection unfolded, notes included, and folds it to a quick look', async () => {
+  const itemWithNotes = mockStore.items.find(
+    (item) => item.notes !== null && mockStore.items.filter((other) => other.entryId === item.entryId).length === 1,
+  );
+  if (!itemWithNotes) throw new Error('The mock seed has no single-copy funko with notes');
+  const collection = mockStore.collections.find((candidate) => candidate.id === itemWithNotes.collectionId);
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(itemWithNotes.entryId))] });
 
-  const toggle = await screen.findByRole('button', { name: collection?.name, expanded: false });
+  const toggle = await screen.findByRole('button', { name: collection?.name, expanded: true });
 
-  expect(toggle).toHaveAccessibleDescription(new RegExp(`^×${itemWithNotes?.quantity}`));
+  expect(screen.getByText('Notes')).toBeVisible();
+  expect(screen.getByText(itemWithNotes.notes ?? '')).toBeVisible();
 
   await userEvent.click(toggle);
 
-  expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  expect(screen.getByText('Notes')).toBeVisible();
-  expect(screen.getByText(itemWithNotes?.notes ?? '')).toBeVisible();
+  expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(toggle).toHaveAccessibleDescription(new RegExp(`^×${itemWithNotes.quantity}`));
+});
+
+it('unfolds only the first collection when a funko is in several', async () => {
+  const funkoCopy = mockStore.items.find((item) => mockStore.funkos.some((funko) => funko.id === item.entryId));
+  const funkoCollectionIds = new Set(
+    mockStore.items
+      .filter((item) => mockStore.funkos.some((funko) => funko.id === item.entryId))
+      .map((item) => item.collectionId),
+  );
+  const otherCollectionId = [...funkoCollectionIds].find((id) => id !== funkoCopy?.collectionId);
+  if (!funkoCopy || otherCollectionId === undefined)
+    throw new Error('The mock seed has fewer than two Funko collections');
+  const nextItemId = Math.max(...mockStore.items.map((item) => item.id)) + 1;
+  mockStore.items.push({ ...funkoCopy, id: nextItemId, collectionId: otherCollectionId });
+  const entryId = funkoCopy.entryId;
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(entryId))] });
+
+  const memberships = await screen.findByRole('region', { name: 'Collections' });
+  const toggles = await within(memberships).findAllByRole('button', { expanded: true });
+  const folded = within(memberships).getAllByRole('button', { expanded: false });
+
+  expect(toggles).toHaveLength(1);
+  expect(folded.length).toBeGreaterThan(0);
 });
 
 it('asks to delete the funko when an edit takes away what the API says is its last copy', async () => {

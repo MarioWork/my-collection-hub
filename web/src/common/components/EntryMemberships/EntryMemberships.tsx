@@ -20,10 +20,12 @@ type Props = {
 type RowProps = {
   item: CollectionItemApiModel;
   isBusy: boolean;
+  isOpenAtStart: boolean;
   onRemove: (item: CollectionItemApiModel) => void;
 };
 
 const HEADING_ID = 'memberships-heading';
+const FIRST_ROW_INDEX = 0;
 const ROW_ID_PREFIX = 'membership';
 const SUMMARY_SEPARATOR = ' · ';
 
@@ -38,9 +40,9 @@ function quickLook(item: CollectionItemApiModel): string {
 }
 
 // One collection the entry is in, as an accordion row: folded, the name and a quick look; unfolded, every detail
-// including the notes. The ⋯ menu (edit, remove) stays on the row either way.
-function MembershipRow({ item, isBusy, onRemove }: RowProps) {
-  const [isOpen, setIsOpen] = useState(false);
+// including the notes. The ⋯ menu (edit, remove) stays on the row either way. The first row starts unfolded.
+function MembershipRow({ item, isBusy, isOpenAtStart, onRemove }: RowProps) {
+  const [isOpen, setIsOpen] = useState(isOpenAtStart);
   const idPrefix = `${ROW_ID_PREFIX}-${item.id}`;
   const panelId = `${idPrefix}-panel`;
 
@@ -81,9 +83,14 @@ function EntryMemberships({ items, onLastCopy }: Props) {
       </h2>
       {/* Never empty: an entry exists only while it has a copy in a collection. */}
       <ul className="-mr-3 -ml-1 flex min-h-0 flex-col divide-y overflow-y-auto pr-3 pl-1">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <ViewTransition key={item.id} default={LIST_ITEM_TRANSITION_CLASS}>
-            <MembershipRow item={item} isBusy={busyItemId === item.id} onRemove={removeCopy} />
+            <MembershipRow
+              item={item}
+              isBusy={busyItemId === item.id}
+              isOpenAtStart={index === FIRST_ROW_INDEX}
+              onRemove={removeCopy}
+            />
           </ViewTransition>
         ))}
       </ul>
