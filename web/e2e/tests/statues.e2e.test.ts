@@ -1,10 +1,11 @@
 import { expect, test } from '../fixtures/app.fixture';
 import { SectionUtil } from '@app-types/utility';
+import { STATUE_PAGE_SIZE } from '@utils/statueUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
-// How many entries the mock seed holds in the section.
-const SEED_STATUE_COUNT = 3;
+// The seed holds more than a page of statues: the catalogue opens on a full first page.
+const FIRST_PAGE_COUNT = Number(STATUE_PAGE_SIZE);
 
 test('adds a statue with its maker and scale, then edits it', async ({ page }) => {
   const statues = new SectionPage(page, SectionUtil.STATUES);
@@ -26,13 +27,13 @@ test('filters the catalogue by maker and opens a statue', async ({ page }) => {
   const statues = new SectionPage(page, SectionUtil.STATUES);
 
   await statues.gotoCatalogue();
-  await expect(statues.grid.getByRole('link')).toHaveCount(SEED_STATUE_COUNT);
+  await expect(statues.grid.getByRole('link')).toHaveCount(FIRST_PAGE_COUNT);
 
-  await statues.filterBy('Maker', 'Iron Studios');
+  await statues.filterBy('Maker', 'Gentle Giant');
 
   await expect(statues.grid.getByRole('link')).toHaveCount(1);
-  await statues.openEntry('Groot');
-  await expect(statues.heading).toHaveText('Groot');
+  await statues.openEntry('Stormtrooper');
+  await expect(statues.heading).toHaveText('Stormtrooper');
 });
 
 // Refusing to delete a value in use is covered in Configurations.test.tsx.

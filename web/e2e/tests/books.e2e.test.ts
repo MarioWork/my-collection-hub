@@ -1,10 +1,11 @@
 import { expect, test } from '../fixtures/app.fixture';
 import { SectionUtil } from '@app-types/utility';
+import { BOOK_PAGE_SIZE } from '@utils/bookUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
-// How many entries the mock seed holds in the section.
-const SEED_BOOK_COUNT = 3;
+// The seed holds more than a page of books: the catalogue opens on a full first page.
+const FIRST_PAGE_COUNT = Number(BOOK_PAGE_SIZE);
 
 test('adds a book with its author, series and ISBN, then edits it', async ({ page }) => {
   const books = new SectionPage(page, SectionUtil.BOOKS);
@@ -26,17 +27,17 @@ test('adds a book with its author, series and ISBN, then edits it', async ({ pag
   await expect(books.summary('The Light Fantastic')).toContainText('Hardcover');
 });
 
-test('filters the catalogue by format and opens a book', async ({ page }) => {
+test('filters the catalogue by author and opens a book', async ({ page }) => {
   const books = new SectionPage(page, SectionUtil.BOOKS);
 
   await books.gotoCatalogue();
-  await expect(books.grid.getByRole('link')).toHaveCount(SEED_BOOK_COUNT);
+  await expect(books.grid.getByRole('link')).toHaveCount(FIRST_PAGE_COUNT);
 
-  await books.filterBy('Book format', 'Manga');
+  await books.filterBy('Author', 'Mary Shelley');
 
   await expect(books.grid.getByRole('link')).toHaveCount(1);
-  await books.openEntry('Romance Dawn');
-  await expect(books.heading).toHaveText('Romance Dawn');
+  await books.openEntry('Frankenstein');
+  await expect(books.heading).toHaveText('Frankenstein');
 });
 
 // Refusing to delete a value in use is covered in Configurations.test.tsx.

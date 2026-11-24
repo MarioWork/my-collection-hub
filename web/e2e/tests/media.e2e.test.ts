@@ -1,10 +1,11 @@
 import { expect, test } from '../fixtures/app.fixture';
 import { SectionUtil } from '@app-types/utility';
+import { MEDIA_PAGE_SIZE } from '@utils/mediaUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
-// How many entries the mock seed holds in the section.
-const SEED_TITLE_COUNT = 4;
+// The seed holds more than a page of titles: the catalogue opens on a full first page.
+const FIRST_PAGE_COUNT = Number(MEDIA_PAGE_SIZE);
 
 test('adds a game with its type, format, platform and year, then edits it', async ({ page }) => {
   const media = new SectionPage(page, SectionUtil.MEDIA);
@@ -26,17 +27,17 @@ test('adds a game with its type, format, platform and year, then edits it', asyn
   await expect(media.summary('Astro Bot')).toContainText('2025');
 });
 
-test('filters the catalogue by format and opens a title', async ({ page }) => {
+test('filters the catalogue by platform and opens a title', async ({ page }) => {
   const media = new SectionPage(page, SectionUtil.MEDIA);
 
   await media.gotoCatalogue();
-  await expect(media.grid.getByRole('link')).toHaveCount(SEED_TITLE_COUNT);
+  await expect(media.grid.getByRole('link')).toHaveCount(FIRST_PAGE_COUNT);
 
-  await media.filterBy('Format', 'Vinyl');
+  await media.filterBy('Platform', 'Game Boy');
 
   await expect(media.grid.getByRole('link')).toHaveCount(1);
-  await media.openEntry('Abbey Road');
-  await expect(media.heading).toHaveText('Abbey Road');
+  await media.openEntry('Pokémon Red');
+  await expect(media.heading).toHaveText('Pokémon Red');
 });
 
 // Refusing to delete a value in use is covered in Configurations.test.tsx.
@@ -50,8 +51,8 @@ test('the Media Configurations page adds and renames a platform', async ({ page 
     'true',
   );
 
-  await configurations.addPlatform('Xbox');
-  await expect(configurations.platforms).toContainText('Xbox');
-  await configurations.renameValue(configurations.platforms, 'Xbox', 'Xbox Series X');
-  await expect(configurations.platforms).toContainText('Xbox Series X');
+  await configurations.addPlatform('Dreamcast');
+  await expect(configurations.platforms).toContainText('Dreamcast');
+  await configurations.renameValue(configurations.platforms, 'Dreamcast', 'Sega Dreamcast');
+  await expect(configurations.platforms).toContainText('Sega Dreamcast');
 });
