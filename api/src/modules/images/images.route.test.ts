@@ -1,7 +1,16 @@
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
 import { copyEntryFile, listEntryFolder } from '../../lib/imageStorage.ts';
-import { createFunko, makeImage, type SignedInClient, signIn, toFormData } from '../../testFixtures.ts';
+import {
+  createBook,
+  createFunko,
+  createLegoSet,
+  createStatue,
+  makeImage,
+  type SignedInClient,
+  signIn,
+  toFormData,
+} from '../../testFixtures.ts';
 
 const URL = '/images';
 const LOOSE_FILE_NAME = 'leftover.webp';
@@ -128,6 +137,51 @@ describe('GET /images', () => {
     const secondPage = descending.json<ListBody>();
     expect(secondPage.data).toHaveLength(2);
     expect(secondPage.data.map((entry) => entry.sizeBytes)).toEqual(sizes.slice(0, 2).reverse());
+  });
+
+  it("keeps one section's images, without the loose files, when section is set", async () => {
+    await seedImages();
+    const bonsai = await createLegoSet({ name: 'Bonsai Tree', setNumber: '10281' });
+    await uploadImage(bonsai.id);
+
+    const lego = await api.inject({ method: 'GET', url: URL, query: { section: 'LEGO' } });
+    const funko = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO' } });
+
+    expect(lego.json<ListBody>().data.map((image) => image.entry?.name)).toEqual(['Bonsai Tree']);
+    expect(funko.json<ListBody>().totalResultNumber).toBe(3);
+  });
+
+  it("gives each entry its section's code: a funko's number, a set's number, a book's ISBN, none for a statue", async () => {
+    const groot = await createFunko({ name: 'Groot', number: '1203' });
+    const bonsai = await createLegoSet({ name: 'Bonsai Tree', setNumber: '10281' });
+    const dune = await createBook({ name: 'Dune', isbn: '9780441013593' });
+    const hulk = await createStatue({ name: 'Hulk' });
+    for (const entry of [groot, bonsai, dune, hulk]) await uploadImage(entry.id);
+
+    const response = await api.inject({ method: 'GET', url: URL, query: { sorting_fields: 'NAME', direction: 'ASC' } });
+
+    expect(response.json<ListBody>().data.map((image) => image.entry)).toEqual([
+      expect.objectContaining({ name: 'Bonsai Tree', section: 'LEGO', code: '10281' }),
+      expect.objectContaining({ name: 'Dune', section: 'BOOKS', code: '9780441013593' }),
+      expect.objectContaining({ name: 'Groot', section: 'FUNKO', code: '1203' }),
+      expect.objectContaining({ name: 'Hulk', section: 'STATUES', code: null }),
+    ]);
+  });
+
+  it('matches the code too when q is set', async () => {
+    const bonsai = await createLegoSet({ name: 'Bonsai Tree', setNumber: '10281' });
+    await uploadImage(bonsai.id);
+
+    const response = await api.inject({ method: 'GET', url: URL, query: { q: '1028' } });
+
+    expect(response.json<ListBody>().data.map((image) => image.entry?.name)).toEqual(['Bonsai Tree']);
+  });
+
+  it('returns 400 with VALIDATION_ERROR when the section is unknown', async () => {
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'COMICS' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ code: string }>().code).toBe('VALIDATION_ERROR');
   });
 
   it('returns 400 with VALIDATION_ERROR when the sort field is unknown', async () => {
