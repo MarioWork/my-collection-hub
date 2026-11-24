@@ -5,10 +5,12 @@ import type { ManagedListUtil } from '@app-types/utility';
 import LinkButton from '@components/LinkButton';
 import ListExportMenu from '@components/ListExportMenu';
 import ManageList from '@components/ManageList';
+import { Button } from '@components/ui/button';
 import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 import { reasonWhen } from '@utils/disabledReasonUtils';
 import { managedListCopy, toManagedRow } from '../configurationsUtils';
+import { FOLDED_VALUE_COUNT, useShowMoreValues } from '../hooks/useShowMoreValues';
 
 type Props = {
   kind: ManagedListUtil;
@@ -53,14 +55,32 @@ function ManagedListSectionHeader({ icon, headingId, title, description, actions
   );
 }
 
+type ShowMoreProps = {
+  isExpanded: boolean;
+  total: number;
+  pluralNoun: string;
+  onToggle: () => void;
+};
+
+// Unfolds a long list to every value, or folds it back to the first few.
+function ShowMoreButton({ isExpanded, total, pluralNoun, onToggle }: ShowMoreProps) {
+  return (
+    <Button variant="ghost" className="self-start" aria-expanded={isExpanded} onClick={onToggle}>
+      {isExpanded ? 'Show less' : `Show all ${total} ${pluralNoun}`}
+    </Button>
+  );
+}
+
 // One managed list on the Configurations page: its heading with New and Export, then the values with inline rename
-// and delete. The page holds several, so each is a titled region of its own.
+// and delete, folded to the first few with a toggle for the rest. The page holds several, so each is a titled region of its own.
 function ManagedListSection({ kind, values }: Props) {
   const section = useSection();
   const { configurations } = useSectionPaths();
   const copy = managedListCopy(section, kind);
   const headingId = `${kind}-heading`;
   const isEmpty = values.length === 0;
+  const { visibleValues, isExpanded, toggle } = useShowMoreValues(`${section}:${kind}`, values);
+  const isLong = values.length > FOLDED_VALUE_COUNT;
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-xl border bg-card p-4">
@@ -84,13 +104,16 @@ function ManagedListSection({ kind, values }: Props) {
         }
       />
       <ManageList
-        rows={values.map((value) => toManagedRow(value, copy, section))}
+        rows={visibleValues.map((value) => toManagedRow(value, copy, section))}
         noun={copy.noun}
         hasNotes={false}
         rowPath={(valueId) => configurations.value(kind, valueId)}
         emptyTitle={copy.emptyTitle}
         emptyDescription={copy.emptyDescription}
       />
+      {isLong ? (
+        <ShowMoreButton isExpanded={isExpanded} total={values.length} pluralNoun={copy.pluralNoun} onToggle={toggle} />
+      ) : null}
     </section>
   );
 }

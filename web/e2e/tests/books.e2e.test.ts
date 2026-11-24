@@ -52,8 +52,8 @@ test('the Books Configurations page adds and renames an author', async ({ page }
     'true',
   );
 
-  await configurations.addAuthor('Neil Gaimen');
-  await expect(configurations.authors).toContainText('Neil Gaimen');
-  await configurations.renameValue(configurations.authors, 'Neil Gaimen', 'Neil Gaiman');
-  await expect(configurations.authors).toContainText('Neil Gaiman');
+  await configurations.addAuthor('Becky Chamber');
+  await expect(configurations.authors).toContainText('Becky Chamber');
+  await configurations.renameValue(configurations.authors, 'Becky Chamber', 'Becky Chambers');
+  await expect(configurations.authors).toContainText('Becky Chambers');
 });
