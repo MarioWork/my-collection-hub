@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { useRef } from 'react';
+import { useRef, type RefObject } from 'react';
 import type { SectionUtil } from '@app-types/utility';
 import DisabledReason from '@components/DisabledReason';
 import IconButton from '@components/IconButton';
@@ -36,7 +36,7 @@ function SectionPreferenceRow({ section, isShown, isFirst, isLast, isLastShown, 
   const Icon = SECTION_ICONS[section];
   const switchId = `section-shown-${section}`;
 
-  const move = (offset: number, button: React.RefObject<HTMLButtonElement | null>) => {
+  const move = (offset: number, button: RefObject<HTMLButtonElement | null>) => {
     onMove(section, offset);
     button.current?.focus();
   };
