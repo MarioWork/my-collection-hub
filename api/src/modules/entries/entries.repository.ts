@@ -25,6 +25,19 @@ const SUMMARY_SELECT = {
   category: { select: { id: true, name: true } },
 } as const satisfies Prisma.EntrySelect;
 
+const NAMED_SELECT = { select: { id: true, name: true } } as const;
+
+// Every section's details row of an entry; only its own section's is there.
+const DETAILS_SELECT = {
+  id: true,
+  section: true,
+  funkoDetails: { select: { number: true, type: true, isChase: true, exclusive: true, series: NAMED_SELECT } },
+  statueDetails: { select: { maker: NAMED_SELECT, scale: NAMED_SELECT } },
+  bookDetails: { select: { format: true, volumeNumber: true, author: NAMED_SELECT, series: NAMED_SELECT } },
+  mediaDetails: { select: { type: true, format: true, year: true, platform: NAMED_SELECT } },
+  legoDetails: { select: { setNumber: true, pieceCount: true, year: true } },
+} as const satisfies Prisma.EntrySelect;
+
 const NAME_ORDER = [{ name: 'asc' }, { id: 'asc' }] as const satisfies Prisma.EntryOrderByWithRelationInput[];
 
 export type PrimaryImageRow = Prisma.EntryImageGetPayload<{ select: typeof PRIMARY_IMAGE_SELECT }>;
@@ -34,6 +47,8 @@ export type EntryCollectionRow = { id: number; name: string };
 export type EntryNameRow = { id: number; name: string; section: Section };
 
 export type EntrySummaryRow = Prisma.EntryGetPayload<{ select: typeof SUMMARY_SELECT }>;
+
+export type EntryDetailsRow = Prisma.EntryGetPayload<{ select: typeof DETAILS_SELECT }>;
 
 function groupByEntryId<Row extends { entryId: number }>(rows: Row[]): Map<number, Row[]> {
   const grouped = new Map<number, Row[]>();
@@ -54,6 +69,10 @@ export const entriesRepository = {
 
   summariesByIds: (ids: number[]): Promise<EntrySummaryRow[]> =>
     prisma.entry.findMany({ where: { id: { in: ids } }, select: SUMMARY_SELECT }),
+
+  // Each entry's details rows: a page's worth in one query.
+  detailsByIds: (ids: number[]): Promise<EntryDetailsRow[]> =>
+    prisma.entry.findMany({ where: { id: { in: ids } }, select: DETAILS_SELECT }),
 
   // The lowest-positioned image of each entry, one query for the whole page.
   primaryImagesByEntryIds: async (entryIds: number[]): Promise<Map<number, PrimaryImageRow>> => {

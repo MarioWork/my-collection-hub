@@ -1,8 +1,9 @@
-// What other modules use for entries of any section: the image and collections a list embeds, summaries for items,
-// the section of an entry, deleting one, and the rule that an entry only exists while it has a copy (ADR 0005): a new
-// entry's collections, and refusing to remove a last copy. A section module (funkos, statues...) and the collections
-// module call these instead of repeating them.
+// What other modules use for entries of any section: the image and collections a list embeds, summaries and
+// section details for items and search, the section of an entry, deleting one, and the rule that an entry only exists
+// while it has a copy (ADR 0005): a new entry's collections, and refusing to remove a last copy. A section module
+// (funkos, statues...) and the collections module call these instead of repeating them.
 import { getPrismaErrorCode, PRISMA_RECORD_NOT_FOUND } from '../../lib/databaseErrors.ts';
+import { InternalError } from '../../lib/errors.ts';
 import { BadRequestError, InCollectionsError, LastCopyError, NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl, removeEntryFolder } from '../../lib/imageStorage.ts';
 import { logger } from '../../lib/logger.ts';
@@ -11,6 +12,7 @@ import { assertTagsInSection } from '../tags/tags.service.ts';
 import { getImages } from './images/images.service.ts';
 import {
   entriesRepository,
+  type EntryDetailsRow,
   type EntryNameRow,
   type EntrySummaryRow,
   type PrimaryImageRow,
@@ -24,6 +26,7 @@ import type {
   PrimaryImageSummary,
 } from './entries.type.ts';
 import { NO_ENTRY_EXTRAS } from './entries.type.ts';
+import type { EntryDetails } from './entries.details.type.ts';
 
 const log = logger.child({ module: 'entries' });
 
@@ -88,6 +91,36 @@ export async function getEntrySummaries(ids: number[]): Promise<Map<number, Entr
   const summaries = await toSummaries(rows);
 
   return new Map(summaries.map((summary) => [summary.id, summary]));
+}
+
+// Which details row holds each section's facts. A new section adds its row here.
+const DETAILS_KEYS = {
+  FUNKO: 'funkoDetails',
+  STATUES: 'statueDetails',
+  BOOKS: 'bookDetails',
+  MEDIA: 'mediaDetails',
+  LEGO: 'legoDetails',
+} as const satisfies Record<Section, keyof EntryDetailsRow>;
+
+// An entry's own section's details, tagged with the section. Every entry has its section's details row; one without
+// is broken data, not an entry to hide.
+function toEntryDetails(row: EntryDetailsRow): EntryDetails {
+  const details = row[DETAILS_KEYS[row.section]];
+
+  if (!details) throw new InternalError(`Entry ${row.id} has no ${row.section} details row`);
+
+  // TypeScript cannot tie the row read to the section it was read for; DETAILS_KEYS pairs them, and the response
+  // schema checks the result again.
+  return { section: row.section, ...details } as EntryDetails;
+}
+
+// Each entry's section details keyed by id, for a copy (collection items) or a search hit (suggest).
+export async function getEntryDetails(ids: number[]): Promise<Map<number, EntryDetails>> {
+  if (ids.length === 0) return new Map();
+
+  const rows = await entriesRepository.detailsByIds([...new Set(ids)]);
+
+  return new Map(rows.map((row) => [row.id, toEntryDetails(row)]));
 }
 
 // Every image of an entry, in order (its detail page lists them).

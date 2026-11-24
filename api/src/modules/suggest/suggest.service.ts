@@ -1,16 +1,10 @@
 // The search bar's dropdown. Composes the other modules' services; it owns no table.
 import { DEFAULT_PAGE } from '../../lib/pagination.ts';
-import {
-  BOOKS_SECTION,
-  FUNKO_SECTION,
-  LEGO_SECTION,
-  MEDIA_SECTION,
-  STATUES_SECTION,
-  type Section,
-} from '../../lib/sections.ts';
+import type { Section } from '../../lib/sections.ts';
 import { getBooks } from '../books/books.service.ts';
 import { getCategories } from '../categories/categories.service.ts';
 import { getCollections } from '../collections/basics/basics.service.ts';
+import { getEntryDetails, getEntrySummaries } from '../entries/entries.service.ts';
 import { getFunkos } from '../funkos/basics/basics.service.ts';
 import { getLegoSets } from '../lego/lego.service.ts';
 import { getMediaTitles } from '../media/media.service.ts';
@@ -41,96 +35,42 @@ type NamedSuggestions = Omit<SuggestResponse, 'entries'>;
 // A category, series, collection or tag row as the other modules list it.
 type NamedRow = { id: number; name: string };
 
-// One section's matching entries, found by that section's own list search (`?q=`: its own fields too).
-type EntrySearch = (q: string) => Promise<SuggestEntry[]>;
+// One section's matching entry ids, found by that section's own list search (`?q=`: its own fields too), in its
+// list's order.
+type EntrySearch = (q: string) => Promise<number[]>;
 
-// Funko keeps its list's default order for a search: relevance.
-async function funkoSuggestions(q: string): Promise<SuggestEntry[]> {
-  const { data } = await getFunkos({ q, page: DEFAULT_PAGE, size: SUGGEST_ENTRY_LIMIT, direction: 'ASC' });
+// A page of a section's list, by id.
+type ListedPage = { data: { id: number }[] };
 
-  return data.map(({ id, name, category, primaryImage, number, type, isChase, exclusive, series }) => ({
-    section: FUNKO_SECTION,
-    id,
-    name,
-    category,
-    primaryImage,
-    number,
-    type,
-    isChase,
-    exclusive,
-    series,
-  }));
+function idsOf({ data }: ListedPage): number[] {
+  return data.map((row) => row.id);
 }
 
-async function statueSuggestions(q: string): Promise<SuggestEntry[]> {
-  const { data } = await getStatues({ ...ENTRY_PAGE, q });
-
-  return data.map(({ id, name, category, primaryImage, maker, scale }) => ({
-    section: STATUES_SECTION,
-    id,
-    name,
-    category,
-    primaryImage,
-    maker,
-    scale,
-  }));
-}
-
-async function bookSuggestions(q: string): Promise<SuggestEntry[]> {
-  const { data } = await getBooks({ ...ENTRY_PAGE, q });
-
-  return data.map(({ id, name, category, primaryImage, author, series, volumeNumber, isbn, format }) => ({
-    section: BOOKS_SECTION,
-    id,
-    name,
-    category,
-    primaryImage,
-    author,
-    series,
-    volumeNumber,
-    isbn,
-    format,
-  }));
-}
-
-async function mediaTitleSuggestions(q: string): Promise<SuggestEntry[]> {
-  const { data } = await getMediaTitles({ ...ENTRY_PAGE, q });
-
-  return data.map(({ id, name, category, primaryImage, type, format, platform, year }) => ({
-    section: MEDIA_SECTION,
-    id,
-    name,
-    category,
-    primaryImage,
-    type,
-    format,
-    platform,
-    year,
-  }));
-}
-
-async function legoSetSuggestions(q: string): Promise<SuggestEntry[]> {
-  const { data } = await getLegoSets({ ...ENTRY_PAGE, q });
-
-  return data.map(({ id, name, category, primaryImage, setNumber, year }) => ({
-    section: LEGO_SECTION,
-    id,
-    name,
-    category,
-    primaryImage,
-    setNumber,
-    year,
-  }));
-}
-
-// Each section's search, mapped to its hit (the fields its `SuggestEntrySchema` variant holds).
+// Each section's list search. Funko keeps its list's default order for a search: relevance; the others go by name.
 const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
-  FUNKO: funkoSuggestions,
-  STATUES: statueSuggestions,
-  BOOKS: bookSuggestions,
-  MEDIA: mediaTitleSuggestions,
-  LEGO: legoSetSuggestions,
+  FUNKO: async (q) => idsOf(await getFunkos({ q, page: DEFAULT_PAGE, size: SUGGEST_ENTRY_LIMIT, direction: 'ASC' })),
+  STATUES: async (q) => idsOf(await getStatues({ ...ENTRY_PAGE, q })),
+  BOOKS: async (q) => idsOf(await getBooks({ ...ENTRY_PAGE, q })),
+  MEDIA: async (q) => idsOf(await getMediaTitles({ ...ENTRY_PAGE, q })),
+  LEGO: async (q) => idsOf(await getLegoSets({ ...ENTRY_PAGE, q })),
 };
+
+// The requested sections' hits, section by section: each entry's summary and its section's details, read for all of
+// them at once.
+async function entrySuggestions(sections: Section[], q: string): Promise<SuggestEntry[]> {
+  const idsPerSection = await Promise.all(sections.map((section) => ENTRY_SEARCHES[section](q)));
+  const ids = idsPerSection.flat();
+  const [summaries, details] = await Promise.all([getEntrySummaries(ids), getEntryDetails(ids)]);
+
+  return ids.flatMap((id) => {
+    const summary = summaries.get(id);
+    const entryDetails = details.get(id);
+
+    if (!summary || !entryDetails) return [];
+
+    return [{ ...summary, details: entryDetails }];
+  });
+}
 
 // One section's matching categories, series, collections and tags, each tagged with the section.
 async function namedSuggestionsIn(section: Section, q: string): Promise<NamedSuggestions> {
@@ -154,13 +94,13 @@ async function namedSuggestionsIn(section: Section, q: string): Promise<NamedSug
 
 // Each requested section's matches, in the order the sections were asked for.
 export async function getSuggestions({ q, section: sections }: SuggestQuery): Promise<SuggestResponse> {
-  const [entriesPerSection, namedPerSection] = await Promise.all([
-    Promise.all(sections.map((section) => ENTRY_SEARCHES[section](q))),
+  const [entries, namedPerSection] = await Promise.all([
+    entrySuggestions(sections, q),
     Promise.all(sections.map((section) => namedSuggestionsIn(section, q))),
   ]);
 
   return {
-    entries: entriesPerSection.flat(),
+    entries,
     categories: namedPerSection.flatMap((named) => named.categories),
     series: namedPerSection.flatMap((named) => named.series),
     collections: namedPerSection.flatMap((named) => named.collections),

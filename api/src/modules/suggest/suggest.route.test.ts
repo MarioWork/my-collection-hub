@@ -73,12 +73,12 @@ describe('GET /suggest', () => {
 
     const body = response.json<Body>();
     expect(body.series).toEqual([{ id: mandalorian.id, section: 'FUNKO', name: 'The Mandalorian' }]);
-    expect(body.entries).toEqual([
-      expect.objectContaining({
+    expect(body.entries).toMatchObject([
+      {
         section: 'FUNKO',
         name: 'Grogu',
-        series: { id: mandalorian.id, name: 'The Mandalorian' },
-      }),
+        details: { section: 'FUNKO', series: { id: mandalorian.id, name: 'The Mandalorian' } },
+      },
     ]);
   });
 
@@ -152,8 +152,14 @@ describe('GET /suggest across sections', () => {
 
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'sideshow', section: 'STATUES' } });
 
-    expect(response.json<Body>().entries).toEqual([
-      expect.objectContaining({ section: 'STATUES', name: 'Darth Vader', maker: sideshow, scale: null }),
+    expect(response.json<Body>().entries).toMatchObject([
+      {
+        section: 'STATUES',
+        name: 'Darth Vader',
+        category: null,
+        primaryImage: null,
+        details: { section: 'STATUES', maker: sideshow, scale: null },
+      },
     ]);
   });
 
@@ -164,14 +170,9 @@ describe('GET /suggest across sections', () => {
     const byAuthor = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'pratchett', section: 'BOOKS' } });
     const byIsbn = await api.inject({ method: 'GET', url: '/suggest', query: { q: '978-0-552', section: 'BOOKS' } });
 
-    const hit: unknown = expect.objectContaining({
-      section: 'BOOKS',
-      name: 'Mort',
-      author: pratchett,
-      isbn: '9780552131063',
-    });
-    expect(byAuthor.json<Body>().entries).toEqual([hit]);
-    expect(byIsbn.json<Body>().entries).toEqual([hit]);
+    const hit = { section: 'BOOKS', name: 'Mort', details: { section: 'BOOKS', author: pratchett } };
+    expect(byAuthor.json<Body>().entries).toMatchObject([hit]);
+    expect(byIsbn.json<Body>().entries).toMatchObject([hit]);
   });
 
   it('returns a Media title with its platform when q matches the platform', async () => {
@@ -181,8 +182,8 @@ describe('GET /suggest across sections', () => {
 
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'switch', section: 'MEDIA' } });
 
-    expect(response.json<Body>().entries).toEqual([
-      expect.objectContaining({ section: 'MEDIA', name: 'Zelda', platform: nintendoSwitch, year: 2017 }),
+    expect(response.json<Body>().entries).toMatchObject([
+      { section: 'MEDIA', name: 'Zelda', details: { section: 'MEDIA', platform: nintendoSwitch, year: 2017 } },
     ]);
   });
 
@@ -191,8 +192,12 @@ describe('GET /suggest across sections', () => {
 
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: '75192', section: 'FUNKO,LEGO' } });
 
-    expect(response.json<Body>().entries).toEqual([
-      expect.objectContaining({ section: 'LEGO', name: 'Millennium Falcon', setNumber: '75192' }),
+    expect(response.json<Body>().entries).toMatchObject([
+      {
+        section: 'LEGO',
+        name: 'Millennium Falcon',
+        details: { section: 'LEGO', setNumber: '75192', pieceCount: null },
+      },
     ]);
   });
 });
