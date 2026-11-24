@@ -1,4 +1,4 @@
-// The file formats a funkos export comes in; the value is the file extension the API serves.
+// The file formats an export comes in; the value is the file extension the API serves.
 export const ExportFormatUtil = {
   SPREADSHEET: 'xlsx',
   CSV: 'csv',

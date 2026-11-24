@@ -75,13 +75,11 @@ function ManagedListSection({ kind, values }: Props) {
               <copy.icon data-icon="inline-start" aria-hidden="true" />
               New
             </LinkButton>
-            {copy.exportKind ? (
-              <ListExportMenu
-                kind={copy.exportKind}
-                noun={copy.pluralNoun}
-                disabledReason={reasonWhen(isEmpty, `No ${copy.pluralNoun} to export yet.`)}
-              />
-            ) : null}
+            <ListExportMenu
+              kind={copy.exportKind}
+              noun={copy.pluralNoun}
+              disabledReason={reasonWhen(isEmpty, `No ${copy.pluralNoun} to export yet.`)}
+            />
           </>
         }
       />

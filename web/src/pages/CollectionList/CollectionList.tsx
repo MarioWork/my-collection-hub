@@ -18,9 +18,7 @@ import { COLLECTION_LAYOUT_STORAGE_KEY } from '@utils/layoutUtils';
 import CollectionCard from './components/CollectionCard';
 import CollectionTable from './components/CollectionTable';
 import type { loader } from './collectionListLoader';
-import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
-import { hasListExports } from '@utils/sectionUtils';
 
 const LAYOUT_OPTIONS: ViewOption<CollectionLayoutUtil>[] = [
   {
@@ -34,7 +32,6 @@ const LAYOUT_OPTIONS: ViewOption<CollectionLayoutUtil>[] = [
 
 function CollectionList() {
   const sectionPaths = useSectionPaths();
-  const isExportable = hasListExports(useSection());
   const childPage = useMobileChildPage();
   const { collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { getParam, setParams } = useListParams();
@@ -59,7 +56,7 @@ function CollectionList() {
         title="Collections"
         description="Your lists: what you own, what you want, what you want to sell…"
         // Owned and Wishlist always exist, so the list is never empty.
-        iconActions={isExportable ? <ListExportMenu kind={ExportListKindUtil.COLLECTIONS} noun="collections" /> : null}
+        iconActions={<ListExportMenu kind={ExportListKindUtil.COLLECTIONS} noun="collections" />}
         actions={
           <LinkButton to={sectionPaths.collections.ADD} aria-label="New collection" className="hidden lg:inline-flex">
             <FolderHeart data-icon="inline-start" aria-hidden="true" />

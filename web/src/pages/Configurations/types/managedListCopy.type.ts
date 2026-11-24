@@ -1,8 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
-import type { ExportFunkosScopeUtil, ExportListKindUtil } from '@app-types/utility';
+import type { ExportListKindUtil, ExportScopeUtil } from '@app-types/utility';
 
-// Everything the Configurations page says about one managed list, and what it exports. A list with no export (a
-// statue's maker, every list outside Funko for now) leaves both export fields out.
+// Everything the Configurations page says about one managed list, and what it exports: the whole list, and each
+// value's entries.
 export type ManagedListCopy = {
   icon: LucideIcon;
   title: string;
@@ -15,6 +15,6 @@ export type ManagedListCopy = {
   emptyTitle: string;
   emptyDescription: string;
   deleteDescription: string;
-  exportKind?: ExportListKindUtil;
-  exportScope?: ExportFunkosScopeUtil;
+  exportKind: ExportListKindUtil;
+  exportScope: ExportScopeUtil;
 };

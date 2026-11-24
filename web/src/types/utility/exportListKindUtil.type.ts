@@ -2,6 +2,10 @@
 export const ExportListKindUtil = {
   CATEGORIES: 'categories',
   SERIES: 'series',
+  MAKERS: 'makers',
+  SCALES: 'scales',
+  PLATFORMS: 'platforms',
+  AUTHORS: 'authors',
   COLLECTIONS: 'collections',
   TAGS: 'tags',
 } as const;

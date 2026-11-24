@@ -20,6 +20,19 @@ it('shows the statue’s facts and the collections it is in', async () => {
   expect(within(screen.getByRole('region', { name: 'Collections' })).getByText('Owned')).toBeVisible();
 });
 
+it('exports the statue as a spreadsheet, CSV or JSON from its Export menu', async () => {
+  renderDetail('Groot');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Export Groot' }));
+
+  const statue = rowNamed(mockStore.statues, 'Groot');
+
+  expect(await screen.findByRole('menuitem', { name: /Spreadsheet/ })).toHaveAttribute(
+    'href',
+    expect.stringMatching(new RegExp(`/export/entries\\.xlsx\\?section=STATUES&entryId=${statue?.id}$`)),
+  );
+});
+
 it('edits the maker and clears the scale', async () => {
   renderDetail('Groot');
 

@@ -14,7 +14,7 @@ import {
   toCsvLine,
   XLSX_CONTENT_TYPE,
   type Cell,
-} from './funkosExportMockUtils';
+} from './entriesExportMockUtils';
 
 const FILE_BASE = 'my-collection-hub-images';
 const CSV_HEADER = [
