@@ -1,7 +1,7 @@
 # MyCollectionHub
 
-A tracker for one person's collections, split into sections: Funko Pops first, then statues, books,
-media and Lego. What exists in each, which lists it is in, and where each copy is stored.
+A tracker for one person's collections, split into five sections of equal standing: Funko, Statues, Books, Media and
+Lego. What exists in each, which lists it is in, and where each copy is stored.
 
 ## Language
 
@@ -13,10 +13,10 @@ rename or remove one. Every entry, category, series, collection and tag belongs 
 _Avoid_: Category, type, area, hub
 
 **Entry**:
-One thing the user collects in a section: a funko, a statue, a book, a film or game, a Lego set. It exists only while
-it has at least one item in a collection; owning two copies is still one entry. Every entry has a name; the rest of
-its facts depend on its section. A section's list of its entries is named after them (Funkos, Statues, Titles, Sets,
-Books).
+One thing the user collects in a section: a funko, a statue, a book, a title (a film, series, game or album), a Lego
+set. It exists only while it has at least one item in a collection; owning two copies is still one entry. Every entry
+has a name; the rest of its facts depend on its section. A section's list of its entries is named after them (Funkos,
+Statues, Books, Titles, Sets).
 _Avoid_: Product, record, catalogue, catalog item, item
 
 **Code**:
@@ -24,28 +24,45 @@ What tells an entry apart within its section, beside its name: a funko's number,
 ISBN. Statues and titles have none. The Images page titles each entry with it ("Titanic · Set 10294-1").
 _Avoid_: Identifier, entry number, SKU
 
-### The figure
-
-**Funko**:
-An entry of the Funko section: one figure as Funko made it. Owning two of them is still one funko.
-_Avoid_: Pop, figure, product
-
-**Number**:
-The number printed on the box, as text ("01", "1300", "SE"). It repeats across categories, so it does not name a funko on its own.
-_Avoid_: ID, box number
-
-**Type**:
-The kind of product: a regular Pop, a Deluxe, a Ride, a Soda, a Bitty Pop, and so on.
-_Avoid_: Format, style
+### Shared by every section
 
 **Category**:
-A grouping of entries within one section; for funkos, Funko's own line printed on the box, such as "Pop! Marvel" or
-"Pop! Star Wars". Every funko has exactly one. Two sections can each have a category of the same name.
+A grouping of entries within one section, such as "Pop! Marvel" for funkos (Funko's own line printed on the box) or
+"Fantasy" for books. Lego calls its categories themes. Every funko has exactly one; in the other sections it is
+optional. Two sections can each have a category of the same name.
 _Avoid_: Line, franchise, collection
 
 **Series**:
-The show, film or game an entry comes from, such as "Spider-Man: No Way Home" (category "Pop! Marvel"). It belongs to one section. Every funko has exactly one, so a series funkos still use cannot be deleted. In Books it is a run of books, such as "Discworld", and a book may have none.
+In Funko, the show, film or game a funko comes from, such as "Spider-Man: No Way Home" (category "Pop! Marvel"); every
+funko has exactly one, so a series funkos still use cannot be deleted. In Books, a run of books, such as "Discworld";
+a book may have none. The other sections have no series. A series belongs to one section.
 _Avoid_: Show, franchise, category
+
+**Managed list**:
+A section's own list of names its entries pick from (categories, series, makers, scales, platforms, authors), edited on
+the section's Configurations page. Names are unique within the list; a value entries still use cannot be deleted.
+_Avoid_: Lookup, dropdown values, taxonomy
+
+**Image**:
+A picture of an entry, of any section, taken by the user. An entry can have several, in a chosen order; the first is
+its main image.
+_Avoid_: Photo, picture
+
+### The funko
+
+**Funko**:
+An entry of the Funko section: one figure as Funko made it. Owning two of them is still one funko. It needs a name,
+a number, a category and a series; its type starts as a regular Pop.
+_Avoid_: Pop, figure, product
+
+**Number**:
+The number printed on a funko's box, as text ("01", "1300", "SE"). It repeats across categories, so it does not name a
+funko on its own.
+_Avoid_: ID, box number
+
+**Type**:
+A funko's kind: a regular Pop, a Deluxe, a Ride, a Soda, a Bitty Pop, and so on. Only funkos have one.
+_Avoid_: Format, style, media type (that is a title's)
 
 **Variant**:
 A special version of a funko, such as a chase, glow-in-the-dark or flocked one. A variant is its own funko.
@@ -58,10 +75,6 @@ _Avoid_: Rare, limited
 **Exclusive**:
 The store or event a funko was sold through only, such as "SDCC 2024" or "Hot Topic". None means a regular release.
 _Avoid_: Sticker, retailer
-
-**Image**:
-A picture of an entry (a funko, a statue...), taken by the user. An entry can have several, in a chosen order.
-_Avoid_: Photo, picture
 
 ### The statue
 
@@ -76,52 +89,6 @@ _Avoid_: Brand, manufacturer, studio
 **Scale**:
 How big a statue is next to the real thing, such as "1:4" or "1:6". A managed list of the Statues section.
 _Avoid_: Size, ratio
-
-### The Lego set
-
-**Set**:
-An entry of the Lego section: one boxed LEGO set as LEGO sells it. Only its name is required; it may also have a
-set number, a piece count and a year.
-_Avoid_: Kit, model, build
-
-**Set number**:
-The number LEGO prints on a set's box, such as "75192" or "10294-1", kept as typed. Optional, but two sets never share
-one.
-_Avoid_: Set ID, item number, SKU
-
-**Theme**:
-What the Lego section calls its categories: LEGO's own product line, such as "Star Wars" or "Icons". In code and the
-API it is the set's category.
-_Avoid_: Line, series (a series is something else)
-
-**Managed list**:
-A section's own list of names its entries pick from (categories, series, makers, scales, platforms, authors), edited on the section's
-Configurations page. Names are unique within the list; a value entries still use cannot be deleted.
-_Avoid_: Lookup, dropdown values, taxonomy
-
-### The media
-
-**Title**:
-An entry of the Media section: one film, TV series, game or album as it was released. Only its name is required. Owning
-two copies of it is still one title.
-_Avoid_: Media item, item, movie (for any title), release
-
-**Media type**:
-What a title is: a movie, a TV series, a game or music. A fixed choice, not a managed list.
-_Avoid_: Type alone (that is a funko's kind), genre, kind
-
-**Format**:
-What a title comes on: DVD, Blu-ray, 4K, CD, vinyl, game disc or cartridge. A fixed choice, not a managed list.
-_Avoid_: Medium, edition, version
-
-**Platform**:
-What a game runs on, such as "PlayStation 5" or "Switch". A managed list of the Media section; meant for games, though
-any title may name one.
-_Avoid_: Console, system, device
-
-**Year**:
-The year a title was released.
-_Avoid_: Date, release date
 
 ### The book
 
@@ -146,6 +113,47 @@ _Avoid_: Format alone (that is a title's), binding, type
 Where a book sits in its series: 1 for the first.
 _Avoid_: Issue, number, tome
 
+### The media
+
+**Title**:
+An entry of the Media section: one film, TV series, game or album as it was released. Only its name is required. Owning
+two copies of it is still one title.
+_Avoid_: Media item, item, movie (for any title), release
+
+**Media type**:
+What a title is: a movie, a TV series, a game or music. A fixed choice, not a managed list.
+_Avoid_: Type alone (that is a funko's kind), genre, kind
+
+**Format**:
+What a title comes on: DVD, Blu-ray, 4K, CD, vinyl, game disc or cartridge. A fixed choice, not a managed list.
+_Avoid_: Medium, edition, version
+
+**Platform**:
+What a game runs on, such as "PlayStation 5" or "Switch". A managed list of the Media section; meant for games, though
+any title may name one.
+_Avoid_: Console, system, device
+
+**Year**:
+The year a title, or a Lego set, was released.
+_Avoid_: Date, release date
+
+### The Lego set
+
+**Set**:
+An entry of the Lego section: one boxed LEGO set as LEGO sells it. Only its name is required; it may also have a
+set number, a piece count and a year.
+_Avoid_: Kit, model, build
+
+**Set number**:
+The number LEGO prints on a set's box, such as "75192" or "10294-1", kept as typed. Optional, but two sets never share
+one.
+_Avoid_: Set ID, item number, SKU
+
+**Theme**:
+What the Lego section calls its categories: LEGO's own product line, such as "Star Wars" or "Icons". In code and the
+API it is the set's category.
+_Avoid_: Line, series (a series is something else)
+
 ### The lists
 
 **Collection**:
@@ -155,7 +163,7 @@ _Avoid_: List, shelf, category, catalogue
 
 **Default collection**:
 The collection a section's new entries go into unless the user picks another. "Owned" from the start; every section
-has exactly one.
+has exactly one, chosen on its Configurations page ("New entries go into").
 _Avoid_: Main list, primary
 
 **Item**:
