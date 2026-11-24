@@ -62,7 +62,7 @@ it('narrows to one theme with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Theme', 'Icons');
 
-  await waitFor(async () => expectCardsOf(await shownCardTexts(SECTION), namesOf(setsInTheme('Icons'))));
+  await waitFor(() => expectCardsOf(SECTION, namesOf(setsInTheme('Icons'))));
 });
 
 it('searches by set number', async () => {
@@ -80,7 +80,7 @@ it('sorts by set number, highest first', async () => {
 it('sorts by set number, the sets with none last', async () => {
   renderLastPageSortedBy(LegoSetApiSortingFields.SET_NUMBER, SortingDirectionUtil.DESC);
 
-  expectLastCardsOf(await shownCardTexts(SECTION), setsWithNoSetNumber());
+  await expectLastCardsOf(SECTION, setsWithNoSetNumber());
 });
 
 it('sorts by year, oldest first', async () => {
@@ -94,7 +94,7 @@ it('sorts by year, oldest first', async () => {
 it('sorts by year, oldest first, the sets with none last', async () => {
   renderLastPageSortedBy(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.ASC);
 
-  expectLastCardsOf(await shownCardTexts(SECTION), setsWithNoYear());
+  await expectLastCardsOf(SECTION, setsWithNoYear());
 });
 
 it('sorts by year, newest first', async () => {
@@ -108,7 +108,7 @@ it('sorts by year, newest first', async () => {
 it('sorts by year, newest first, the sets with none still last', async () => {
   renderLastPageSortedBy(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.DESC);
 
-  expectLastCardsOf(await shownCardTexts(SECTION), setsWithNoYear());
+  await expectLastCardsOf(SECTION, setsWithNoYear());
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {

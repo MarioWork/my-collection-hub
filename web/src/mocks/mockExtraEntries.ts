@@ -1,9 +1,9 @@
-// Generated entries for `yarn dev:big`: every section gets VITE_MOCK_EXTRA_FUNKOS more entries, copies of its seed
+// Generated entries for `yarn dev:big`: every section gets VITE_MOCK_EXTRA_ENTRIES more entries, copies of its seed
 // rows with a running number, so long lists and paging can be tried. None in tests and normal mock mode.
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { createMockImageUrls } from './mockImageUtils';
 import type { MockEntryRow, MockImageRow, MockItemRow } from './mockStore.type';
-import { mockDate, mockEnv } from './mockStoreUtils';
+import { mockEnv, seedEntryDate } from './mockStoreUtils';
 
 // One to six images of varied sizes, like a real shelf.
 const EXTRA_MAX_IMAGES = 6;
@@ -19,17 +19,14 @@ type ExtraCollectionIds = { ownedCollectionId: number; wishlistCollectionId: num
 type ExtraMembership = { entry: MockEntryRow; collectionId: number };
 
 // How many generated entries each section gets.
-export const extraEntryCount = Number(mockEnv.VITE_MOCK_EXTRA_FUNKOS ?? 0) || 0;
+export const extraEntryCount = Number(mockEnv.VITE_MOCK_EXTRA_ENTRIES ?? 0) || 0;
 
-// "Groot 37": a seed row of the section again, with a running number in its name and the next id and date.
-export function createExtraEntries<Row extends ExtraEntryRow>(
-  seedRows: Row[],
-  firstId: number,
-  firstDateIndex: number,
-): Row[] {
+// "Groot 37": a seed row of the section again, with a running number in its name, the next id, and the dates
+// after the seed's own.
+export function createExtraEntries<Row extends ExtraEntryRow>(seedRows: Row[], firstId: number): Row[] {
   return Array.from({ length: extraEntryCount }, (_, offset) => offset).flatMap((offset) => {
     const seed = seedRows[offset % seedRows.length];
-    const date = mockDate(firstDateIndex + offset);
+    const date = seed ? seedEntryDate(seed.section, seedRows.length + offset) : '';
 
     if (!seed) return [];
 

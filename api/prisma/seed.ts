@@ -26,7 +26,7 @@ import {
 import { FUNKO_CATEGORY_NAMES, FUNKO_ITEMS, FUNKO_SERIES_NAMES, FUNKO_TAG_NAMES, FUNKOS } from './seedData/funko.ts';
 import { LEGO_ITEMS, LEGO_SETS, LEGO_TAG_NAMES, LEGO_THEME_NAMES } from './seedData/lego.ts';
 import { MEDIA_CATEGORY_NAMES, MEDIA_ITEMS, MEDIA_TAG_NAMES, MEDIA_TITLES, PLATFORM_NAMES } from './seedData/media.ts';
-import type { SeedFunko, SeedImageCount, SeedItem } from './seedData/seedData.type.ts';
+import type { SeedImageCount, SeedItem } from './seedData/seedData.type.ts';
 import {
   MAKER_NAMES,
   SCALE_NAMES,
@@ -41,6 +41,8 @@ type NamedRow = { id: number; name: string };
 type SeededEntry = { id: number; imageCount: number };
 // A link to an existing row (a category, a maker...) in a nested create.
 type RelationConnect = { connect: { id: number } };
+// How a section's entries differ: their default image count, and which of them its items may name.
+type SectionEntryOptions<Seed> = { imageCount?: number; isItemEntry?: (seed: Seed) => boolean };
 
 // Every section's "Owned" (the default) and "Wishlist" come from the migrations: the seed keeps them.
 const REFERENCE_COLLECTION_NAMES = ['Owned', 'Wishlist'];
@@ -58,6 +60,10 @@ const HUE_MAX = 360;
 const SEED_SATURATION = 70;
 const SEED_LIGHTNESS = 55;
 const NAME_SELECT = { id: true, name: true } as const;
+// The seed's dates: one entry a day from 5 January 2026, the sections in this order (the mock seed's too).
+const SEED_FIRST_DATE = Date.UTC(2026, 0, 5, 9, 30);
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SEED_SECTION_ORDER: Section[] = [FUNKO_SECTION, STATUES_SECTION, MEDIA_SECTION, LEGO_SECTION, BOOKS_SECTION];
 
 if (env.NODE_ENV === 'production') {
   throw new Error('Refusing to seed a production database');
@@ -159,10 +165,6 @@ async function createItems(section: Section, items: SeedItem[], entryIds: Map<st
   }
 }
 
-function seededEntry(id: number, seed: SeedImageCount): SeededEntry {
-  return { id, imageCount: seed.imageCount ?? DEFAULT_IMAGE_COUNT };
-}
-
 // A relation to the row with that id, or none.
 function connectTo(id: number | null): RelationConnect | undefined {
   if (id === null) return undefined;
@@ -170,22 +172,37 @@ function connectTo(id: number | null): RelationConnect | undefined {
   return { connect: { id } };
 }
 
-// A section's entries, each inserted with its details row (which a bulk insert cannot do), then its copies. Gives
-// back the entries with their image counts, for the images step.
+// The day an entry counts as added: the sections take turns, one entry each a day (Funko, Statues, Media, Lego,
+// Books), so recent adds mix the sections and each section's "date added" sort follows its seed order. Keep in
+// step with seedEntryDate() in web/src/mocks/mockStoreUtils.ts.
+function seedEntryDate(section: Section, index: number): Date {
+  const day = index * SEED_SECTION_ORDER.length + SEED_SECTION_ORDER.indexOf(section);
+
+  return new Date(SEED_FIRST_DATE + day * DAY_MS);
+}
+
+// A section's entries, each inserted with its details row (which a bulk insert cannot do) and its seed date, then
+// its copies. Gives back the entries with their image counts, for the images step.
 async function createSectionEntries<Seed extends SeedImageCount & { name: string }>(
   section: Section,
   seeds: Seed[],
   entryData: (seed: Seed) => Prisma.EntryCreateInput,
   items: SeedItem[],
+  options: SectionEntryOptions<Seed> = {},
 ): Promise<SeededEntry[]> {
+  const { imageCount = DEFAULT_IMAGE_COUNT, isItemEntry = () => true } = options;
   const entries: SeededEntry[] = [];
   const entryIds = new Map<string, number>();
 
-  for (const seed of seeds) {
-    const row = await prisma.entry.create({ data: entryData(seed), select: NAME_SELECT });
+  for (const [index, seed] of seeds.entries()) {
+    const addedAt = seedEntryDate(section, index);
+    const row = await prisma.entry.create({
+      data: { ...entryData(seed), createdAt: addedAt, updatedAt: addedAt },
+      select: NAME_SELECT,
+    });
 
-    entries.push(seededEntry(row.id, seed));
-    entryIds.set(row.name, row.id);
+    entries.push({ id: row.id, imageCount: seed.imageCount ?? imageCount });
+    if (isItemEntry(seed)) entryIds.set(row.name, row.id);
   }
 
   await createItems(section, items, entryIds);
@@ -200,37 +217,27 @@ const funkoSeriesIds = await createSeries(FUNKO_SECTION, FUNKO_SERIES_NAMES);
 
 await createTags(FUNKO_SECTION, FUNKO_TAG_NAMES);
 
-// A funko: an entry of the Funko section and its details, with its category and series looked up by name.
-function funkoEntryOf(funko: SeedFunko) {
-  return {
+const funkoEntries = await createSectionEntries(
+  FUNKO_SECTION,
+  FUNKOS,
+  (funko) => ({
     section: FUNKO_SECTION,
     name: funko.name,
-    categoryId: idFor(funkoCategoryIds, 'category', funko.category),
+    category: connectTo(idFor(funkoCategoryIds, 'category', funko.category)),
     funkoDetails: {
       create: {
         number: funko.number,
-        seriesId: idFor(funkoSeriesIds, 'series', funko.series),
+        series: { connect: { id: idFor(funkoSeriesIds, 'series', funko.series) } },
         type: funko.type ?? 'POP',
         isChase: funko.isChase ?? false,
         exclusive: funko.exclusive ?? '',
       },
     },
-  } as const;
-}
-
-// One insert per entry: an entry and its details row go in together, which a bulk insert cannot do.
-const funkoEntries: SeededEntry[] = [];
-const funkoIds = new Map<string, number>();
-
-for (const funko of FUNKOS) {
-  const row = await prisma.entry.create({ data: funkoEntryOf(funko), select: NAME_SELECT });
-
-  funkoEntries.push({ id: row.id, imageCount: IMAGES_PER_FUNKO });
+  }),
+  FUNKO_ITEMS,
   // Items reference the regular (non-chase) figure by name.
-  if (!funko.isChase) funkoIds.set(row.name, row.id);
-}
-
-await createItems(FUNKO_SECTION, FUNKO_ITEMS, funkoIds);
+  { imageCount: IMAGES_PER_FUNKO, isItemEntry: (funko) => !funko.isChase },
+);
 
 // ---- The user ----
 

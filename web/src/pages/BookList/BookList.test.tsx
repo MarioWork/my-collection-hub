@@ -54,7 +54,7 @@ it('narrows to one author with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Author', 'Eiichiro Oda');
 
-  await waitFor(async () => expectCardsOf(await shownCardTexts(SECTION), namesOf(booksBy('Eiichiro Oda'))));
+  await waitFor(() => expectCardsOf(SECTION, namesOf(booksBy('Eiichiro Oda'))));
 });
 
 it('narrows to one series with its filter in the filters panel', async () => {
@@ -62,16 +62,18 @@ it('narrows to one series with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Series', 'Discworld');
 
-  await waitFor(async () => expectCardsOf(await shownCardTexts(SECTION), namesOf(booksInSeries('Discworld'))));
+  await waitFor(() => expectCardsOf(SECTION, namesOf(booksInSeries('Discworld'))));
 });
 
 it('narrows to one format with its filter in the filters panel', async () => {
   renderList();
   const hardcovers = mockStore.books.filter((book) => book.format === BookFormatUtil.HARDCOVER);
 
+  expect(hardcovers.length).toBeGreaterThan(0);
+
   await filterCatalogueBy(SECTION, 'Book format', 'Hardcover');
 
-  await waitFor(async () => expectCardsOf(await shownCardTexts(SECTION), namesOf(hardcovers)));
+  await waitFor(() => expectCardsOf(SECTION, namesOf(hardcovers)));
 });
 
 it('searches by series and sorts by date added', async () => {
@@ -81,11 +83,7 @@ it('searches by series and sorts by date added', async () => {
       ...sortParams(BookApiSortingFields.CREATION_DATE, SortingDirectionUtil.DESC),
     }),
   );
-  const newestFirst = booksInSeries('Mistborn').toSorted((book, other) =>
-    other.createdAt.localeCompare(book.createdAt),
-  );
-
-  expectCardsInOrder(await shownCardTexts(SECTION), namesOf(newestFirst));
+  await expectCardsInOrder(SECTION, ['The Well of Ascension', 'Mistborn: The Final Empire']);
 });
 
 it('searches by ISBN, typed with hyphens or not', async () => {

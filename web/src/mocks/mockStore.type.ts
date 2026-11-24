@@ -139,6 +139,48 @@ export type MockAuth = {
   passkeys: MockPasskeyRow[];
 };
 
+// The collections a seeded copy goes in: every section's two from the API's migrations.
+export type MockSeedCollectionName = 'Owned' | 'Wishlist';
+
+// A copy of an entry in its section's Owned or Wishlist, the entry and tags named by their names, as in
+// api/prisma/seedData/.
+export type MockSeedItem = {
+  entry: string;
+  collection: MockSeedCollectionName;
+  quantity?: number;
+  condition?: ItemCondition;
+  priceCents?: number;
+  purchasedAt?: string;
+  tags?: string[];
+  notes?: string;
+};
+
+// How many placeholder images a seeded entry gets (one when it says nothing, none for 0).
+export type MockSeedImageCount = { imageCount?: number };
+
+// A seed row of any section, as far as its images care: its name and image count.
+export type MockSeedEntry = MockSeedImageCount & { name: string };
+
+// Where a section's rows start, after the tables' rows of the sections seeded before it.
+export type SectionSeedStart = {
+  entryId: number;
+  categoryId: number;
+  tagId: number;
+  itemId: number;
+  imageId: number;
+  ownedCollectionId: number;
+  wishlistCollectionId: number;
+};
+
+// What a section's seed made, for the store and for the next section's start.
+export type SectionSeedRows = {
+  entries: MockEntryRow[];
+  categories: MockCategoryRow[];
+  tags: MockTagRow[];
+  items: MockItemRow[];
+  images: MockImageRow[];
+};
+
 export type MockStore = {
   auth: MockAuth;
   categories: MockCategoryRow[];
