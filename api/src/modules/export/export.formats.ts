@@ -148,8 +148,14 @@ type ImageColumn = SheetColumn & { csvHeader: string; valueOf: (image: ImageExpo
 
 export const IMAGE_COLUMNS: ImageColumn[] = [
   { csvHeader: 'entry_id', title: 'Entry id', width: 9, valueOf: (image) => image.entryId },
+  {
+    csvHeader: 'entry_section',
+    title: 'Section',
+    width: 10,
+    valueOf: (image) => (image.entrySection ? SECTION_NAMES[image.entrySection] : null),
+  },
   { csvHeader: 'entry_name', title: 'Entry', width: 28, valueOf: (image) => image.entryName },
-  { csvHeader: 'entry_number', title: 'Number', width: 9, valueOf: (image) => image.entryNumber },
+  { csvHeader: 'entry_code', title: 'Code', width: 16, valueOf: (image) => image.entryCode },
   { csvHeader: 'file_name', title: 'File', width: 40, valueOf: (image) => image.fileName },
   { csvHeader: 'is_main', title: 'Main', width: 7, valueOf: (image) => image.isMain },
   { csvHeader: 'width', title: 'Width', width: 8, valueOf: (image) => image.width },

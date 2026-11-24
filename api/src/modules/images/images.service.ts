@@ -69,7 +69,7 @@ function toLinkedEntry(row: LinkedImageRow, files: StoredImageFiles | undefined,
   return {
     key: storageKey(folder, row.fileKey),
     id: row.id,
-    entry: { id: row.entryId, section: row.entrySection, name: row.entryName, number: row.entryNumber },
+    entry: { id: row.entryId, section: row.entrySection, name: row.entryName, code: row.entryCode },
     fileName: sizeFileName(row.fileKey, 'large'),
     width: row.width,
     height: row.height,
@@ -112,15 +112,18 @@ async function toLooseEntry(files: StoredImageFiles): Promise<ImageListEntry> {
   };
 }
 
-function matchesQuery(entry: ImageListEntry, query: ListImagesQuery): boolean {
-  const isEntryMatch = query.hasEntry === undefined || (entry.entry !== null) === query.hasEntry;
-  const words = query.q?.toLowerCase();
-  const isTextMatch =
-    !words ||
-    entry.fileName.toLowerCase().includes(words) ||
-    (entry.entry?.name.toLowerCase().includes(words) ?? false);
+// The texts `q` looks in: the file name, and the entry's name and code.
+function searchableTexts(image: ImageListEntry): string[] {
+  return [image.fileName, image.entry?.name ?? '', image.entry?.code ?? ''];
+}
 
-  return isEntryMatch && isTextMatch;
+function matchesQuery(image: ImageListEntry, query: ListImagesQuery): boolean {
+  const isEntryMatch = query.hasEntry === undefined || (image.entry !== null) === query.hasEntry;
+  const isSectionMatch = query.section === undefined || image.entry?.section === query.section;
+  const words = query.q?.toLowerCase();
+  const isTextMatch = !words || searchableTexts(image).some((text) => text.toLowerCase().includes(words));
+
+  return isEntryMatch && isSectionMatch && isTextMatch;
 }
 
 // Every image the app holds: the rows (each with its entry) and the loose files on disk no row points at, filtered

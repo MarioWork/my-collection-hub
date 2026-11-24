@@ -14,15 +14,18 @@ export const ListImagesQuerySchema = PaginationQuerySchema.extend({
   q: ContainsQuerySchema,
   // false: only files on disk that no image row points at (what `yarn images:prune` would delete); true: only the rows.
   hasEntry: BooleanQuerySchema.optional(),
+  // Only that section's entries' images (so never a loose file, which has no entry). Absent: every section's.
+  section: SectionSchema.optional(),
 });
 
-// The entry an image belongs to (a funko, a statue...), with its section so a link opens the right page; `number` is a
-// funko's and empty for any other entry.
+// The entry an image belongs to (a funko, a statue...), with its section so a link opens the right page. `code` is
+// what tells it apart in its section: a funko's number, a Lego set's number, a book's ISBN; null for a statue or a
+// title, and for an entry that left it empty.
 const ImageEntrySchema = z.object({
   id: z.number().int(),
   section: SectionSchema,
   name: z.string(),
-  number: z.string(),
+  code: z.string().nullable(),
 });
 
 export const ImageListEntrySchema = z
