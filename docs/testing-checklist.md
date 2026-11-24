@@ -243,9 +243,12 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 ## 11. Search
 
 - [ ] **⌘K / Ctrl+K** opens the search box from any page; Escape closes it.
-- [ ] Results appear as you type, grouped: Funkos, the other sections' entries, Categories, Series, Collections,
-      Tags, each saying its section.
-- [ ] Each result opens the right page or filtered list; _All results_ opens the section list's search.
+- [ ] Results appear as you type, grouped: one group per section (Funkos, Statues, Titles, Sets, Books), then
+      Categories, Series, Collections, Tags, each saying its section. A group with no hit is not shown.
+- [ ] Each section is found by its own fields too: a statue by its maker, a book by its author or ISBN, a title by
+      its platform, a set by its set number, a funko by its series or number.
+- [ ] Each result opens the right page or filtered list; each section's _All … matching_ opens that section's list
+      searched for the same words.
 - [ ] The Search tab (phones) works the same.
 - [ ] No match shows "Try another word or a number" with the not-found figure.
 
