@@ -4,7 +4,8 @@
 # /uploads to the api container. Neither the api nor the database is published.
 # The one address the app is opened at, used by both containers: Caddy answers on it, and passkeys are tied to
 # its host name for good (a passkey made for one name never works on another, and never on a bare IP address).
-# Pick it once. A Tailscale name (https://collectionhub.<your-tailnet>.ts.net) is the plan: see README, "Sign-in".
+# Pick it once. A Tailscale name (https://collectionhub.<your-tailnet>.ts.net) is the plan: see README, "Using it
+# away from home".
 # The live server keeps its first name (funkos.home.arpa): every device already resolves and trusts it.
 x-app-address: &app-address https://funkos.home.arpa
 
@@ -66,7 +67,7 @@ services:
       MAX_IMAGE_BYTES: 5242880
       MAX_IMAGES_PER_ENTRY: 10
     volumes:
-      # Only the photos: the database files next to them belong to the db container.
+      # Only the images: the database files next to them belong to the db container.
       - ./data/uploads:/app/data/uploads
     depends_on:
       migrate:

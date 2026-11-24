@@ -6,8 +6,8 @@ tls internal
 encode zstd gzip
 
 # Security headers for the app (helmet only covers the API's own answers).
-#  - CSP: only this site's own scripts, no inline ones; data:/blob: images are the blur placeholders and photo
-#    previews; nothing may frame the app.
+#  - CSP: only this site's own scripts, no inline ones; data:/blob: images are the blur placeholders and the
+#    previews of images about to be uploaded; nothing may frame the app.
 #  - Permissions-Policy: the camera (taking an image of an entry) for this site only.
 header {
 	Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
