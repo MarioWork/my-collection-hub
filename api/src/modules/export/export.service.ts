@@ -2,83 +2,80 @@ import { env } from '../../config/env.ts';
 import { readSizeAsJpeg } from '../../lib/imageStorage.ts';
 import { getAllImages } from '../images/images.service.ts';
 import type { ImageListEntry } from '../images/images.type.ts';
-import { BOOKS_SECTION, LEGO_SECTION, MEDIA_SECTION, STATUES_SECTION } from '../../lib/sections.ts';
+import {
+  BOOKS_SECTION,
+  FUNKO_SECTION,
+  LEGO_SECTION,
+  MEDIA_SECTION,
+  SECTION_ENTRY_PLURALS,
+  SECTION_NAMES,
+  SECTIONS,
+  STATUES_SECTION,
+  type Section,
+} from '../../lib/sections.ts';
 import { exportRepository, type ExportEntryImageRow, type ExportEntryItemRow } from './export.repository.ts';
-import { toCsv, toFunkoTree, toImagesCsv, toListCsv } from './export.formats.ts';
+import {
+  entryColumns,
+  ITEMS_CSV_COLUMNS,
+  listColumns,
+  toCsv,
+  toEntryTree,
+  toImagesCsv,
+  toListCsv,
+} from './export.formats.ts';
 import {
   buildLookups,
-  collectEntryLines,
+  collectItemLines,
+  collectRowLines,
   collectScopedLines,
   groupBy,
-  loadEverything,
-  toExportLine,
-  toFunkosCsvScope,
-  toListEntries,
+  loadSection,
+  toEntriesScope,
+  toListRows,
+  type ListRow,
   type Lookups,
 } from './export.lines.ts';
 import type {
-  ExportFunko,
-  ExportFunkosQuery,
-  ExportItem,
+  EntriesExportResponse,
+  EntryExportLine,
+  ExportBooksSection,
+  ExportEntriesQuery,
+  ExportFunkoSection,
+  ExportLegoSection,
   ExportListKind,
   ExportListQuery,
-  ExportResponse,
   ExportMediaSection,
-  ExportBooksSection,
-  ExportLegoSection,
+  ExportResponse,
   ExportStatuesSection,
-  FunkoExportLine,
-  FunkosExportResponse,
   ImageExport,
   ImagesExportResponse,
   ListExportResponse,
 } from './export.schema.ts';
 import { toImagesSpreadsheet, toListSpreadsheet, toSpreadsheet, type SheetImage } from './export.spreadsheet.ts';
 
-const LIST_FILE_PREFIX = 'my-collection-hub';
-const WITH_FUNKOS_SUFFIX = '-with-funkos';
+const FILE_PREFIX = 'my-collection-hub';
+const WITH_ENTRIES_SUFFIX = '-with-entries';
 const IMAGES_FILE_BASE = 'my-collection-hub-images';
 
 export type ExportFile<Content> = { fileName: string; content: Content };
 
 export async function getExport(): Promise<ExportResponse> {
-  const data = await loadEverything();
-  const imagesByFunko = groupBy(data.images, (image) => image.funkoId);
-  const tagIdsByItem = groupBy(data.itemTags, (itemTag) => itemTag.itemId);
+  const tagIdsByItem = groupBy(await exportRepository.itemTags(), (itemTag) => itemTag.itemId);
+  const [funko, statues, media, books, lego] = await Promise.all([
+    loadFunkoSection(tagIdsByItem),
+    loadStatuesSection(tagIdsByItem),
+    loadMediaSection(tagIdsByItem),
+    loadBooksSection(tagIdsByItem),
+    loadLegoSection(tagIdsByItem),
+  ]);
 
-  const funkos: ExportFunko[] = data.funkos.map((funko) => ({
-    ...funko,
-    images: (imagesByFunko.get(funko.id) ?? []).map(({ id, fileKey, position }) => ({ id, fileKey, position })),
-    createdAt: funko.createdAt.toISOString(),
-    updatedAt: funko.updatedAt.toISOString(),
-  }));
-
-  const items: ExportItem[] = data.items.map((item) => ({
-    ...item,
-    tagIds: (tagIdsByItem.get(item.id) ?? []).map((itemTag) => itemTag.tagId),
-    createdAt: item.createdAt.toISOString(),
-    updatedAt: item.updatedAt.toISOString(),
-  }));
-
-  return {
-    exportedAt: new Date().toISOString(),
-    categories: data.categories,
-    series: data.series,
-    funkos,
-    collections: data.collections,
-    tags: data.tags,
-    items,
-    statues: await loadStatuesSection(tagIdsByItem),
-    media: await loadMediaSection(tagIdsByItem),
-    books: await loadBooksSection(tagIdsByItem),
-    lego: await loadLegoSection(tagIdsByItem),
-  };
+  return { exportedAt: new Date().toISOString(), funko, statues, media, books, lego };
 }
 
 type ItemTagsByItem = Map<number, { itemId: number; tagId: number }[]>;
 
-// The items of a section other than Funko, with their tags and ISO dates.
-function toExportEntryItems(items: ExportEntryItemRow[], tagIdsByItem: ItemTagsByItem) {
+// A section's items, with their tags and ISO dates.
+function toExportItems(items: ExportEntryItemRow[], tagIdsByItem: ItemTagsByItem) {
   return items.map((item) => ({
     ...item,
     tagIds: (tagIdsByItem.get(item.id) ?? []).map((itemTag) => itemTag.tagId),
@@ -95,6 +92,34 @@ function groupExportImages(images: ExportEntryImageRow[]) {
     (imagesByEntry.get(entryId) ?? []).map(({ id, fileKey, position }) => ({ id, fileKey, position }));
 }
 
+// The Funko section's block of the full backup.
+async function loadFunkoSection(tagIdsByItem: ItemTagsByItem): Promise<ExportFunkoSection> {
+  const [categories, series, funkos, images, collections, tags, items] = await Promise.all([
+    exportRepository.categories(FUNKO_SECTION),
+    exportRepository.series(FUNKO_SECTION),
+    exportRepository.funkos(),
+    exportRepository.images(FUNKO_SECTION),
+    exportRepository.collections(FUNKO_SECTION),
+    exportRepository.tags(FUNKO_SECTION),
+    exportRepository.items(FUNKO_SECTION),
+  ]);
+  const imagesOf = groupExportImages(images);
+
+  return {
+    categories,
+    series,
+    funkos: funkos.map((funko) => ({
+      ...funko,
+      images: imagesOf(funko.id),
+      createdAt: funko.createdAt.toISOString(),
+      updatedAt: funko.updatedAt.toISOString(),
+    })),
+    collections,
+    tags,
+    items: toExportItems(items, tagIdsByItem),
+  };
+}
+
 // The Statues section's block of the full backup.
 async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportStatuesSection> {
   const [categories, makers, scales, statues, images, collections, tags, items] = await Promise.all([
@@ -102,10 +127,10 @@ async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportS
     exportRepository.makers(STATUES_SECTION),
     exportRepository.scales(STATUES_SECTION),
     exportRepository.statues(),
-    exportRepository.statueImages(),
+    exportRepository.images(STATUES_SECTION),
     exportRepository.collections(STATUES_SECTION),
     exportRepository.tags(STATUES_SECTION),
-    exportRepository.statueItems(),
+    exportRepository.items(STATUES_SECTION),
   ]);
   const imagesOf = groupExportImages(images);
 
@@ -121,7 +146,7 @@ async function loadStatuesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportS
     })),
     collections,
     tags,
-    items: toExportEntryItems(items, tagIdsByItem),
+    items: toExportItems(items, tagIdsByItem),
   };
 }
 
@@ -132,10 +157,10 @@ async function loadBooksSection(tagIdsByItem: ItemTagsByItem): Promise<ExportBoo
     exportRepository.authors(BOOKS_SECTION),
     exportRepository.series(BOOKS_SECTION),
     exportRepository.books(),
-    exportRepository.bookImages(),
+    exportRepository.images(BOOKS_SECTION),
     exportRepository.collections(BOOKS_SECTION),
     exportRepository.tags(BOOKS_SECTION),
-    exportRepository.bookItems(),
+    exportRepository.items(BOOKS_SECTION),
   ]);
   const imagesOf = groupExportImages(images);
 
@@ -151,7 +176,7 @@ async function loadBooksSection(tagIdsByItem: ItemTagsByItem): Promise<ExportBoo
     })),
     collections,
     tags,
-    items: toExportEntryItems(items, tagIdsByItem),
+    items: toExportItems(items, tagIdsByItem),
   };
 }
 
@@ -161,10 +186,10 @@ async function loadMediaSection(tagIdsByItem: ItemTagsByItem): Promise<ExportMed
     exportRepository.categories(MEDIA_SECTION),
     exportRepository.platforms(MEDIA_SECTION),
     exportRepository.mediaTitles(),
-    exportRepository.mediaImages(),
+    exportRepository.images(MEDIA_SECTION),
     exportRepository.collections(MEDIA_SECTION),
     exportRepository.tags(MEDIA_SECTION),
-    exportRepository.mediaItems(),
+    exportRepository.items(MEDIA_SECTION),
   ]);
   const imagesOf = groupExportImages(images);
 
@@ -179,7 +204,7 @@ async function loadMediaSection(tagIdsByItem: ItemTagsByItem): Promise<ExportMed
     })),
     collections,
     tags,
-    items: toExportEntryItems(items, tagIdsByItem),
+    items: toExportItems(items, tagIdsByItem),
   };
 }
 
@@ -188,10 +213,10 @@ async function loadLegoSection(tagIdsByItem: ItemTagsByItem): Promise<ExportLego
   const [categories, sets, images, collections, tags, items] = await Promise.all([
     exportRepository.categories(LEGO_SECTION),
     exportRepository.legoSets(),
-    exportRepository.legoImages(),
+    exportRepository.images(LEGO_SECTION),
     exportRepository.collections(LEGO_SECTION),
     exportRepository.tags(LEGO_SECTION),
-    exportRepository.legoItems(),
+    exportRepository.items(LEGO_SECTION),
   ]);
   const imagesOf = groupExportImages(images);
 
@@ -205,86 +230,93 @@ async function loadLegoSection(tagIdsByItem: ItemTagsByItem): Promise<ExportLego
     })),
     collections,
     tags,
-    items: toExportEntryItems(items, tagIdsByItem),
+    items: toExportItems(items, tagIdsByItem),
   };
 }
 
-// One line per collection item, readable in any spreadsheet.
+// One line per item of every section, readable in any spreadsheet: which section, the shared columns and every
+// section's own (empty where they do not apply).
 export async function getItemsCsv(): Promise<string> {
-  const data = await loadEverything();
-  const lookups = buildLookups(data);
-  const funkosById = new Map(data.funkos.map((funko) => [funko.id, funko]));
+  const sectionData = await Promise.all(SECTIONS.map(loadSection));
+  const lines = sectionData.flatMap((data) => collectItemLines(data, buildLookups(data)));
 
-  const lines = data.items.flatMap((item) => {
-    const funko = funkosById.get(item.funkoId);
-
-    return funko ? [toExportLine(funko, item, lookups)] : [];
-  });
-
-  return toCsv(lines);
+  return toCsv(lines, ITEMS_CSV_COLUMNS);
 }
 
-// --- The funkos of one category, series, collection or tag --------------------------------------------------------
+// --- One section's entries, or those of one category, series, maker... collection or tag, or one entry -----------
 
-async function getScopedLines(query: ExportFunkosQuery) {
-  const data = await loadEverything();
+async function getScopedLines({ section, ...filters }: ExportEntriesQuery) {
+  const data = await loadSection(section);
   const lookups = buildLookups(data);
-  const scope = toFunkosCsvScope(query, data, lookups);
+  const scope = toEntriesScope(filters, data, lookups);
 
   return { scope, lines: collectScopedLines(scope, data, lookups), lookups };
 }
 
-// One funko's images for the spreadsheet, main first, at the 480 px size (sharp enough at the size shown, and it
+// One entry's images for the spreadsheet, main first, at the 480 px size (sharp enough at the size shown, and it
 // keeps the file small). A file missing on disk is left out.
-async function loadSheetImages(funkoId: number, lookups: Lookups): Promise<SheetImage[]> {
-  const images = lookups.imagesByFunko.get(funkoId) ?? [];
-  const jpegs = await Promise.all(images.map((image) => readSizeAsJpeg(funkoId, image.fileKey, 'small')));
+async function loadSheetImages(entryId: number, lookups: Lookups): Promise<SheetImage[]> {
+  const images = lookups.imagesByEntry.get(entryId) ?? [];
+  const jpegs = await Promise.all(images.map((image) => readSizeAsJpeg(entryId, image.fileKey, 'small')));
 
   return jpegs.filter((jpeg) => jpeg !== undefined);
 }
 
-export async function getFunkosCsv(query: ExportFunkosQuery): Promise<ExportFile<string>> {
+export async function getEntriesCsv(query: ExportEntriesQuery): Promise<ExportFile<string>> {
   const { scope, lines } = await getScopedLines(query);
 
-  return { fileName: `${scope.fileBase}.csv`, content: toCsv(lines) };
+  return { fileName: `${scope.fileBase}.csv`, content: toCsv(lines, entryColumns(query.section)) };
 }
 
-// A single funko's spreadsheet also carries its images, on a sheet of their own; a bigger scope only links them.
-export async function getFunkosSpreadsheet(query: ExportFunkosQuery): Promise<ExportFile<Buffer>> {
+// A single entry's spreadsheet also carries its images, on a sheet of their own; a bigger scope only links them.
+export async function getEntriesSpreadsheet(query: ExportEntriesQuery): Promise<ExportFile<Buffer>> {
   const { scope, lines, lookups } = await getScopedLines(query);
-  const images = query.funkoId === undefined ? [] : await loadSheetImages(query.funkoId, lookups);
+  const photos = query.entryId === undefined ? [] : await loadSheetImages(query.entryId, lookups);
+  const content = await toSpreadsheet({
+    sheetName: SECTION_ENTRY_PLURALS[query.section],
+    columns: entryColumns(query.section),
+    lines,
+    photos,
+  });
 
-  return { fileName: `${scope.fileBase}.xlsx`, content: await toSpreadsheet(lines, images) };
+  return { fileName: `${scope.fileBase}.xlsx`, content };
 }
 
-export async function getFunkosJson(query: ExportFunkosQuery): Promise<ExportFile<FunkosExportResponse>> {
+export async function getEntriesJson(query: ExportEntriesQuery): Promise<ExportFile<EntriesExportResponse>> {
   const { scope, lines } = await getScopedLines(query);
-  const content = { exportedAt: new Date().toISOString(), scope: scope.label, funkos: toFunkoTree(lines) };
+  const content = {
+    exportedAt: new Date().toISOString(),
+    section: query.section,
+    scope: scope.label,
+    entries: toEntryTree(lines),
+  };
 
   return { fileName: `${scope.fileBase}.json`, content };
 }
 
-// --- Whole lists: every category, series, collection or tag, with or without their funkos -------------------------
+// --- Whole lists: every category, series, maker... collection or tag of a section, with or without their entries -
 
-function listFileBase(kind: ExportListKind, includeFunkos: boolean): string {
-  return `${LIST_FILE_PREFIX}-${kind}${includeFunkos ? WITH_FUNKOS_SUFFIX : ''}`;
+function listFileBase(kind: ExportListKind, section: Section, includeEntries: boolean): string {
+  const sectionSlug = SECTION_NAMES[section].toLowerCase();
+
+  return `${FILE_PREFIX}-${sectionSlug}-${kind}${includeEntries ? WITH_ENTRIES_SUFFIX : ''}`;
 }
 
-async function getListData(kind: ExportListKind) {
-  const data = await loadEverything();
+async function getListData(kind: ExportListKind, section: Section) {
+  const data = await loadSection(section);
   const lookups = buildLookups(data);
-  const entries = toListEntries(kind, data, lookups);
-  const linesOf = (entry: (typeof entries)[number]) => collectEntryLines(kind, entry, data, lookups);
+  const rows = toListRows(kind, data);
+  const linesOf = (row: ListRow) => collectRowLines(kind, row, data, lookups);
 
-  return { entries, linesOf };
+  return { rows, linesOf };
 }
 
-// Every line of every entry, each once: an item carrying two tags would otherwise show up under both.
-function uniqueLines(lineGroups: FunkoExportLine[][]): FunkoExportLine[] {
-  const seen = new Set<FunkoExportLine['itemId'] | string>();
+// Every line of every row, each once: an item carrying two tags would otherwise show up under both.
+function uniqueLines(lineGroups: EntryExportLine[][]): EntryExportLine[] {
+  const seen = new Set<EntryExportLine['itemId'] | string>();
 
   return lineGroups.flat().filter((line) => {
-    const key = line.itemId ?? `funko-${line.funko.id}`;
+    const key = line.itemId ?? `entry-${line.entry.id}`;
     const isNew = !seen.has(key);
 
     seen.add(key);
@@ -293,50 +325,52 @@ function uniqueLines(lineGroups: FunkoExportLine[][]): FunkoExportLine[] {
   });
 }
 
-// CSV holds one table: the list itself, or (with funkos) the funkos of every entry, each line once.
+// CSV holds one table: the list itself, or (with entries) the entries of every row, each line once.
 export async function getListCsv(
   kind: ExportListKind,
-  { includeFunkos }: ExportListQuery,
+  { section, includeEntries }: ExportListQuery,
 ): Promise<ExportFile<string>> {
-  const { entries, linesOf } = await getListData(kind);
-  const content = includeFunkos ? toCsv(uniqueLines(entries.map(linesOf))) : toListCsv(kind, entries);
+  const { rows, linesOf } = await getListData(kind, section);
+  const content = includeEntries
+    ? toCsv(uniqueLines(rows.map(linesOf)), entryColumns(section))
+    : toListCsv(listColumns(kind, section), rows);
 
-  return { fileName: `${listFileBase(kind, includeFunkos)}.csv`, content };
+  return { fileName: `${listFileBase(kind, section, includeEntries)}.csv`, content };
 }
 
-// A spreadsheet: the list as a table or, with funkos, one sheet where each entry folds open onto its funkos (an
+// A spreadsheet: the list as a table or, with entries, one sheet where each row folds open onto its entries (an
 // item with two tags sits under both).
 export async function getListSpreadsheet(
   kind: ExportListKind,
-  { includeFunkos }: ExportListQuery,
+  { section, includeEntries }: ExportListQuery,
 ): Promise<ExportFile<Buffer>> {
-  const { entries, linesOf } = await getListData(kind);
-  const groups = includeFunkos ? entries.map((entry) => ({ entry, lines: linesOf(entry) })) : null;
+  const { rows, linesOf } = await getListData(kind, section);
+  const groups = includeEntries ? rows.map((row) => ({ row, lines: linesOf(row) })) : [];
+  const entries = includeEntries ? { columns: entryColumns(section), groups } : null;
+  const content = await toListSpreadsheet({ kind, section, listColumns: listColumns(kind, section), rows, entries });
 
-  return {
-    fileName: `${listFileBase(kind, includeFunkos)}.xlsx`,
-    content: await toListSpreadsheet(kind, entries, groups),
-  };
+  return { fileName: `${listFileBase(kind, section, includeEntries)}.xlsx`, content };
 }
 
-// JSON nests: each entry carries its own funkos (an item with two tags appears under both).
+// JSON nests: each row carries its own entries (an item with two tags appears under both).
 export async function getListJson(
   kind: ExportListKind,
-  { includeFunkos }: ExportListQuery,
+  { section, includeEntries }: ExportListQuery,
 ): Promise<ExportFile<ListExportResponse>> {
-  const { entries, linesOf } = await getListData(kind);
+  const { rows, linesOf } = await getListData(kind, section);
   const content = {
     exportedAt: new Date().toISOString(),
+    section,
     kind,
-    includesFunkos: includeFunkos,
-    entries: entries.map((entry) => {
-      const fields = { ...entry.summary, id: entry.id, name: entry.name };
+    includesEntries: includeEntries,
+    rows: rows.map((row) => {
+      const fields = { ...row.summary, id: row.id, name: row.name };
 
-      return includeFunkos ? { ...fields, funkos: toFunkoTree(linesOf(entry)) } : fields;
+      return includeEntries ? { ...fields, entries: toEntryTree(linesOf(row)) } : fields;
     }),
   };
 
-  return { fileName: `${listFileBase(kind, includeFunkos)}.json`, content };
+  return { fileName: `${listFileBase(kind, section, includeEntries)}.json`, content };
 }
 
 // --- Every stored image: what it is and links to it, never the files themselves -------------------------------------
