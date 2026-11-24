@@ -200,6 +200,14 @@ describe('GET /collections/:collectionId/items/:itemId', () => {
   });
 });
 
+describe('GET /items', () => {
+  it('returns 404 because there is no list of items across collections (ADR 0005)', async () => {
+    const response = await api.inject({ method: 'GET', url: '/items' });
+
+    expect(response.statusCode).toBe(404);
+  });
+});
+
 describe('POST /collections/:collectionId/items', () => {
   it('adds the funko with tags, price and date and returns 201 when every field is valid', async () => {
     const { owned, spiderMan, box, shelf } = await seed();

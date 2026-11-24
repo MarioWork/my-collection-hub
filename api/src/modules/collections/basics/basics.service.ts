@@ -1,6 +1,7 @@
 import { InternalError } from '../../../lib/errors.ts';
 import { ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import { assertNoLastCopiesIn, getLastCopyEntryIds, deleteEntryFiles } from '../../entries/entries.service.ts';
+import { logger } from '../../../lib/logger.ts';
 import { basicsRepository, type CollectionRow } from './basics.repository.ts';
 import type {
   CollectionListResponse,
@@ -12,6 +13,8 @@ import type {
 } from './basics.schema.ts';
 
 const ENTITY = 'Collection';
+
+const log = logger.child({ module: 'collections' });
 
 function toResponse(row: CollectionRow): CollectionResponse {
   return {
@@ -78,9 +81,18 @@ export async function deleteCollection(id: number, { force }: DeleteCollectionQu
   if (!force) await assertNoLastCopiesIn(current);
 
   const lastCopyEntryIds = force ? await getLastCopyEntryIds(id) : [];
-  const deleted = await basicsRepository.delete(id, lastCopyEntryIds);
+  const result = await basicsRepository.delete(id, lastCopyEntryIds);
 
-  if (!deleted) throw new NotFoundError(ENTITY, id);
+  if (result.status === 'NOT_FOUND') throw new NotFoundError(ENTITY, id);
 
-  await deleteEntryFiles(lastCopyEntryIds);
+  if (result.status === 'LEFT_WITHOUT_COPY') {
+    // A copy went elsewhere meanwhile: say which entries now have their last one here.
+    await assertNoLastCopiesIn(current);
+
+    throw new ConflictError('The collection changed while it was being deleted. Try again');
+  }
+
+  await deleteEntryFiles(result.deletedEntryIds);
+
+  log.info({ collectionId: id, deletedEntryIds: result.deletedEntryIds }, 'collection deleted');
 }
