@@ -208,7 +208,7 @@ describe('GET /suggest across sections', () => {
 });
 
 describe('GET /suggest without a section', () => {
-  it('answers 400 in words', async () => {
+  it('answers 400 in words when the section is missing', async () => {
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'groot' } });
 
     expect(response.statusCode).toBe(400);
