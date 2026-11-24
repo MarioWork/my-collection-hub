@@ -123,7 +123,8 @@ You need a machine that stays on (a mini PC, a NAS, a Raspberry Pi 5) with **Doc
 git clone https://github.com/MarioWork/my-collection-hub.git
 cd my-collection-hub
 
-# Set the address you'll open it at: x-app-address at the top of compose.yaml.
+# Set the address you'll open it at: x-app-address at the top of compose.yaml (https://mycollectionhub.home.arpa
+# by default; every device must resolve that name to this machine).
 # It must be a name, not an IP address (passkeys refuse IPs), and you pick it once: passkeys are tied to it.
 
 # A password for the database, kept in .env (never committed):

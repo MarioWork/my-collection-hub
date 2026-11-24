@@ -6,8 +6,7 @@
 # its host name for good (a passkey made for one name never works on another, and never on a bare IP address).
 # Pick it once. A Tailscale name (https://collectionhub.<your-tailnet>.ts.net) is the plan: see README, "Using it
 # away from home".
-# The live server keeps its first name (funkos.home.arpa): every device already resolves and trusts it.
-x-app-address: &app-address https://funkos.home.arpa
+x-app-address: &app-address https://mycollectionhub.home.arpa
 
 # Names the project, so its containers, network and volumes read my-collection-hub whatever the folder is called.
 name: my-collection-hub
