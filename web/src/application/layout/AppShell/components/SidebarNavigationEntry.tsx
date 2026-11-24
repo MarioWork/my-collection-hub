@@ -1,6 +1,8 @@
 import { NavLink } from 'react-router';
 import { SidebarMenuButton, SidebarMenuItem } from '@components/ui/sidebar';
+import { cn } from '@utils/classNameUtils';
 import type { NavigationItem } from '@utils/navigationUtils';
+import { SIDEBAR_ACTIVE_LINK_CLASS } from '../utils';
 
 type Props = {
   item: NavigationItem;
@@ -8,7 +10,7 @@ type Props = {
   size?: 'default' | 'lg';
 };
 
-// One sidebar link. The current page is filled with the primary colour; hover on the others stays the quiet grey.
+// One sidebar link, the page on screen filled.
 function SidebarNavigationEntry({ item: { label, to, icon: Icon }, isActive, size = 'default' }: Props) {
   return (
     <SidebarMenuItem>
@@ -17,7 +19,7 @@ function SidebarNavigationEntry({ item: { label, to, icon: Icon }, isActive, siz
         tooltip={label}
         render={<NavLink viewTransition to={to} />}
         size={size}
-        className="group-data-[collapsible=icon]:justify-center data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground data-active:hover:bg-primary-hover data-active:hover:text-sidebar-primary-foreground"
+        className={cn('group-data-[collapsible=icon]:justify-center', SIDEBAR_ACTIVE_LINK_CLASS)}
       >
         <Icon aria-hidden="true" />
         <span className="group-data-[collapsible=icon]:sr-only">{label}</span>
