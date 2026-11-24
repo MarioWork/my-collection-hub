@@ -57,6 +57,11 @@ export class NavigationPage {
     return this.page.getByRole('dialog').or(this.sidebarContent);
   }
 
+  // Each section's item, in the order on screen.
+  get sectionToggles(): Locator {
+    return this.container.getByRole('list', { name: 'Sections', exact: true }).getByRole('button');
+  }
+
   sectionToggle(section: string) {
     return this.container.getByRole('button', { name: section, exact: true });
   }

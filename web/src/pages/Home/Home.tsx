@@ -1,17 +1,16 @@
-import { useLoaderData } from 'react-router';
-import type { LoaderDataUtil } from '@app-types/utility';
 import { BASE_ROUTES_PATHS, SEARCH_PAGE_PARAMS } from '@application/routes/routesUtils';
 import PageHeader from '@components/PageHeader';
 import RecentEntries from '@components/RecentEntries';
 import SearchForm from '@components/SearchForm';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import SectionCards from './components/SectionCards';
-import type { loader } from './homeLoader';
+import { useHomeSections } from './hooks/useHomeSections';
 
-// The overview of everything collected: a search across every section, a card per section, and the newest entries.
+// The overview of everything collected: a search across every section, a card per shown section, and the newest
+// entries.
 // No Add here: adding happens inside a section.
 function Home() {
-  const { sectionTotals, recentEntries } = useLoaderData<LoaderDataUtil<typeof loader>>();
+  const { sectionTotals, recentEntries } = useHomeSections();
 
   return (
     <div className="flex flex-col gap-6">

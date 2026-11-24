@@ -1,7 +1,7 @@
 import type { SuggestApiModel } from '@app-types/models';
 import EmptyState from '@components/EmptyState';
 import { Spinner } from '@components/ui/spinner';
-import { LIVE_SECTIONS } from '@utils/sectionUtils';
+import { useVisibleSections } from '@hooks/useVisibleSections';
 import NamedGroup from './components/NamedGroup';
 import SectionGroup from './components/SectionGroup';
 import { categoryPath, collectionPath, seriesPath, tagPath, type SearchGroup } from './searchResultsUtils';
@@ -21,9 +21,11 @@ const countHits = (suggestions: SuggestApiModel) =>
   suggestions.collections.length +
   suggestions.tags.length;
 
-// Hits from /suggest grouped by section (each with "all results" into that section's list search), then Categories /
-// Series / Collections / Tags. A group with no hit is left out.
+// Hits from /suggest grouped by shown section, in the Settings order (each with "all results" into that section's
+// list search), then Categories / Series / Collections / Tags. A group with no hit is left out.
 function SearchResults({ query, suggestions, isLoading, onPick }: Props) {
+  const visibleSections = useVisibleSections();
+
   if (!query) {
     return (
       <p className="px-2 py-6 text-center text-sm text-muted-foreground">Type a name, a number, a series, a box…</p>
@@ -65,7 +67,7 @@ function SearchResults({ query, suggestions, isLoading, onPick }: Props) {
 
   return (
     <div className="flex flex-col gap-4" aria-busy={isLoading}>
-      {LIVE_SECTIONS.map((section) => (
+      {visibleSections.map((section) => (
         <SectionGroup
           key={section}
           section={section}

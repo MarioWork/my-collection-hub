@@ -1,6 +1,13 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import {
+  DEFAULT_SECTION_PREFERENCES,
+  moveSection,
+  serializeSectionPreferences,
+  showSection,
+} from '@utils/sectionPreferenceUtils';
+import { SECTIONS_STORAGE_KEY } from '@utils/storageKeyUtils';
 // An entry of a section, by name.
 type SectionEntryName = { section: SectionUtil; name: string };
 
@@ -32,6 +39,10 @@ const routes = [
 ];
 
 const renderHome = () => renderRoutes(routes, { initialEntries: [BASE_ROUTES_PATHS.HOME] });
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
 
 it('shows a card for each of the five sections, with its count and no value, linking to the section’s home', async () => {
   renderHome();
@@ -116,4 +127,27 @@ it('searches every section from its search box, opening the Search page with the
   const funkoResults = await screen.findByRole('region', { name: 'Funkos' });
 
   expect(await within(funkoResults).findByRole('link', { name: /^Vecna/ })).toBeVisible();
+});
+
+it('keeps to the sections shown in Settings, in their order, for the cards and the recent adds', async () => {
+  const preferences = moveSection(
+    showSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.LEGO, false),
+    SectionUtil.BOOKS,
+    -4,
+  );
+  window.localStorage.setItem(SECTIONS_STORAGE_KEY, serializeSectionPreferences(preferences));
+
+  renderHome();
+
+  const sections = await screen.findByRole('region', { name: 'Sections' });
+  const cardNames = within(sections)
+    .getAllByRole('article')
+    .map((card) => within(card).getByRole('heading').textContent);
+
+  expect(cardNames).toEqual(['Books', 'Funko', 'Statues', 'Media']);
+
+  const recentAdds = screen.getByRole('list', { name: 'Recently added' });
+
+  expect(within(recentAdds).getByRole('link', { name: (name) => name.includes('Smaug') })).toBeVisible();
+  expect(within(recentAdds).queryByRole('link', { name: (name) => name.includes('Castle MOC') })).toBeNull();
 });
