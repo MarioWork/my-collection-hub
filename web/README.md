@@ -54,7 +54,7 @@ Node version: see `.node-version` (fnm reads it).
 | `yarn dev`           | Starts the dev server                                                |
 | `yarn build`         | Type-checks, builds, checks `dist/` (see below)                      |
 | `yarn build:demo`    | The public demo: mock data in the browser, a demo banner, `404.html` |
-| `yarn dev:big`       | Mock mode with 300 extra generated funkos, to try long lists         |
+| `yarn dev:big`       | Mock mode with 300 extra generated entries in every section          |
 | `yarn dev:mocks`     | Mock mode, signed in (`dev:signed-out`, `dev:setup`: see above)      |
 | `yarn preview`       | Serves the built app                                                 |
 | `yarn lint`          | Runs ESLint and the Prettier check                                   |
@@ -76,7 +76,7 @@ Set in `.env` (all modes) and `.env.development` (dev only). Values are read at 
 | `VITE_USE_MOCKS`         | `true` starts MSW in the browser (off by default; on for mock mode) |
 | `VITE_PLAYWRIGHT`        | `true` under Playwright, which brings its own mocks                 |
 | `VITE_DEMO`              | `true` in the demo build: shows the "changes are not saved" banner  |
-| `VITE_MOCK_EXTRA_FUNKOS` | Mock mode only: generated funkos added to the seed (`dev:big`)      |
+| `VITE_MOCK_EXTRA_FUNKOS` | Mock mode only: generated entries added to every section (`dev:big`) |
 | `VITE_MOCK_AUTH_STATE`   | Mock mode only: start `signedOut` or `setup` instead of signed in   |
 
 **Demo on GitHub Pages.** `.github/workflows/pages.yml` builds `yarn build:demo` with
