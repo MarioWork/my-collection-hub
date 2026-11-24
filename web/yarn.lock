@@ -5853,9 +5853,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"my-funko-collection-web@workspace:.":
+"my-collection-hub-web@workspace:.":
   version: 0.0.0-use.local
-  resolution: "my-funko-collection-web@workspace:."
+  resolution: "my-collection-hub-web@workspace:."
   dependencies:
     "@babel/core": "npm:^8.0.7"
     "@base-ui/react": "npm:^1.9.0"
