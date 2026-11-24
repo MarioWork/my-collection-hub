@@ -9,6 +9,7 @@ import {
   sectionRoutesPaths,
 } from '@application/routes/routesUtils';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
+import { LIVE_SECTIONS } from '@utils/sectionUtils';
 
 // The mock seed has 30 funkos, each in a collection, with two images each.
 const OWN_FUNKO_COUNT = 30;
@@ -89,24 +90,21 @@ it('gives the Statues section the same home: its own totals, recent statues, col
   expect(firstCategory).toHaveAttribute('href', expect.stringContaining(`${STATUES_PATHS.entries.BASE}?categoryId=`));
 });
 
-it.each([SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.LEGO])(
-  'asks the API for the %s section’s totals by name',
-  async (section) => {
-    let requestedSection: string | null = null;
-    server.use(
-      http.get(`${TEST_BASE_API_URL}/stats`, ({ request }) => {
-        requestedSection = new URL(request.url).searchParams.get('section');
+it.each(LIVE_SECTIONS)('asks the API for the %s section’s totals by name', async (section) => {
+  let requestedSection: string | null = null;
+  server.use(
+    http.get(`${TEST_BASE_API_URL}/stats`, ({ request }) => {
+      requestedSection = new URL(request.url).searchParams.get('section');
 
-        return HttpResponse.json(EMPTY_STATS);
-      }),
-    );
-    renderSectionHome(sectionRoutesPaths(section).HOME);
+      return HttpResponse.json(EMPTY_STATS);
+    }),
+  );
+  renderSectionHome(sectionRoutesPaths(section).HOME);
 
-    await screen.findByRole('region', { name: 'Overview' });
+  await screen.findByRole('region', { name: 'Overview' });
 
-    expect(requestedSection).toBe(section);
-  },
-);
+  expect(requestedSection).toBe(section);
+});
 
 it('searches the statues from the Statues home', async () => {
   renderSectionHome(STATUES_PATHS.HOME);

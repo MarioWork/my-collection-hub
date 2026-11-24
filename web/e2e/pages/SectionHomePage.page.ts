@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { pageHeading } from './pageHeading';
 
 // A section's own home: its heading, the Overview tiles with its totals, and its Add link.
 export class SectionHomePage {
@@ -12,7 +13,7 @@ export class SectionHomePage {
   }
 
   heading(name: string): Locator {
-    return this.page.getByRole('heading', { level: 1, name });
+    return pageHeading(this.page, name);
   }
 
   addLink(label: string): Locator {

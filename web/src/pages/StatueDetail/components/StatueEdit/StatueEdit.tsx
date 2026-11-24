@@ -1,7 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFetcher, useLoaderData, useNavigate } from 'react-router';
 import type { StatueApiModel } from '@app-types/models';
-import { HttpVerbsUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
+import { HttpVerbsUtil, type JSONResponseUtil, type LoaderDataUtil, SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryEditPanel from '@components/EntryEditPanel';
 import StatueFormFields from '@components/StatueFormFields';
 import {
@@ -16,6 +17,7 @@ import type { loader } from './statueEditLoader';
 
 const FORM_ID = 'edit-statue';
 const BACK = -1;
+const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
 // Routed under the statue's page (`/statues/statues/:entryId/edit`): its fields, filled in, and its images. Images
 // change right away; Save writes the fields and goes back to the statue.
@@ -53,6 +55,7 @@ function StatueEdit() {
       formId={FORM_ID}
       fields={<StatueFormFields control={control} idPrefix={FORM_ID} options={options} />}
       failure={failure}
+      existingEntryPath={STATUES_PATHS.entries.detail}
       isSubmitting={isSubmitting}
       onSubmit={(event) => void onSubmit(event)}
       onClose={close}

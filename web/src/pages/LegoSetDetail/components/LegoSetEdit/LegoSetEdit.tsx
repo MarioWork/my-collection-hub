@@ -1,7 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFetcher, useLoaderData, useNavigate } from 'react-router';
 import type { LegoSetApiModel } from '@app-types/models';
-import { HttpVerbsUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
+import { HttpVerbsUtil, type JSONResponseUtil, type LoaderDataUtil, SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryEditPanel from '@components/EntryEditPanel';
 import LegoSetFormFields from '@components/LegoSetFormFields';
 import {
@@ -16,6 +17,7 @@ import type { loader } from './legoSetEditLoader';
 
 const FORM_ID = 'edit-lego-set';
 const BACK = -1;
+const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
 // Routed under the set's page (`/lego/sets/:entryId/edit`): its fields, filled in, and its images. Images change
 // right away; Save writes the fields and goes back to the set.
@@ -53,6 +55,7 @@ function LegoSetEdit() {
       formId={FORM_ID}
       fields={<LegoSetFormFields control={control} idPrefix={FORM_ID} options={options} />}
       failure={failure}
+      existingEntryPath={LEGO_PATHS.entries.detail}
       isSubmitting={isSubmitting}
       onSubmit={(event) => void onSubmit(event)}
       onClose={close}
