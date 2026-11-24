@@ -96,8 +96,8 @@ it('marks only the page on screen inside the section, not its Overview', async (
 
   const funko = await screen.findByRole('list', { name: 'Funko pages' });
 
-  expect(within(funko).getByRole('link', { name: 'Collections' })).toHaveAttribute('data-active');
-  expect(within(funko).getByRole('link', { name: 'Overview' })).not.toHaveAttribute('data-active');
+  expect(within(funko).getByRole('link', { name: 'Collections' })).toHaveAttribute('aria-current', 'page');
+  expect(within(funko).getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
 });
 
 it('opens and closes a section from its item, with the keyboard too', async () => {
