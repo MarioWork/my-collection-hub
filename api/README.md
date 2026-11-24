@@ -37,7 +37,7 @@ then a copy of it per test file, so files run in parallel without seeing each ot
 | `yarn db:deploy`                             | Applies pending migrations, never makes one (what the container runs)                                                                                                                                                             |
 | `yarn db:generate`                           | Regenerates the Prisma client (`yarn install` already does)                                                                                                                                                                       |
 | `yarn postgres:start` / `yarn postgres:stop` | Turns the local Postgres (Homebrew) on or off; it never starts at login                                                                                                                                                           |
-| `yarn db:seed`                               | Local only (refuses `NODE_ENV=production`). Example categories, series, funkos, tags, images, and items in "Owned" and "Wishlist"; with nobody set up yet, the user `mario` signing in with the password `funko-dev-password-123` |
+| `yarn db:seed`                               | Local only (refuses `NODE_ENV=production`). Example data for every section (about 30 to 40 entries each, with categories, managed-list values, tags, placeholder images, and items in "Owned" and "Wishlist"); with nobody set up yet, the user `mario` signing in with the password `funko-dev-password-123` |
 | `yarn db:studio`                             | Prisma Studio                                                                                                                                                                                                                     |
 | `yarn images:prune`                          | Deletes image files no row references                                                                                                                                                                                             |
 | `yarn auth:reset`                            | Locked out: removes every passkey, password and sign-in (the user row and the collections stay), prints a new setup link                                                                                                          |
@@ -271,7 +271,8 @@ assets/
 prisma/
   schema.prisma           the models
   migrations/             SQL migrations (committed; the first one adds the rules Prisma cannot declare)
-  seed.ts                 example data (yarn db:seed)
+  seed.ts                 writes the example data (yarn db:seed)
+  seedData/               the example rows, one file per section
 ```
 
 Test helpers sit at the top of `src/`: `setupTests.ts` and `testGlobalSetup.ts` (the test databases, through
@@ -330,7 +331,8 @@ writes, and what it gets for free:
    and tags per section, recent adds (its list sorted by `CREATION_DATE`).
 5. **Export**: add its block to `GET /export` (`export.repository.ts`, `ExportResponseSchema`, `getExport`), like
    `statues`.
-6. **Seed**: a few rows in `prisma/seed.ts`, mirrored in `web/src/mocks/mockSeed.ts`.
+6. **Seed**: a page or more of rows in `prisma/seedData/<section>.ts` (written by `prisma/seed.ts`), mirrored in the
+   section's `web/src/mocks/mock<Section>Seed.ts`.
 
 ## Docker
 
