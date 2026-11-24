@@ -55,8 +55,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## 2. Navigation
 
-- [ ] **Desktop sidebar:** Home and Search; then one group per section (Funko, Statues, Media...), each with
-      Overview, its list (named after its entries: Funkos, Statues, Titles, Sets, Books), Collections, Tags and
+- [ ] **Desktop sidebar:** Home and Search; then one group per section (Funko, Statues, Media, Games...), each
+      with Overview, its list (named after its entries: Funkos, Statues, Titles, Games, Sets, Books), Collections, Tags and
       Configurations; then Images; Settings at the bottom. There is no All items link.
       The current page is highlighted.
 - [ ] The sidebar collapses to icons and expands again from its edge (the arrow on hover or keyboard focus), smoothly,
@@ -84,7 +84,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 - [ ] **Home** shows one card per section with its totals, the newest entries of every section and a search box
       across all of them; it has no Add button. Each card opens that section's home.
-- [ ] **A section's home** has the same parts in all five sections (open each from the sidebar's Overview), named
+- [ ] **A section's home** has the same parts in all six sections (open each from the sidebar's Overview), named
       after its entries, with its own totals only.
 - [ ] The stats tiles show the right totals for that section's collections (the entries in them, items, money spent,
       their images and size); the entries tile (Funkos, Statues, Books, Titles, Sets) opens the section's list.
@@ -135,27 +135,27 @@ Funkos first; then what every other section's list (Statues, Books, Titles, Sets
 
 ### Every other section's list
 
-- [ ] **Statues**, **Books**, **Titles** (Media) and **Sets** (Lego) show "N in your collections" (or "N
+- [ ] **Statues**, **Books**, **Titles** (Media), **Games** and **Sets** (Lego) show "N in your collections" (or "N
       matching") in the header; their layouts are the two grids (no list view).
 - [ ] They page instead of scrolling on: "1–60 of N" with previous and next under the grid, page numbers on
       desktop. A page link keeps the search, filters and sort; a new search, filter or sort goes back to page 1.
 - [ ] Search finds each by its own fields too: a statue by maker or scale, a book by author, series or ISBN (with or
-      without hyphens), a title by platform, a set by set number or theme.
-- [ ] Each panel starts with Category ("Theme" in Lego) and Collection, then its own filters (Statues: maker,
-      scale; Books: author, series, book format; Media: media type, format, platform), then the same Tag ("No tags"
+      without hyphens), a game by platform or genre, a set by set number or theme.
+- [ ] Each panel starts with Category ("Theme" in Lego, "Genre" in Games) and Collection, then its own filters (Statues: maker,
+      scale; Books: author, series, book format; Media: media type, format; Games: platform, format), then the same Tag ("No tags"
       first) and Images filters at the end.
 - [ ] The same sorts everywhere: Best match while searching (the default then), Name, Date added, Category ("Theme"
-      in Lego, entries with none last either way), plus its own (year for titles and sets, set number for sets).
+      in Lego, "Genre" in Games, entries with none last either way), plus its own (year for titles, games and sets, set number for sets).
 - [ ] Grid cards show the entry's own facts under its name (a statue's maker and scale, a book's author, a title's
-      year and format, a set's number and year).
+      year and format, a game's platform and year, a set's number and year).
 
 ## 5. An entry's page
 
 Every section's entry page has the same parts; Funko's ⋯ menu holds what the others show as header buttons.
 
 - [ ] The title and the section's own facts show (a funko's number, category, series, type, variant; a statue's
-      maker and scale; a book's author, series, volume, book format and ISBN; a title's media type, format, platform
-      and year; a set's theme, set number, pieces and year).
+      maker and scale; a book's author, series, volume, book format and ISBN; a title's media type, format and
+      year; a game's genre, platform, format and year; a set's theme, set number, pieces and year).
 - [ ] **Gallery:** the main image shows first and fits without stretching; thumbnails swap the big image with a
       fade; the selected thumbnail is marked.
 - [ ] Clicking the big image opens the full-size viewer: arrows, keyboard arrows, swipe on touch, Escape and ✕ close.
@@ -218,7 +218,8 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] **Add statue**, **Add book**, **Add title** and **Add set** each open a page of their own with the section's
       icon and "Only the name is needed; the rest can wait."
 - [ ] Each form has its own fields: Statues category, maker, scale; Books category, author, series, volume, book
-      format, ISBN; Media category, media type, format, platform, year; Lego theme, set number, pieces, year.
+      format, ISBN; Media category, media type, format, year; Games genre, platform, format (disc,
+      cartridge, digital code), year; Lego theme, set number, pieces, year.
 - [ ] Only the name is required ("Name is required" under it); every other field can stay empty.
 - [ ] **Collections:** a checkbox per collection of the section, its default ticked to start with; Save with none
       ticked says "Pick at least one collection" under the boxes.
@@ -257,7 +258,7 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
       (keeps everything), Remove (with Undo).
 - [ ] **Conditions per section:** the condition filter, the Edit sheet and the Add page offer only the section's own:
       Funko and Statues mint in box / box damaged / out of box, Books new / like new / good / worn, Media sealed /
-      like new / good / scratched, Lego sealed / complete / incomplete.
+      like new / good / scratched, Games sealed / complete in box / disc or cartridge only, Lego sealed / complete / incomplete.
 - [ ] **Last copy:** removing (or unticking on the entry's page) an entry's only copy asks "This is the last copy of
       <name>. Delete <name> and its images?"; Yes deletes the entry, No keeps the copy. Moving a copy to another
       collection never asks. The same in every section.
@@ -269,7 +270,7 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] The New category and New series buttons in the Funko form create one on the spot.
 - [ ] The pencil switches the row to an edit form with a soft fade, and back on Save or Cancel.
 - [ ] **Configurations** (each section's) holds its categories, series and other managed lists (makers and scales
-      for Statues, platforms for Media, authors for Books); a section only shows its own values.
+      for Statues, genres and platforms for Games, authors for Books); a section only shows its own values.
 - [ ] **Preferences** (each section's Configurations): _New entries go into_ changes the section's default collection
       on the server (one default per section; the Add page ticks it, the section's home counts it); the layouts
       of its entries list (grids only outside Funko), its Collections page and inside a collection change those
@@ -300,7 +301,7 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] **⌘K / Ctrl+K** opens the search box from any page; Escape closes it.
 - [ ] Results appear as you type, grouped: one group per section (Funkos, Statues, Titles, Sets, Books), then
       Categories, Series, Collections, Tags, each saying its section. A group with no hit is not shown.
-- [ ] Each section is found by its own fields too: a statue by its maker, a book by its author or ISBN, a title by
+- [ ] Each section is found by its own fields too: a statue by its maker, a book by its author or ISBN, a game by
       its platform, a set by its set number, a funko by its series or number.
 - [ ] Each result opens the right page or filtered list; each section's _All … matching_ opens that section's list
       searched for the same words.
