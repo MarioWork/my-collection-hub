@@ -24,6 +24,7 @@ export { SectionListUtil } from './sectionListUtil.type';
 export { ImageViewUtil } from './imageViewUtil.type';
 export { ThemeUtil } from './themeUtil.type';
 export { SectionUtil } from './sectionUtil.type';
+export type { SectionPreferenceUtil } from './sectionPreferenceUtil.type';
 export { ReauthMethodUtil } from './reauthUtil.type';
 export type { ReauthUtil } from './reauthUtil.type';
 export { ManagedListUtil } from './managedListUtil.type';

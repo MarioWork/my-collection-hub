@@ -7,7 +7,7 @@ type Props = {
 
 const HEADING_ID = 'sections-heading';
 
-// A card per live section; the sections not built yet are left out.
+// A card per shown section, in the order chosen in Settings.
 function SectionCards({ sectionTotals }: Props) {
   return (
     <section aria-labelledby={HEADING_ID} className="flex flex-col gap-3">
