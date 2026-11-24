@@ -10,7 +10,7 @@ const FUNKO_COUNT_IN_COLLECTIONS = '30';
 const SECTION_COUNT_IN_COLLECTIONS: Record<string, string> = {
   Statues: '38',
   Media: '26',
-  Games: '24',
+  Games: '26',
   Lego: '38',
   Books: '37',
 };

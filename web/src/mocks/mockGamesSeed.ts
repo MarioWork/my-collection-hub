@@ -80,6 +80,8 @@ const SEED_GAMES: SeedGame[] = [
   // Only a name: no genre, platform, format, year or image.
   { name: 'Unlabelled Cartridge', imageCount: 0 },
   { name: 'Doom', genre: 'Shooter', platform: 'PC', format: DIGITAL_CODE, year: 1993 },
+  { name: 'Celeste', genre: 'Platformer', platform: 'Switch', format: CARTRIDGE, year: 2018 },
+  { name: 'Stardew Valley', genre: 'RPG', platform: 'PC', format: DIGITAL_CODE, year: 2016 },
 ];
 
 const SEED_ITEMS: MockSeedItem[] = [
@@ -168,6 +170,8 @@ const SEED_ITEMS: MockSeedItem[] = [
   { entry: 'Hades', collection: 'Owned' },
   { entry: 'Unlabelled Cartridge', collection: 'Owned' },
   { entry: 'Doom', collection: 'Owned' },
+  { entry: 'Celeste', collection: 'Owned' },
+  { entry: 'Stardew Valley', collection: 'Owned' },
 ];
 
 type GamesSeed = SectionSeedRows & { platforms: MockManagedValueRow[]; games: MockGameRow[] };

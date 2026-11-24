@@ -23,8 +23,8 @@ const FILTER_COPY: Record<MediaFilterField, FilterCopy> = {
   [MediaApiSearchFields.FORMAT]: { label: 'Format', anyLabel: 'Any format' },
 };
 
-// The search box, the sort, the layout menu, and the filters drawer with a dropdown per filter (category, collection, type, format),
-// then the tag and images filters every section shares.
+// The search box, the sort, the layout menu, and the filters drawer with a dropdown per filter
+// (category, collection, type, format), then the tag and images filters every section shares.
 function MediaListToolbar() {
   const { options, sort, titlesResponse } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { query, filterValues, presenceValues, activeFilterCount, setQuery, setFilter, setPresence, setSort } =
