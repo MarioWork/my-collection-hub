@@ -35,6 +35,16 @@ function statuesIdOf(rows: StatuesNamedRow[], name: string): number {
   return row.id;
 }
 
+// The statues with a copy in the Statues Owned, in store order.
+function ownedStatueNames(): string[] {
+  const ownedId = statuesIdOf(mockStore.collections, 'Owned');
+  const ownedEntryIds = new Set(
+    mockStore.items.filter((item) => item.collectionId === ownedId).map((item) => item.entryId),
+  );
+
+  return mockStore.statues.filter((statue) => ownedEntryIds.has(statue.id)).map((statue) => statue.name);
+}
+
 function stamps() {
   const now = nowIso();
 
@@ -47,8 +57,8 @@ describe('filterEntries', () => {
   });
 
   it('matches every search word, each against the name, category, own names or collection', () => {
-    expect(namesFor({ [FIELDS.query]: 'marvel sideshow' })).toEqual(['Iron Man Mark III']);
-    expect(namesFor({ [FIELDS.query]: 'OWNED' })).toEqual(['Iron Man Mark III']);
+    expect(namesFor({ [FIELDS.query]: 'marvel sideshow mark' })).toEqual(['Iron Man Mark III']);
+    expect(namesFor({ [FIELDS.query]: 'OWNED' })).toEqual(ownedStatueNames());
     expect(namesFor({ [FIELDS.query]: 'marvel nothing-like-this' })).toEqual([]);
   });
 
@@ -61,13 +71,18 @@ describe('filterEntries', () => {
   it('narrows to any of the category ids sent', () => {
     const marvelId = statuesIdOf(mockStore.categories, 'Marvel');
 
-    expect(namesFor({ [FIELDS.categoryId]: String(marvelId) })).toEqual(['Iron Man Mark III', 'Groot']);
+    const marvelStatues = mockStore.statues
+      .filter((statue) => statue.categoryId === marvelId)
+      .map((statue) => statue.name);
+
+    expect(marvelStatues).toContain('Groot');
+    expect(namesFor({ [FIELDS.categoryId]: String(marvelId) })).toEqual(marvelStatues);
   });
 
   it('narrows to the entries with an item in any of the collections sent', () => {
     const ownedId = statuesIdOf(mockStore.collections, 'Owned');
 
-    expect(namesFor({ [FIELDS.collectionId]: `${ownedId},999` })).toEqual(['Iron Man Mark III']);
+    expect(namesFor({ [FIELDS.collectionId]: `${ownedId},999` })).toEqual(ownedStatueNames());
   });
 
   it('narrows to the entries with an item carrying any of the tags sent', () => {
