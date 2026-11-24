@@ -79,17 +79,14 @@ function EntryMemberships({ items, onLastCopy }: Props) {
       <h2 id={HEADING_ID} className="text-lg font-semibold">
         Collections
       </h2>
-      {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Not in any collection yet. Use the icons by the name to add it.</p>
-      ) : (
-        <ul className="-mr-3 -ml-1 flex min-h-0 flex-col divide-y overflow-y-auto pr-3 pl-1">
-          {items.map((item) => (
-            <ViewTransition key={item.id} default={LIST_ITEM_TRANSITION_CLASS}>
-              <MembershipRow item={item} isBusy={busyItemId === item.id} onRemove={removeCopy} />
-            </ViewTransition>
-          ))}
-        </ul>
-      )}
+      {/* Never empty: an entry exists only while it has a copy in a collection. */}
+      <ul className="-mr-3 -ml-1 flex min-h-0 flex-col divide-y overflow-y-auto pr-3 pl-1">
+        {items.map((item) => (
+          <ViewTransition key={item.id} default={LIST_ITEM_TRANSITION_CLASS}>
+            <MembershipRow item={item} isBusy={busyItemId === item.id} onRemove={removeCopy} />
+          </ViewTransition>
+        ))}
+      </ul>
       {lastCopyItem ? (
         <EntryDeleteDialog
           key={lastCopyItem.id}

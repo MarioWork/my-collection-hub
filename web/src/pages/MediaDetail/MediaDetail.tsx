@@ -29,7 +29,7 @@ function MediaDetail() {
       actions={
         <>
           <EntryCollectionToggles
-            entryId={title.id}
+            entry={title}
             collections={collections}
             items={items}
             onLastCopy={deleteDialog.openLastCopy}

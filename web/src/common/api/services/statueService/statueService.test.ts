@@ -98,6 +98,33 @@ describe('addStatue', () => {
   });
 });
 
+describe('copies and patches', () => {
+  it('refuses copy details an item could not hold', async () => {
+    const result = await statueService.addStatue({
+      name: 'Loki',
+      categoryId: null,
+      makerId: null,
+      scaleId: null,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.STATUES)],
+      // Not a schema the service sends, but what the API must refuse: a quantity above its cap.
+      ...({ copies: { quantity: 1001 } } as object),
+    });
+
+    expect(result).toMatchObject({ success: false, error: { statusCode: 400 } });
+  });
+
+  it('refuses collectionIds on a patch: copies change through collection items', async () => {
+    const [statue] = (await statueService.getStatues({ pagination: { page: '1', size: '1' } })).data;
+
+    const result = await statueService.updateStatue(statue?.id ?? 0, {
+      name: 'Renamed',
+      ...({ collectionIds: [defaultCollectionIdOf(SectionUtil.STATUES)] } as object),
+    });
+
+    expect(result).toMatchObject({ success: false, error: { statusCode: 400 } });
+  });
+});
+
 describe('deleteStatue', () => {
   it('sends force=true when asked and answers 404 for an unknown statue', async () => {
     let receivedForce: string | null = null;

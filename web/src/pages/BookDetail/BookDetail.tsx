@@ -29,7 +29,7 @@ function BookDetail() {
       actions={
         <>
           <EntryCollectionToggles
-            entryId={book.id}
+            entry={book}
             collections={collections}
             items={items}
             onLastCopy={deleteDialog.openLastCopy}

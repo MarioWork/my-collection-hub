@@ -2,7 +2,10 @@
 // collection of its section. New entries name their first collections; a write that would take an entry's last copy
 // away answers 409 LAST_COPY, naming the entries.
 import { HttpResponse } from 'msw/http';
-import type { CreateCollectionItem } from '@services/collectionItemService/collectionItemService.type';
+import {
+  CreateCollectionItemSchema,
+  type CreateCollectionItem,
+} from '@services/collectionItemService/collectionItemService.type';
 import type { SectionUtil } from '@app-types/utility';
 import { CONFLICT_STATUS, BAD_REQUEST_STATUS } from '@utils/httpStatusUtils';
 import { NEW_ENTRY_COLLECTIONS_MAX, NO_COLLECTION_MESSAGE } from '@utils/entryUtils';
@@ -43,6 +46,9 @@ const COPY_FIELDS = [
   'notes',
   'tagIds',
 ] as const;
+
+// The item endpoints' rules for those fields, every one optional in `copies`.
+const COPY_FACTS_SCHEMA = CreateCollectionItemSchema.omit(['entryId']).partial().strict();
 
 function isPositiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0;
@@ -85,14 +91,25 @@ export function newEntryCopies(section: SectionUtil, value: unknown, copies: unk
   }
 
   const facts = (copies ?? {}) as CopyFacts;
+  const isEveryFieldKnown = hasOnlyFields(facts, COPY_FIELDS);
 
-  if (!hasOnlyFields(facts, COPY_FIELDS)) return { refusal: badRequest(VALIDATION_MESSAGE) };
+  if (!isEveryFieldKnown || !COPY_FACTS_SCHEMA.isValidSync(facts)) return { refusal: badRequest(VALIDATION_MESSAGE) };
 
   const refusedTags = refuseTags(facts.tagIds ?? [], section);
 
   if (refusedTags) return { refusal: refusedTags };
 
   return { collectionIds, facts };
+}
+
+// The API's 400 for an entry patch naming `collectionIds` or `copies`: copies change through collection items, never
+// an entry patch (strict body). Undefined for a patch without them.
+export function createOnlyFieldsRefusal(body: object): Response | undefined {
+  const hasCreateOnlyField = 'collectionIds' in body || 'copies' in body;
+
+  if (hasCreateOnlyField) return badRequest(VALIDATION_MESSAGE);
+
+  return undefined;
 }
 
 // The new entry's first copies, one item per collection holding the create's copy facts (one plain copy without
