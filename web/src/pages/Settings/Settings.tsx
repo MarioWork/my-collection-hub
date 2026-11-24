@@ -17,7 +17,7 @@ function Settings() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader icon={PAGE_ICONS.SETTINGS} title="Settings" />
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <AppearanceSection />
         <ImageViewSection />
         <SecuritySection passkeys={passkeys} />
