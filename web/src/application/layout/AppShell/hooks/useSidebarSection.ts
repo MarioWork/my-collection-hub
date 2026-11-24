@@ -3,7 +3,8 @@ import type { SectionUtil } from '@app-types/utility';
 import { withViewTransition } from '@utils/viewTransitionUtils';
 import { SidebarSectionsContext } from '../components/SidebarSectionsContext';
 
-// One section group's open state, for its disclosure button. Opening or closing glides (reduced motion: instant).
+// One section group's open state, for its disclosure button. Opening or closing cross-fades as a View
+// Transition (reduced motion: instant).
 export function useSidebarSection(section: SectionUtil) {
   const sidebarSections = use(SidebarSectionsContext);
 
