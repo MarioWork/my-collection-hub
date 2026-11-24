@@ -15,9 +15,9 @@ The global React/Node conventions apply; this file holds only what is specific t
   api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
   `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
 - UI decisions to keep: image-first grid, a plain form to add (no barcode scanner), filters as a drawer, toast +
-  Undo for undoable writes. The All items grid has its own card (collection tag, ⋯ and ×N on the image; number +
-  name, series, chase, exclusive under it; no price, tags or notes); a collection's grid keeps the item card with
-  the copy's facts.
+  Undo for undoable writes. Each section has one list of its entries, named after them (Funkos, Statues, Titles,
+  Sets, Books; never "catalogue", never "items"), one card per entry with a collection filter; a collection's grid
+  keeps the item card with the copy's facts. There is no list of copies across collections.
 
 ## Vocabulary
 
@@ -26,21 +26,29 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 
 ## Product rules
 
-- No external catalogue lookups at runtime, of any kind (Funko, ISBN, Lego sets, film or game databases). Entry is
+- No external lookups at runtime, of any kind (Funko, ISBN, Lego sets, film or game databases). Entry is
   manual; images are the user's own. Do not propose them.
 - Images (of any section's entry) are stored on disk under `data/uploads/funkos/<entry id>/` (the folder keeps its
   old name): the user uploads one image, the server makes three WebP sizes (2000 / 1200 / 480 px) plus a blur
   placeholder. Keep them sharp; never shrink below these sizes.
 - Search: each section's list takes `?q=` (every field it shows; named params narrow one field, as on
   `GET /funkos`), and `GET /suggest` searches across sections. No separate `/search` endpoint.
-- One user (`docs/adr/0003-single-user.md`): the catalogue, collections, items and tags are the app's, with no owner
+- One user (`docs/adr/0003-single-user.md`): the entries, collections, items and tags are the app's, with no owner
   column and no ownership checks. No roles, read-only users, submissions, review, merge, notifications, admin-made
   users or temporary passwords; do not bring them back without asking. The `users` table exists only so passkeys and
   sessions have something to point at; setup refuses once a user can sign in.
 - Every section's `DELETE` (`/funkos/:id`, `/statues/:id`...) goes through `deleteEntry`
   (`modules/entries/entries.service.ts`): 409 `IN_COLLECTIONS` (naming the collections) while the entry is in one;
   `?force=true` removes it from them first. The web's `EntryDeleteDialog` offers that as a checkbox.
-- Deleting a tag only removes the label from items. Deleting a collection removes its items, never the entries.
+- No catalogue (`docs/adr/0005-no-catalogue.md`): an entry exists only while it has at least one item. Every
+  section's create takes `collectionIds` (one or more of its section's collections; `assertNewEntryCollections`)
+  and writes the entry, its details and its items in one `entry.create` (`firstCopiesCreate`, `lib/entryCopies.ts`).
+  Removing an entry's last item answers 409 `LAST_COPY` with `entryIds` (`assertNotLastCopy`); the web offers to
+  delete the entry instead. Moving a copy is always allowed. The rule lives once, in
+  `modules/entries/entries.service.ts`, never per section; the database does not enforce it, so test fixtures may
+  still make an entry with no item.
+- Deleting a tag only removes the label from items. Deleting a collection removes its items; when it holds some
+  entries' last copies it answers 409 `LAST_COPY`, and `?force=true` deletes those entries (and their images) too.
 - Five fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
   `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
   categories, series and tags each belong to one; their list and create endpoints take `section` and answer Funko
@@ -135,7 +143,8 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `yarn postgres:stop`. Each test file gets its own copy of a migrated template database.
 - Prisma (decided 2026-10-31): the generated client (`src/generated/prisma`, git-ignored) is imported by
   repositories, `lib/prisma.ts`, `lib/databaseErrors.ts`, the `Prisma.sql` helpers in `lib/likePatterns.ts` and
-  `lib/sqlFragments.ts`, the shared list pieces in `lib/entryFilters.ts`, each `<section>.type.ts` (type-only, for
+  `lib/sqlFragments.ts`, the shared list pieces in `lib/entryFilters.ts`, a new entry's first copies in
+  `lib/entryCopies.ts`, each `<section>.type.ts` (type-only, for
   `satisfies Prisma.EntryWhereInput` on its `<SECTION>_ENTRY_WHERE`), and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
   list (numeric `number` sort, relevance) and collection totals (price × quantity). DB errors map by Postgres
   SQLSTATE (`lib/databaseErrors.ts`), not Prisma code. Ids are capped at 2^31 − 1 (`lib/ids.ts`). Prisma's
