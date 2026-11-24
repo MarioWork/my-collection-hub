@@ -311,9 +311,13 @@ const ENTRY_DETAILS_READERS: Record<SectionUtil, (entryId: number) => EntryDetai
 
 export function toItemModel(row: MockItemRow): CollectionItemApiModel | undefined {
   const entry = findEntryRow(row.entryId);
-  const details = entry ? ENTRY_DETAILS_READERS[entry.section](entry.id) : undefined;
 
-  if (!entry || !details) return undefined;
+  if (!entry) return undefined;
+
+  const details = ENTRY_DETAILS_READERS[entry.section](entry.id);
+
+  // Like the API's 500: every entry has its section's details row. MSW answers a thrown handler error with a 500.
+  if (!details) throw new Error(`Entry ${entry.id} has no ${entry.section} details row`);
 
   return {
     id: row.id,
