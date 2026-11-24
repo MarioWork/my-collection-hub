@@ -16,5 +16,5 @@ export type ManagedListCopy = {
   emptyDescription: string;
   deleteDescription: string;
   exportKind: ExportListKindUtil;
-  exportScope: ExportScopeUtil;
+  entryExportScope: ExportScopeUtil;
 };

@@ -3,8 +3,6 @@ import { mockStore } from '@mocks/mockStore';
 import { TEST_BASE_API_URL } from '@mocks/server';
 import exportService from './exportService';
 
-// Reads the whole file, like a browser saving it. A body left unread keeps the mocked socket paused, and closing it
-// then makes undici assert (an unhandled error that fails the run even when every test passes).
 // The id of the Statues section's "Owned" collection in the mock store.
 function statuesOwnedId(): number {
   const owned = mockStore.collections.find(
@@ -14,6 +12,8 @@ function statuesOwnedId(): number {
   return owned?.id ?? 0;
 }
 
+// Reads the whole file, like a browser saving it. A body left unread keeps the mocked socket paused, and closing it
+// then makes undici assert (an unhandled error that fails the run even when every test passes).
 async function download(url: string): Promise<Response> {
   const response = await fetch(url);
 
@@ -44,7 +44,7 @@ describe('getExportCsvUrl', () => {
     const response = await download(exportService.getExportCsvUrl());
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('content-disposition')).toBe('attachment; filename="items.csv"');
+    expect(response.headers.get('content-disposition')).toBe('attachment; filename="my-collection-hub-items.csv"');
   });
 
   it('writes the items of every section, each line naming its section', async () => {

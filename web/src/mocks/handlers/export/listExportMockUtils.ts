@@ -3,7 +3,6 @@
 import { ExportListKindUtil, ExportScopeUtil, type SectionUtil } from '@app-types/utility';
 import { isTrueParam } from '@mocks/mockListUtils';
 import { mockStore } from '@mocks/mockStore';
-import type { MockNamedRow } from '@mocks/mockStore.type';
 import { inSection } from '@mocks/mockStoreUtils';
 import { INCLUDE_ENTRIES_PARAM } from '@services/exportService/exportService';
 import { SECTION_LABELS } from '@utils/sectionUtils';
@@ -16,6 +15,7 @@ import {
   type Cell,
   type ExportLine,
   type MockExportEntry,
+  type MockSectionNamedRow,
 } from './entriesExportMockUtils';
 
 const WITH_ENTRIES_SUFFIX = '-with-entries';
@@ -33,8 +33,6 @@ type ListReader = {
 function byName(first: ListRow, second: ListRow): number {
   return first.name.localeCompare(second.name);
 }
-
-type MockSectionNamedRow = MockNamedRow & { section: SectionUtil };
 
 // A managed list: each value of the section with the number of its entries that point at it.
 function managedReader(
