@@ -12,7 +12,7 @@ export const LEGO_THEME_NAMES = [
   'City',
   'Architecture',
 ];
-export const LEGO_TAG_NAMES = ['On display', 'Sealed', 'Parted out'];
+export const LEGO_TAG_NAMES = ['On display', 'In storage', 'Parted out'];
 
 export const LEGO_SETS: SeedLegoSet[] = [
   {
@@ -88,7 +88,7 @@ export const LEGO_ITEMS: SeedItem[] = [
     condition: 'SEALED',
     priceCents: 79999,
     purchasedAt: '2022-11-25',
-    tags: ['Sealed'],
+    tags: ['In storage'],
   },
   {
     entry: 'Razor Crest',
@@ -112,7 +112,7 @@ export const LEGO_ITEMS: SeedItem[] = [
     condition: 'SEALED',
     priceCents: 62999,
     purchasedAt: '2023-11-24',
-    tags: ['Sealed'],
+    tags: ['In storage'],
   },
   {
     entry: 'Orchid',
@@ -152,10 +152,10 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Tree House',
     collection: 'Owned',
-    condition: 'INCOMPLETE',
+    condition: 'SEALED',
     priceCents: 19999,
     purchasedAt: '2019-09-14',
-    tags: ['Sealed'],
+    tags: ['In storage'],
     notes: 'Dented box, bags sealed',
   },
   {
@@ -170,7 +170,7 @@ export const LEGO_ITEMS: SeedItem[] = [
     entry: 'Fire Station',
     collection: 'Owned',
     quantity: 2,
-    condition: 'COMPLETE',
+    condition: 'INCOMPLETE',
     priceCents: 6999,
     purchasedAt: '2022-06-18',
     tags: ['Parted out'],
@@ -181,7 +181,7 @@ export const LEGO_ITEMS: SeedItem[] = [
     condition: 'SEALED',
     priceCents: 11999,
     purchasedAt: '2021-06-01',
-    tags: ['Sealed'],
+    tags: ['In storage'],
   },
   {
     entry: 'Statue of Liberty',
