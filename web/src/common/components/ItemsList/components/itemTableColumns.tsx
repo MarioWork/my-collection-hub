@@ -4,7 +4,7 @@ import EntryImage from '@components/EntryImage';
 import { cn } from '@utils/classNameUtils';
 import { LINK_FOCUS_CLASS } from '@utils/focusUtils';
 import { entriesInCategoryPath, entryDetailPath } from '@utils/entryLinkUtils';
-import { getEntryDetailsFacts } from '../itemsListUtils';
+import { getEntryDetailsFacts } from '@utils/entryDetailsUtils';
 import { itemColumnHelper } from './itemTableColumnHelper';
 import { conditionColumn, dateColumn, priceColumn, quantityColumn, tagsColumn } from './itemTableDetailColumns';
 import ItemRowMenu from './ItemRowMenu';

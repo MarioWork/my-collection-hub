@@ -52,5 +52,5 @@ it('says which section a category hit belongs to', async () => {
 
   const categories = await screen.findByRole('region', { name: 'Categories' });
 
-  expect(within(categories).getByRole('link', { name: /Pop! Marvel\s*Funko/ })).toBeVisible();
+  expect(within(categories).getByRole('link', { name: 'Pop! Marvel, Funko' })).toBeVisible();
 });
