@@ -5,14 +5,14 @@ import MobileMenuLink from './MobileMenuLink';
 type Props = {
   items: NavigationItem[];
   onNavigate: () => void;
-  // The id of what names the list: a section's disclosure button.
-  labelledBy?: string;
+  // The list's name: a section's pages.
+  label?: string;
   className?: string;
 };
 
-function MobileMenuLinkList({ items, onNavigate, labelledBy, className }: Props) {
+function MobileMenuLinkList({ items, onNavigate, label, className }: Props) {
   return (
-    <ul aria-labelledby={labelledBy} className={cn('flex flex-col gap-1', className)}>
+    <ul aria-label={label} className={cn('flex flex-col gap-1', className)}>
       {items.map((item) => (
         <li key={item.to}>
           <MobileMenuLink item={item} onNavigate={onNavigate} />
