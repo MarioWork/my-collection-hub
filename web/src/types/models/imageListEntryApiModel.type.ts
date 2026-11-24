@@ -4,7 +4,7 @@ import type { ImageEntryApiModel } from './imageEntryApiModel.type';
 export interface ImageListEntryApiModel {
   // "<folder>/<fileKey>": unique for rows and loose files alike.
   key: string;
-  // The funko image row; null for a loose file.
+  // The entry the image belongs to; null for a loose file.
   id: number | null;
   entry: ImageEntryApiModel | null;
   fileName: string;

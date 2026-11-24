@@ -2,6 +2,7 @@ import { expect, test } from '../fixtures/app.fixture';
 import { SectionUtil } from '@app-types/utility';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 import { HomePage } from '../pages/HomePage.page';
+import { SectionHomePage } from '../pages/SectionHomePage.page';
 
 // The mock seed's funkos: every one sits in one of the Funko collections.
 const FUNKO_COUNT_IN_COLLECTIONS = '30';
@@ -13,15 +14,15 @@ test('home shows a card per live section with its count from the stats endpoint,
 
   await home.goto();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await expect(home.heading('Home')).toBeVisible();
   await expect(home.sections.getByRole('article')).toHaveCount(5);
   for (const [section, count] of Object.entries(SECTION_COUNT_IN_COLLECTIONS)) {
     await expect(home.sectionCard(section)).toContainText(`In your collections${count}`);
   }
   await expect(home.sectionCard('Funko')).toContainText(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
   await expect(home.sectionCard('Funko')).toContainText(/Value.*€/);
-  await expect(page.getByRole('heading', { name: 'Recently added' })).toBeVisible();
-  await expect(page.getByRole('main').getByRole('link', { name: /^Add/ })).toHaveCount(0);
+  await expect(home.recentlyAddedHeading).toBeVisible();
+  await expect(home.addLinks).toHaveCount(0);
 });
 
 test('home searches every section and opens the Search page with the results', async ({ page }) => {
@@ -30,19 +31,20 @@ test('home searches every section and opens the Search page with the results', a
   await home.goto();
   await home.searchEverySection('Vecna');
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Search' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Funkos' }).getByRole('link', { name: /^Vecna/ })).toBeVisible();
+  await expect(home.heading('Search')).toBeVisible();
+  await expect(home.searchResult('Funkos', /^Vecna/)).toBeVisible();
 });
 
 test('a section card opens the section’s own home, with its totals and Add', async ({ page }) => {
   const home = new HomePage(page);
+  const sectionHome = new SectionHomePage(page);
 
   await home.goto();
   await home.openSection('Funko');
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Funko' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Overview' })).toContainText(`Funkos${FUNKO_COUNT_IN_COLLECTIONS}`);
-  await expect(page.getByRole('link', { name: 'Add funko' })).toBeVisible();
+  await expect(sectionHome.heading('Funko')).toBeVisible();
+  await expect(sectionHome.overview).toContainText(`Funkos${FUNKO_COUNT_IN_COLLECTIONS}`);
+  await expect(sectionHome.addLink('Add funko')).toBeVisible();
 });
 
 // Every section besides Funko: its card's name, what its Overview counts, and its Add link.
@@ -58,15 +60,14 @@ const SECTION_CARDS: SectionCard[] = [
 for (const { name, entriesLabel, addLabel } of SECTION_CARDS) {
   test(`the ${name} card opens the ${name} home, with its own totals and ${addLabel}`, async ({ page }) => {
     const home = new HomePage(page);
+    const sectionHome = new SectionHomePage(page);
 
     await home.goto();
     await home.openSection(name);
 
-    await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Overview' })).toContainText(
-      `${entriesLabel}${SECTION_COUNT_IN_COLLECTIONS[name]}`,
-    );
-    await expect(page.getByRole('link', { name: addLabel })).toBeVisible();
+    await expect(sectionHome.heading(name)).toBeVisible();
+    await expect(sectionHome.overview).toContainText(`${entriesLabel}${SECTION_COUNT_IN_COLLECTIONS[name]}`);
+    await expect(sectionHome.addLink(addLabel)).toBeVisible();
   });
 }
 
@@ -91,6 +92,6 @@ for (const { section, search, entryName } of SECTION_SEARCHES) {
 
     await home.openSearchResult(group, new RegExp(entryName));
 
-    await expect(page.getByRole('heading', { level: 1, name: entryName })).toBeVisible();
+    await expect(home.heading(entryName)).toBeVisible();
   });
 }

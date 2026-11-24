@@ -1,5 +1,5 @@
 import EmptyState from '@components/EmptyState';
-import type { FunkoFigurePose } from '@components/FunkoFigureArt';
+import type { FigurePose } from '@components/FigureArt';
 import { Button } from '@components/ui/button';
 
 type Props = {
@@ -8,7 +8,7 @@ type Props = {
 };
 
 type EmptyCopy = {
-  pose: FunkoFigurePose;
+  pose: FigurePose;
   title: string;
   description: string;
 };

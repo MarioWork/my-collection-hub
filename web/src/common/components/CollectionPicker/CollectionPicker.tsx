@@ -25,7 +25,7 @@ type Props = {
 };
 
 // Multi-select with chips over the collections: type to filter, Enter to pick, Backspace to drop the last chip. At
-// least one is needed: a funko exists only while it has a copy in a collection.
+// least one is needed: an entry exists only while it has a copy in a collection.
 function CollectionPicker({ id, label, collections, value, onChange, errorMessage }: Props) {
   const anchor = useComboboxAnchor();
   const selected = collections.filter((collection) => value.includes(collection.id));

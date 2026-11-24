@@ -27,7 +27,7 @@ export const deleteItemAction = async ({ params }: ActionFunctionArgs): Promise<
 type RestoreItemFormData = { item: CreateCollectionItem };
 
 // A removed item's Undo: re-posts the item's own data to put it back. Items are never created here otherwise; a
-// funko goes into a collection from the Add flow or its own page.
+// an entry goes into a collection from its section's Add page or its own page.
 export const restoreItemAction = async ({
   request,
   params,

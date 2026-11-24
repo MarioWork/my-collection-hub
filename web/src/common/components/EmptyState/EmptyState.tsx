@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import FunkoFigureArt, { type FunkoFigurePose } from '@components/FunkoFigureArt';
+import FigureArt, { type FigurePose } from '@components/FigureArt';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@components/ui/empty';
 
 type Props = {
-  // The app's funko drawing: "waiting" when there is nothing yet, "searching" before a search, "notFound" after
+  // The app's figure drawing (the logo's): "waiting" when there is nothing yet, "searching" before a search, "notFound" after
   // one that came back empty.
-  pose: FunkoFigurePose;
+  pose: FigurePose;
   title: string;
   // A ReactNode so a hint can go on its own line.
   description?: ReactNode;
@@ -18,7 +18,7 @@ function EmptyState({ pose, title, description, children }: Props) {
     <Empty>
       <EmptyHeader>
         <EmptyMedia>
-          <FunkoFigureArt pose={pose} className="w-28 text-muted-foreground" />
+          <FigureArt pose={pose} className="w-28 text-muted-foreground" />
         </EmptyMedia>
         <EmptyTitle>
           <h2 className="text-inherit">{title}</h2>

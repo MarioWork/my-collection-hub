@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { BASE_ROUTES_PATHS } from '../../src/application/routes/routesUtils';
 
 type ThemeName = 'Light' | 'Dark' | 'System';
@@ -20,6 +20,11 @@ export class AppShellPage {
 
   async gotoPath(path: string) {
     await this.page.goto(path);
+  }
+
+  // The page on screen's own heading.
+  pageHeading(name: string): Locator {
+    return this.page.getByRole('heading', { level: 1, name });
   }
 
   // Phone only: the bottom tab bar.

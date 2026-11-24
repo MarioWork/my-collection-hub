@@ -2,6 +2,7 @@ import { renderRoutes, screen, userEvent } from '@test-utils';
 import { imageRoutes } from '@application/routes/featureRoutes/imageRoutes';
 import { IMAGE_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { ImageViewUtil } from '@app-types/utility';
+import { ImageApiSearchFields } from '@services/imageService/imageService';
 import { IMAGE_VIEW_STORAGE_KEY } from '@utils/layoutUtils';
 
 const renderPage = () => renderRoutes(imageRoutes, { initialEntries: [IMAGE_ROUTES_PATHS.BASE] });
@@ -10,7 +11,7 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-it('opens grouped by funko when no view was saved', async () => {
+it('opens grouped by entry when no view was saved', async () => {
   renderPage();
 
   expect(await screen.findByRole('button', { name: 'View: Group by entry' })).toBeVisible();
@@ -51,6 +52,15 @@ it("keeps one section's images with the Section filter", async () => {
   expect(await screen.findByRole('button', { name: 'Remove filter Section: Lego' })).toBeVisible();
   expect(await screen.findByRole('button', { name: 'Titanic · Set 10294-1', expanded: false })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Spider-Man #03', expanded: false })).not.toBeInTheDocument();
+});
+
+it('counts one matching group in the singular, in the header and under the list', async () => {
+  renderRoutes(imageRoutes, {
+    initialEntries: [`${IMAGE_ROUTES_PATHS.BASE}?${ImageApiSearchFields.QUERY}=Titanic`],
+  });
+
+  expect(await screen.findByText('1 matching group, one per entry')).toBeVisible();
+  expect(screen.getByText('All 1 group')).toBeVisible();
 });
 
 it('shows the upload time in the preview', async () => {

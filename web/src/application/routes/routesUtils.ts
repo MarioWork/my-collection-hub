@@ -126,8 +126,8 @@ export function sectionRoutesPaths(section: SectionUtil) {
 
 export type SectionRoutesPaths = ReturnType<typeof sectionRoutesPaths>;
 
-// The Funko section's paths, for the code that only ever means Funko (its list, its forms, Settings' Add
-// defaults). Pages any section can show read their own section's paths with useSectionPaths instead.
+// The Funko section's paths, for the code that only ever means Funko (its list, its forms, the old
+// addresses' redirects). Pages any section can show read their own section's paths with useSectionPaths instead.
 export const FUNKO_SECTION_PATHS = sectionRoutesPaths(SectionUtil.FUNKO);
 
 // The Funko list and each funko's page.

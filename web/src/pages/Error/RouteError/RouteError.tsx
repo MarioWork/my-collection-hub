@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, useRouteError } from 'react-router';
 import { BASE_ROUTES_PATHS } from '@application/routes/routesUtils';
 import AppLogo from '@components/AppLogo';
-import FunkoFigureArt from '@components/FunkoFigureArt';
+import FigureArt from '@components/FigureArt';
 import LinkButton from '@components/LinkButton';
 import { Badge } from '@components/ui/badge';
 import { Button } from '@components/ui/button';
@@ -56,11 +56,11 @@ const ACTIONS_MAP: Record<ErrorKind, () => ReactNode> = {
   broken: BrokenActions,
 };
 
-// The app's funko drawing, puzzled, with a box label hanging off it at a tilt.
+// The app's figure drawing, puzzled, with a box label hanging off it at a tilt.
 function ErrorFigure({ label }: ErrorFigureProps) {
   return (
     <div className="relative">
-      <FunkoFigureArt pose="notFound" className="w-36 text-muted-foreground" />
+      <FigureArt pose="notFound" className="w-36 text-muted-foreground" />
       <Badge variant="outline" className="absolute -bottom-1 -left-3 -rotate-6 bg-card shadow-sm">
         {label}
       </Badge>

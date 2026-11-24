@@ -6,7 +6,7 @@ type Props = {
   className?: string;
 };
 
-// The root route is match 0; the page under it (Funkos, one funko, a collection) is match 1.
+// The root route is match 0; the page under it (a section's list, one entry, a collection) is match 1.
 const PAGE_MATCH_INDEX = 1;
 
 // The page area. Links change pages with a view transition (index.css); Back and Forward do not go through a

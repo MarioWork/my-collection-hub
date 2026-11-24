@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { PrimaryImageApiModel } from '@app-types/models';
 import { cn } from '@utils/classNameUtils';
 import { MEDIUM_IMAGE_WIDTH_PX, SMALL_IMAGE_WIDTH_PX } from '@utils/imageSizeUtils';
-import FunkoFigureArt from '@components/FunkoFigureArt';
+import FigureArt from '@components/FigureArt';
 
 type ImageFit = 'cover' | 'contain';
 
@@ -71,7 +71,7 @@ function EntryImage({ image, alt, sizes, fit = 'cover', isPriority = false, clas
         aria-label={`${alt} (no image yet)`}
         className={cn('flex items-center justify-center bg-muted text-muted-foreground', className)}
       >
-        <FunkoFigureArt className="w-1/2 max-w-32" />
+        <FigureArt className="w-1/2 max-w-32" />
       </div>
     );
   }

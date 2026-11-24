@@ -22,33 +22,33 @@ export class CollectionDetailPage {
     await this.page.getByRole('menuitemradio', { name: /^List/ }).click();
   }
 
-  // One item of the list: a table row on desktop, a list item on a phone. Matched by its funko's own link, so a
+  // One item of the list: a table row on desktop, a list item on a phone. Matched by its entry's own link, so a
   // tag's list item or "Spider-Man (Integrated Suit)" never counts as "Spider-Man".
-  itemFor(funkoName: string) {
-    const funkoLink = this.page.getByRole('link', { name: funkoName, exact: true });
+  itemFor(entryName: string) {
+    const entryLink = this.page.getByRole('link', { name: entryName, exact: true });
 
-    return this.main.getByRole('row').or(this.main.getByRole('listitem')).filter({ has: funkoLink });
+    return this.main.getByRole('row').or(this.main.getByRole('listitem')).filter({ has: entryLink });
   }
 
-  // Anything on the page that would add a funko or an item here: a link or button named Add / Pick.
+  // Anything on the page that would add an entry or an item here: a link or button named Add / Pick.
   addControls() {
     return this.main.getByRole('link', { name: /^(Add|Pick)/ }).or(this.main.getByRole('button', { name: /^Add/ }));
   }
 
-  async removeItem(funkoName: string) {
-    await this.itemFor(funkoName)
-      .getByRole('button', { name: `Actions for ${funkoName}` })
+  async removeItem(entryName: string) {
+    await this.itemFor(entryName)
+      .getByRole('button', { name: `Actions for ${entryName}` })
       .click();
     await this.page.getByRole('menuitem', { name: 'Remove', exact: true }).click();
   }
 
   // The question a removal of an entry's last copy asks instead: "This is the last copy of <name>".
-  lastCopyDialog(funkoName: string): Locator {
-    return this.page.getByRole('alertdialog', { name: `This is the last copy of ${funkoName}` });
+  lastCopyDialog(entryName: string): Locator {
+    return this.page.getByRole('alertdialog', { name: `This is the last copy of ${entryName}` });
   }
 
-  async confirmDeleteEntry(funkoName: string) {
-    await this.lastCopyDialog(funkoName).getByRole('button', { name: 'Delete' }).click();
+  async confirmDeleteEntry(entryName: string) {
+    await this.lastCopyDialog(entryName).getByRole('button', { name: 'Delete' }).click();
   }
 
   async undo() {
