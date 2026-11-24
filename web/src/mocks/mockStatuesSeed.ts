@@ -49,7 +49,7 @@ const SEED_STATUES: SeedStatue[] = [
   { name: 'The Mandalorian and Grogu', category: 'Star Wars', maker: 'Sideshow', scale: '1:6', imageCount: 2 },
   { name: 'Ahsoka Tano ARTFX', category: 'Star Wars', maker: 'Kotobukiya', scale: '1:7' },
   { name: 'Stormtrooper', category: 'Star Wars', maker: 'Gentle Giant', scale: '1:6', imageCount: 0 },
-  // Only a name: no category, maker, scale or photo.
+  // Only a name: no category, maker, scale or image.
   { name: 'Unpainted Dragon Kit', imageCount: 0 },
   { name: 'Goku Ultra Instinct', category: 'Anime', maker: 'Tsume', scale: '1:6', imageCount: 2 },
   { name: 'Vegeta Super Saiyan', category: 'Anime', maker: 'Tsume', scale: '1:6' },

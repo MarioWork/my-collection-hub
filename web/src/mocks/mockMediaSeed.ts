@@ -74,7 +74,7 @@ const SEED_TITLES: SeedMediaTitle[] = [
     year: 1985,
     imageCount: 0,
   },
-  // Only a name: no category, type, format, platform, year or photo.
+  // Only a name: no category, type, format, platform, year or image.
   { name: 'Bargain Bin DVD', imageCount: 0 },
   {
     name: 'My Neighbor Totoro',

@@ -10,7 +10,7 @@ const BOX_RATIO = 4 / 3;
 // The file size every mock image reports (a typical 2000 px WebP).
 export const MOCK_IMAGE_SIZE_BYTES = 350_000;
 
-// The name's room: the inner box is 80% of the picture wide, less a margin either side.
+// The name's room: the inner box is 80% of the image wide, less a margin either side.
 const TEXT_WIDTH_RATIO = 0.7;
 // A generous guess at a sans-serif letter's width, as a share of the font size, so a line never runs past the box.
 const LETTER_WIDTH_RATIO = 0.6;
