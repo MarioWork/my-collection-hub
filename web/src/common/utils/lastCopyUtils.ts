@@ -12,6 +12,18 @@ export function lastCopyEntryCount(answer: JSONResponseUtil | undefined): number
   return Math.max(count, 1);
 }
 
+// The API names the entries a collection delete would strand after a colon, up to its advice: `... with no copy:
+// "Groot", "Thanos" and 2 more. Send force=true ...`.
+const NAMED_ENTRIES_PATTERN = /: (.+?)\. Send force=true/;
+
+// The entries a refused collection delete names, as the API words them ('"Groot", "Thanos" and 2 more'), or
+// undefined when its message does not name them.
+export function lastCopyEntryNames(answer: JSONResponseUtil | undefined): string | undefined {
+  const message = answer?.error?.message ?? '';
+
+  return NAMED_ENTRIES_PATTERN.exec(message)?.[1];
+}
+
 // Whether a write was refused because it would remove an entry's last copy.
 export function isLastCopyFailure(answer: JSONResponseUtil | undefined): boolean {
   const isFailure = answer?.success === false;

@@ -1,6 +1,10 @@
-import { renderRoutes, screen, userEvent, within } from '@test-utils';
+import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { mockStore } from '@mocks/mockStore';
+import { rowNamed } from '@test-utils/mockRows';
+
+const WISHLIST_ID = 2;
 
 it('shows every collection with its counts and marks the default one', async () => {
   renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
@@ -38,4 +42,44 @@ it('opens the edit dialog over the list, without leaving it, from a collectionâ€
   expect(await screen.findByRole('dialog', { name: /Wishlist|Edit/ })).toBeVisible();
   // Still the list underneath (a modal dialog hides it from assistive tech, so it is queried as hidden).
   expect(screen.getByRole('heading', { level: 1, name: 'Collections', hidden: true })).toBeInTheDocument();
+});
+
+it('offers no Delete for Owned and the Wishlist, built into every section', async () => {
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Actions for Wishlist' }));
+
+  expect(await screen.findByRole('menuitem', { name: 'Delete' })).toHaveAttribute('aria-disabled', 'true');
+});
+
+// A collection of the user's own holding the only copy of one funko, moved there from the Wishlist.
+function ownCollectionWithLastCopy() {
+  const collectionId = Math.max(...mockStore.collections.map((collection) => collection.id)) + 1;
+  const wishlistCopy = mockStore.items.find((item) => item.collectionId === WISHLIST_ID);
+  const funko = mockStore.funkos.find((row) => row.id === wishlistCopy?.entryId);
+
+  if (!wishlistCopy || !funko) throw new Error('The mock seed has no Wishlist item');
+
+  mockStore.collections.push({ ...rowNamed(mockStore.collections, 'Wishlist'), id: collectionId, name: 'For sale' });
+  wishlistCopy.collectionId = collectionId;
+
+  return { collectionId, funko };
+}
+
+it('asks again, naming the funko, before deleting a collection that holds its last copy', async () => {
+  const { collectionId, funko } = ownCollectionWithLastCopy();
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Actions for For sale' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+  await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+
+  const again = await screen.findByRole('alertdialog', { name: 'Delete 1 funko too?' });
+
+  expect(again).toHaveTextContent(`For sale holds the last copy of "${funko.name}".`);
+
+  await userEvent.click(within(again).getByRole('button', { name: 'Delete all' }));
+
+  await waitFor(() => expect(mockStore.collections.some((collection) => collection.id === collectionId)).toBe(false));
+  expect(mockStore.funkos.some((row) => row.id === funko.id)).toBe(false);
 });

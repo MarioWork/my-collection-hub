@@ -9,7 +9,7 @@ type Props = {
 };
 
 // A section's pages under its item in the sidebar, the page on screen marked. Named "<section> pages", not the
-// section's own name, which a catalogue page already gives its grid.
+// section's own name, which a section's list already gives its grid.
 function SidebarSectionMenu({ items, label }: Props) {
   const { pathname } = useLocation();
 
