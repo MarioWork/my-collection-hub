@@ -15,6 +15,8 @@ type Props = {
   // The section's own fields, filled in.
   fields: ReactNode;
   failure: ApiError | undefined;
+  // The page of the entry a duplicate (409) names: the section's entry page.
+  existingEntryPath: (entryId: string) => string;
   isSubmitting: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onClose: () => void;
@@ -22,7 +24,7 @@ type Props = {
 
 // The Edit panel of a section other than Funko, over the entry's page: its fields and its images. Images change
 // right away; Save writes the fields.
-function EntryEditPanel({ entry, formId, fields, failure, isSubmitting, onSubmit, onClose }: Props) {
+function EntryEditPanel({ entry, formId, fields, failure, existingEntryPath, isSubmitting, onSubmit, onClose }: Props) {
   return (
     <FormPanel
       title={`Edit ${entry.name}`}
@@ -39,7 +41,13 @@ function EntryEditPanel({ entry, formId, fields, failure, isSubmitting, onSubmit
       }
     >
       <div className="flex flex-col gap-6">
-        <EntryEditForm formId={formId} fields={fields} failure={failure} onSubmit={onSubmit} />
+        <EntryEditForm
+          formId={formId}
+          fields={fields}
+          failure={failure}
+          existingEntryPath={existingEntryPath}
+          onSubmit={onSubmit}
+        />
         <EntryImageManager entry={entry} />
       </div>
     </FormPanel>

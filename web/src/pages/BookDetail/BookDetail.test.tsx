@@ -1,9 +1,11 @@
 import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { renderEntryDetail, rowNamed } from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.BOOKS;
+const BOOKS_PATHS = sectionRoutesPaths(SECTION);
 
 const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
@@ -58,6 +60,10 @@ it('says another book has the ISBN when an edit takes one', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
   expect(await within(dialog).findByText(/Another book already has the ISBN 9781569319017/)).toBeVisible();
+  expect(within(dialog).getByRole('link', { name: 'Open it' })).toHaveAttribute(
+    'href',
+    BOOKS_PATHS.entries.detail(String(rowNamed(mockStore.books, 'Romance Dawn').id)),
+  );
 });
 
 it('adds the book to its Wishlist with the heart toggle', async () => {

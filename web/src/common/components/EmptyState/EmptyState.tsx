@@ -3,8 +3,8 @@ import FigureArt, { type FigurePose } from '@components/FigureArt';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@components/ui/empty';
 
 type Props = {
-  // The app's figure drawing (the logo's): "waiting" when there is nothing yet, "searching" before a search, "notFound" after
-  // one that came back empty.
+  // The app's figure drawing (the logo's): "waiting" when there is nothing yet, "searching" before a search,
+  // "notFound" after one that came back empty.
   pose: FigurePose;
   title: string;
   // A ReactNode so a hint can go on its own line.

@@ -1,7 +1,8 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFetcher, useLoaderData, useNavigate } from 'react-router';
 import type { MediaTitleApiModel } from '@app-types/models';
-import { HttpVerbsUtil, type JSONResponseUtil, type LoaderDataUtil } from '@app-types/utility';
+import { HttpVerbsUtil, type JSONResponseUtil, type LoaderDataUtil, SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import EntryEditPanel from '@components/EntryEditPanel';
 import MediaFormFields from '@components/MediaFormFields';
 import {
@@ -16,6 +17,7 @@ import type { loader } from './mediaEditLoader';
 
 const FORM_ID = 'edit-title';
 const BACK = -1;
+const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
 // Routed under the title's page (`/media/titles/:entryId/edit`): its fields, filled in, and its images. Images
 // change right away; Save writes the fields and goes back to the title.
@@ -53,6 +55,7 @@ function MediaEdit() {
       formId={FORM_ID}
       fields={<MediaFormFields control={control} idPrefix={FORM_ID} options={options} />}
       failure={failure}
+      existingEntryPath={MEDIA_PATHS.entries.detail}
       isSubmitting={isSubmitting}
       onSubmit={(event) => void onSubmit(event)}
       onClose={close}
