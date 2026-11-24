@@ -229,7 +229,7 @@ describe('GET /statues/:statueId', () => {
     expect(response.statusCode).toBe(200);
     const body = response.json<StatueBody & { images: { url: string }[] }>();
     expect(body.images).toHaveLength(1);
-    expect(body.primaryImage?.smallUrl).toContain(`/uploads/funkos/${groot.id}/`);
+    expect(body.primaryImage?.smallUrl).toContain(`/uploads/entries/${groot.id}/`);
   });
 
   it('returns 404 when the id is a funko’s', async () => {

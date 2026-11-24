@@ -421,7 +421,7 @@ describe('ANY /<every non-public route>', () => {
 
 describe('GET /uploads/*', () => {
   it('returns 401 for an image file when there is no session', async () => {
-    const response = await app.inject({ method: 'GET', url: '/uploads/funkos/1/anything.webp' });
+    const response = await app.inject({ method: 'GET', url: '/uploads/entries/1/anything.webp' });
 
     expect(response.statusCode).toBe(401);
   });

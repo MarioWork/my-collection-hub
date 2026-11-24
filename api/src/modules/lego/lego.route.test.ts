@@ -304,7 +304,7 @@ describe('GET /lego/:setId', () => {
     expect(response.statusCode).toBe(200);
     const body = response.json<LegoSetBody & { images: { url: string }[] }>();
     expect(body.images).toHaveLength(1);
-    expect(body.primaryImage?.smallUrl).toContain(`/uploads/funkos/${bonsai.id}/`);
+    expect(body.primaryImage?.smallUrl).toContain(`/uploads/entries/${bonsai.id}/`);
   });
 
   it('returns 404 when the id is a funko’s', async () => {
