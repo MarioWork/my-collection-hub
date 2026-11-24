@@ -25,8 +25,10 @@ The global React/Node conventions apply; this file holds only what is specific t
 
 ## Vocabulary
 
-The domain words (funko, category, series, variant, collection, item, tag...) are defined in `docs/GLOSSARY.md`.
-Use them as written there, in code and in chat. "Variant" means a funko version (chase, glow), never an image size.
+The domain words (section, entry, item, collection, tag, then category, series, managed list, image and each
+section's own: funko, statue, book, title, set...) are defined in `docs/GLOSSARY.md`. Use them as written there, in
+code and in chat: an entry is a thing of any section, an item is a copy of it in a collection; never "catalogue",
+never "photo". "Variant" means a funko version (chase, glow), never an image size.
 
 ## Product rules
 
@@ -50,8 +52,8 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   section's create takes `collectionIds` (one or more of its section's collections), optional `copies` (the facts
   and tags of each first copy, as on `POST /collections/:id/items`), and goes through
   `addWithFirstCopies` (entries service), writing the entry, its details and its items in one `entry.create`
-  (`firstCopiesCreate`). Removing an entry's last item answers 409 `LAST_COPY` with `entryIds`; the web offers to
-  delete the entry instead. Moving a copy is always allowed. The rule lives once, never per section: the messages
+  (`firstCopiesCreate`). Removing an entry's last item answers 409 `LAST_COPY` with `entryIds` and `entries`
+  (`{ id, name }`); the web offers to delete the entry instead. Moving a copy is always allowed. The rule lives once, never per section: the messages
   in `modules/entries/entries.service.ts`, the database side in `lib/entryCopies.ts` (`onlyCopyInWhere`, and
   `lockEntries`, which every removal takes inside its transaction so two removals of the last two copies cannot
   both pass). The database itself does not enforce it, so test fixtures may still make an entry with no item.
@@ -61,8 +63,9 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   `?force=true` deletes those entries (and their images) too.
 - Five fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
   `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
-  categories, series and tags each belong to one; their list and create endpoints take `section` and answer Funko
-  when it is absent. An item only goes in a collection of its entry's section, a tag only on an item of the same
+  categories, series and tags each belong to one; their list and create endpoints (and `/stats`, `/suggest`, the
+  per-section exports) require `section`: without it, 400 `Name a section: ...` (`SECTION_REQUIRED_MESSAGE`), never a
+  Funko default. An item only goes in a collection of its entry's section, a tag only on an item of the same
   section; a funko's category and series are Funko ones. The section never changes after create.
 - Every section's "Owned" (its default) and "Wishlist" are reference data inserted by the migrations, not the seed
   or app code, marked `is_built_in`. Names are unique per section; one default per section (a partial index). The tests' `resetTestDb()`
@@ -103,9 +106,8 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   the entries and the collections services (collections already imports entries, so not the other way).
   `entryFilters.ts` (issue #101) also reads the tags and images every section's list filters by, and runs that
   list's page read (`readEntryListPage`: the sort's parts counted and read in one transaction).
-  Only
-  its details table, schema, filters and pages are its own. An entry's category is optional except for a funko (a
-  check constraint). Do not copy the funko code instead.
+  Only its details table, schema, filters and pages are its own. An entry's category is optional except for a funko
+  (a check constraint). Do not copy the funko code instead.
   Funko repositories call the entry id `funkoId`, so the `/funkos` API is unchanged. The funko identity
   (category, number, name, chase, exclusive) spans both tables, so only the service's duplicate guard checks it.
 - Every funko has a series (issue #40). `funko_details.series_id` is NOT NULL with `ON DELETE RESTRICT`, like a
@@ -201,6 +203,8 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `sectionRoutesPaths(section)`, never a literal path.
 - `src/common/components/ui/**` is vendored shadcn code: kebab-case files, several named exports, lint overrides.
   The one exception to "file name = default export". Wrap it in team-named components; never restyle it in place.
+  One local addition (issue #113): `ComboboxChip` in `ui/combobox.tsx` takes `removeLabel`, the icon-only remove
+  button's `aria-label` ("Remove Owned"), and nothing else (no styling). Keep it when re-vendoring.
 - Colours are semantic tokens only (`bg-background`, `text-primary`, `ring-ring`), defined in `src/index.css` from
   two ramps: warm grey (stone) for everything, one teal accent from the logo for buttons, links, focus and selection.
   No `dark:` colour overrides, no hex in a component.
