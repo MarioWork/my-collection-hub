@@ -35,6 +35,8 @@ export const MEDIA_TITLES: SeedMediaTitle[] = [
   { name: 'Jurassic Park', category: 'Adventure', type: 'MOVIE', format: 'DVD', year: 1993 },
   { name: 'Raiders of the Lost Ark', category: 'Adventure', type: 'MOVIE', format: 'BLU_RAY', year: 1981 },
   { name: 'Back to the Future', category: 'Sci-fi', type: 'MOVIE', format: 'DVD', year: 1985, imageCount: 0 },
+  // Only a name: no category, type, format, platform, year or photo.
+  { name: 'Bargain Bin DVD', imageCount: 0 },
   { name: 'My Neighbor Totoro', category: 'Animation', type: 'MOVIE', format: 'BLU_RAY', year: 1988, imageCount: 2 },
   { name: 'Toy Story', category: 'Animation', type: 'MOVIE', format: 'DVD', year: 1995 },
   { name: 'Spider-Man: Into the Spider-Verse', category: 'Animation', type: 'MOVIE', format: 'UHD_4K', year: 2018 },
@@ -120,8 +122,6 @@ export const MEDIA_TITLES: SeedMediaTitle[] = [
   { name: 'OK Computer', category: 'Rock', type: 'MUSIC', format: 'CD', year: 1997 },
   { name: 'Kind of Blue', type: 'MUSIC', format: 'VINYL', year: 1959 },
   { name: 'Random Access Memories', type: 'MUSIC', format: 'VINYL', year: 2013 },
-  // Only a name: no category, type, format, platform, year or photo.
-  { name: 'Bargain Bin DVD', imageCount: 0 },
 ];
 
 export const MEDIA_ITEMS: SeedItem[] = [
