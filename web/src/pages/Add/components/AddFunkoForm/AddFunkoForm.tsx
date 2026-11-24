@@ -17,8 +17,7 @@ import AddCollectionsSection from './components/AddCollectionsSection';
 import AddImagesSection from './components/AddImagesSection';
 import AddSaveBar from './components/AddSaveBar';
 import FormSection from './components/FormSection';
-import { useCollectionCards } from './hooks/useCollectionCards';
-import { useItemForms } from './hooks/useItemForms';
+import { useCopyDetailsForm } from './hooks/useCopyDetailsForm';
 import { usePendingImages } from './hooks/usePendingImages';
 import type { AddFunkoSubmission } from './types';
 
@@ -36,7 +35,7 @@ type Props = {
 const FORM_ID = 'add-funko';
 const DETAILS_SECTION_ID = 'add-details';
 
-// A new funko on one page: its images, its details, and the collections it goes in with the details of each copy.
+// A new funko on one page: its images, its details, the collections it goes in, and what each copy holds.
 // One Save does it all. Two columns on a computer (the form, and a sticky summary with Save), one on a phone.
 function AddFunkoForm({
   initialValues,
@@ -54,8 +53,8 @@ function AddFunkoForm({
     resolver: yupResolver(funkoFormSchema),
   });
   const pendingImages = usePendingImages();
-  const itemForms = useItemForms();
-  const { collectionIds, openIds, changeCollections, toggle, open } = useCollectionCards(initialCollectionIds);
+  const copyForm = useCopyDetailsForm(initialTagIds);
+  const [collectionIds, setCollectionIds] = useState<CollectionId[]>(initialCollectionIds);
   // Shown once Save was pressed, and gone as soon as an image is picked.
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
   const isMissingImages = hasTriedSubmit && pendingImages.images.length === 0;
@@ -64,20 +63,20 @@ function AddFunkoForm({
     .filter((collection) => collectionIds.includes(collection.id))
     .map((collection) => collection.name);
 
-  // The funko's fields and every collection card are checked together, so all their errors show at once.
+  // The funko's fields and the copy details are checked together, so all their errors show at once.
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setHasTriedSubmit(true);
 
-    const items = await itemForms.readItems(collectionIds);
+    const copy = await copyForm.readCopy();
 
     await handleSubmit((values) => {
       const hasImages = pendingImages.images.length > 0;
       const hasCollection = collectionIds.length > 0;
 
-      if (items === null || !hasImages || !hasCollection) return;
+      if (copy === null || !hasImages || !hasCollection) return;
 
-      onSubmit({ funko: toFunkoPayload(values), items, images: pendingImages.images });
+      onSubmit({ funko: toFunkoPayload(values), collectionIds, copy, images: pendingImages.images });
     })();
   };
 
@@ -97,13 +96,8 @@ function AddFunkoForm({
           collections={collections}
           tags={tags}
           collectionIds={collectionIds}
-          openIds={openIds}
-          initialTagIds={initialTagIds}
-          isSubmitting={isSubmitting}
-          onCollectionsChange={changeCollections}
-          onToggle={toggle}
-          onOpen={open}
-          onRegister={itemForms.register}
+          copyControl={copyForm.control}
+          onCollectionsChange={setCollectionIds}
           errorMessage={isMissingCollection ? NO_COLLECTION_MESSAGE : undefined}
         />
       </div>

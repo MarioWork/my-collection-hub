@@ -1,5 +1,4 @@
-import { number } from 'yup';
-import type { CollectionId, FunkoApiModel } from '@app-types/models';
+import type { FunkoApiModel } from '@app-types/models';
 import type { CreateCollectionItem } from '@services/collectionItemService/collectionItemService.type';
 
 export const AddStepUtil = {
@@ -13,7 +12,5 @@ export type AddResult = {
   funko: FunkoApiModel;
 };
 
-// One copy going into one collection on Save: which collection, and what you know about that copy.
-export type AddItem = Omit<CreateCollectionItem, 'entryId'> & { collectionId: CollectionId };
-
-export const collectionIdSchema = number().integer().positive().required();
+// What every copy of the new funko holds, one per ticked collection: how many, condition, price, date, tags, notes.
+export type AddCopy = Omit<CreateCollectionItem, 'entryId'>;
