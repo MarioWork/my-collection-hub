@@ -1,18 +1,22 @@
 import { InternalError } from '../../../lib/errors.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
-import { assertNotLastCopy, getEntrySection, getEntrySummaries } from '../../entries/entries.service.ts';
+import {
+  assertNotLastCopy,
+  getEntryDetails,
+  getEntrySection,
+  getEntrySummaries,
+} from '../../entries/entries.service.ts';
+import type { EntryDetails } from '../../entries/entries.details.type.ts';
 import type { EntrySummary } from '../../entries/entries.type.ts';
 import { FUNKO_SECTION, type Section } from '../../../lib/sections.ts';
 import { assertTagsInSection } from '../../tags/tags.service.ts';
 import { getCollection } from '../basics/basics.service.ts';
-import { toEntryDetails } from './items.details.ts';
 import { itemsRepository, type ItemRow, type TagRow } from './items.repository.ts';
 import { FUNKO_ONLY_SORT_FIELD } from './items.schema.ts';
 import type {
   CollectionItemListResponse,
   CollectionItemResponse,
   CreateCollectionItem,
-  EntryDetails,
   ListCollectionItemsQuery,
   MoveCollectionItem,
   UpdateCollectionItem,
@@ -50,7 +54,7 @@ async function toResponses(rows: ItemRow[]): Promise<CollectionItemResponse[]> {
   const entryIds = rows.map((row) => row.entryId);
   const [entriesById, detailsById, tagsByItem] = await Promise.all([
     getEntrySummaries(entryIds),
-    itemsRepository.detailsByEntryIds(entryIds),
+    getEntryDetails(entryIds),
     itemsRepository.tagsByItemIds(rows.map((row) => row.id)),
   ]);
 
@@ -59,10 +63,9 @@ async function toResponses(rows: ItemRow[]): Promise<CollectionItemResponse[]> {
 
     if (!entry) return [];
 
-    const details = toEntryDetails(entry.section, detailsById.get(row.entryId));
+    const details = detailsById.get(row.entryId);
 
-    // Every entry has its section's details row; one without is broken data, not an item to hide.
-    if (!details) throw new InternalError(`Entry ${entry.id} has no ${entry.section} details row`);
+    if (!details) return [];
 
     return [toResponse(row, entry, details, tagsByItem.get(row.id) ?? [])];
   });
