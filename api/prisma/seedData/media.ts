@@ -2,29 +2,11 @@
 // illustrative, not a price guide.
 import type { SeedItem, SeedMediaTitle } from './seedData.type.ts';
 
-export const MEDIA_CATEGORY_NAMES = ['Sci-fi', 'Adventure', 'Animation', 'Drama', 'Horror', 'RPG', 'Rock'];
-export const PLATFORM_NAMES = [
-  'PlayStation 5',
-  'Switch',
-  'PlayStation 4',
-  'Xbox Series X',
-  'Nintendo 64',
-  'Game Boy',
-  'PC',
-];
+export const MEDIA_CATEGORY_NAMES = ['Sci-fi', 'Adventure', 'Animation', 'Drama', 'Horror', 'Rock'];
 export const MEDIA_TAG_NAMES = ['Living room', 'Bedroom shelf', 'Lent out'];
 
 export const MEDIA_TITLES: SeedMediaTitle[] = [
   { name: 'Alien', category: 'Sci-fi', type: 'MOVIE', format: 'UHD_4K', year: 1979, imageCount: 2 },
-  {
-    name: 'The Legend of Zelda: Tears of the Kingdom',
-    category: 'Adventure',
-    type: 'GAME',
-    format: 'CARTRIDGE',
-    platform: 'Switch',
-    year: 2023,
-    imageCount: 2,
-  },
   { name: 'Abbey Road', type: 'MUSIC', format: 'VINYL', year: 1969 },
   // No year: the year sort puts it last both ways.
   { name: 'Spirited Away', type: 'MOVIE', format: 'BLU_RAY' },
@@ -35,7 +17,7 @@ export const MEDIA_TITLES: SeedMediaTitle[] = [
   { name: 'Jurassic Park', category: 'Adventure', type: 'MOVIE', format: 'DVD', year: 1993 },
   { name: 'Raiders of the Lost Ark', category: 'Adventure', type: 'MOVIE', format: 'BLU_RAY', year: 1981 },
   { name: 'Back to the Future', category: 'Sci-fi', type: 'MOVIE', format: 'DVD', year: 1985, imageCount: 0 },
-  // Only a name: no category, type, format, platform, year or image.
+  // Only a name: no category, type, format, year or image.
   { name: 'Bargain Bin DVD', imageCount: 0 },
   { name: 'My Neighbor Totoro', category: 'Animation', type: 'MOVIE', format: 'BLU_RAY', year: 1988, imageCount: 2 },
   { name: 'Toy Story', category: 'Animation', type: 'MOVIE', format: 'DVD', year: 1995 },
@@ -47,75 +29,6 @@ export const MEDIA_TITLES: SeedMediaTitle[] = [
   // Format not noted.
   { name: 'Avatar: The Last Airbender', category: 'Animation', type: 'TV_SERIES', year: 2005, imageCount: 0 },
   { name: 'Cowboy Bebop', category: 'Animation', type: 'TV_SERIES', format: 'BLU_RAY', year: 1998 },
-  {
-    name: 'Super Mario 64',
-    category: 'Adventure',
-    type: 'GAME',
-    format: 'CARTRIDGE',
-    platform: 'Nintendo 64',
-    year: 1996,
-  },
-  {
-    name: 'The Legend of Zelda: Ocarina of Time',
-    category: 'Adventure',
-    type: 'GAME',
-    format: 'CARTRIDGE',
-    platform: 'Nintendo 64',
-    year: 1998,
-  },
-  { name: 'Pokémon Red', category: 'RPG', type: 'GAME', format: 'CARTRIDGE', platform: 'Game Boy', year: 1996 },
-  {
-    name: 'Elden Ring',
-    category: 'RPG',
-    type: 'GAME',
-    format: 'GAME_DISC',
-    platform: 'PlayStation 5',
-    year: 2022,
-    imageCount: 2,
-  },
-  {
-    name: 'God of War Ragnarök',
-    category: 'Adventure',
-    type: 'GAME',
-    format: 'GAME_DISC',
-    platform: 'PlayStation 5',
-    year: 2022,
-  },
-  {
-    name: 'Final Fantasy VII Rebirth',
-    category: 'RPG',
-    type: 'GAME',
-    format: 'GAME_DISC',
-    platform: 'PlayStation 5',
-    year: 2024,
-  },
-  {
-    name: 'The Last of Us Part II',
-    category: 'Adventure',
-    type: 'GAME',
-    format: 'GAME_DISC',
-    platform: 'PlayStation 4',
-    year: 2020,
-  },
-  {
-    name: 'Halo Infinite',
-    category: 'Sci-fi',
-    type: 'GAME',
-    format: 'GAME_DISC',
-    platform: 'Xbox Series X',
-    year: 2021,
-  },
-  // A boxed PC copy with a download code: no disc format.
-  { name: "Baldur's Gate 3", category: 'RPG', type: 'GAME', platform: 'PC', year: 2023, imageCount: 0 },
-  {
-    name: 'Super Mario Odyssey',
-    category: 'Adventure',
-    type: 'GAME',
-    format: 'CARTRIDGE',
-    platform: 'Switch',
-    year: 2017,
-  },
-  { name: 'Hollow Knight', category: 'Adventure', type: 'GAME', format: 'CARTRIDGE', platform: 'Switch', year: 2018 },
   { name: 'The Dark Side of the Moon', category: 'Rock', type: 'MUSIC', format: 'VINYL', year: 1973, imageCount: 2 },
   { name: 'Rumours', category: 'Rock', type: 'MUSIC', format: 'VINYL', year: 1977 },
   { name: 'Nevermind', category: 'Rock', type: 'MUSIC', format: 'CD', year: 1991 },
@@ -178,48 +91,6 @@ export const MEDIA_ITEMS: SeedItem[] = [
     tags: ['Bedroom shelf'],
   },
   {
-    entry: 'Super Mario 64',
-    collection: 'Owned',
-    condition: 'GOOD',
-    priceCents: 3500,
-    purchasedAt: '2019-07-30',
-    tags: ['Bedroom shelf'],
-    notes: 'Cartridge only',
-  },
-  {
-    entry: 'Pokémon Red',
-    collection: 'Owned',
-    quantity: 2,
-    condition: 'GOOD',
-    priceCents: 4000,
-    purchasedAt: '2018-03-15',
-    tags: ['Bedroom shelf'],
-  },
-  {
-    entry: 'Elden Ring',
-    collection: 'Owned',
-    condition: 'GOOD',
-    priceCents: 5999,
-    purchasedAt: '2022-02-25',
-    tags: ['Living room'],
-  },
-  {
-    entry: 'God of War Ragnarök',
-    collection: 'Owned',
-    condition: 'GOOD',
-    priceCents: 6999,
-    purchasedAt: '2022-11-09',
-    tags: ['Living room', 'Lent out'],
-  },
-  {
-    entry: 'Super Mario Odyssey',
-    collection: 'Owned',
-    condition: 'GOOD',
-    priceCents: 4999,
-    purchasedAt: '2017-10-27',
-    tags: ['Living room'],
-  },
-  {
     entry: 'The Dark Side of the Moon',
     collection: 'Owned',
     condition: 'GOOD',
@@ -247,13 +118,10 @@ export const MEDIA_ITEMS: SeedItem[] = [
   },
   { entry: 'Random Access Memories', collection: 'Owned', priceCents: 3299 },
   { entry: 'Dune: Part Two', collection: 'Wishlist' },
-  { entry: 'Final Fantasy VII Rebirth', collection: 'Wishlist', notes: 'Wait for a sale' },
-  { entry: 'Hollow Knight', collection: 'Wishlist' },
   { entry: 'Kind of Blue', collection: 'Wishlist' },
   { entry: 'The Shining', collection: 'Wishlist' },
   { entry: 'Interstellar', collection: 'Wishlist' },
   // Every entry has at least one copy (ADR 0005): the rest get a plain one.
-  { entry: 'The Legend of Zelda: Tears of the Kingdom', collection: 'Owned' },
   { entry: 'Abbey Road', collection: 'Owned' },
   { entry: 'Spirited Away', collection: 'Owned' },
   { entry: 'Raiders of the Lost Ark', collection: 'Owned' },
@@ -264,9 +132,5 @@ export const MEDIA_ITEMS: SeedItem[] = [
   { entry: 'The Sopranos: The Complete Series', collection: 'Owned' },
   { entry: 'Stranger Things: Season 1', collection: 'Owned' },
   { entry: 'Avatar: The Last Airbender', collection: 'Owned' },
-  { entry: 'The Legend of Zelda: Ocarina of Time', collection: 'Owned' },
-  { entry: 'The Last of Us Part II', collection: 'Owned' },
-  { entry: 'Halo Infinite', collection: 'Owned' },
-  { entry: "Baldur's Gate 3", collection: 'Owned' },
   { entry: 'OK Computer', collection: 'Owned' },
 ];

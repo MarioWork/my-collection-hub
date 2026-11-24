@@ -35,7 +35,7 @@ export const ENTRY_LIST_IDS = {
   seriesId: (entry: ExportEntryRow) => entry.funkoDetails?.seriesId ?? entry.bookDetails?.seriesId ?? null,
   makerId: (entry: ExportEntryRow) => entry.statueDetails?.makerId ?? null,
   scaleId: (entry: ExportEntryRow) => entry.statueDetails?.scaleId ?? null,
-  platformId: (entry: ExportEntryRow) => entry.mediaDetails?.platformId ?? null,
+  platformId: (entry: ExportEntryRow) => entry.gameDetails?.platformId ?? null,
   authorId: (entry: ExportEntryRow) => entry.bookDetails?.authorId ?? null,
 } as const;
 
@@ -129,6 +129,9 @@ export const SECTION_FIELDS: Record<Section, SectionField[]> = {
       width: 12,
       valueOf: (entry) => entry.mediaDetails?.format ?? null,
     },
+    { key: 'year', csvHeader: 'year', title: 'Year', width: 7, valueOf: (entry) => entry.mediaDetails?.year ?? null },
+  ],
+  GAMES: [
     {
       key: 'platform',
       csvHeader: 'platform',
@@ -137,7 +140,14 @@ export const SECTION_FIELDS: Record<Section, SectionField[]> = {
       isWrapped: true,
       valueOf: (entry, names) => nameOf(names.platforms, ENTRY_LIST_IDS.platformId(entry)),
     },
-    { key: 'year', csvHeader: 'year', title: 'Year', width: 7, valueOf: (entry) => entry.mediaDetails?.year ?? null },
+    {
+      key: 'format',
+      csvHeader: 'format',
+      title: 'Format',
+      width: 12,
+      valueOf: (entry) => entry.gameDetails?.format ?? null,
+    },
+    { key: 'year', csvHeader: 'year', title: 'Year', width: 7, valueOf: (entry) => entry.gameDetails?.year ?? null },
   ],
   LEGO: [
     {

@@ -32,13 +32,14 @@ enum FunkoType {
   @@map("funko_type")
 }
 
-// The app's five fixed sections (docs/adr/0004-fixed-sections.md). Matches SECTIONS in src/lib/sections.ts. Every
+// The app's six fixed sections (docs/adr/0004-fixed-sections.md). Matches SECTIONS in src/lib/sections.ts. Every
 // entry, category, series, collection and tag belongs to one.
 enum Section {
   FUNKO
   STATUES
   BOOKS
   MEDIA
+  GAMES
   LEGO
 
   @@map("section")
@@ -48,7 +49,6 @@ enum Section {
 enum MediaType {
   MOVIE
   TV_SERIES
-  GAME
   MUSIC
 
   @@map("media_type")
@@ -61,10 +61,17 @@ enum MediaFormat {
   UHD_4K
   CD
   VINYL
-  GAME_DISC
-  CARTRIDGE
 
   @@map("media_format")
+}
+
+// What a game comes on. Matches GAME_FORMATS in src/modules/games/games.type.ts.
+enum GameFormat {
+  DISC
+  CARTRIDGE
+  DIGITAL_CODE
+
+  @@map("game_format")
 }
 
 // A book's binding or kind. Matches BOOK_FORMATS in src/modules/books/books.type.ts.
@@ -91,6 +98,8 @@ enum ItemCondition {
   SCRATCHED
   COMPLETE
   INCOMPLETE
+  COMPLETE_IN_BOX
+  LOOSE
 
   @@map("item_condition")
 }
@@ -160,6 +169,7 @@ model Entry {
   statueDetails   StatueDetails?
   bookDetails     BookDetails?
   mediaDetails    MediaDetails?
+  gameDetails     GameDetails?
   legoDetails     LegoDetails?
   images          EntryImage[]
   collectionItems CollectionItem[]
@@ -242,8 +252,23 @@ model StatueDetails {
   @@map("statue_details")
 }
 
-// What a game runs on: "PlayStation 5", "Switch". A managed list of the Media section, like makers; meant for games,
-// though any title may name one. A platform a title uses cannot be deleted.
+// What only a Media title has, one row per Media entry. All optional; the year is checked in the migration.
+model MediaDetails {
+  entryId   Int          @id @map("entry_id")
+  type      MediaType?
+  format    MediaFormat?
+  year      Int?
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  entry Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([year], map: "media_details_year_idx")
+  @@map("media_details")
+}
+
+// What a game runs on: "PlayStation 5", "Switch". A managed list of the Games section, like makers; a platform a game
+// uses cannot be deleted.
 model Platform {
   id        Int      @id @default(autoincrement())
   section   Section
@@ -251,29 +276,28 @@ model Platform {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  mediaDetails MediaDetails[]
+  gameDetails GameDetails[]
 
   @@unique([section, name], map: "platforms_section_name_uidx")
   @@index([createdAt], map: "platforms_created_at_idx")
   @@map("platforms")
 }
 
-// What only a Media title has, one row per Media entry. All optional; the year is checked in the migration.
-model MediaDetails {
-  entryId    Int          @id @map("entry_id")
-  type       MediaType?
-  format     MediaFormat?
-  platformId Int?         @map("platform_id")
+// What only a game has, one row per Games entry. All optional; the year is checked in the migration.
+model GameDetails {
+  entryId    Int         @id @map("entry_id")
+  platformId Int?        @map("platform_id")
+  format     GameFormat?
   year       Int?
-  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   entry    Entry     @relation(fields: [entryId], references: [id], onDelete: Cascade)
   platform Platform? @relation(fields: [platformId], references: [id], onDelete: Restrict)
 
-  @@index([platformId], map: "media_details_platform_id_idx")
-  @@index([year], map: "media_details_year_idx")
-  @@map("media_details")
+  @@index([platformId], map: "game_details_platform_id_idx")
+  @@index([year], map: "game_details_year_idx")
+  @@map("game_details")
 }
 
 // What only a Lego set has, one row per Lego entry. All optional. The set number is the one printed on the box

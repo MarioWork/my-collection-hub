@@ -27,6 +27,7 @@ import { entriesRoutes } from './modules/entries/entries.route.ts';
 import { managedListRoutes } from './modules/managedLists/managedLists.route.ts';
 import { statuesRoutes } from './modules/statues/statues.route.ts';
 import { mediaRoutes } from './modules/media/media.route.ts';
+import { gamesRoutes } from './modules/games/games.route.ts';
 import { legoRoutes } from './modules/lego/lego.route.ts';
 import { booksRoutes } from './modules/books/books.route.ts';
 import { funkosRoutes } from './modules/funkos/funkos.route.ts';
@@ -102,6 +103,7 @@ export async function buildApp() {
   await app.register(funkosRoutes, { prefix: '/funkos' });
   await app.register(statuesRoutes, { prefix: '/statues' });
   await app.register(mediaRoutes, { prefix: '/media' });
+  await app.register(gamesRoutes, { prefix: '/games' });
   await app.register(legoRoutes, { prefix: '/lego' });
   await app.register(booksRoutes, { prefix: '/books' });
   await app.register(entriesRoutes, { prefix: '/entries' });

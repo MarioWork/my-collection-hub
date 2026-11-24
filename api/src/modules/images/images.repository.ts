@@ -25,13 +25,14 @@ const LINKED_IMAGE_SELECT = {
 type CodeDetails = Prisma.EntryGetPayload<{ select: typeof CODE_DETAILS_SELECT }>;
 
 // What tells an entry apart within its section, beside its name: a funko's box number, a Lego set's number, a book's
-// ISBN. Statues and media titles have none, so null, as for an entry that left it empty.
+// ISBN. Statues, media titles and games have none, so null, as for an entry that left it empty.
 const SECTION_CODES: Record<Section, (details: CodeDetails) => string | null> = {
   FUNKO: (details) => details.funkoDetails?.number ?? null,
   LEGO: (details) => details.legoDetails?.setNumber ?? null,
   BOOKS: (details) => details.bookDetails?.isbn ?? null,
   STATUES: () => null,
   MEDIA: () => null,
+  GAMES: () => null,
 };
 
 export type LinkedImageRow = Awaited<ReturnType<typeof imagesRepository.listLinked>>[number];

@@ -9,6 +9,7 @@ import {
   createFunko,
   createItem,
   createLegoSet,
+  createGame,
   createMediaTitle,
   createStatue,
   createTag,
@@ -40,6 +41,7 @@ const LIST_CASES: ListCase[] = [
   },
   { section: 'STATUES', url: '/statues', create: createStatue, hasOptionalCategory: true },
   { section: 'MEDIA', url: '/media', create: createMediaTitle, hasOptionalCategory: true },
+  { section: 'GAMES', url: '/games', create: createGame, hasOptionalCategory: true },
   { section: 'LEGO', url: '/lego', create: createLegoSet, hasOptionalCategory: true },
   { section: 'BOOKS', url: '/books', create: createBook, hasOptionalCategory: true },
 ];

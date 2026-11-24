@@ -8,6 +8,7 @@ import { getEntryDetails, getEntrySummaries } from '../entries/entries.service.t
 import { getFunkos } from '../funkos/basics/basics.service.ts';
 import { getLegoSets } from '../lego/lego.service.ts';
 import { getMediaTitles } from '../media/media.service.ts';
+import { getGames } from '../games/games.service.ts';
 import { getSeriesList } from '../series/series.service.ts';
 import { getStatues } from '../statues/statues.service.ts';
 import { getTags } from '../tags/tags.service.ts';
@@ -52,6 +53,7 @@ const ENTRY_SEARCHES: Record<Section, EntrySearch> = {
   STATUES: async (q) => idsOf(await getStatues({ ...ENTRY_PAGE, q })),
   BOOKS: async (q) => idsOf(await getBooks({ ...ENTRY_PAGE, q })),
   MEDIA: async (q) => idsOf(await getMediaTitles({ ...ENTRY_PAGE, q })),
+  GAMES: async (q) => idsOf(await getGames({ ...ENTRY_PAGE, q })),
   LEGO: async (q) => idsOf(await getLegoSets({ ...ENTRY_PAGE, q })),
 };
 

@@ -11,7 +11,6 @@ import {
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
 import { firstCopiesCreate } from '../../lib/entryCopies.ts';
-import { containsText } from '../../lib/likePatterns.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { MEDIA_SECTION } from '../../lib/sections.ts';
 import { MEDIA_ENTRY_WHERE, type MediaFormat, type MediaType } from './media.type.ts';
@@ -21,7 +20,7 @@ const MEDIA_TITLE_SELECT = {
   id: true,
   name: true,
   category: NAMED_SELECT,
-  mediaDetails: { select: { type: true, format: true, year: true, platform: NAMED_SELECT } },
+  mediaDetails: { select: { type: true, format: true, year: true } },
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.EntrySelect;
@@ -34,14 +33,13 @@ export type MediaTitleRow = {
   category: NamedRow | null;
   type: MediaType | null;
   format: MediaFormat | null;
-  platform: NamedRow | null;
   year: number | null;
   createdAt: Date;
   updatedAt: Date;
 };
 
 // The details columns, apart from the shared entry ones.
-type DetailFields = Pick<UpdateMediaTitle, 'type' | 'format' | 'platformId' | 'year'>;
+type DetailFields = Pick<UpdateMediaTitle, 'type' | 'format' | 'year'>;
 
 // The detail columns a list can sort by.
 type DetailSortField = Extract<MediaSortField, 'YEAR'>;
@@ -55,22 +53,18 @@ function toRow({ mediaDetails, ...entry }: SelectedTitle): MediaTitleRow {
     ...entry,
     type: mediaDetails?.type ?? null,
     format: mediaDetails?.format ?? null,
-    platform: mediaDetails?.platform ?? null,
     year: mediaDetails?.year ?? null,
   };
 }
 
-// What one search word may hit besides the shared fields: the platform's name.
-const mediaWordConditions: SectionWordConditions = (word) => [
-  { mediaDetails: { is: { platform: { is: { name: containsText(word) } } } } },
-];
+// A title has no searchable field of its own: a search word hits the shared fields only.
+const mediaWordConditions: SectionWordConditions = () => [];
 
-function detailFilters({ type, format, platformId }: ListMediaTitlesQuery): Prisma.EntryWhereInput[] {
+function detailFilters({ type, format }: ListMediaTitlesQuery): Prisma.EntryWhereInput[] {
   const filters: Prisma.EntryWhereInput[] = [];
 
   if (type) filters.push({ mediaDetails: { is: { type: { in: type } } } });
   if (format) filters.push({ mediaDetails: { is: { format: { in: format } } } });
-  if (platformId) filters.push({ mediaDetails: { is: { platformId: { in: platformId } } } });
 
   return filters;
 }

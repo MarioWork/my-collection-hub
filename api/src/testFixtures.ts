@@ -9,6 +9,7 @@ import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
 import {
   BOOKS_SECTION,
   FUNKO_SECTION,
+  GAMES_SECTION,
   LEGO_SECTION,
   MEDIA_SECTION,
   SECTION_REQUIRED_MESSAGE,
@@ -19,6 +20,7 @@ import { SESSION_COOKIE_NAME } from './lib/sessionCookie.ts';
 import type { BookFormat } from './modules/books/books.type.ts';
 import type { ItemCondition } from './modules/collections/collections.type.ts';
 import type { FunkoType } from './modules/funkos/funkos.type.ts';
+import type { GameFormat } from './modules/games/games.type.ts';
 import type { MediaFormat, MediaType } from './modules/media/media.type.ts';
 
 let sequence = 0;
@@ -118,10 +120,10 @@ export async function createStatue(overrides: StatueOverrides = {}): Promise<{ i
   });
 }
 
-// A platform of the Media section (a managed list's table).
+// A platform of the Games section (a managed list's table).
 export async function createPlatform(
   name = nextName('Platform'),
-  section: Section = MEDIA_SECTION,
+  section: Section = GAMES_SECTION,
 ): Promise<{ id: number; name: string }> {
   return prisma.platform.create({ data: { section, name }, select: { id: true, name: true } });
 }
@@ -131,7 +133,6 @@ type MediaTitleOverrides = {
   categoryId?: number | null;
   type?: MediaType | null;
   format?: MediaFormat | null;
-  platformId?: number | null;
   year?: number | null;
 };
 
@@ -146,10 +147,32 @@ export async function createMediaTitle(overrides: MediaTitleOverrides = {}): Pro
         create: {
           type: overrides.type ?? null,
           format: overrides.format ?? null,
-          platformId: overrides.platformId ?? null,
           year: overrides.year ?? null,
         },
       },
+    },
+    select: { id: true, name: true },
+  });
+}
+
+type GameOverrides = {
+  name?: string;
+  categoryId?: number | null;
+  platformId?: number | null;
+  format?: GameFormat | null;
+  year?: number | null;
+};
+
+// A Games-section entry with its details row. Only the name is required.
+export async function createGame(overrides: GameOverrides = {}): Promise<{ id: number; name: string }> {
+  const { name, categoryId, platformId, format, year } = overrides;
+
+  return prisma.entry.create({
+    data: {
+      section: GAMES_SECTION,
+      name: name ?? nextName('Game'),
+      categoryId: categoryId ?? null,
+      gameDetails: { create: { platformId: platformId ?? null, format: format ?? null, year: year ?? null } },
     },
     select: { id: true, name: true },
   });
