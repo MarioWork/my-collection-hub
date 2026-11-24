@@ -20,6 +20,15 @@ export const LEGO_SECTION = 'LEGO' satisfies Section;
 // The section whose entries are books.
 export const BOOKS_SECTION = 'BOOKS' satisfies Section;
 
+// Each section's own name, as the app shows it ("the Statues section").
+export const SECTION_NAMES: Record<Section, string> = {
+  FUNKO: 'Funko',
+  STATUES: 'Statues',
+  BOOKS: 'Books',
+  MEDIA: 'Media',
+  LEGO: 'Lego',
+};
+
 // What one entry of each section is called in a message ("Statue 4 not found", "The statue is in ...").
 export const SECTION_ENTRY_NOUNS: Record<Section, string> = {
   FUNKO: 'Funko',

@@ -22,7 +22,6 @@ import { statsRoutes } from './modules/stats/stats.route.ts';
 import { suggestRoutes } from './modules/suggest/suggest.route.ts';
 import { categoriesRoutes } from './modules/categories/categories.route.ts';
 import { collectionsRoutes } from './modules/collections/collections.route.ts';
-import { allItemsRoutes } from './modules/collections/items/items.route.ts';
 import { exportRoutes } from './modules/export/export.route.ts';
 import { entriesRoutes } from './modules/entries/entries.route.ts';
 import { managedListRoutes } from './modules/managedLists/managedLists.route.ts';
@@ -111,7 +110,6 @@ export async function buildApp() {
   await app.register(managedListRoutes, { prefix: '/platforms', list: 'PLATFORMS' });
   await app.register(managedListRoutes, { prefix: '/authors', list: 'AUTHORS' });
   await app.register(collectionsRoutes, { prefix: '/collections' });
-  await app.register(allItemsRoutes, { prefix: '/items' });
   await app.register(tagsRoutes, { prefix: '/tags' });
   await app.register(imagesRoutes, { prefix: '/images' });
   await app.register(suggestRoutes, { prefix: '/suggest' });

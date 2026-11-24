@@ -121,9 +121,16 @@ export const basicsRepository = {
       return reloadIfUpdated(write, () => findById(id, tx));
     }),
 
-  delete: async (id: number): Promise<{ id: number } | undefined> => {
-    const write = await prisma.collection.deleteMany({ where: { id } });
+  // The collection (its items cascade), then those of `entryIds` it left with no copy (their details and image rows
+  // cascade), all or nothing. An entry that still has a copy elsewhere stays.
+  delete: (id: number, entryIds: number[]): Promise<{ id: number } | undefined> =>
+    prisma.$transaction(async (tx) => {
+      const write = await tx.collection.deleteMany({ where: { id } });
 
-    return deletedIdOrUndefined(id, write);
-  },
+      if (entryIds.length > 0) {
+        await tx.entry.deleteMany({ where: { id: { in: entryIds }, collectionItems: { none: {} } } });
+      }
+
+      return deletedIdOrUndefined(id, write);
+    }),
 };

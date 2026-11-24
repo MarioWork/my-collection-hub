@@ -3,7 +3,13 @@ import { BadRequestError, ConflictError, NotFoundError } from '../../lib/httpErr
 import { logger } from '../../lib/logger.ts';
 import { LEGO_SECTION, SECTION_ENTRY_NOUNS } from '../../lib/sections.ts';
 import { categoryExistsInSection } from '../categories/categories.service.ts';
-import { deleteEntry, getEntryExtras, getEntryExtrasOf, getEntryImages } from '../entries/entries.service.ts';
+import {
+  assertNewEntryCollections,
+  deleteEntry,
+  getEntryExtras,
+  getEntryExtrasOf,
+  getEntryImages,
+} from '../entries/entries.service.ts';
 import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../entries/entries.type.ts';
 import { legoRepository, type LegoSetRow } from './lego.repository.ts';
 import type {
@@ -101,6 +107,7 @@ export async function getLegoSet(id: number): Promise<LegoSetDetailResponse> {
 export async function addLegoSet(data: CreateLegoSet): Promise<LegoSetResponse> {
   await assertCategory(data.categoryId);
   await assertSetNumberFree(data.setNumber);
+  await assertNewEntryCollections(data.collectionIds, LEGO_SECTION);
 
   const row = await withSetNumberGuard(data.setNumber, () => legoRepository.create(data));
 

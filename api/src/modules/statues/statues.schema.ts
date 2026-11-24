@@ -4,6 +4,7 @@ import { paginatedResponseSchema } from '../../lib/pagination.ts';
 import { IdListQuerySchema } from '../../lib/queryParams.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
+  NewEntryCollectionIdsSchema,
   EntryImageResponseSchema,
   EntryListQuerySchema,
   NamedRefSchema,
@@ -17,12 +18,14 @@ export const StatueParamsSchema = z.object({
 // Only the name is required. null clears an optional field on a patch.
 export const CreateStatueSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
+  collectionIds: NewEntryCollectionIdsSchema,
   categoryId: IdSchema.nullable().optional(),
   makerId: IdSchema.nullable().optional(),
   scaleId: IdSchema.nullable().optional(),
 });
 
-export const UpdateStatueSchema = CreateStatueSchema.partial();
+// Its copies change through collection items, never here.
+export const UpdateStatueSchema = CreateStatueSchema.omit({ collectionIds: true }).partial();
 
 // The shared entry filters, plus the statue's own.
 export const ListStatuesQuerySchema = EntryListQuerySchema.extend({

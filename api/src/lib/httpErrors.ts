@@ -35,6 +35,17 @@ export class InCollectionsError extends HttpError {
   }
 }
 
+// Removing a copy that is its entry's last one (an entry only exists while it has a copy, ADR 0005). `entryIds`
+// names the entries that would be left without one, so the client can offer to delete them instead.
+export class LastCopyError extends HttpError {
+  readonly entryIds: number[];
+
+  constructor(message: string, entryIds: number[]) {
+    super(message, { code: 'LAST_COPY', statusCode: 409 });
+    this.entryIds = entryIds;
+  }
+}
+
 export class BadRequestError extends HttpError {
   constructor(message: string, options: { cause?: unknown } = {}) {
     super(message, { code: 'VALIDATION_ERROR', statusCode: 400, cause: options.cause });

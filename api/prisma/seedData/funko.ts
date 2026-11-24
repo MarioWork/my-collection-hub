@@ -85,7 +85,7 @@ export const FUNKOS: SeedFunko[] = [
   { name: 'Kratos', number: '25', category: 'Pop! Games', series: 'God of War', type: 'POP_DELUXE' },
 ];
 
-// Items reference the regular (non-chase) figure by name.
+// Items name a funko by name: the regular figure, or its chase with isChase.
 export const FUNKO_ITEMS: SeedItem[] = [
   {
     entry: 'Spider-Man',
@@ -215,4 +215,15 @@ export const FUNKO_ITEMS: SeedItem[] = [
   { entry: 'Luffy', collection: 'Wishlist' },
   { entry: 'Master Chief', collection: 'Wishlist' },
   { entry: 'Groot', collection: 'Wishlist', notes: 'Wait for a sale' },
+  // Every entry has at least one copy (ADR 0005): the rest get a plain one.
+  { entry: 'Captain America', collection: 'Owned' },
+  { entry: 'Thanos', collection: 'Wishlist', isChase: true },
+  { entry: 'Spider-Man (Integrated Suit)', collection: 'Owned' },
+  { entry: 'Dustin', collection: 'Owned' },
+  { entry: 'Walter White', collection: 'Owned' },
+  { entry: 'Boba Fett', collection: 'Owned' },
+  { entry: 'Darth Maul', collection: 'Owned' },
+  { entry: 'Super Saiyan Goku', collection: 'Owned' },
+  { entry: 'Tanjiro', collection: 'Owned' },
+  { entry: 'Mario', collection: 'Owned' },
 ];

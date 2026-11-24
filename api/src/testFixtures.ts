@@ -235,6 +235,16 @@ export async function createCollection(
   });
 }
 
+// A section's default collection ("Owned"), where a test's new entry puts its first copy (ADR 0005).
+export async function defaultCollectionId(section: Section = DEFAULT_SECTION): Promise<number> {
+  const collection = await prisma.collection.findFirstOrThrow({
+    where: { section, isDefault: true },
+    select: { id: true },
+  });
+
+  return collection.id;
+}
+
 export async function createTag(
   name = nextName('Tag'),
   section: Section = DEFAULT_SECTION,
