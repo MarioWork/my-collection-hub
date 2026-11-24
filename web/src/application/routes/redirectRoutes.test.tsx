@@ -32,15 +32,6 @@ it.each([
   expect(await landingPathOf(oldAddress)).toBe(newAddress);
 });
 
-it.each([SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.BOOKS, SectionUtil.LEGO])(
-  'opens the %s section on its list',
-  async (section) => {
-    const paths = sectionRoutesPaths(section);
-
-    expect(await landingPathOf(paths.HOME)).toBe(paths.entries.BASE);
-  },
-);
-
 it.each([SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.BOOKS, SectionUtil.LEGO])(
   'sends the %s section’s old catalogue and All items addresses to its list',
   async (section) => {

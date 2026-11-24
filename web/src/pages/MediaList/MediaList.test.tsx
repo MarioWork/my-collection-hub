@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@test-utils';
 import { MediaFormatUtil, MediaTypeUtil, SectionUtil, SortingDirectionUtil } from '@app-types/utility';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { MediaApiSearchFields, MediaApiSortingFields } from '@services/mediaService/mediaService';
 import { MEDIA_PAGE_SIZE } from '@utils/mediaUtils';
@@ -49,12 +48,6 @@ it('lists the first page of seeded titles by name, each with its year and format
   expect(cards[0]).toContain('Abbey Road');
   expect(cards[1]).toContain('Alien');
   expect(cards[1]).toContain('1979 · 4K');
-});
-
-it('opens the list from the section home', async () => {
-  renderList(sectionRoutesPaths(SECTION).HOME);
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'Titles' })).toBeVisible();
 });
 
 it('narrows to one type with its filter in the filters panel', async () => {

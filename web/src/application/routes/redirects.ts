@@ -32,13 +32,6 @@ export const itemsRedirectLoader = redirectTo(FUNKO_SECTION_PATHS.entries.BASE);
 export const configurationsRedirectLoader = redirectTo(FUNKO_SECTION_PATHS.configurations.BASE);
 export const tagsRedirectLoader = redirectTo(FUNKO_SECTION_PATHS.tags.BASE, { isKeepingRest: true });
 
-// A section with no home page of its own opens on its list.
-export const listRedirectLoader: LoaderFunction = ({ context }) => {
-  const section = context.get(sectionContext);
-
-  return redirect(sectionRoutesPaths(section).entries.BASE);
-};
-
 // A section's old catalogue address, and whatever followed it ("/statues/catalogue/7" → "/statues/statues/7").
 export const retiredCatalogueRedirectLoader: LoaderFunction = (args) => {
   const section = args.context.get(sectionContext);

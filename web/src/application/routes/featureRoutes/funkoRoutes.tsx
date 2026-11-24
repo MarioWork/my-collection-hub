@@ -3,10 +3,9 @@ import { FUNKO_SECTION_PATHS } from '../routesUtils';
 
 const { entries } = FUNKO_SECTION_PATHS;
 
-// The Funko section's own pages: its home, Add, its list and each funko's page. The pages every section shares
-// (collections, tags, Configurations) come from sectionRoutes.tsx.
+// The Funko section's own pages: Add, its list and each funko's page. The pages every section shares (its home,
+// collections, tags, Configurations) come from sectionRoutes.tsx.
 export const funkoRoutes: RouteObject[] = [
-  { index: true, lazy: () => import('@pages/FunkoHome/FunkoHome.route') },
   { path: FUNKO_SECTION_PATHS.ADD, lazy: () => import('@pages/Add/Add.route') },
   {
     path: entries.BASE,

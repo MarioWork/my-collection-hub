@@ -1,13 +1,13 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import { getRecentFunkos } from '@api/recentFunkos';
+import { SECTION_RECENT_ENTRIES } from '@api/recentEntries';
 import { sectionContext } from '@application/routes/sectionMiddleware';
 import statsService from '@services/statsService/statsService';
 
-// The section's totals (asked for by name) and its newest funkos.
+// The section's totals and its newest entries, each asked for by section.
 export async function loader({ context }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
 
-  const [stats, recentFunkos] = await Promise.all([statsService.getStats(section), getRecentFunkos()]);
+  const [stats, recentEntries] = await Promise.all([statsService.getStats(section), SECTION_RECENT_ENTRIES[section]()]);
 
-  return { section, stats, recentFunkos };
+  return { section, stats, recentEntries };
 }
