@@ -92,7 +92,7 @@ describe('GET /stats', () => {
 });
 
 describe('GET /stats without a section', () => {
-  it('answers 400 in words', async () => {
+  it('answers 400 in words when the section is missing', async () => {
     const response = await api.inject({ method: 'GET', url: '/stats' });
 
     expect(response.statusCode).toBe(400);

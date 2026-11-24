@@ -770,7 +770,7 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
 
 describe('GET /export of one section without a section', () => {
   it.each(['/export/entries.csv', '/export/entries.json', '/export/categories.csv', '/export/tags.xlsx'])(
-    'answers 400 in words on %s',
+    'answers 400 in words when %s names no section',
     async (url) => {
       const response = await api.inject({ method: 'GET', url });
 

@@ -251,7 +251,7 @@ describe('/tags without a section', () => {
   it.each([
     ['GET', '/tags', undefined],
     ['POST', '/tags', { name: 'Box 3' }],
-  ] as const)('answers 400 in words on %s %s', async (method, url, payload) => {
+  ] as const)('answers 400 in words when %s %s names no section', async (method, url, payload) => {
     const response = await api.inject({ method, url, payload });
 
     expect(response.statusCode).toBe(400);
