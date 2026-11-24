@@ -59,7 +59,7 @@ it.each(SECTIONS_ON_SCREEN)(
   },
 );
 
-it('shows a collapsed item for each of the five sections outside every section', async () => {
+it('shows a collapsed item for each of the six sections outside every section', async () => {
   renderSidebar(BASE_ROUTES_PATHS.HOME);
 
   await screen.findByRole('button', { name: 'Funko' });

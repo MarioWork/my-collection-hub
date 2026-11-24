@@ -10,7 +10,7 @@ const COUNT_IN_COLLECTIONS: Record<SectionUtil, number> = {
   [SectionUtil.FUNKO]: 30,
   [SectionUtil.STATUES]: 38,
   [SectionUtil.MEDIA]: 26,
-  [SectionUtil.GAMES]: 24,
+  [SectionUtil.GAMES]: 26,
   [SectionUtil.LEGO]: 38,
   [SectionUtil.BOOKS]: 37,
 };
