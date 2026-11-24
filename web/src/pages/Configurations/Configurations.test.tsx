@@ -37,6 +37,16 @@ function recordCreatedSection(path: string): () => unknown {
   return () => sentSection;
 }
 
+// A list's region, unfolded to every value: the page shows only the first few of a long list.
+async function openList(name: string): Promise<HTMLElement> {
+  const list = await screen.findByRole('region', { name });
+  const showAll = within(list).queryByRole('button', { name: /^Show all/ });
+
+  if (showAll) await userEvent.click(showAll);
+
+  return list;
+}
+
 // Adds a value through a list's New form, and waits for the form to close.
 async function addValue(list: HTMLElement, noun: string, name: string) {
   await userEvent.click(within(list).getByRole('link', { name: `New ${noun}` }));
@@ -79,8 +89,8 @@ it('holds the Funko categories and series, each in its own titled list', async (
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Configurations' })).toBeVisible();
 
-  const categories = screen.getByRole('region', { name: 'Categories' });
-  const series = screen.getByRole('region', { name: 'Series' });
+  const categories = await openList('Categories');
+  const series = await openList('Series');
 
   expect(within(categories).getByText('Pop! Marvel')).toBeVisible();
   expect(within(series).getByText('Stranger Things')).toBeVisible();
@@ -105,7 +115,7 @@ it('adds a series through the New series form, in the Funko section', async () =
   const sentSection = recordCreatedSection('/series');
   renderConfigurations();
 
-  await addValue(await screen.findByRole('region', { name: 'Series' }), 'series', 'Andor');
+  await addValue(await openList('Series'), 'series', 'Andor');
 
   expect(sentSection()).toBe(SectionUtil.FUNKO);
 });
@@ -124,7 +134,7 @@ it('lists the seeded categories and disables delete, with the reason, for the on
 it('adds a category through the New category form and shows it in the list', async () => {
   renderConfigurations();
 
-  await addValue(await screen.findByRole('region', { name: 'Categories' }), 'category', 'Pop! Rocks');
+  await addValue(await openList('Categories'), 'category', 'Pop! Rocks');
 
   expect(screen.getByRole('button', { name: 'Delete Pop! Rocks' })).toBeEnabled();
 });
@@ -132,7 +142,7 @@ it('adds a category through the New category form and shows it in the list', asy
 it('says so, and keeps the form open, when the new name is already in the list', async () => {
   renderConfigurations();
 
-  const categories = await screen.findByRole('region', { name: 'Categories' });
+  const categories = await openList('Categories');
 
   await userEvent.click(within(categories).getByRole('link', { name: 'New category' }));
 
@@ -148,7 +158,7 @@ it('says so, and keeps the form open, when the new name is already in the list',
 it('renames a category inline', async () => {
   renderConfigurations();
 
-  await renameValue(await screen.findByRole('region', { name: 'Categories' }), 'Pop! Star Wars', 'Pop! Galaxy');
+  await renameValue(await openList('Categories'), 'Pop! Star Wars', 'Pop! Galaxy');
 });
 
 it('exports a category in use as a spreadsheet, CSV or JSON from its Export menu', async () => {
@@ -173,7 +183,7 @@ it('exports a category in use as a spreadsheet, CSV or JSON from its Export menu
 it('disables Export, with the reason, when the category has no funkos', async () => {
   renderConfigurations();
 
-  await addValue(await screen.findByRole('region', { name: 'Categories' }), 'category', 'Pop! Empty');
+  await addValue(await openList('Categories'), 'category', 'Pop! Empty');
 
   const emptyExport = screen.getByRole('button', { name: 'Export Pop! Empty' });
 
@@ -200,13 +210,44 @@ it('exports every category from the header, with their entries once the switch i
   );
 });
 
+describe('a long list', () => {
+  it('shows the first five makers, all of them on Show all, and five again on Show less', async () => {
+    renderConfigurations(SectionUtil.STATUES);
+
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const total = mockStore.makers.length;
+    const showAll = within(makers).getByRole('button', { name: `Show all ${total} makers`, expanded: false });
+
+    expect(within(makers).getAllByRole('listitem')).toHaveLength(5);
+
+    await userEvent.click(showAll);
+
+    expect(within(makers).getAllByRole('listitem')).toHaveLength(total);
+
+    await userEvent.click(within(makers).getByRole('button', { name: 'Show less', expanded: true }));
+
+    expect(within(makers).getAllByRole('listitem')).toHaveLength(5);
+  });
+
+  it('keeps a maker added past the first five in view while the list is folded', async () => {
+    renderConfigurations(SectionUtil.STATUES);
+
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+
+    await addValue(makers, 'maker', 'Zeta Studios');
+
+    expect(within(makers).getByText('Zeta Studios')).toBeVisible();
+    expect(within(makers).getAllByRole('listitem')).toHaveLength(6);
+  });
+});
+
 describe('the Statues section', () => {
   it('holds its categories, makers and scales, each with its export menus', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    const makers = await screen.findByRole('region', { name: 'Makers' });
-    const scales = screen.getByRole('region', { name: 'Scales' });
-    const categories = screen.getByRole('region', { name: 'Categories' });
+    const makers = await openList('Makers');
+    const scales = await openList('Scales');
+    const categories = await openList('Categories');
 
     expect(within(makers).getByText('Sideshow')).toBeVisible();
     expect(within(scales).getByText('1:4')).toBeVisible();
@@ -218,7 +259,7 @@ describe('the Statues section', () => {
 
   it('exports a maker’s statues and every maker of the Statues section from their Export menus', async () => {
     renderConfigurations(SectionUtil.STATUES);
-    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const makers = await openList('Makers');
 
     await userEvent.click(within(makers).getByRole('button', { name: 'Export Sideshow' }));
 
@@ -240,7 +281,7 @@ describe('the Statues section', () => {
     const sentSection = recordCreatedSection('/makers');
     renderConfigurations(SectionUtil.STATUES);
 
-    await addValue(await screen.findByRole('region', { name: 'Makers' }), 'maker', 'Queen Studios');
+    await addValue(await openList('Makers'), 'maker', 'Queen Studios');
 
     expect(sentSection()).toBe(SectionUtil.STATUES);
   });
@@ -248,7 +289,7 @@ describe('the Statues section', () => {
   it('says so, and keeps the form open, when the new maker is already in the list', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const makers = await openList('Makers');
 
     await userEvent.click(within(makers).getByRole('link', { name: 'New maker' }));
 
@@ -264,13 +305,13 @@ describe('the Statues section', () => {
   it('renames a scale inline', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    await renameValue(await screen.findByRole('region', { name: 'Scales' }), '1:10', '1:12');
+    await renameValue(await openList('Scales'), '1:10', '1:12');
   });
 
   it('disables delete for a maker a statue uses, with the reason', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const makers = await openList('Makers');
     const deleteInUse = within(makers).getByRole('button', { name: /Delete Sideshow/ });
 
     expect(deleteInUse).toHaveAttribute('aria-disabled', 'true');
@@ -280,7 +321,7 @@ describe('the Statues section', () => {
   it('shows the API’s refusal in words when a value turned out to be in use', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const makers = await openList('Makers');
 
     await addValue(makers, 'maker', 'Hot Toys');
 
@@ -299,8 +340,8 @@ describe('the Media section', () => {
   it('holds its categories and platforms, each with its export menu', async () => {
     renderConfigurations(SectionUtil.MEDIA);
 
-    const platforms = await screen.findByRole('region', { name: 'Platforms' });
-    const categories = screen.getByRole('region', { name: 'Categories' });
+    const platforms = await openList('Platforms');
+    const categories = await openList('Categories');
 
     expect(within(platforms).getByText('Switch')).toBeVisible();
     expect(within(categories).getByText('Sci-fi')).toBeVisible();
@@ -312,7 +353,7 @@ describe('the Media section', () => {
     const sentSection = recordCreatedSection('/platforms');
     renderConfigurations(SectionUtil.MEDIA);
 
-    await addValue(await screen.findByRole('region', { name: 'Platforms' }), 'platform', 'Sega Dreamcast');
+    await addValue(await openList('Platforms'), 'platform', 'Sega Dreamcast');
 
     expect(sentSection()).toBe(SectionUtil.MEDIA);
   });
@@ -320,13 +361,13 @@ describe('the Media section', () => {
   it('renames a platform inline', async () => {
     renderConfigurations(SectionUtil.MEDIA);
 
-    await renameValue(await screen.findByRole('region', { name: 'Platforms' }), 'Switch', 'Nintendo Switch');
+    await renameValue(await openList('Platforms'), 'Switch', 'Nintendo Switch');
   });
 
   it('disables delete for a platform a title uses, with the reason', async () => {
     renderConfigurations(SectionUtil.MEDIA);
 
-    const platforms = await screen.findByRole('region', { name: 'Platforms' });
+    const platforms = await openList('Platforms');
     const deleteInUse = within(platforms).getByRole('button', { name: /Delete Switch/ });
 
     expect(deleteInUse).toHaveAttribute('aria-disabled', 'true');
@@ -336,7 +377,7 @@ describe('the Media section', () => {
   it('shows the API’s refusal in words when a platform turned out to be in use', async () => {
     renderConfigurations(SectionUtil.MEDIA);
 
-    const platforms = await screen.findByRole('region', { name: 'Platforms' });
+    const platforms = await openList('Platforms');
 
     await addValue(platforms, 'platform', 'Sega Saturn');
 
@@ -355,7 +396,7 @@ describe('the Lego section', () => {
   it('holds only its categories, called themes, with their export menu', async () => {
     renderConfigurations(SectionUtil.LEGO);
 
-    const themes = await screen.findByRole('region', { name: 'Themes' });
+    const themes = await openList('Themes');
 
     expect(within(themes).getByText('Star Wars')).toBeVisible();
     expect(within(themes).queryByText('Marvel')).not.toBeInTheDocument();
@@ -367,7 +408,7 @@ describe('the Lego section', () => {
     const sentSection = recordCreatedSection('/categories');
     renderConfigurations(SectionUtil.LEGO);
 
-    await addValue(await screen.findByRole('region', { name: 'Themes' }), 'theme', 'Creator Expert');
+    await addValue(await openList('Themes'), 'theme', 'Creator Expert');
 
     expect(sentSection()).toBe(SectionUtil.LEGO);
   });
@@ -375,13 +416,13 @@ describe('the Lego section', () => {
   it('renames a theme inline', async () => {
     renderConfigurations(SectionUtil.LEGO);
 
-    await renameValue(await screen.findByRole('region', { name: 'Themes' }), 'Icons', 'Icons & Creator Expert');
+    await renameValue(await openList('Themes'), 'Icons', 'Icons & Creator Expert');
   });
 
   it('disables delete for a theme a set uses, with the reason', async () => {
     renderConfigurations(SectionUtil.LEGO);
 
-    const themes = await screen.findByRole('region', { name: 'Themes' });
+    const themes = await openList('Themes');
     const deleteInUse = within(themes).getByRole('button', { name: /Delete Star Wars/ });
 
     expect(deleteInUse).toHaveAttribute('aria-disabled', 'true');
@@ -391,7 +432,7 @@ describe('the Lego section', () => {
   it('shows the API’s refusal in words when a theme turned out to be in use', async () => {
     renderConfigurations(SectionUtil.LEGO);
 
-    const themes = await screen.findByRole('region', { name: 'Themes' });
+    const themes = await openList('Themes');
 
     await addValue(themes, 'theme', 'Creator Expert');
 
@@ -410,9 +451,9 @@ describe('the Books section', () => {
   it('holds its categories, authors and series, each with its export menu', async () => {
     renderConfigurations(SectionUtil.BOOKS);
 
-    const authors = await screen.findByRole('region', { name: 'Authors' });
-    const series = screen.getByRole('region', { name: 'Series' });
-    const categories = screen.getByRole('region', { name: 'Categories' });
+    const authors = await openList('Authors');
+    const series = await openList('Series');
+    const categories = await openList('Categories');
 
     expect(within(authors).getByText('Terry Pratchett')).toBeVisible();
     expect(within(series).getByText('Discworld')).toBeVisible();
@@ -425,7 +466,7 @@ describe('the Books section', () => {
     const sentSection = recordCreatedSection('/authors');
     renderConfigurations(SectionUtil.BOOKS);
 
-    await addValue(await screen.findByRole('region', { name: 'Authors' }), 'author', 'Octavia E. Butler');
+    await addValue(await openList('Authors'), 'author', 'Octavia E. Butler');
 
     expect(sentSection()).toBe(SectionUtil.BOOKS);
   });
@@ -433,14 +474,14 @@ describe('the Books section', () => {
   it('renames an author inline', async () => {
     renderConfigurations(SectionUtil.BOOKS);
 
-    await renameValue(await screen.findByRole('region', { name: 'Authors' }), 'Frank Herbert', 'Frank P. Herbert');
+    await renameValue(await openList('Authors'), 'Frank Herbert', 'Frank P. Herbert');
   });
 
   it('disables delete for an author and a series a book uses, with the reason', async () => {
     renderConfigurations(SectionUtil.BOOKS);
 
-    const authors = await screen.findByRole('region', { name: 'Authors' });
-    const series = screen.getByRole('region', { name: 'Series' });
+    const authors = await openList('Authors');
+    const series = await openList('Series');
     const authorInUse = within(authors).getByRole('button', { name: /Delete Terry Pratchett/ });
     const seriesInUse = within(series).getByRole('button', { name: /Delete Discworld/ });
 
@@ -451,7 +492,7 @@ describe('the Books section', () => {
   it('shows the API’s refusal in words when an author turned out to be in use', async () => {
     renderConfigurations(SectionUtil.BOOKS);
 
-    const authors = await screen.findByRole('region', { name: 'Authors' });
+    const authors = await openList('Authors');
 
     await addValue(authors, 'author', 'Ann Leckie');
 
@@ -555,7 +596,7 @@ describe('the section’s preferences', () => {
   it('counts the entries using a value in the section’s words, one or many', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    const makers = await screen.findByRole('region', { name: 'Makers' });
+    const makers = await openList('Makers');
 
     expect(within(makers).getByText('1 statue')).toBeVisible();
     expect(within(makers).getByText('8 statues')).toBeVisible();
