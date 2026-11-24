@@ -3,7 +3,7 @@ import { expect, test } from '../fixtures/app.fixture';
 import { AddPage } from '../pages/AddPage.page';
 import { FunkoDetailPage } from '../pages/FunkoDetailPage.page';
 
-const IMAGES = ['front.png', 'back.png'].map((file) => path.join(import.meta.dirname, '../fixtures/photos', file));
+const IMAGES = ['front.png', 'back.png'].map((file) => path.join(import.meta.dirname, '../fixtures/images', file));
 
 test('adds a funko by hand with two images into two collections, their copies holding the same details, in one save', async ({
   page,

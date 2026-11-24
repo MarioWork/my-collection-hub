@@ -2,10 +2,10 @@ import { cn } from '@utils/classNameUtils';
 
 // "waiting": no image yet, nothing here yet. "searching": holds a magnifying glass, as the logo's figure does.
 // "notFound": the glass, a frown and a question mark — a search that came back empty.
-export type FunkoFigurePose = 'waiting' | 'searching' | 'notFound';
+export type FigurePose = 'waiting' | 'searching' | 'notFound';
 
 type Props = {
-  pose?: FunkoFigurePose;
+  pose?: FigurePose;
   className?: string;
 };
 
@@ -33,7 +33,7 @@ function QuestionMark() {
 
 // The logo's Pop! figure as a dashed outline, in the theme's muted colour so it follows light and dark mode, with
 // the magnifying glass in the primary colour. Decorative: the surrounding tile or message carries the meaning.
-function FunkoFigureArt({ pose = 'waiting', className }: Props) {
+function FigureArt({ pose = 'waiting', className }: Props) {
   const hasGlass = pose !== 'waiting';
   const isNotFound = pose === 'notFound';
 
@@ -61,4 +61,4 @@ function FunkoFigureArt({ pose = 'waiting', className }: Props) {
   );
 }
 
-export default FunkoFigureArt;
+export default FigureArt;

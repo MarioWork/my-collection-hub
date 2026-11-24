@@ -25,7 +25,7 @@ const SUCCESS_MESSAGE_MAP: Record<string, (name: string) => string> = {
   [HttpVerbsUtil.DELETE]: (name) => `Deleted ${name}`,
 };
 
-// View mode: name, notes, what it is attached to, export its funkos, rename and delete. Rename swaps the row for the
+// View mode: name, notes, what it is attached to, export its entries, rename and delete. Rename swaps the row for the
 // inline form.
 function ManageRowItem({ row, rowPath, hasNotes, noun }: Props) {
   const fetcher = useFetcher<JSONResponseUtil>();

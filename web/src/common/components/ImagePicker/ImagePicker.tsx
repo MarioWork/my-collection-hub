@@ -12,7 +12,7 @@ type Props = {
   isDisabled: boolean;
   onAdd: (files: File[]) => void;
   onRemove: (image: PendingImage) => void;
-  // Set when the order matters (a new funko): the first image is the main one, and any other can be made main.
+  // Set when the order matters (a new entry): the first image is the main one, and any other can be made main.
   onMakeMain?: (image: PendingImage) => Promise<void>;
   // When the caller needs an image and has none: the id of the message to link to the pick button.
   errorId?: string;
@@ -56,7 +56,7 @@ function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId,
         capture="environment"
         className="sr-only"
         tabIndex={-1}
-        aria-label="Camera photo"
+        aria-label="Camera image"
         onChange={addFiles}
       />
       <div className="flex flex-wrap gap-2">
@@ -69,7 +69,7 @@ function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId,
           onClick={() => libraryInput.current?.click()}
         />
         <PickButton
-          label="Take photo"
+          label="Use camera"
           icon={Camera}
           isDisabled={!canAddMore || isDisabled}
           disabledReason={pickDisabledReason}

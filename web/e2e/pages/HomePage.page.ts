@@ -4,16 +4,26 @@ import { BASE_ROUTES_PATHS } from '@application/routes/routesUtils';
 // The global Home: a card per section, the recent adds and a search across every section.
 export class HomePage {
   readonly sections: Locator;
+  readonly recentlyAddedHeading: Locator;
+  // Home has no Add: any link starting "Add" in the page's content is a mistake.
+  readonly addLinks: Locator;
 
   private readonly page: Page;
 
   constructor(page: Page) {
     this.page = page;
     this.sections = page.getByRole('region', { name: 'Sections' });
+    this.recentlyAddedHeading = page.getByRole('heading', { name: 'Recently added' });
+    this.addLinks = page.getByRole('main').getByRole('link', { name: /^Add/ });
   }
 
   async goto() {
     await this.page.goto(BASE_ROUTES_PATHS.HOME);
+  }
+
+  // The page's own heading: "Home" here, "Search" after a search, an entry's name after opening a hit.
+  heading(name: string): Locator {
+    return this.page.getByRole('heading', { level: 1, name });
   }
 
   sectionCard(name: string) {
@@ -28,8 +38,12 @@ export class HomePage {
   }
 
   // On the Search page it leads to: one hit of a result group ("Funkos", "Statues"...).
+  searchResult(group: string, name: RegExp): Locator {
+    return this.page.getByRole('region', { name: group }).getByRole('link', { name });
+  }
+
   async openSearchResult(group: string, name: RegExp) {
-    await this.page.getByRole('region', { name: group }).getByRole('link', { name }).click();
+    await this.searchResult(group, name).click();
   }
 
   async openSection(name: string) {

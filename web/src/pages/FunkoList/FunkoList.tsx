@@ -89,7 +89,8 @@ function FunkoList() {
           total={funkos.total}
           hasMore={funkos.hasMore}
           isLoading={funkos.isLoading}
-          noun="funkos"
+          noun="funko"
+          pluralNoun="funkos"
           onLoadMore={funkos.loadMore}
         />
       </div>

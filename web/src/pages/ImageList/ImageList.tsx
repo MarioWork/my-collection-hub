@@ -9,6 +9,7 @@ import exportService from '@services/exportService/exportService';
 import { useInfiniteList } from '@hooks/useInfiniteList';
 import { useIsRefreshing } from '@hooks/useIsRefreshing';
 import { cn } from '@utils/classNameUtils';
+import { countLabel, countWord } from '@utils/countUtils';
 import { DIMMABLE_CLASS, DIMMED_CLASS } from '@utils/motionUtils';
 import ImageGroupTable from './components/ImageGroupTable';
 import ImageListEmpty from './components/ImageListEmpty';
@@ -33,10 +34,24 @@ const groupsPageOf = (loaderData: unknown) => (loaderData as ImageLoaderData)?.g
 
 type TotalDescriber = (total: number, isFiltered: boolean) => string;
 
-// "120 images stored" / "40 groups, one per entry".
+// What each view lists, counted: one image or group, or more.
+const VIEW_NOUNS: Record<ImageViewUtil, { noun: string; pluralNoun: string }> = {
+  [ImageViewUtil.IMAGES]: { noun: 'image', pluralNoun: 'images' },
+  [ImageViewUtil.ENTRIES]: { noun: 'group', pluralNoun: 'groups' },
+};
+
+// "120 images stored", "1 image matching" / "40 groups, one per entry", "1 matching group, one per entry".
 const TOTAL_DESCRIBER_MAP: Record<ImageViewUtil, TotalDescriber> = {
-  [ImageViewUtil.IMAGES]: (total, isFiltered) => `${total} images ${isFiltered ? 'matching' : 'stored'}`,
-  [ImageViewUtil.ENTRIES]: (total, isFiltered) => `${total} ${isFiltered ? 'matching ' : ''}groups, one per entry`,
+  [ImageViewUtil.IMAGES]: (total, isFiltered) => {
+    const { noun, pluralNoun } = VIEW_NOUNS[ImageViewUtil.IMAGES];
+
+    return `${countLabel(total, noun, pluralNoun)} ${isFiltered ? 'matching' : 'stored'}`;
+  },
+  [ImageViewUtil.ENTRIES]: (total, isFiltered) => {
+    const { noun, pluralNoun } = VIEW_NOUNS[ImageViewUtil.ENTRIES];
+
+    return `${total} ${isFiltered ? 'matching ' : ''}${countWord(total, noun, pluralNoun)}, one per entry`;
+  },
 };
 
 // Every stored image as a list of facts (whose it is, dimensions, size, date), searchable and sortable, with the
@@ -94,7 +109,8 @@ function ImageList() {
           total={shown.total}
           hasMore={shown.hasMore}
           isLoading={shown.isLoading}
-          noun={imagesResponse ? 'images' : 'groups'}
+          noun={VIEW_NOUNS[data.view].noun}
+          pluralNoun={VIEW_NOUNS[data.view].pluralNoun}
           onLoadMore={shown.loadMore}
         />
       </div>

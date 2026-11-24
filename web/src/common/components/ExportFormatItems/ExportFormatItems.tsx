@@ -3,7 +3,7 @@ import { ExportFormatUtil } from '@app-types/utility';
 import { DropdownMenuItem } from '@components/ui/dropdown-menu';
 
 type Props = {
-  // The download link for one format: the funkos of a category, a whole list, ...
+  // The download link for one format: the entries of a category, a whole list, ...
   hrefFor: (format: ExportFormatUtil) => string;
 };
 

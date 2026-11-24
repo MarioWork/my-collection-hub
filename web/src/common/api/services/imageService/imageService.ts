@@ -31,7 +31,7 @@ export default {
     return response.data;
   },
 
-  // The same images, one group per funko (count and total size), the loose files last. Groups are paged.
+  // The same images, one group per entry (count and total size), the loose files last. Groups are paged.
   getImageGroups: async ({
     pagination,
     sortingField,
