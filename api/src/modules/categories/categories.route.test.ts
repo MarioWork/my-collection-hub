@@ -247,7 +247,7 @@ describe('/categories without a section', () => {
   it.each([
     ['GET', '/categories', undefined],
     ['POST', '/categories', { name: 'Pop! Marvel' }],
-  ] as const)('answers 400 in words on %s %s', async (method, url, payload) => {
+  ] as const)('answers 400 in words when %s %s names no section', async (method, url, payload) => {
     const response = await api.inject({ method, url, payload });
 
     expect(response.statusCode).toBe(400);
