@@ -89,15 +89,16 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `auth_challenges`      | One-use, 5-minute challenges for passkey ceremonies                                                                       |
 | `setup_codes`          | SHA-256 of the first-run code, only until someone sets the app up                                                         |
 
-Value sets: funko `type` is one of `POP`, `POP_DELUXE`, `POP_RIDES`, `POP_MOMENT`, `POP_TOWN`, `POP_ALBUM`,
-`POP_JUMBO`, `POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is null or one of
-its entry's section's (`SECTION_CONDITIONS` in `src/lib/itemConditions.ts`): Funko and Statues `MINT_IN_BOX`,
-`BOX_DAMAGED`, `OUT_OF_BOX`; Books `NEW`, `LIKE_NEW`, `GOOD`, `WORN`; Media `SEALED`, `LIKE_NEW`, `GOOD`,
-`SCRATCHED`; Games `SEALED`, `COMPLETE_IN_BOX`, `LOOSE` ("Disc or cartridge only"); Lego `SEALED`, `COMPLETE`, `INCOMPLETE`. Another section's answers 400 in words ("Books take one of these
-conditions: New, Like new, Good, Worn") on create `copies`, add, update and the item list's `condition` filter;
-`section` is `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`, `GAMES` or `LEGO`
-(`docs/adr/0004-fixed-sections.md`). The migrations insert an "Owned" (the default) and a "Wishlist" in every
-section, marked `is_built_in`: they can be renamed, never deleted. An item's collection and tags are in its entry's section; a funko's category and series are Funko ones.
+Value sets: funko `type` is one of `POP`, `POP_DELUXE`, `POP_RIDES`, `POP_MOMENT`, `POP_TOWN`, `POP_ALBUM`, `POP_JUMBO`,
+`POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is null or one of its entry's section's
+(`SECTION_CONDITIONS` in `src/lib/itemConditions.ts`): Funko and Statues `MINT_IN_BOX`, `BOX_DAMAGED`, `OUT_OF_BOX`;
+Books `NEW`, `LIKE_NEW`, `GOOD`, `WORN`; Media `SEALED`, `LIKE_NEW`, `GOOD`, `SCRATCHED`; Games `SEALED`,
+`COMPLETE_IN_BOX`, `LOOSE` ("Disc or cartridge only"); Lego `SEALED`, `COMPLETE`, `INCOMPLETE`. Another section's
+answers 400 in words ("Books take one of these conditions: New, Like new, Good, Worn") on create `copies`, add, update
+and the item list's `condition` filter; `section` is `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`, `GAMES` or `LEGO`
+(`docs/adr/0004-fixed-sections.md`). The migrations insert an "Owned" (the default) and a "Wishlist" in every section,
+marked `is_built_in`: they can be renamed, never deleted. An item's collection and tags are in its entry's section; a
+funko's category and series are Funko ones.
 
 ## Sign-in
 
@@ -235,14 +236,14 @@ hit, `SERIES` among them), `collections` (where it sits: id and name) and `prima
 required `seriesId` (every funko has a series: left out or null answers 400 on a `POST`, null answers 400 on a
 `PATCH`, which may only move it to another series; a missing series answers 400).
 
-Every section's create (`POST /funkos`, `/statues`, `/media`, `/games`, `/lego`, `/books`) takes `collectionIds`: one or more
-collections of the entry's section (at most 50; duplicates count once). The entry, its details and one plain item
-per collection are saved together, or nothing. An optional `copies` object (the fields of
-`POST /collections/:id/items` but `entryId`: quantity, condition, price, currency, date, notes, `tagIds` of the
-section) goes on each of those items: none answers 400 ("Pick at least one collection"), a collection of
-another section or none at all 400 ("Collection 7 is not a collection of the Statues section"). A `PATCH` never
-takes it; copies change through the collection item routes. An entry is never left without a copy
-(`docs/adr/0005-no-catalogue.md`): removing its last item answers 409 `LAST_COPY`, moving one is always fine.
+Every section's create (`POST /funkos`, `/statues`, `/media`, `/games`, `/lego`, `/books`) takes `collectionIds`: one or
+more collections of the entry's section (at most 50; duplicates count once). The entry, its details and one plain item
+per collection are saved together, or nothing. An optional `copies` object (the fields of `POST /collections/:id/items`
+but `entryId`: quantity, condition, price, currency, date, notes, `tagIds` of the section) goes on each of those items:
+none answers 400 ("Pick at least one collection"), a collection of another section or none at all 400 ("Collection 7 is
+not a collection of the Statues section"). A `PATCH` never takes it; copies change through the collection item routes.
+An entry is never left without a copy (`docs/adr/0005-no-catalogue.md`): removing its last item answers 409 `LAST_COPY`,
+moving one is always fine.
 
 Item list filters: `name`, `entryId`, `tagId`, `categoryId`, `seriesId` (a funko's or a book's), `condition`,
 `purchasedFrom`, `purchasedTo`; sort `NAME`, `NUMBER` (a Funko collection only, 400 elsewhere), `CREATION_DATE`,
