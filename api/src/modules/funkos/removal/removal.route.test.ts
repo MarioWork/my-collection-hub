@@ -17,6 +17,11 @@ import {
 const URL = '/funkos';
 const MISSING_ID = 999;
 
+// More room than Vitest's 5 s default: its seed alone is a dozen writes per test, and under a busy machine (other test files
+// in parallel) a test here took 3 to 4 s, so a load spike timed one out at random.
+const SLOW_TEST_TIMEOUT_MS = 15_000;
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
+
 let app: App;
 let api: SignedInClient;
 

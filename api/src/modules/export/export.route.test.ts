@@ -23,6 +23,11 @@ import {
 } from '../../testFixtures.ts';
 import { readXlsxFile } from '../../testXlsx.ts';
 
+// More room than Vitest's 5 s default: it seeds every section and builds spreadsheets with embedded images, and under a busy machine (other test files
+// in parallel) a test here took 3 to 4 s, so a load spike timed one out at random.
+const SLOW_TEST_TIMEOUT_MS = 15_000;
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
+
 let app: App;
 let api: SignedInClient;
 
@@ -673,7 +678,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    // The zip's file list: the Images sheet and the two pictures stored inside the file.
+    // The zip's file list: the Images sheet and the two images stored inside the file.
     expect(response.rawPayload.includes('xl/worksheets/sheet2.xml')).toBe(true);
     expect(response.rawPayload.includes('xl/media/sheet2-image1.jpeg')).toBe(true);
     expect(response.rawPayload.includes('xl/media/sheet2-image2.jpeg')).toBe(true);

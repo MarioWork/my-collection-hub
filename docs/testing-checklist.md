@@ -99,7 +99,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 Funkos first; then what every other section's list (Statues, Books, Titles, Sets) shares and adds.
 
-- [ ] The header shows "N funkos" ("1 funko" for one), or "N matching" while searching or filtering. The word
+- [ ] The header shows "N in your collections", or "N matching" while searching or filtering. The word
       "catalogue" appears nowhere, in any section.
 - [ ] One card per entry, with no collection on it; the **Collection** filter narrows the list to one or more.
 - [ ] **Search** narrows as you type (after a short pause); Enter searches at once; ✕ clears it.
@@ -134,13 +134,15 @@ Funkos first; then what every other section's list (Statues, Books, Titles, Sets
 
 ### Every other section's list
 
-- [ ] **Statues**, **Books**, **Titles** (Media) and **Sets** (Lego) each count, page, search and lay out the same
-      way, in their own words ("1 statue", "All 40 titles"); their layouts are the two grids (no list view).
+- [ ] **Statues**, **Books**, **Titles** (Media) and **Sets** (Lego) show "N in your collections" (or "N
+      matching") in the header; their layouts are the two grids (no list view).
+- [ ] They page instead of scrolling on: "1–60 of N" with previous and next under the grid, page numbers on
+      desktop. A page link keeps the search, filters and sort; a new search, filter or sort goes back to page 1.
 - [ ] Search finds each by its own fields too: a statue by maker or scale, a book by author, series or ISBN (with or
       without hyphens), a title by platform, a set by set number or theme.
-- [ ] Each panel holds its own filters first (Statues: category, maker, scale; Books: category, author, series,
-      book format; Media: category, media type, format, platform; Lego: theme), then Collection, then the same Tag
-      ("No tags" first) and Images filters at the end.
+- [ ] Each panel starts with Category ("Theme" in Lego) and Collection, then its own filters (Statues: maker,
+      scale; Books: author, series, book format; Media: media type, format, platform), then the same Tag ("No tags"
+      first) and Images filters at the end.
 - [ ] The same sorts everywhere: Best match while searching (the default then), Name, Date added, Category ("Theme"
       in Lego, entries with none last either way), plus its own (year for titles and sets, set number for sets).
 - [ ] Grid cards show the entry's own facts under its name (a statue's maker and scale, a book's author, a title's
@@ -231,8 +233,8 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
       shows on the page; clearing an optional field (back to None) saves too.
 - [ ] **Images:** upload more, make one the main image, move left and right, rotate, delete; each acts at once.
 - [ ] Menu items that cannot apply (move the first one left, make the main one main) are disabled with a reason.
-- [ ] **Delete:** it asks first and names the collections the entry is in; confirming removes it from all of them
-      and deletes its images. The same in every section.
+- [ ] **Delete:** it asks first ("Delete <name>?", "It leaves every collection, and its images are deleted too");
+      confirming removes it from all of them and deletes its images. The same in every section.
 
 ## 8. Collections
 

@@ -167,10 +167,11 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `lib/sqlFragments.ts`, the shared list pieces in `lib/entryFilters.ts` (every section's filters, tags and images
   included, its sorts, and `readEntryListPage`, which reads a list page in one transaction), the copy rule's queries in
   `lib/entryCopies.ts`, each `<section>.type.ts` (type-only, for
-  `satisfies Prisma.EntryWhereInput` on its `<SECTION>_ENTRY_WHERE`), and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
-  list (numeric `number` sort, relevance) and collection totals (price × quantity); so are the `FOR UPDATE` /
-  `FOR SHARE` row locks of the last-copy rule (`lockEntries` in `lib/entryCopies.ts`, and the collection row in
-  `collections/basics/basics.repository.ts` delete and `items.repository.ts` move). DB errors map by Postgres
+  `satisfies Prisma.EntryWhereInput` on its `<SECTION>_ENTRY_WHERE`), and test/seed code. Raw SQL only where Prisma can't express it (the full list in `api/README.md`, Layout): three
+  reads (the funko list, the item list with its numeric `number` sort and relevance, collection totals as price ×
+  quantity), the locks (`lockEntries` `FOR UPDATE` in `lib/entryCopies.ts`, the collection row `FOR UPDATE` in
+  `collections/basics/basics.repository.ts` delete and `FOR SHARE` in `items.repository.ts` move, setup's
+  `LOCK TABLE` in `auth/setup/setup.repository.ts`) and health's `select 1`. DB errors map by Postgres
   SQLSTATE (`lib/databaseErrors.ts`), not Prisma code. Ids are capped at 2^31 − 1 (`lib/ids.ts`). Prisma's
   `contains`, and an insensitive `equals` / `startsWith`, do not escape `%`/`_`: always use `containsText()`,
   `equalsText()` or `startsWithText()` (`lib/likePatterns.ts`). Check constraints, the one-default
