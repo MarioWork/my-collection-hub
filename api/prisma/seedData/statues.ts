@@ -92,6 +92,7 @@ export const STATUE_ITEMS: SeedItem[] = [
   {
     entry: 'Harley Quinn ARTFX',
     collection: 'Owned',
+    quantity: 2,
     condition: 'OUT_OF_BOX',
     priceCents: 14999,
     purchasedAt: '2021-12-20',

@@ -4,7 +4,14 @@ import type { ItemConditionUtil as ItemCondition, SectionUtil } from '@app-types
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { createExtraEntries, createExtraImages, createExtraItems } from './mockExtraEntries';
 import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from './mockImageUtils';
-import type { MockCategoryRow, MockEntryRow, MockImageRow, MockItemRow, MockTagRow } from './mockStore.type';
+import type {
+  MockCategoryRow,
+  MockEntryRow,
+  MockImageRow,
+  MockItemRow,
+  MockNamedRow,
+  MockTagRow,
+} from './mockStore.type';
 import { mockDate } from './mockStoreUtils';
 
 export const OWNED_NAME = 'Owned';
@@ -60,7 +67,7 @@ export function sectionTagRows(section: SectionUtil, names: string[], firstId: n
 }
 
 // A name the seed rows use that matches no row is a typo there: fail loudly rather than seed a broken store.
-function idNamed(rows: { id: number; name: string }[], kind: string, name: string): number {
+function idNamed(rows: MockNamedRow[], kind: string, name: string): number {
   const row = rows.find((candidate) => candidate.name === name);
 
   if (!row) throw new Error(`Mock seed names an unknown ${kind}: "${name}"`);
