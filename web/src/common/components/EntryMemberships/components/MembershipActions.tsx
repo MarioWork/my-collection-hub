@@ -49,8 +49,8 @@ function MembershipActionsContent({ item, editPath, onRemove }: MembershipAction
 // The row's ⋯: Edit (the item sheet over this page) and Remove from the collection (undoable from the toast). The
 // button spins while a removal runs.
 function MembershipActions({ item, isBusy, onRemove }: Props) {
-  const { catalogue } = useSectionPaths();
-  const editPath = catalogue.editItem(String(item.entry.id), String(item.collection.id), String(item.id));
+  const { entries } = useSectionPaths();
+  const editPath = entries.editItem(String(item.entry.id), String(item.collection.id), String(item.id));
 
   return (
     <DropdownMenu>

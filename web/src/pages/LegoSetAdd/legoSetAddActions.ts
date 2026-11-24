@@ -1,32 +1,19 @@
-import { redirect, type ActionFunctionArgs } from 'react-router';
+import type { ActionFunctionArgs } from 'react-router';
 import { SectionUtil, type JSONResponseUtil } from '@app-types/utility';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import legoSetService from '@services/legoSetService/legoSetService';
-import { CreateLegoSetSchema, type CreateLegoSet } from '@services/legoSetService/legoSetService.type';
+import { CreateLegoSetSchema, type LegoSetFields } from '@services/legoSetService/legoSetService.type';
 import { failWhenInvalid } from '@utils/actionUtils';
-import { addNewEntryToCollections, NewEntryCollectionIdsSchema, partlySavedEntry } from '@utils/entryMembershipUtils';
+import { openCreatedEntry, type NewEntryFormData } from '@utils/entryRouteActions';
 import { parseFormData } from '@utils/formDataUtils';
 
-type AddLegoSetFormData = { legoSet: CreateLegoSet; collectionIds: number[] };
-
-const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
-
-// Creates the set, files it in the ticked collections, then opens its page (where images are added). A set number
-// another set has comes back as the API's 409, naming it.
+// Creates the set with its first copy in each ticked collection (one request, all or nothing), then opens its
+// page (where images are added). A set number another set has comes back as the API's 409, naming it.
 export const createLegoSetAction = async ({ request }: ActionFunctionArgs): Promise<JSONResponseUtil | Response> => {
-  const { legoSet, collectionIds } = parseFormData<AddLegoSetFormData>(await request.formData());
+  const { entry, collectionIds } = parseFormData<NewEntryFormData<LegoSetFields>>(await request.formData());
 
   return failWhenInvalid(async () => {
-    const validLegoSet = await CreateLegoSetSchema.validate(legoSet);
-    const validCollectionIds = await NewEntryCollectionIdsSchema.validate(collectionIds ?? []);
-    const created = await legoSetService.addLegoSet(validLegoSet);
+    const valid = await CreateLegoSetSchema.validate({ ...entry, collectionIds });
 
-    if (!created.success || !created.data) return created;
-
-    const failedNames = await addNewEntryToCollections(created.data.id, validCollectionIds, SectionUtil.LEGO);
-
-    if (failedNames.length > 0) return partlySavedEntry(created.data, failedNames);
-
-    return redirect(LEGO_PATHS.catalogue.detail(String(created.data.id)));
+    return openCreatedEntry(await legoSetService.addLegoSet(valid), SectionUtil.LEGO);
   });
 };

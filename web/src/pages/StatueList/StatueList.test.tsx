@@ -5,7 +5,7 @@ import { mockStore } from '@mocks/mockStore';
 import { StatueApiSearchFields, StatueApiSortingFields } from '@services/statueService/statueService';
 import { STATUE_PAGE_SIZE } from '@utils/statueUtils';
 import {
-  catalogueUrl,
+  listUrl,
   expectCardsInOrder,
   expectCardsOf,
   filterCatalogueBy,
@@ -18,7 +18,7 @@ import {
 
 const SECTION = SectionUtil.STATUES;
 
-const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
+const renderList = (path: string = listUrl(SECTION)) => renderSectionPage(path);
 
 function statuesMadeBy(maker: string) {
   const makerId = rowNamed(mockStore.makers, maker).id;
@@ -67,7 +67,7 @@ it('narrows to one scale with its filter in the filters panel', async () => {
 
 it('searches by scale and sorts by date added', async () => {
   renderList(
-    catalogueUrl(SECTION, {
+    listUrl(SECTION, {
       [StatueApiSearchFields.QUERY]: '1:3',
       ...sortParams(StatueApiSortingFields.CREATION_DATE, SortingDirectionUtil.DESC),
     }),
@@ -77,7 +77,7 @@ it('searches by scale and sorts by date added', async () => {
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {
-  renderList(catalogueUrl(SECTION, { [StatueApiSearchFields.QUERY]: 'nothing-like-this' }));
+  renderList(listUrl(SECTION, { [StatueApiSearchFields.QUERY]: 'nothing-like-this' }));
 
   expect(await screen.findByText('No statue matches')).toBeVisible();
 

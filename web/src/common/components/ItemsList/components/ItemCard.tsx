@@ -18,7 +18,7 @@ const THUMB_SIZES = '72px';
 
 // The phone layout of a row: thumbnail, name, number, the facts in one line, tags, the menu.
 function ItemCard({ item }: Props) {
-  const { hasCollectionFilter, busyItemId } = useItemsListContext();
+  const { busyItemId } = useItemsListContext();
   const isBusy = busyItemId === item.id;
 
   return (
@@ -54,7 +54,6 @@ function ItemCard({ item }: Props) {
               {item.entry.category.name}
             </Link>
           ) : null}
-          {hasCollectionFilter ? ` · ${item.collection.name}` : ''}
         </p>
         <p className="text-xs text-muted-foreground">{getItemFacts(item).join(' · ')}</p>
         {item.tags.length > 0 ? (

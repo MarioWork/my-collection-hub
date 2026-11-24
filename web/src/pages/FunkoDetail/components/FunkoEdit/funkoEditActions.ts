@@ -1,41 +1,42 @@
 import type { ActionFunctionArgs } from 'react-router';
-import { array, number } from 'yup';
 import type { FunkoApiModel } from '@app-types/models';
-import { DEFAULT_FIRST_PAGE, type JSONResponseUtil } from '@app-types/utility';
-import collectionItemService, { ItemApiSearchFields } from '@services/collectionItemService/collectionItemService';
+import type { JSONResponseUtil } from '@app-types/utility';
+import collectionItemService from '@services/collectionItemService/collectionItemService';
 import funkoService from '@services/funkoService/funkoService';
 import { UpdateFunkoSchema, type UpdateFunko } from '@services/funkoService/funkoService.type';
+import { failWhenInvalid } from '@utils/actionUtils';
+import { getEntryItems } from '@utils/entryMembershipUtils';
+import { newEntryCollectionIdsSchema } from '@utils/entryUtils';
 import { parseFormData } from '@utils/formDataUtils';
 import { newItemPayload } from '@utils/newItemUtils';
-import { ENTRY_ITEMS_PAGE_SIZE } from '@utils/entryMembershipUtils';
-import { failWhenInvalid } from '@utils/actionUtils';
 
 type EditFunkoFormData = { funko: UpdateFunko; collectionIds: number[] };
 
 const COLLECTIONS_FAILED_MESSAGE = 'The details are saved, but a collection could not be changed. Please try again.';
 
-const collectionIdsSchema = array().of(number().integer().positive().required()).required();
-
-// Adds the funko to the newly picked collections and removes its items from the ones taken away. True when every
-// change went through.
-async function syncCollections(funkoId: number, collectionIds: number[]): Promise<boolean> {
-  const current = await collectionItemService.getItems({
-    pagination: { page: DEFAULT_FIRST_PAGE, size: ENTRY_ITEMS_PAGE_SIZE },
-    [ItemApiSearchFields.ENTRY_ID]: String(funkoId),
-  });
-  const currentIds = current.data.map((item) => item.collection.id);
+// Adds the funko to the newly picked collections, then removes its items from the ones taken away: added first, so
+// it never drops to no copy on the way (the API refuses that). True when every change went through.
+async function syncCollections(funko: FunkoApiModel, collectionIds: number[]): Promise<boolean> {
+  const current = await getEntryItems(funko);
+  const currentIds = current.map((item) => item.collection.id);
   const toAdd = collectionIds.filter((collectionId) => !currentIds.includes(collectionId));
-  const toRemove = current.data.filter((item) => !collectionIds.includes(item.collection.id));
+  const toRemove = current.filter((item) => !collectionIds.includes(item.collection.id));
 
-  const results = await Promise.all([
-    ...toAdd.map((collectionId) => collectionItemService.addCollectionItem(collectionId, newItemPayload(funkoId))),
-    ...toRemove.map((item) => collectionItemService.deleteCollectionItem(item.collection.id, item.id)),
-  ]);
+  const added = await Promise.all(
+    toAdd.map((collectionId) => collectionItemService.addCollectionItem(collectionId, newItemPayload(funko.id))),
+  );
 
-  return results.every((result) => result.success);
+  if (!added.every((result) => result.success)) return false;
+
+  const removed = await Promise.all(
+    toRemove.map((item) => collectionItemService.deleteCollectionItem(item.collection.id, item.id)),
+  );
+
+  return removed.every((result) => result.success);
 }
 
-// PATCH /funkos/:funkoId, then the collection changes. Images are not part of it: they change right away in the form.
+// PATCH /funkos/:funkoId, then the collection changes (at least one stays). Images are not part of it: they change
+// right away in the form.
 export const editFunkoAction = async ({
   request,
   params,
@@ -45,12 +46,12 @@ export const editFunkoAction = async ({
 
   return failWhenInvalid(async () => {
     const validFunko = await UpdateFunkoSchema.validate(funko);
-    const validCollectionIds = await collectionIdsSchema.validate(collectionIds);
+    const validCollectionIds = await newEntryCollectionIdsSchema.validate(collectionIds);
     const updated = await funkoService.updateFunko(funkoId, validFunko);
 
-    if (!updated.success) return updated;
+    if (!updated.success || !updated.data) return updated;
 
-    const isEverySynced = await syncCollections(funkoId, validCollectionIds);
+    const isEverySynced = await syncCollections(updated.data, validCollectionIds);
 
     if (!isEverySynced) return { success: false, error: { message: COLLECTIONS_FAILED_MESSAGE } };
 

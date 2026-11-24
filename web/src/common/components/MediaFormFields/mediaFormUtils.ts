@@ -1,7 +1,7 @@
 import { object, string, type InferType } from 'yup';
 import type { MediaTitleApiModel, NamedApiModel } from '@app-types/models';
 import { MediaFormatUtil, MediaTypeUtil } from '@app-types/utility';
-import type { CreateMediaTitle } from '@services/mediaService/mediaService.type';
+import type { MediaTitleFields } from '@services/mediaService/mediaService.type';
 import { entryNameSchema } from '@utils/entryUtils';
 import { fixedOrNull } from '@utils/fixedSetUtils';
 import { NONE, numberOrNull, numberText, optionalWholeNumberText } from '@utils/formValueUtils';
@@ -37,7 +37,7 @@ export function getInitialMediaTitleValues(mediaTitle: MediaTitleApiModel | null
   };
 }
 
-export function toMediaTitlePayload(values: MediaTitleFormValues): CreateMediaTitle {
+export function toMediaTitlePayload(values: MediaTitleFormValues): MediaTitleFields {
   return {
     name: values.name.trim(),
     categoryId: numberOrNull(values.categoryId),

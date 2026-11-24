@@ -28,8 +28,8 @@ const QUARTER_TURN = 90;
 // through the parent's single PATCH).
 function EditableImageThumbnail({ image, index, count, entryId, isPrimary, onOpen, onMove, onMakePrimary }: Props) {
   const fetcher = useFetcher<JSONResponseUtil>();
-  const { catalogue } = useSectionPaths();
-  const imagePath = catalogue.image(String(entryId), String(image.id));
+  const { entries } = useSectionPaths();
+  const imagePath = entries.image(String(entryId), String(image.id));
   const isBusy = fetcher.state !== 'idle';
 
   const rotate = () =>

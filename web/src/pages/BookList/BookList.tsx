@@ -33,7 +33,7 @@ function BookList() {
       <PageHeader
         icon={SECTION_ICONS[SectionUtil.BOOKS]}
         title="Books"
-        description={isFiltered ? `${total} matching` : `${total} in your catalogue`}
+        description={isFiltered ? `${total} matching` : `${total} in your collections`}
         actions={
           <LinkButton to={BOOKS_PATHS.ADD} aria-label="New book">
             <BookOpen data-icon="inline-start" aria-hidden="true" />
@@ -57,7 +57,7 @@ function BookList() {
           <EntryResultsGrid
             label="Books"
             entries={books}
-            pathOf={(book) => BOOKS_PATHS.catalogue.detail(String(book.id))}
+            pathOf={(book) => BOOKS_PATHS.entries.detail(String(book.id))}
             detailsOf={bookCardDetails}
           />
         )}

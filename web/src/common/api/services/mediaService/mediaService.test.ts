@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
-import { SortingDirectionUtil } from '@app-types/utility';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
+import { defaultCollectionIdOf } from '@test-utils/mockRows';
 import mediaService, { MediaApiSearchFields, MediaApiSortingFields } from './mediaService';
 
 const UNKNOWN_ID = 999;
@@ -43,14 +44,23 @@ describe('getMediaTitles', () => {
 
 describe('addMediaTitle', () => {
   it('creates a title from only its name', async () => {
-    const result = await mediaService.addMediaTitle({ name: 'Blade Runner', ...EMPTY_TITLE });
+    const result = await mediaService.addMediaTitle({
+      name: 'Blade Runner',
+      ...EMPTY_TITLE,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.MEDIA)],
+    });
 
     expect(result.success).toBe(true);
     expect(result.data).toMatchObject({ name: 'Blade Runner', type: null, platform: null, year: null });
   });
 
   it('returns the 400 envelope for a platform of no Media list', async () => {
-    const result = await mediaService.addMediaTitle({ name: 'Zelda', ...EMPTY_TITLE, platformId: UNKNOWN_ID });
+    const result = await mediaService.addMediaTitle({
+      name: 'Zelda',
+      ...EMPTY_TITLE,
+      platformId: UNKNOWN_ID,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.MEDIA)],
+    });
 
     expect(result).toMatchObject({ success: false, error: { statusCode: 400 } });
   });

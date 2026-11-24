@@ -7,9 +7,10 @@ import {
   funkoNumberSchema,
   funkoTypeSchema,
 } from '@utils/funkoUtils';
-import { entryNameSchema } from '@utils/entryUtils';
+import { entryNameSchema, newEntryCollectionIdsSchema } from '@utils/entryUtils';
 
-export const CreateFunkoSchema = object({
+// The funko's own fields: what its form sends, and what a patch may change.
+export const FunkoFieldsSchema = object({
   name: entryNameSchema,
   number: funkoNumberSchema,
   type: funkoTypeSchema,
@@ -19,8 +20,14 @@ export const CreateFunkoSchema = object({
   exclusive: funkoExclusiveSchema,
 });
 
-export const UpdateFunkoSchema = CreateFunkoSchema.partial();
+// A new funko also names the collections its first copies go in (at least one), saved with it in one go.
+export const CreateFunkoSchema = FunkoFieldsSchema.shape({
+  collectionIds: newEntryCollectionIdsSchema,
+});
 
+export const UpdateFunkoSchema = FunkoFieldsSchema.partial();
+
+export type FunkoFields = InferType<typeof FunkoFieldsSchema>;
 export type CreateFunko = InferType<typeof CreateFunkoSchema>;
 export type UpdateFunko = InferType<typeof UpdateFunkoSchema>;
 

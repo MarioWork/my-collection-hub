@@ -12,7 +12,6 @@ export const FUNKO_FILTER_FIELDS = [
   FunkoApiSearchFields.TYPE,
   FunkoApiSearchFields.IS_CHASE,
   FunkoApiSearchFields.COLLECTION_ID,
-  FunkoApiSearchFields.HAS_COLLECTIONS,
   FunkoApiSearchFields.TAG_ID,
   FunkoApiSearchFields.HAS_TAGS,
   FunkoApiSearchFields.HAS_IMAGES,

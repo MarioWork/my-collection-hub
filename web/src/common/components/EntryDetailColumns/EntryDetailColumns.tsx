@@ -8,13 +8,15 @@ type GalleryEntry = ComponentProps<typeof EntryGallery>['entry'];
 type Props = {
   entry: GalleryEntry;
   items: CollectionItemApiModel[];
+  // Removing the entry's last copy from its collections tile: the page asks to delete it instead.
+  onLastCopy: () => void;
   // The section's summary tile: name, actions and facts.
   summary: ReactNode;
 };
 
 // The body of every section's entry page: images left, the summary and its collections right, from the `@3xl`
 // container width; stacked on phones.
-function EntryDetailColumns({ entry, items, summary }: Props) {
+function EntryDetailColumns({ entry, items, summary, onLastCopy }: Props) {
   return (
     <div className="grid items-start gap-6 @3xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
       <EntryGallery entry={entry} />
@@ -22,7 +24,7 @@ function EntryDetailColumns({ entry, items, summary }: Props) {
           long Collections list scrolls in its tile rather than the page. */}
       <div className="flex flex-col gap-4 @3xl:max-h-[calc(100dvh-9rem)]">
         {summary}
-        <EntryMemberships items={items} />
+        <EntryMemberships items={items} onLastCopy={onLastCopy} />
       </div>
     </div>
   );

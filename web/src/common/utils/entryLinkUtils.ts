@@ -1,4 +1,4 @@
-import type { CategoryId, EntryId, SeriesId } from '@app-types/models';
+import type { CategoryId, EntryId, SeriesId, TagId } from '@app-types/models';
 import type { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import type { BookApiSearchFields } from '@services/bookService/bookService';
@@ -7,33 +7,39 @@ import type { LegoSetApiSearchFields } from '@services/legoSetService/legoSetSer
 import type { MediaApiSearchFields } from '@services/mediaService/mediaService';
 import type { StatueApiSearchFields } from '@services/statueService/statueService';
 
-// A search field every section's catalogue reads: the value its service's search fields all share.
-type EveryCatalogueSearchField = FunkoApiSearchFields &
+// A search field every section's list reads: the value its service's search fields all share.
+type EveryListSearchField = FunkoApiSearchFields &
   StatueApiSearchFields &
   BookApiSearchFields &
   MediaApiSearchFields &
   LegoSetApiSearchFields;
 
-// A search field of the catalogues that have series (Funko and Books).
-type SeriesCatalogueSearchField = FunkoApiSearchFields & BookApiSearchFields;
+// A search field of the lists that have series (Funko and Books).
+type SeriesListSearchField = FunkoApiSearchFields & BookApiSearchFields;
 
 // Typed by every service that reads them, so a service that renames one no longer compiles here.
-const CATEGORY_ID_PARAM: EveryCatalogueSearchField = FunkoApiSearchFields.CATEGORY_ID;
-const SERIES_ID_PARAM: SeriesCatalogueSearchField = FunkoApiSearchFields.SERIES_ID;
+const CATEGORY_ID_PARAM: EveryListSearchField = FunkoApiSearchFields.CATEGORY_ID;
+const TAG_ID_PARAM: EveryListSearchField = FunkoApiSearchFields.TAG_ID;
+const SERIES_ID_PARAM: SeriesListSearchField = FunkoApiSearchFields.SERIES_ID;
 
 type LinkedEntry = { id: EntryId; section: SectionUtil };
 
 // An entry's own page, in its own section (an item, a search hit or a recent add links there).
 export function entryDetailPath({ id, section }: LinkedEntry): string {
-  return sectionRoutesPaths(section).catalogue.detail(String(id));
+  return sectionRoutesPaths(section).entries.detail(String(id));
 }
 
-// A section's catalogue narrowed to one category.
+// A section's list narrowed to one category.
 export function entriesInCategoryPath(section: SectionUtil, categoryId: CategoryId): string {
-  return `${sectionRoutesPaths(section).catalogue.BASE}?${CATEGORY_ID_PARAM}=${categoryId}`;
+  return `${sectionRoutesPaths(section).entries.BASE}?${CATEGORY_ID_PARAM}=${categoryId}`;
 }
 
-// A section's catalogue narrowed to one series.
+// A section's list narrowed to one series.
 export function entriesInSeriesPath(section: SectionUtil, seriesId: SeriesId): string {
-  return `${sectionRoutesPaths(section).catalogue.BASE}?${SERIES_ID_PARAM}=${seriesId}`;
+  return `${sectionRoutesPaths(section).entries.BASE}?${SERIES_ID_PARAM}=${seriesId}`;
+}
+
+// A section's list narrowed to the entries with a copy carrying one tag (a storage box).
+export function entriesWithTagPath(section: SectionUtil, tagId: TagId): string {
+  return `${sectionRoutesPaths(section).entries.BASE}?${TAG_ID_PARAM}=${tagId}`;
 }

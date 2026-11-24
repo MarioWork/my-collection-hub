@@ -13,22 +13,22 @@ export { rowNamed };
 type NamedRow = { name: string };
 
 // A catalogue's query string, by param name (`q`, a filter, the sort).
-type CatalogueParams = Record<string, string>;
+type ListUrlParams = Record<string, string>;
 
 // Any page of the live sections, with its real loader and action.
 export function renderSectionPage(path: string) {
   return renderRoutes(liveSectionRoutes, { initialEntries: [path] });
 }
 
-export function catalogueUrl(section: SectionUtil, params: CatalogueParams = {}): string {
+export function listUrl(section: SectionUtil, params: ListUrlParams = {}): string {
   const query = new URLSearchParams(params).toString();
-  const base = sectionRoutesPaths(section).catalogue.BASE;
+  const base = sectionRoutesPaths(section).entries.BASE;
 
   return query ? `${base}?${query}` : base;
 }
 
 // A catalogue's sort params: one of its `*ApiSortingFields`, in a direction.
-export function sortParams(field: string, direction: SortingDirectionUtil): CatalogueParams {
+export function sortParams(field: string, direction: SortingDirectionUtil): ListUrlParams {
   return { [ApiUrlParamsUtil.sorting_fields]: field, [ApiUrlParamsUtil.sortingDirection]: direction };
 }
 
@@ -42,7 +42,7 @@ export async function shownCardTexts(section: SectionUtil): Promise<string[]> {
 }
 
 // The catalogue's last page, as its `page` param: the seed holds more than one page of every section.
-export function lastPageParams(rowCount: number, pageSize: string): CatalogueParams {
+export function lastPageParams(rowCount: number, pageSize: string): ListUrlParams {
   return { [ApiUrlParamsUtil.page]: String(Math.ceil(rowCount / Number(pageSize))) };
 }
 
@@ -118,5 +118,5 @@ export function seedEntryId(section: SectionUtil, name: string): string {
 
 // The page of the section's entry with that name.
 export function renderEntryDetail(section: SectionUtil, name: string) {
-  return renderSectionPage(sectionRoutesPaths(section).catalogue.detail(seedEntryId(section, name)));
+  return renderSectionPage(sectionRoutesPaths(section).entries.detail(seedEntryId(section, name)));
 }

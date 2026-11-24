@@ -36,11 +36,6 @@ const nameColumn = itemColumnHelper.accessor((item) => item.entry.name, {
   ),
 });
 
-const collectionColumn = itemColumnHelper.accessor((item) => item.collection.name, {
-  id: 'collection',
-  header: 'Collection',
-});
-
 // Funko only: another section's items have no number.
 const numberColumn = itemColumnHelper.accessor((item) => item.funko?.number ?? '', {
   id: 'number',
@@ -74,9 +69,9 @@ const actionsColumn = itemColumnHelper.display({
   cell: ({ row }) => <ItemRowMenu item={row.original} />,
 });
 
-// The collection column only where the list spans several collections (/items); the number only for Funko.
-export function buildItemTableColumns(hasCollectionColumn: boolean, hasNumberColumn: boolean) {
-  const leading = hasCollectionColumn ? [imageColumn, nameColumn, collectionColumn] : [imageColumn, nameColumn];
+// The number column only for Funko.
+export function buildItemTableColumns(hasNumberColumn: boolean) {
+  const leading = [imageColumn, nameColumn];
   const numbered = hasNumberColumn ? [numberColumn] : [];
 
   return itemColumnHelper.columns([

@@ -206,6 +206,24 @@ const SEED_ITEMS: MockSeedItem[] = [
   { entry: 'Hogwarts Express', collection: 'Wishlist' },
   { entry: 'Typewriter', collection: 'Wishlist' },
   { entry: 'Wildflower Bouquet', collection: 'Wishlist' },
+  // Every entry has a copy (an entry exists only while it is in a collection): one plain item each for the rest.
+  { entry: 'Titanic', collection: 'Owned' },
+  { entry: 'Bonsai Tree', collection: 'Owned' },
+  { entry: 'Loose Bricks', collection: 'Owned' },
+  { entry: 'Bucket of Mixed Parts', collection: 'Owned' },
+  { entry: 'Imperial Star Destroyer', collection: 'Owned' },
+  { entry: 'R2-D2', collection: 'Owned' },
+  { entry: 'Back to the Future Time Machine', collection: 'Owned' },
+  { entry: 'Flower Bouquet', collection: 'Owned' },
+  { entry: 'Bugatti Chiron', collection: 'Owned' },
+  { entry: 'Liebherr Crawler Crane LR 13000', collection: 'Owned' },
+  { entry: 'The Office', collection: 'Owned' },
+  { entry: 'Medieval Blacksmith', collection: 'Owned' },
+  { entry: 'Diagon Alley', collection: 'Owned' },
+  { entry: 'Police Station', collection: 'Owned' },
+  { entry: 'Great Pyramid of Giza', collection: 'Owned' },
+  { entry: 'Ninjago City Gardens', collection: 'Owned' },
+  { entry: 'Space Shuttle Discovery', collection: 'Owned' },
 ];
 
 type LegoSeed = SectionSeedRows & { legoSets: MockLegoSetRow[] };

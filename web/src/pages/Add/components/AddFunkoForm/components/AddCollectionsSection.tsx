@@ -18,13 +18,14 @@ type Props = {
   onToggle: (collectionId: CollectionId) => void;
   onOpen: (collectionId: CollectionId) => void;
   onRegister: (collectionId: CollectionId, handle: ItemFormHandle) => () => void;
+  // Why the choice is refused ("Pick at least one collection"), once Save was pressed with none.
+  errorMessage?: string;
 };
 
 const SECTION_ID = 'add-collections';
-const CATALOGUE_ONLY_MESSAGE = 'In no collection: it is saved to the catalogue only.';
 
-// Where the funko goes, and for each collection the details of that copy. One card per collection, stacked, in the
-// collections' own order; removing a card is the same as unpicking the collection.
+// Where the funko goes (at least one collection), and for each collection the details of that copy. One card per
+// collection, stacked, in the collections' own order; removing a card is the same as unpicking the collection.
 function AddCollectionsSection({
   collections,
   tags,
@@ -36,6 +37,7 @@ function AddCollectionsSection({
   onToggle,
   onOpen,
   onRegister,
+  errorMessage,
 }: Props) {
   const chosen = collections.filter((collection) => collectionIds.includes(collection.id));
 
@@ -55,8 +57,8 @@ function AddCollectionsSection({
         collections={collections}
         value={collectionIds}
         onChange={onCollectionsChange}
+        errorMessage={errorMessage}
       />
-      {chosen.length === 0 ? <p className="text-sm text-muted-foreground">{CATALOGUE_ONLY_MESSAGE}</p> : null}
       <div className="flex flex-col gap-3">
         {chosen.map((collection) => (
           <CollectionItemCard

@@ -2,13 +2,12 @@ import { http, HttpResponse } from 'msw/http';
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { IMAGE_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { IMAGE_ROUTES_PATHS, FUNKO_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
-import { funkosInOwnCollectionsPath } from '@utils/funkoLinkUtils';
 
-// The mock seed has 30 funkos in the catalogue, 20 of them in a collection, with two images each.
-const OWN_FUNKO_COUNT = 20;
-const OWN_IMAGE_COUNT = 40;
+// The mock seed has 30 funkos, each in a collection, with two images each.
+const OWN_FUNKO_COUNT = 30;
+const OWN_IMAGE_COUNT = 60;
 const FUNKO_HOME_PATH = FUNKO_SECTION_PATHS.HOME;
 
 const renderFunkoHome = () => renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_HOME_PATH] });
@@ -55,12 +54,12 @@ it('links the Funkos tile to the funkos in the collections, the Images tile to I
 
   const overview = await screen.findByRole('region', { name: 'Overview' });
 
-  expect(within(overview).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', funkosInOwnCollectionsPath());
+  expect(within(overview).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', FUNKO_ROUTES_PATHS.BASE);
   expect(within(overview).getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
   expect(screen.getByRole('link', { name: 'Add funko' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.ADD);
 });
 
-it('searches the Funko catalogue from its search box', async () => {
+it('searches the funkos from its search box', async () => {
   renderFunkoHome();
 
   const search = await screen.findByRole('search', { name: 'Search the funkos' });

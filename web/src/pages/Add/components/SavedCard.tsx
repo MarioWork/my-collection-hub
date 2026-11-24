@@ -14,8 +14,6 @@ type Props = {
 const THUMB_SIZES = '96px';
 
 function membershipText({ funko }: AddResult): string {
-  if (funko.collections.length === 0) return 'Saved to the catalogue only.';
-
   return `Saved to ${funko.collections.map((collection) => collection.name).join(', ')}.`;
 }
 

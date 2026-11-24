@@ -2,6 +2,7 @@ import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { addFirstCopies, newEntryCollections } from '@mocks/mockCopies';
 import { validEntryName } from '@mocks/mockEntryBodies';
 import { nextEntryId } from '@mocks/mockEntries';
 import { badRequest, created, toBookModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
@@ -17,7 +18,7 @@ export default (baseUrl: string) => [
   http.post(`${baseUrl}/books`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    const sent = (await request.json()) as Partial<CreateBook>;
+    const { collectionIds, ...sent } = (await request.json()) as Partial<CreateBook>;
     const name = validEntryName(sent.name);
 
     if (name === undefined) return badRequest(VALIDATION_MESSAGE);
@@ -45,7 +46,12 @@ export default (baseUrl: string) => [
       updatedAt: nowIso(),
     };
 
+    const copies = newEntryCollections(SectionUtil.BOOKS, collectionIds);
+
+    if ('refusal' in copies) return copies.refusal;
+
     mockStore.books.push(row);
+    addFirstCopies(row.id, copies.collectionIds);
 
     return created(toBookModel(row));
   }),

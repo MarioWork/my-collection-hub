@@ -17,9 +17,9 @@ type Props = {
 
 // The desktop layout of the list: a real table on TanStack's row model, sticky header.
 function ItemTable({ items }: Props) {
-  const { hasCollectionFilter, busyItemId } = useItemsListContext();
+  const { busyItemId } = useItemsListContext();
   const hasNumberColumn = useSection() === SectionUtil.FUNKO;
-  const columns = buildItemTableColumns(hasCollectionFilter, hasNumberColumn);
+  const columns = buildItemTableColumns(hasNumberColumn);
   const table = useTable({ features: itemTableFeatures, columns, data: items });
 
   return (

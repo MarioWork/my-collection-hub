@@ -2,6 +2,7 @@ import { SectionUtil } from '@app-types/utility';
 import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { addFirstCopies, newEntryCollections } from '@mocks/mockCopies';
 import { conflict, created, toFunkoModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow } from '@mocks/mockStore.type';
@@ -14,7 +15,7 @@ export default (baseUrl: string) => [
   http.post(`${baseUrl}/funkos`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    const body = (await request.json()) as CreateFunko;
+    const { collectionIds, ...body } = (await request.json()) as CreateFunko;
     const missingSeries = missingSeriesRefusal(body.seriesId);
 
     if (missingSeries) return missingSeries;
@@ -40,7 +41,12 @@ export default (baseUrl: string) => [
 
     if (duplicate) return conflict(DUPLICATE_FUNKO_MESSAGE, duplicate.id);
 
+    const copies = newEntryCollections(SectionUtil.FUNKO, collectionIds);
+
+    if ('refusal' in copies) return copies.refusal;
+
     mockStore.funkos.push(row);
+    addFirstCopies(row.id, copies.collectionIds);
 
     return created(toFunkoModel(row));
   }),

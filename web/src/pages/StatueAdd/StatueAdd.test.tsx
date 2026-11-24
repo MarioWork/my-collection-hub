@@ -37,13 +37,14 @@ it('needs only a name, and says so when it is missing', async () => {
   expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'true');
 });
 
-it('leaves the statue out of every collection when the boxes are unticked', async () => {
+it('saves nothing, and says why under the boxes, when no collection is ticked', async () => {
   renderAdd();
 
-  await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Loki');
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Never saved');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Owned' }));
   await userEvent.click(screen.getByRole('button', { name: 'Save statue' }));
 
-  expect(await screen.findByRole('heading', { level: 1, name: 'Loki' })).toBeVisible();
-  expect(screen.getByText(/Not in any collection yet/)).toBeVisible();
+  expect(await screen.findByText('Pick at least one collection')).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: 'Wishlist' })).toHaveAttribute('aria-invalid', 'true');
+  expect(mockStore.statues.some((row) => row.name === 'Never saved')).toBe(false);
 });

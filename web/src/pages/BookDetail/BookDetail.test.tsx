@@ -57,14 +57,13 @@ it('adds the book to its Wishlist with the heart toggle', async () => {
   expect(await within(collections).findByText('Wishlist')).toBeVisible();
 });
 
-it('deletes a book in a collection only once the box is ticked, then goes back to the list', async () => {
+it('deletes a book, out of its collections too, then goes back to the list', async () => {
   renderDetail('The Colour of Magic');
 
   await userEvent.click(await screen.findByRole('button', { name: 'Delete The Colour of Magic' }));
 
   const dialog = await screen.findByRole('alertdialog', { name: 'Delete The Colour of Magic?' });
 
-  await userEvent.click(within(dialog).getByRole('checkbox', { name: /Also remove it from Owned/ }));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Books' })).toBeVisible();

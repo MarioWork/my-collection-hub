@@ -17,20 +17,10 @@ function toFilterOptions(rows: NamedApiModel[]): FilterOption[] {
 }
 
 function ItemFilters({ filters, onChange }: Props) {
-  const { categories, tags, collections, hasCollectionFilter } = useItemsListContext();
+  const { categories, tags } = useItemsListContext();
 
   return (
     <>
-      {hasCollectionFilter ? (
-        <SelectFilter
-          id="item-filter-collection"
-          label="Collection"
-          anyLabel="Any collection"
-          value={filters[ItemApiSearchFields.COLLECTION_ID]}
-          options={toFilterOptions(collections)}
-          onChange={(value) => onChange(ItemApiSearchFields.COLLECTION_ID, value)}
-        />
-      ) : null}
       <SelectFilter
         id="item-filter-tag"
         label="Tag"

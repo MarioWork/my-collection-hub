@@ -61,16 +61,13 @@ function FunkoFilters({ categories, series, collections, tags, filters, onChange
         options={YES_NO_OPTIONS}
         onChange={(value) => onChange({ [FunkoApiSearchFields.IS_CHASE]: value })}
       />
-      <OptionalFilter
+      <SelectFilter
         id="filter-collection"
         label="Collection"
         anyLabel="Any collection"
-        noneLabel="No collections"
-        idField={FunkoApiSearchFields.COLLECTION_ID}
-        hasField={FunkoApiSearchFields.HAS_COLLECTIONS}
-        filters={filters}
+        value={filters[FunkoApiSearchFields.COLLECTION_ID]}
         options={toFilterOptions(collections)}
-        onChange={onChange}
+        onChange={(value) => onChange({ [FunkoApiSearchFields.COLLECTION_ID]: value })}
       />
       <OptionalFilter
         id="filter-tag"

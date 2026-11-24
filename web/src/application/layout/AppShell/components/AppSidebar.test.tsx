@@ -44,7 +44,7 @@ it('lists Home and Search, the Funko section with its pages, and Images', async 
 
   expect(within(funko).getByRole('link', { name: 'Overview' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
   expect(within(funko).getByRole('link', { name: 'Funkos' })).toHaveAttribute('href', FUNKO_ROUTES_PATHS.BASE);
-  expect(within(funko).getByRole('link', { name: 'All items' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.ITEMS);
+  expect(within(funko).queryByRole('link', { name: 'All items' })).not.toBeInTheDocument();
   expect(within(funko).getByRole('link', { name: 'Collections' })).toHaveAttribute(
     'href',
     FUNKO_SECTION_PATHS.collections.BASE,

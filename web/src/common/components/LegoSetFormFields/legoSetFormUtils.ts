@@ -1,6 +1,6 @@
 import { object, string, type InferType } from 'yup';
 import type { LegoSetApiModel, NamedApiModel } from '@app-types/models';
-import type { CreateLegoSet } from '@services/legoSetService/legoSetService.type';
+import type { LegoSetFields } from '@services/legoSetService/legoSetService.type';
 import { entryNameSchema } from '@utils/entryUtils';
 import { NONE, numberOrNull, numberText, optionalWholeNumberText, textOrNull } from '@utils/formValueUtils';
 import {
@@ -41,7 +41,7 @@ export function getInitialLegoSetValues(legoSet: LegoSetApiModel | null): LegoSe
   };
 }
 
-export function toLegoSetPayload(values: LegoSetFormValues): CreateLegoSet {
+export function toLegoSetPayload(values: LegoSetFormValues): LegoSetFields {
   return {
     name: values.name.trim(),
     categoryId: numberOrNull(values.categoryId),

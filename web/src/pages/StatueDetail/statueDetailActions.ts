@@ -8,7 +8,7 @@ const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
 // DELETE /statues/:statueId, with `force` from the confirm dialog's checkbox. Success leaves the page.
 export const deleteStatueAction = (args: ActionFunctionArgs) =>
-  deleteEntry(args, statueService.deleteStatue, STATUES_PATHS.catalogue.BASE);
+  deleteEntry(args, statueService.deleteStatue, STATUES_PATHS.entries.BASE);
 
 // The actions every entry page shares: collection membership, adding and reordering images, rotating or removing one.
 export const membershipAction = entryMembershipAction;

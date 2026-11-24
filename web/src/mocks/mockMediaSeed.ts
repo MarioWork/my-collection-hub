@@ -355,6 +355,23 @@ const SEED_ITEMS: MockSeedItem[] = [
   { entry: 'Kind of Blue', collection: 'Wishlist' },
   { entry: 'The Shining', collection: 'Wishlist' },
   { entry: 'Interstellar', collection: 'Wishlist' },
+  // Every entry has a copy (an entry exists only while it is in a collection): one plain item each for the rest.
+  { entry: 'The Legend of Zelda: Tears of the Kingdom', collection: 'Owned' },
+  { entry: 'Abbey Road', collection: 'Owned' },
+  { entry: 'Spirited Away', collection: 'Owned' },
+  { entry: 'Raiders of the Lost Ark', collection: 'Owned' },
+  { entry: 'Back to the Future', collection: 'Owned' },
+  { entry: 'Bargain Bin DVD', collection: 'Owned' },
+  { entry: 'Toy Story', collection: 'Owned' },
+  { entry: 'Spider-Man: Into the Spider-Verse', collection: 'Owned' },
+  { entry: 'The Sopranos: The Complete Series', collection: 'Owned' },
+  { entry: 'Stranger Things: Season 1', collection: 'Owned' },
+  { entry: 'Avatar: The Last Airbender', collection: 'Owned' },
+  { entry: 'The Legend of Zelda: Ocarina of Time', collection: 'Owned' },
+  { entry: 'The Last of Us Part II', collection: 'Owned' },
+  { entry: 'Halo Infinite', collection: 'Owned' },
+  { entry: "Baldur's Gate 3", collection: 'Owned' },
+  { entry: 'OK Computer', collection: 'Owned' },
 ];
 
 type MediaSeed = SectionSeedRows & { platforms: MockManagedValueRow[]; mediaTitles: MockMediaTitleRow[] };

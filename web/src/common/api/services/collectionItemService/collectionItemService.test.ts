@@ -53,16 +53,20 @@ describe('getCollectionItems', () => {
   });
 });
 
-describe('getItems', () => {
-  it('lists across collections and narrows by collectionId', async () => {
-    const all = await collectionItemService.getItems({ pagination: { page: '1', size: '50' } });
-    const wishlist = await collectionItemService.getItems({
-      pagination: { page: '1', size: '50' },
-      [ItemApiSearchFields.COLLECTION_ID]: '2',
+describe('deleteCollectionItem', () => {
+  it('returns the 409 LAST_COPY envelope, naming the entry, for its last copy', async () => {
+    const items = await collectionItemService.getCollectionItems(1, {
+      pagination: { page: '1', size: '1' },
+      [ItemApiSearchFields.ENTRY_ID]: '1',
     });
+    const [onlyCopy] = items.data;
 
-    expect(all.totalResultNumber).toBe(20);
-    expect(wishlist.totalResultNumber).toBe(5);
+    const result = await collectionItemService.deleteCollectionItem(1, onlyCopy?.id ?? 0);
+
+    expect(result).toMatchObject({
+      success: false,
+      error: { statusCode: 409, code: 'LAST_COPY', entryIds: [1] },
+    });
   });
 });
 
@@ -134,7 +138,17 @@ describe('moveCollectionItem', () => {
 });
 
 describe('deleteCollectionItem', () => {
-  it('deletes the item from its collection', async () => {
+  it('deletes the item from its collection when its funko has another copy', async () => {
+    await collectionItemService.addCollectionItem(WISHLIST_COLLECTION_ID, {
+      entryId: 1,
+      quantity: 1,
+      condition: null,
+      purchasePriceCents: null,
+      purchaseCurrency: undefined,
+      purchasedAt: null,
+      notes: null,
+      tagIds: [],
+    });
     const result = await collectionItemService.deleteCollectionItem(OWNED_COLLECTION_ID, SPIDER_MAN_ITEM_ID);
     const remaining = await collectionItemService.getCollectionItems(OWNED_COLLECTION_ID, {
       pagination: { page: '1', size: '50' },

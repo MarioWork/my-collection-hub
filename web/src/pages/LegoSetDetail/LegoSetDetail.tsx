@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Outlet, useLoaderData } from 'react-router';
 import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
@@ -6,6 +5,7 @@ import BackLink from '@components/BackLink';
 import EntryCollectionToggles from '@components/EntryCollectionToggles';
 import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import EntryDetailColumns from '@components/EntryDetailColumns';
+import { useEntryDeleteDialog } from '@hooks/useEntryDeleteDialog';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import LegoSetActions from './components/LegoSetActions';
 import LegoSetSummary from './components/LegoSetSummary';
@@ -18,7 +18,7 @@ const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 function LegoSetDetail() {
   const childPage = useMobileChildPage();
   const { legoSet, collections, items } = useLoaderData<LoaderDataUtil<typeof loader>>();
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const deleteDialog = useEntryDeleteDialog();
 
   // On phones Edit is its own page.
   if (childPage) return childPage;
@@ -28,8 +28,13 @@ function LegoSetDetail() {
       legoSet={legoSet}
       actions={
         <>
-          <EntryCollectionToggles entryId={legoSet.id} collections={collections} items={items} />
-          <LegoSetActions legoSetId={legoSet.id} legoSetName={legoSet.name} onDelete={() => setIsDeleteOpen(true)} />
+          <EntryCollectionToggles
+            entryId={legoSet.id}
+            collections={collections}
+            items={items}
+            onLastCopy={deleteDialog.openLastCopy}
+          />
+          <LegoSetActions legoSetId={legoSet.id} legoSetName={legoSet.name} onDelete={deleteDialog.openDelete} />
         </>
       }
     />
@@ -37,9 +42,14 @@ function LegoSetDetail() {
 
   return (
     <div className="flex flex-col gap-4">
-      <BackLink fallbackTo={LEGO_PATHS.catalogue.BASE} />
-      <EntryDetailColumns entry={legoSet} items={items} summary={summary} />
-      <EntryDeleteDialog entry={legoSet} items={items} isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
+      <BackLink fallbackTo={LEGO_PATHS.entries.BASE} />
+      <EntryDetailColumns entry={legoSet} items={items} summary={summary} onLastCopy={deleteDialog.openLastCopy} />
+      <EntryDeleteDialog
+        entry={legoSet}
+        isOpen={deleteDialog.isOpen}
+        isLastCopy={deleteDialog.isLastCopy}
+        onClose={deleteDialog.close}
+      />
       <Outlet />
     </div>
   );

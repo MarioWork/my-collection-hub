@@ -92,7 +92,6 @@ export function filterFunkos(params: URLSearchParams): MockFunkoRow[] {
   const collectionIds = idList(params.get(FunkoApiSearchFields.COLLECTION_ID));
   const collection = params.get(FunkoApiSearchFields.COLLECTION);
   const notInCollectionIds = idList(params.get(FunkoApiSearchFields.NOT_IN_COLLECTION_ID));
-  const hasCollections = params.get(FunkoApiSearchFields.HAS_COLLECTIONS);
   const hasTags = params.get(FunkoApiSearchFields.HAS_TAGS);
   const hasImages = params.get(FunkoApiSearchFields.HAS_IMAGES);
 
@@ -118,7 +117,6 @@ export function filterFunkos(params: URLSearchParams): MockFunkoRow[] {
       !collectionIds || collectionIds.some((collectionId) => rowCollectionIds.has(collectionId)),
       !collection || collectionNames(row).some((collectionName) => contains(collectionName, collection)),
       !notInCollectionIds || !notInCollectionIds.some((collectionId) => rowCollectionIds.has(collectionId)),
-      hasCollections === null || rowCollectionIds.size > 0 === isTrueParam(hasCollections),
       hasTags === null || rowTagIds.size > 0 === isTrueParam(hasTags),
       hasImages === null || imageCount > 0 === isTrueParam(hasImages),
     ];

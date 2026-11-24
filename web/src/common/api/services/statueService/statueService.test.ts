@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
-import { SortingDirectionUtil } from '@app-types/utility';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
+import { defaultCollectionIdOf } from '@test-utils/mockRows';
 import statueService, { StatueApiSearchFields, StatueApiSortingFields } from './statueService';
 
 const UNKNOWN_ID = 999;
@@ -39,10 +40,22 @@ describe('getStatues', () => {
 
 describe('addStatue', () => {
   it('creates a statue from only its name', async () => {
-    const result = await statueService.addStatue({ name: 'Loki', categoryId: null, makerId: null, scaleId: null });
+    const result = await statueService.addStatue({
+      name: 'Loki',
+      categoryId: null,
+      makerId: null,
+      scaleId: null,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.STATUES)],
+    });
 
     expect(result.success).toBe(true);
-    expect(result.data).toMatchObject({ name: 'Loki', maker: null, scale: null, category: null });
+    expect(result.data).toMatchObject({
+      name: 'Loki',
+      maker: null,
+      scale: null,
+      category: null,
+      collections: [{ name: 'Owned' }],
+    });
   });
 
   it('returns the 400 envelope for a maker of no statue list', async () => {
@@ -51,6 +64,34 @@ describe('addStatue', () => {
       categoryId: null,
       makerId: UNKNOWN_ID,
       scaleId: null,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.STATUES)],
+    });
+
+    expect(result).toMatchObject({ success: false, error: { statusCode: 400 } });
+  });
+
+  it('returns the 400 envelope, saying why, for a statue in no collection', async () => {
+    const result = await statueService.addStatue({
+      name: 'Loki',
+      categoryId: null,
+      makerId: null,
+      scaleId: null,
+      collectionIds: [],
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      error: { statusCode: 400, issues: [{ path: '/collectionIds', message: 'Pick at least one collection' }] },
+    });
+  });
+
+  it('returns the 400 envelope for a collection of another section', async () => {
+    const result = await statueService.addStatue({
+      name: 'Loki',
+      categoryId: null,
+      makerId: null,
+      scaleId: null,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.FUNKO)],
     });
 
     expect(result).toMatchObject({ success: false, error: { statusCode: 400 } });

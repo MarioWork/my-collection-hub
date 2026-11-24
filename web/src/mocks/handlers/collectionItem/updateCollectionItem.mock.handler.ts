@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { lastCopyOfItemRefusal } from '@mocks/mockCopies';
 import {
   badRequest,
   conflict,
@@ -85,7 +86,13 @@ export default (baseUrl: string) => [
       (item) => String(item.id) === params.itemId && String(item.collectionId) === params.collectionId,
     );
 
-    if (index === -1) return notFound('Collection item', String(params.itemId));
+    const row = mockStore.items[index];
+
+    if (!row) return notFound('Collection item', String(params.itemId));
+
+    const lastCopy = lastCopyOfItemRefusal(row);
+
+    if (lastCopy) return lastCopy;
 
     mockStore.items.splice(index, 1);
 

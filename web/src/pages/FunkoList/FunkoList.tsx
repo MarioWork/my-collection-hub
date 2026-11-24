@@ -61,7 +61,7 @@ function FunkoList() {
         description={
           isFiltered
             ? `${funkosResponse.totalResultNumber} matching`
-            : `${funkosResponse.totalResultNumber} in your catalogue`
+            : `${funkosResponse.totalResultNumber} in your collections`
         }
         actions={isDesktop ? <DesktopActions /> : null}
       >
