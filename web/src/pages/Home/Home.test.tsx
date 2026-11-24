@@ -149,5 +149,7 @@ it('keeps to the sections shown in Settings, in their order, for the cards and t
   const recentAdds = screen.getByRole('list', { name: 'Recently added' });
 
   expect(within(recentAdds).getByRole('link', { name: (name) => name.includes('Smaug') })).toBeVisible();
-  expect(within(recentAdds).queryByRole('link', { name: (name) => name.includes('Castle MOC') })).toBeNull();
+  expect(
+    within(recentAdds).queryByRole('link', { name: (name) => name.includes('Castle MOC') }),
+  ).not.toBeInTheDocument();
 });
