@@ -9,7 +9,7 @@ import IconButton from '@components/IconButton';
 import { DropdownMenu, DropdownMenuTrigger } from '@components/ui/dropdown-menu';
 import { useActionToast } from '@hooks/useActionToast';
 import { createFormData } from '@utils/formDataUtils';
-import { isLastCopyFailure, lastCopyEntryCount } from '@utils/lastCopyUtils';
+import { isLastCopyFailure, lastCopyEntryCount, lastCopyEntryNames } from '@utils/lastCopyUtils';
 import CollectionMenu from './CollectionMenu';
 import CollectionTableRow from './CollectionTableRow';
 import { useSection } from '@hooks/useSection';
@@ -34,6 +34,7 @@ function CollectionCard({ collection, layout }: Props) {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [lastSettled, setLastSettled] = useState<JSONResponseUtil | undefined>(undefined);
   const [strandedCount, setStrandedCount] = useState<number | undefined>(undefined);
+  const [strandedNames, setStrandedNames] = useState<string | undefined>(undefined);
   const id = String(collection.id);
   const isBusy = fetcher.state !== 'idle';
   const strandedWords = strandedCount === 1 ? `1 ${SECTION_ENTRY_NOUNS[section]}` : `${strandedCount} ${entriesWord}`;
@@ -42,7 +43,10 @@ function CollectionCard({ collection, layout }: Props) {
   // closes. Derived during render, keyed on the settled answer.
   if (fetcher.state === 'idle' && fetcher.data !== lastSettled) {
     setLastSettled(fetcher.data);
-    if (isLastCopyFailure(fetcher.data)) setStrandedCount(lastCopyEntryCount(fetcher.data));
+    if (isLastCopyFailure(fetcher.data)) {
+      setStrandedCount(lastCopyEntryCount(fetcher.data));
+      setStrandedNames(lastCopyEntryNames(fetcher.data));
+    }
   }
 
   const makeDefault = () =>
@@ -92,7 +96,7 @@ function CollectionCard({ collection, layout }: Props) {
       <ConfirmDialog
         isOpen={strandedCount !== undefined}
         title={`Delete ${strandedWords} too?`}
-        description={`${collection.name} holds the last copy of ${strandedWords}. Deleting it deletes them and their images as well. This cannot be undone.`}
+        description={`${collection.name} holds the last copy of ${strandedNames ?? strandedWords}. Deleting it deletes them and their images as well. This cannot be undone.`}
         confirmLabel="Delete all"
         isDestructive
         isPending={isBusy}
