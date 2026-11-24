@@ -27,7 +27,7 @@ beforeEach(() => {
 it('lists the Funko section’s pages under its name, then Images and Settings, in the phone menu', async () => {
   renderPhoneMenu(FUNKO_SECTION_PATHS.HOME);
 
-  const funko = await screen.findByRole('region', { name: 'Funko' });
+  const funko = await screen.findByRole('list', { name: 'Funko' });
 
   expect(within(funko).getByRole('link', { name: 'Configurations' })).toHaveAttribute(
     'href',
@@ -41,16 +41,15 @@ it('lists the Funko section’s pages under its name, then Images and Settings, 
 it('starts the sections collapsed outside every section, and opens one from its name', async () => {
   renderPhoneMenu(BASE_ROUTES_PATHS.HOME);
 
-  const lego = await screen.findByRole('region', { name: 'Lego' });
-  const legoToggle = within(lego).getByRole('button', { name: 'Lego' });
+  const legoToggle = await screen.findByRole('button', { name: 'Lego' });
 
   expect(legoToggle).toHaveAttribute('aria-expanded', 'false');
-  expect(within(lego).queryByRole('link')).not.toBeInTheDocument();
+  expect(screen.queryByRole('list', { name: 'Lego' })).not.toBeInTheDocument();
 
   await userEvent.click(legoToggle);
 
   expect(legoToggle).toHaveAttribute('aria-expanded', 'true');
-  expect(within(lego).getByRole('link', { name: 'Overview' })).toBeVisible();
+  expect(within(screen.getByRole('list', { name: 'Lego' })).getByRole('link', { name: 'Overview' })).toBeVisible();
 });
 
 it('starts every section open when Settings says so', async () => {

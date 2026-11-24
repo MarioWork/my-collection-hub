@@ -12,7 +12,7 @@ import AppLogo from '@components/AppLogo';
 import SidebarDivider from './SidebarDivider';
 import SidebarEdgeToggle from './SidebarEdgeToggle';
 import SidebarNavigationEntry from './SidebarNavigationEntry';
-import SidebarSectionGroup from './SidebarSectionGroup';
+import SidebarSectionItem from './SidebarSectionItem';
 import ThemeToggle from './ThemeToggle';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu } from '@components/ui/sidebar';
 
@@ -31,10 +31,10 @@ function SidebarBrand() {
   );
 }
 
-// Desktop navigation: the logo at the top, Home and Search, then each live section with its pages, the pages outside
-// every section (Images), and Settings and the theme toggle in the footer. Adding lives in the page headers (a
-// section's home, its funkos, a collection), not here. Collapses to icons
-// from its edge (SidebarEdgeToggle), never hides; the edge is not draggable.
+// Desktop navigation: the logo at the top, Home and Search, then each live section as an item that opens its pages,
+// the pages outside every section (Images), and Settings and the theme toggle in the footer. Adding lives in the page
+// headers (a section's home, its funkos, a collection), not here. Collapses to icons from its edge
+// (SidebarEdgeToggle), never hides; the edge is not draggable.
 function AppSidebar() {
   const { pathname } = useLocation();
 
@@ -54,9 +54,12 @@ function AppSidebar() {
             />
           ))}
         </SidebarMenu>
-        {SECTION_NAVIGATION.map((sectionNavigation) => (
-          <SidebarSectionGroup key={sectionNavigation.section} sectionNavigation={sectionNavigation} />
-        ))}
+        <SidebarDivider />
+        <SidebarMenu aria-label="Sections" className="gap-2 p-2 group-data-[collapsible=icon]:items-center">
+          {SECTION_NAVIGATION.map((sectionNavigation) => (
+            <SidebarSectionItem key={sectionNavigation.section} sectionNavigation={sectionNavigation} />
+          ))}
+        </SidebarMenu>
         <SidebarDivider />
         <SidebarMenu className="gap-2 p-2 group-data-[collapsible=icon]:items-center">
           {MANAGE_ITEMS.map((item) => (

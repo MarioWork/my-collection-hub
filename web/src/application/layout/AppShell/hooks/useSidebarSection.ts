@@ -3,8 +3,8 @@ import type { SectionUtil } from '@app-types/utility';
 import { withViewTransition } from '@utils/viewTransitionUtils';
 import { SidebarSectionsContext } from '../components/SidebarSectionsContext';
 
-// One section group's open state, for its disclosure button. Opening or closing cross-fades as a View
-// Transition (reduced motion: instant).
+// One section's open state, for its disclosure button. Opening or closing cross-fades as a View Transition
+// (reduced motion: instant); openWithoutTransition is for a change that already animates on its own.
 export function useSidebarSection(section: SectionUtil) {
   const sidebarSections = use(SidebarSectionsContext);
 
@@ -14,5 +14,9 @@ export function useSidebarSection(section: SectionUtil) {
     void withViewTransition(() => sidebarSections.setSectionOpen(section, isOpen));
   };
 
-  return { isOpen: sidebarSections.isSectionOpen(section), setIsOpen };
+  const openWithoutTransition = () => {
+    sidebarSections.setSectionOpen(section, true);
+  };
+
+  return { isOpen: sidebarSections.isSectionOpen(section), setIsOpen, openWithoutTransition };
 }
