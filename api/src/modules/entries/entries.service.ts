@@ -1,13 +1,12 @@
-// What other modules use for entries of any section: the image and collections a list embeds, summaries for items
-// and search, the section of an entry, deleting one, and the rule that an entry only exists while it has a copy
-// (ADR 0005): a new entry's collections, and refusing to remove a last copy. A section module (funkos, statues...)
-// and the collections module call these instead of repeating them.
+// What other modules use for entries of any section: the image and collections a list embeds, summaries for items,
+// the section of an entry, deleting one, and the rule that an entry only exists while it has a copy (ADR 0005): a new
+// entry's collections, and refusing to remove a last copy. A section module (funkos, statues...) and the collections
+// module call these instead of repeating them.
 import { getPrismaErrorCode, PRISMA_RECORD_NOT_FOUND } from '../../lib/databaseErrors.ts';
 import { BadRequestError, InCollectionsError, LastCopyError, NotFoundError } from '../../lib/httpErrors.ts';
 import { sizeUrl, removeEntryFolder } from '../../lib/imageStorage.ts';
 import { logger } from '../../lib/logger.ts';
 import { SECTION_ENTRY_NOUNS, SECTION_ENTRY_PLURALS, SECTION_NAMES, type Section } from '../../lib/sections.ts';
-import { splitSearchWords } from '../../lib/entryFilters.ts';
 import { assertTagsInSection } from '../tags/tags.service.ts';
 import { getImages } from './images/images.service.ts';
 import {
@@ -103,15 +102,6 @@ export async function getEntrySection(id: number): Promise<Section> {
   if (!section) throw new NotFoundError('Entry', id);
 
   return section;
-}
-
-// The global search's entries: every word in the name or the category, in the given sections, by name.
-export async function searchEntries(sections: Section[], q: string, limit: number): Promise<EntrySummary[]> {
-  const words = splitSearchWords(q);
-
-  if (sections.length === 0 || words.length === 0) return [];
-
-  return toSummaries(await entriesRepository.searchByName(sections, words, limit));
 }
 
 // The collections it is in, quoted: "Owned", "Wishlist".
