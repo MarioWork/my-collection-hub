@@ -21,8 +21,11 @@ export const SECTION_ITEM_CONDITIONS: Record<SectionUtil, readonly ItemCondition
   [SectionUtil.LEGO]: [ItemConditionUtil.SEALED, ItemConditionUtil.COMPLETE, ItemConditionUtil.INCOMPLETE],
 };
 
+// One condition as a select shows it.
+type ConditionOption = { value: ItemConditionUtil; label: string };
+
 // The section's conditions as select options, in its order.
-export function sectionConditionOptions(section: SectionUtil): { value: ItemConditionUtil; label: string }[] {
+export function sectionConditionOptions(section: SectionUtil): ConditionOption[] {
   return SECTION_ITEM_CONDITIONS[section].map((condition) => ({
     value: condition,
     label: ITEM_CONDITION_LABELS[condition],

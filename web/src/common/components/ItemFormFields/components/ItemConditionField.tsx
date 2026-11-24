@@ -12,7 +12,8 @@ type Props = {
 
 // Only the conditions of the section on screen (a book is never "Mint in box").
 function ItemConditionField({ control, id }: Props) {
-  const conditionOptions = sectionConditionOptions(useSection());
+  const section = useSection();
+  const conditionOptions = sectionConditionOptions(section);
 
   return (
     <Controller
