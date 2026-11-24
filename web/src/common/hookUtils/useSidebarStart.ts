@@ -1,7 +1,6 @@
 import { SidebarStartUtil } from '@app-types/utility';
 import { useLocalStorage, type LocalStorageState } from '@hooks/useLocalStorage';
-
-export const SIDEBAR_START_STORAGE_KEY = 'collectionhub.sidebarStart';
+import { SIDEBAR_START_STORAGE_KEY } from '@utils/storageKeyUtils';
 
 // The Settings preference for how the desktop sidebar opens; kept on this device, like the theme.
 export function useSidebarStart(): LocalStorageState<SidebarStartUtil> {
