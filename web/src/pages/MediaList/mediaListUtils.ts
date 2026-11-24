@@ -22,7 +22,6 @@ export const MEDIA_FILTER_FIELDS = [
   MediaApiSearchFields.COLLECTION_ID,
   MediaApiSearchFields.TYPE,
   MediaApiSearchFields.FORMAT,
-  MediaApiSearchFields.PLATFORM_ID,
 ] as const;
 
 export type MediaFilterField = (typeof MEDIA_FILTER_FIELDS)[number];

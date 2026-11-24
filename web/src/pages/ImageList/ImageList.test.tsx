@@ -56,7 +56,10 @@ it("keeps one section's images with the Section filter", async () => {
 });
 
 it('offers the sections shown in Settings in the Section filter, in their order', async () => {
-  saveShownSections([SectionUtil.LEGO, SectionUtil.FUNKO], [SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.BOOKS]);
+  saveShownSections(
+    [SectionUtil.LEGO, SectionUtil.FUNKO],
+    [SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.GAMES, SectionUtil.BOOKS],
+  );
   renderPage();
 
   await screen.findByRole('button', { name: 'Spider-Man #03', expanded: false });

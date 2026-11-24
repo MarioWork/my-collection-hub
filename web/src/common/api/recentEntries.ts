@@ -10,6 +10,7 @@ import bookService, { BookApiSortingFields } from '@services/bookService/bookSer
 import funkoService, { FunkoApiSortingFields } from '@services/funkoService/funkoService';
 import legoSetService, { LegoSetApiSortingFields } from '@services/legoSetService/legoSetService';
 import mediaService, { MediaApiSortingFields } from '@services/mediaService/mediaService';
+import gameService, { GameApiSortingFields } from '@services/gameService/gameService';
 import statueService, { StatueApiSortingFields } from '@services/statueService/statueService';
 
 // How many of a section's newest entries a section's home shows, and the Home page asks each section for.
@@ -34,6 +35,8 @@ const NEWEST_PAGE_READERS: { [Section in SectionUtil]: NewestPageReader<Section>
     statueService.getStatues({ ...NEWEST_FIRST_PAGE, sortingField: StatueApiSortingFields.CREATION_DATE }),
   [SectionUtil.MEDIA]: () =>
     mediaService.getMediaTitles({ ...NEWEST_FIRST_PAGE, sortingField: MediaApiSortingFields.CREATION_DATE }),
+  [SectionUtil.GAMES]: () =>
+    gameService.getGames({ ...NEWEST_FIRST_PAGE, sortingField: GameApiSortingFields.CREATION_DATE }),
   [SectionUtil.BOOKS]: () =>
     bookService.getBooks({ ...NEWEST_FIRST_PAGE, sortingField: BookApiSortingFields.CREATION_DATE }),
   [SectionUtil.LEGO]: () =>
@@ -55,6 +58,7 @@ const RECENT_ENTRIES_READERS: { [Section in SectionUtil]: RecentEntriesReader<Se
   [SectionUtil.FUNKO]: recentEntriesReader(SectionUtil.FUNKO),
   [SectionUtil.STATUES]: recentEntriesReader(SectionUtil.STATUES),
   [SectionUtil.MEDIA]: recentEntriesReader(SectionUtil.MEDIA),
+  [SectionUtil.GAMES]: recentEntriesReader(SectionUtil.GAMES),
   [SectionUtil.BOOKS]: recentEntriesReader(SectionUtil.BOOKS),
   [SectionUtil.LEGO]: recentEntriesReader(SectionUtil.LEGO),
 };

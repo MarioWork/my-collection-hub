@@ -6,7 +6,7 @@ import { isSection, SECTION_QUERY_PARAM } from './mockStoreUtils';
 
 // The API's words for a request that names no section, or one the app does not have (SECTION_REQUIRED_MESSAGE in
 // api/src/lib/sections.ts), on the field the API names.
-export const SECTION_REQUIRED_MESSAGE = 'Name a section: FUNKO, STATUES, BOOKS, MEDIA, LEGO';
+export const SECTION_REQUIRED_MESSAGE = 'Name a section: FUNKO, STATUES, BOOKS, MEDIA, GAMES, LEGO';
 const SECTION_PATH = '/section';
 
 // The 400 the API answers when `section` is missing or unknown, issue included.

@@ -5,8 +5,6 @@ export const MediaFormatUtil = {
   UHD_4K: 'UHD_4K',
   CD: 'CD',
   VINYL: 'VINYL',
-  GAME_DISC: 'GAME_DISC',
-  CARTRIDGE: 'CARTRIDGE',
 } as const;
 export type MediaFormatUtil = (typeof MediaFormatUtil)[keyof typeof MediaFormatUtil];
 
@@ -16,6 +14,4 @@ export const MEDIA_FORMAT_LABELS: Record<MediaFormatUtil, string> = {
   UHD_4K: '4K',
   CD: 'CD',
   VINYL: 'Vinyl',
-  GAME_DISC: 'Game disc',
-  CARTRIDGE: 'Cartridge',
 };

@@ -12,6 +12,8 @@ export const ItemConditionUtil = {
   SCRATCHED: 'SCRATCHED',
   COMPLETE: 'COMPLETE',
   INCOMPLETE: 'INCOMPLETE',
+  COMPLETE_IN_BOX: 'COMPLETE_IN_BOX',
+  LOOSE: 'LOOSE',
 } as const;
 export type ItemConditionUtil = (typeof ItemConditionUtil)[keyof typeof ItemConditionUtil];
 
@@ -27,4 +29,6 @@ export const ITEM_CONDITION_LABELS: Record<ItemConditionUtil, string> = {
   SCRATCHED: 'Scratched',
   COMPLETE: 'Complete',
   INCOMPLETE: 'Incomplete',
+  COMPLETE_IN_BOX: 'Complete in box',
+  LOOSE: 'Disc or cartridge only',
 };

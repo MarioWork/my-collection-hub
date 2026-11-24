@@ -74,11 +74,22 @@ function statuesSection() {
 function mediaSection() {
   return {
     categories: inSection(mockStore.categories, SectionUtil.MEDIA).map(named),
-    platforms: inSection(mockStore.platforms, SectionUtil.MEDIA).map(named),
     titles: mockStore.mediaTitles.map(({ section: _section, ...title }) => ({ ...title, images: imagesOf(title.id) })),
     collections: inSection(mockStore.collections, SectionUtil.MEDIA),
     tags: inSection(mockStore.tags, SectionUtil.MEDIA),
     items: itemsIn(SectionUtil.MEDIA),
+  };
+}
+
+// The Games section's block of the full backup, like the API's.
+function gamesSection() {
+  return {
+    categories: inSection(mockStore.categories, SectionUtil.GAMES).map(named),
+    platforms: inSection(mockStore.platforms, SectionUtil.GAMES).map(named),
+    games: mockStore.games.map(({ section: _section, ...game }) => ({ ...game, images: imagesOf(game.id) })),
+    collections: inSection(mockStore.collections, SectionUtil.GAMES),
+    tags: inSection(mockStore.tags, SectionUtil.GAMES),
+    items: itemsIn(SectionUtil.GAMES),
   };
 }
 
@@ -116,6 +127,7 @@ export default (baseUrl: string) => [
         funko: funkoSection(),
         statues: statuesSection(),
         media: mediaSection(),
+        games: gamesSection(),
         lego: legoSection(),
         books: booksSection(),
       },

@@ -9,6 +9,7 @@ import {
   House,
   Images,
   LayoutDashboard,
+  Monitor,
   Library,
   Package,
   PenLine,
@@ -34,7 +35,7 @@ export const PAGE_ICONS = {
   SERIES: Library,
   MAKERS: Factory,
   SCALES: Ruler,
-  PLATFORMS: Gamepad2,
+  PLATFORMS: Monitor,
   AUTHORS: PenLine,
   TAGS: Tag,
   CONFIGURATIONS: SlidersHorizontal,
@@ -48,6 +49,7 @@ export const SECTION_ICONS: Record<SectionUtil, LucideIcon> = {
   [SectionUtil.STATUES]: Trophy,
   [SectionUtil.BOOKS]: BookOpen,
   [SectionUtil.MEDIA]: Clapperboard,
+  [SectionUtil.GAMES]: Gamepad2,
   [SectionUtil.LEGO]: Blocks,
 };
 

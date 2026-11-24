@@ -46,7 +46,7 @@ export const MOCK_MANAGED_LISTS: Record<ManagedValueApiLists, MockManagedList> =
     setRows: (rows) => {
       mockStore.platforms = rows;
     },
-    usedIds: () => mockStore.mediaTitles.map((title) => title.platformId),
+    usedIds: () => mockStore.games.map((game) => game.platformId),
   },
   [ManagedValueApiLists.AUTHORS]: {
     path: 'authors',

@@ -3,13 +3,14 @@ import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 
 // A section's Configurations page: its managed lists (for Funko, categories and series; for Statues, categories,
-// makers and scales; for Media, categories and platforms; for Lego, its categories, called themes; for Books,
-// categories, authors and series), each a titled region.
+// makers and scales; for Media, its categories; for Games, its categories, called genres, and platforms; for
+// Lego, its categories, called themes; for Books, categories, authors and series), each a titled region.
 export class ConfigurationsPage {
   readonly categories: Locator;
   readonly series: Locator;
   readonly makers: Locator;
   readonly scales: Locator;
+  readonly genres: Locator;
   readonly platforms: Locator;
   readonly themes: Locator;
   readonly authors: Locator;
@@ -22,6 +23,7 @@ export class ConfigurationsPage {
     this.series = page.getByRole('region', { name: 'Series' });
     this.makers = page.getByRole('region', { name: 'Makers' });
     this.scales = page.getByRole('region', { name: 'Scales' });
+    this.genres = page.getByRole('region', { name: 'Genres' });
     this.platforms = page.getByRole('region', { name: 'Platforms' });
     this.themes = page.getByRole('region', { name: 'Themes' });
     this.authors = page.getByRole('region', { name: 'Authors' });
@@ -47,6 +49,10 @@ export class ConfigurationsPage {
 
   async addMaker(name: string) {
     await this.addTo(this.makers, 'maker', name);
+  }
+
+  async addGenre(name: string) {
+    await this.addTo(this.genres, 'genre', name);
   }
 
   async addPlatform(name: string) {

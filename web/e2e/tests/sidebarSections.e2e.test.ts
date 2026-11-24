@@ -3,7 +3,7 @@ import { expect, test } from '../fixtures/app.fixture';
 import { NavigationPage } from '../pages/NavigationPage.page';
 import { SettingsPage } from '../pages/SettingsPage.page';
 
-const SECTIONS = ['Funko', 'Statues', 'Books', 'Media', 'Lego'];
+const SECTIONS = ['Funko', 'Statues', 'Media', 'Games', 'Lego', 'Books'];
 // A narrow and a wide computer window; the phone project keeps its own width.
 const DESKTOP_WIDTHS = [1024, 1920];
 

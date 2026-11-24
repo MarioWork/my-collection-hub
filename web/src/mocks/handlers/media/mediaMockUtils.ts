@@ -13,17 +13,16 @@ import { MEDIA_YEAR_MAX, MEDIA_YEAR_MIN } from '@utils/mediaUtils';
 
 const MEDIA_REFERENCE_CHECKS: MockReferenceChecks<UpdateMediaTitle> = {
   categoryId: { label: 'Category', rows: () => mockStore.categories },
-  platformId: { label: 'Platform', rows: () => mockStore.platforms },
 };
 
 // The fields a title body may send (api/src/modules/media/media.schema.ts).
-const MEDIA_FIELDS = ['name', 'categoryId', 'type', 'format', 'platformId', 'year'] as const;
+const MEDIA_FIELDS = ['name', 'categoryId', 'type', 'format', 'year'] as const;
 
 const MEDIA_TYPES = Object.values(MediaTypeUtil);
 const MEDIA_FORMATS = Object.values(MediaFormatUtil);
 
-// The API's 400s for a title body: a field it does not know, a type, format or year it refuses (validation), or a category or platform that is
-// not one of the Media section's.
+// The API's 400s for a title body: a field it does not know (a platform included: games are their own section), a
+// type, format or year it refuses (validation), or a category that is not one of the Media section's.
 export function mediaTitleRefusal(body: UpdateMediaTitle): Response | undefined {
   const isValid =
     hasOnlyFields(body, MEDIA_FIELDS) &&

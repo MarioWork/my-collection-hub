@@ -337,35 +337,57 @@ describe('the Statues section', () => {
 });
 
 describe('the Media section', () => {
-  it('holds its categories and platforms, each with its export menu', async () => {
+  it('holds only its categories, with their export menu', async () => {
     renderConfigurations(SectionUtil.MEDIA);
 
-    const platforms = await openList('Platforms');
     const categories = await openList('Categories');
 
-    expect(within(platforms).getByText('Switch')).toBeVisible();
     expect(within(categories).getByText('Sci-fi')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Platforms' })).not.toBeInTheDocument();
+    expect(within(categories).getByRole('button', { name: 'Export all categories' })).toBeInTheDocument();
+  });
+});
+
+describe('the Games section', () => {
+  it('holds its genres and platforms, each with its export menu', async () => {
+    renderConfigurations(SectionUtil.GAMES);
+
+    const genres = await openList('Genres');
+    const platforms = await openList('Platforms');
+
+    expect(within(genres).getByText('RPG')).toBeVisible();
+    expect(within(platforms).getByText('Switch')).toBeVisible();
     expect(screen.queryByRole('region', { name: 'Makers' })).not.toBeInTheDocument();
+    expect(within(genres).getByRole('button', { name: 'Export all genres' })).toBeInTheDocument();
     expect(within(platforms).getByRole('button', { name: 'Export all platforms' })).toBeInTheDocument();
   });
 
-  it('adds a platform through the New platform form, in the Media section', async () => {
+  it('adds a genre in the Games section', async () => {
+    const sentSection = recordCreatedSection('/categories');
+    renderConfigurations(SectionUtil.GAMES);
+
+    await addValue(await openList('Genres'), 'genre', 'Rhythm');
+
+    expect(sentSection()).toBe(SectionUtil.GAMES);
+  });
+
+  it('adds a platform through the New platform form, in the Games section', async () => {
     const sentSection = recordCreatedSection('/platforms');
-    renderConfigurations(SectionUtil.MEDIA);
+    renderConfigurations(SectionUtil.GAMES);
 
     await addValue(await openList('Platforms'), 'platform', 'Sega Dreamcast');
 
-    expect(sentSection()).toBe(SectionUtil.MEDIA);
+    expect(sentSection()).toBe(SectionUtil.GAMES);
   });
 
   it('renames a platform inline', async () => {
-    renderConfigurations(SectionUtil.MEDIA);
+    renderConfigurations(SectionUtil.GAMES);
 
     await renameValue(await openList('Platforms'), 'Switch', 'Nintendo Switch');
   });
 
-  it('disables delete for a platform a title uses, with the reason', async () => {
-    renderConfigurations(SectionUtil.MEDIA);
+  it('disables delete for a platform a game uses, with the reason', async () => {
+    renderConfigurations(SectionUtil.GAMES);
 
     const platforms = await openList('Platforms');
     const deleteInUse = within(platforms).getByRole('button', { name: /Delete Switch/ });
@@ -375,19 +397,19 @@ describe('the Media section', () => {
   });
 
   it('shows the API’s refusal in words when a platform turned out to be in use', async () => {
-    renderConfigurations(SectionUtil.MEDIA);
+    renderConfigurations(SectionUtil.GAMES);
 
     const platforms = await openList('Platforms');
 
     await addValue(platforms, 'platform', 'Sega Saturn');
 
-    // Another tab gives a title this platform while the page still shows it unused.
-    rowNamed(mockStore.mediaTitles, 'Alien').platformId = rowNamed(mockStore.platforms, 'Sega Saturn').id;
+    // Another tab gives a game this platform while the page still shows it unused.
+    rowNamed(mockStore.games, 'Hades').platformId = rowNamed(mockStore.platforms, 'Sega Saturn').id;
 
     await deleteValue(platforms, 'Sega Saturn');
 
     expect(
-      await within(platforms).findByText('Titles still use this platform. Move them to another platform first'),
+      await within(platforms).findByText('Games still use this platform. Move them to another platform first'),
     ).toBeVisible();
   });
 });

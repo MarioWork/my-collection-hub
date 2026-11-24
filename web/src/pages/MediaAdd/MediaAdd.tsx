@@ -19,8 +19,8 @@ const FORM_ID = 'add-title';
 const FORM_LABEL = 'New title';
 const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
-// Add a title: its name (the one required field), category, type, format, platform and year, and which collections
-// it goes in. Saving opens its page, where images are added.
+// Add a title: its name (the one required field), category, type, format and year, and which collections it goes
+// in. Saving opens its page, where images are added.
 function MediaAdd() {
   const { options, collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { collectionIds, setCollectionIds, submitEntry, isSubmitting, failure } = useEntryAdd(collections);

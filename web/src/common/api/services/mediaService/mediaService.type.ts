@@ -9,7 +9,6 @@ export const MediaTitleFieldsSchema = object({
   categoryId: optionalIdSchema,
   type: mediaTypeSchema,
   format: mediaFormatSchema,
-  platformId: optionalIdSchema,
   year: mediaYearSchema,
 });
 
