@@ -58,6 +58,7 @@ const NOT_FOUND_ERROR_CODE = 'NOT_FOUND';
 const CONFLICT_ERROR_CODE = 'CONFLICT';
 const IN_COLLECTIONS_ERROR_CODE = 'IN_COLLECTIONS';
 export const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
+const BUILT_IN_COLLECTION_ERROR_CODE = 'BUILT_IN_COLLECTION';
 
 // What the API answers when a unique name is taken.
 export const DUPLICATE_CONFLICT_MESSAGE = 'A record with these values already exists';
@@ -339,6 +340,14 @@ export function refuseCollectionOfOtherSection(
 
 export function conflict(message: string, existingId?: number): Response {
   return errorResponse(CONFLICT_STATUS, CONFLICT_ERROR_CODE, message, existingId);
+}
+
+// The 409 for deleting Owned or the Wishlist, built into every section.
+export function builtInCollection(name: string): Response {
+  return HttpResponse.json(
+    { code: BUILT_IN_COLLECTION_ERROR_CODE, message: `"${name}" is built in and cannot be deleted` },
+    { status: CONFLICT_STATUS },
+  );
 }
 
 // The 409 for an entry still in collections.

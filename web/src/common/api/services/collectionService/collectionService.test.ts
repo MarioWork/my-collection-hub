@@ -101,44 +101,63 @@ describe('updateCollection', () => {
 });
 
 describe('deleteCollection', () => {
-  it('returns the 409 LAST_COPY envelope, naming the funkos, while it holds their only copy', async () => {
-    const result = await collectionService.deleteCollection(WISHLIST_COLLECTION_ID);
+  // A collection of the user's own holding the only copy of one funko, moved there from the Wishlist.
+  async function ownCollectionWithLastCopy() {
+    const created = await collectionService.addCollection({
+      section: SectionUtil.FUNKO,
+      name: 'For sale',
+      notes: null,
+      isDefault: false,
+    });
+    const collectionId = created.data?.id ?? 0;
+    const wishlistCopy = mockStore.items.find((item) => item.collectionId === WISHLIST_COLLECTION_ID);
 
-    expect(result).toMatchObject({ success: false, error: { statusCode: 409, code: 'LAST_COPY' } });
-    expect(result.error?.entryIds).toHaveLength(6);
+    if (!wishlistCopy) throw new Error('The mock seed has no Wishlist item');
+
+    wishlistCopy.collectionId = collectionId;
+
+    return { collectionId, entryId: wishlistCopy.entryId };
+  }
+
+  it('returns the 409 BUILT_IN_COLLECTION envelope for Owned and the Wishlist', async () => {
+    const owned = await collectionService.deleteCollection(OWNED_COLLECTION_ID);
+    const wishlist = await collectionService.deleteCollection(WISHLIST_COLLECTION_ID, { force: true });
+
+    expect(owned).toMatchObject({ success: false, error: { statusCode: 409, code: 'BUILT_IN_COLLECTION' } });
+    expect(wishlist).toMatchObject({ success: false, error: { statusCode: 409, code: 'BUILT_IN_COLLECTION' } });
   });
 
-  it('deletes a collection that is not the default, with the funkos only in it when forced', async () => {
-    const wishlistOnlyIds = mockStore.items
-      .filter((item) => item.collectionId === WISHLIST_COLLECTION_ID)
-      .map((item) => item.entryId);
+  it('returns the 409 LAST_COPY envelope, naming the funko, while it holds its only copy', async () => {
+    const { collectionId, entryId } = await ownCollectionWithLastCopy();
 
-    const result = await collectionService.deleteCollection(WISHLIST_COLLECTION_ID, { force: true });
-    const remaining = await collectionService.getCollections({
-      section: SectionUtil.FUNKO,
-      pagination: { page: '1', size: '10' },
+    const result = await collectionService.deleteCollection(collectionId);
+
+    expect(result).toMatchObject({
+      success: false,
+      error: { statusCode: 409, code: 'LAST_COPY', entryIds: [entryId] },
     });
+  });
+
+  it('deletes the collection with the funkos only in it when forced', async () => {
+    const { collectionId, entryId } = await ownCollectionWithLastCopy();
+
+    const result = await collectionService.deleteCollection(collectionId, { force: true });
 
     expect(result.success).toBe(true);
-    expect(remaining.data.map((collection) => collection.name)).toEqual(['Owned']);
-    expect(mockStore.funkos.some((funko) => wishlistOnlyIds.includes(funko.id))).toBe(false);
+    expect(mockStore.collections.some((collection) => collection.id === collectionId)).toBe(false);
+    expect(mockStore.funkos.some((funko) => funko.id === entryId)).toBe(false);
   });
 
   it('sends force=true only when asked', async () => {
-    let receivedForce: string | null = 'unset';
+    const forces: (string | null)[] = [];
     server.events.on('request:start', ({ request }) => {
-      receivedForce = new URL(request.url).searchParams.get('force');
+      forces.push(new URL(request.url).searchParams.get('force'));
     });
 
     await collectionService.deleteCollection(WISHLIST_COLLECTION_ID);
+    await collectionService.deleteCollection(WISHLIST_COLLECTION_ID, { force: true });
 
     server.events.removeAllListeners();
-    expect(receivedForce).toBeNull();
-  });
-
-  it('returns the 409 envelope for the default collection', async () => {
-    const result = await collectionService.deleteCollection(OWNED_COLLECTION_ID);
-
-    expect(result).toMatchObject({ success: false, error: { statusCode: 409 } });
+    expect(forces).toEqual([null, 'true']);
   });
 });

@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@components/ui/dropdown-menu';
+import { isBuiltInCollection } from '@utils/collectionUtils';
 import { DISABLED_REASONS, firstReason, reasonWhen } from '@utils/disabledReasonUtils';
 import ExportSubmenu from './ExportSubmenu';
 import { useSection } from '@hooks/useSection';
@@ -36,6 +37,7 @@ type EditItemProps = {
 
 const IS_DEFAULT_REASON = 'This is already the default collection.';
 const DELETE_DEFAULT_REASON = 'The default collection cannot be deleted. Make another one the default first.';
+const DELETE_BUILT_IN_REASON = 'Owned and Wishlist are built into every section and cannot be deleted.';
 
 // Edit opens the collection's dialog.
 function EditItem({ collectionId }: EditItemProps) {
@@ -75,10 +77,14 @@ function DeleteItem({ reason, onClick }: DeleteItemProps) {
 function CollectionMenu({ collection, isBusy, onMakeDefault, onDelete }: Props) {
   const isExportable = hasListExports(useSection());
   const id = String(collection.id);
-  // In order: the collection is the default, a change is running.
+  // In order: the collection is built in, it is the default, a change is running.
   const busyReason = reasonWhen(isBusy, DISABLED_REASONS.WORKING);
   const makeDefaultReason = firstReason(reasonWhen(collection.isDefault, IS_DEFAULT_REASON), busyReason);
-  const deleteReason = firstReason(reasonWhen(collection.isDefault, DELETE_DEFAULT_REASON), busyReason);
+  const deleteReason = firstReason(
+    reasonWhen(isBuiltInCollection(collection), DELETE_BUILT_IN_REASON),
+    reasonWhen(collection.isDefault, DELETE_DEFAULT_REASON),
+    busyReason,
+  );
 
   return (
     <DropdownMenuContent align="end">
