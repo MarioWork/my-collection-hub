@@ -19,7 +19,7 @@ import type { loader } from './mediaListLoader';
 
 const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
-// The Media catalogue: search, a filter per field (category, collection, tag, type, format, platform), sort by name,
+// The Media list (titles): search, a filter per field (category, collection, tag, type, format, platform), sort by name,
 // date added or year, the titles as an image grid, and pages.
 function MediaList() {
   const { titlesResponse, page, pageSize } = useLoaderData<LoaderDataUtil<typeof loader>>();

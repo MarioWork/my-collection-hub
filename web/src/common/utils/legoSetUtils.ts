@@ -9,7 +9,7 @@ export const PIECE_COUNT_MAX = 100_000;
 export const LEGO_YEAR_MIN = 1949;
 export const LEGO_YEAR_MAX = 2100;
 
-// How many sets a catalogue page holds.
+// How many sets a page of the list holds.
 export const LEGO_SET_PAGE_SIZE = '24';
 
 // The set number as typed, the form's field and the payload's.

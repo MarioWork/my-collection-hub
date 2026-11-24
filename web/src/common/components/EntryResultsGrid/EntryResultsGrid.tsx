@@ -3,7 +3,7 @@ import { EntryGridDensityUtil, type CardDetailsUtil } from '@app-types/utility';
 import EntryCard from '@components/EntryCard';
 import EntryGrid from '@components/EntryGrid';
 
-// What a catalogue's card needs of an entry: its id for the key and the link, its name and its image.
+// What a list's card needs of an entry: its id for the key and the link, its name and its image.
 type GridEntry = Pick<EntrySummaryApiModel, 'id' | 'name' | 'primaryImage'>;
 
 type Props<Entry extends GridEntry> = {
@@ -16,7 +16,7 @@ type Props<Entry extends GridEntry> = {
   detailsOf: (entry: Entry) => CardDetailsUtil;
 };
 
-// One page of a section's catalogue as a grid of entry cards.
+// One page of a section's list as a grid of entry cards.
 function EntryResultsGrid<Entry extends GridEntry>({ label, entries, pathOf, detailsOf }: Props<Entry>) {
   return (
     <EntryGrid label={label} density={EntryGridDensityUtil.COMFORTABLE}>

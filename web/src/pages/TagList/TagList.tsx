@@ -48,7 +48,7 @@ function TagList() {
       addPath={sectionPaths.tags.ADD}
       emptyTitle="No tags yet"
       emptyDescription="Add the first one, like Box 1 or Display shelf."
-      // Tags label the user's own items, not the catalogue: every signed-in user may edit them.
+      // Tags label the user's own items, not the entries: every signed-in user may edit them.
     />
   );
 }

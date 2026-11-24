@@ -6,8 +6,8 @@ import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 type Props = {
   // The failed save's error, or undefined while there is none.
   failure: ApiError | undefined;
-  // The page of the entry the error points at (`existingId`): the duplicate, or the entry saved without some of its
-  // collections. Without it, the alert has no link.
+  // The page of the entry the error points at (`existingId`): the one it would duplicate. Without it, the alert has
+  // no link.
   existingEntryPath?: (entryId: string) => string;
   className?: string;
 };

@@ -19,7 +19,7 @@ import type { loader } from './legoSetListLoader';
 
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
-// The Lego catalogue: search, a filter per field (theme, collection, tag), sort by name, date added, set number or
+// The Lego list (sets): search, a filter per field (theme, collection, tag), sort by name, date added, set number or
 // year, the sets as an image grid, and pages.
 function LegoSetList() {
   const { legoSetsResponse, page, pageSize } = useLoaderData<LoaderDataUtil<typeof loader>>();

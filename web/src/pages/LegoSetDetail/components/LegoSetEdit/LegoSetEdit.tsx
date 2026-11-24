@@ -17,7 +17,7 @@ import type { loader } from './legoSetEditLoader';
 const FORM_ID = 'edit-lego-set';
 const BACK = -1;
 
-// Routed under the set's page (`/lego/catalogue/:entryId/edit`): its fields, filled in, and its images. Images change
+// Routed under the set's page (`/lego/sets/:entryId/edit`): its fields, filled in, and its images. Images change
 // right away; Save writes the fields and goes back to the set.
 function LegoSetEdit() {
   const { legoSet, options } = useLoaderData<LoaderDataUtil<typeof loader>>();
