@@ -16,10 +16,10 @@ test('adds a funko by hand with two images into two collections, their copies ho
   await add.chooseImages(IMAGES);
 
   await expect(add.imagesToUpload()).toHaveCount(IMAGES.length);
-  await expect(add.pickedCollections()).toHaveText([/^Owned/]);
+  await expect.poll(() => add.pickedCollectionNames()).toEqual(['Owned']);
 
   await add.pickCollection('Wishlist');
-  await expect(add.pickedCollections()).toHaveText([/^Owned/, /^Wishlist/]);
+  await expect.poll(() => add.pickedCollectionNames()).toEqual(['Owned', 'Wishlist']);
   await add.fillPrice('14.99');
   await add.save();
 
@@ -34,7 +34,9 @@ test('adds a funko by hand with two images into two collections, their copies ho
   await expect(page.getByRole('main')).toContainText('14,99');
 });
 
-test('"Add another" opens an empty form that keeps the collections picked last time', async ({ page }) => {
+test('"Add another" opens an empty form that keeps the collections picked last time, for this visit only', async ({
+  page,
+}) => {
   const add = new AddPage(page);
 
   await add.goto();
@@ -49,7 +51,12 @@ test('"Add another" opens an empty form that keeps the collections picked last t
   await add.addAnother();
 
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('');
-  await expect(add.pickedCollections()).toHaveText([/^Wishlist/]);
+  await expect.poll(() => add.pickedCollectionNames()).toEqual(['Wishlist']);
+
+  // Only for this visit: opening Add again starts from the section's default collection.
+  await add.goto();
+
+  await expect.poll(() => add.pickedCollectionNames()).toEqual(['Owned']);
 });
 
 test('the Add page opens straight on the funko form', async ({ page }) => {
