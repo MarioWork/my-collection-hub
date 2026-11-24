@@ -6,7 +6,6 @@ import { signedInUserMiddleware } from './signedInUserMiddleware';
 import { authRoutes, securityRoutes } from './featureRoutes/authRoutes';
 import { liveSectionRoutes } from './featureRoutes/sectionRoutes';
 import { imageRoutes } from './featureRoutes/imageRoutes';
-import { legacyRoutes } from './featureRoutes/redirectRoutes';
 import { APP_SHELL_ROUTE_ID, BASE_ROUTES_PATHS, defaultRedirectRoute } from './routesUtils';
 
 const routes: RouteObject[] = [
@@ -19,8 +18,6 @@ const routes: RouteObject[] = [
     middleware: [authMiddleware],
     children: [
       ...authRoutes,
-      // Old addresses redirect before the shell checks the session; the page they land on checks it.
-      ...legacyRoutes,
       {
         // Every app page needs a signed-in user: the middleware checks once, sends anyone else to the first run or
         // the login page, and puts the user in the router context for every loader and action below.

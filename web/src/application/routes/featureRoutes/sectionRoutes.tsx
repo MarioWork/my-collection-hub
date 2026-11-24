@@ -10,7 +10,6 @@ import { statueRoutes } from './statueRoutes';
 import { mediaRoutes } from './mediaRoutes';
 import { bookRoutes } from './bookRoutes';
 import { legoSetRoutes } from './legoSetRoutes';
-import { retiredSectionRoutes } from './redirectRoutes';
 import { tagRoutes } from './tagRoutes';
 
 // Each live section's own pages: Add, its list and its entries' pages.
@@ -25,8 +24,8 @@ const SECTION_OWN_ROUTES: Record<SectionUtil, RouteObject[]> = {
 // Every section's home: the index route, the same page for each.
 const sectionHomeRoute: RouteObject = { index: true, lazy: () => import('@pages/SectionHome/SectionHome.route') };
 
-// One section's route: its own pages plus the ones every section shares (its home, collections, tags, Configurations,
-// the retired addresses), all under its segment. The middleware tells every loader and action below that they work on this section, so each
+// One section's route: its own pages plus the ones every section shares (its home, collections, tags, Configurations),
+// all under its segment. The middleware tells every loader and action below that they work on this section, so each
 // asks the API for it by name; the handle tells the components (useSection).
 export function sectionRoutes(section: SectionUtil): RouteObject {
   const paths = sectionRoutesPaths(section);
@@ -42,7 +41,6 @@ export function sectionRoutes(section: SectionUtil): RouteObject {
       ...collectionRoutes(paths),
       ...tagRoutes(paths),
       ...configurationRoutes(paths),
-      ...retiredSectionRoutes(paths),
     ],
   };
 }

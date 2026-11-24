@@ -4,7 +4,6 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import routes from './application/routes';
 import ThemeProvider from './application/theme/ThemeProvider';
-import { moveOldStorageKeys } from './common/utils/storageKeyUtils';
 import { ignoreDroppedViewTransitions } from './common/utils/viewTransitionUtils';
 import './index.css';
 
@@ -13,7 +12,6 @@ const projectPath = env.VITE_PROJECT_PATH || '/';
 
 async function setUpApp() {
   axios.defaults.baseURL = env.VITE_BASE_API_URL;
-  moveOldStorageKeys();
   ignoreDroppedViewTransitions();
 
   const isUsingMocks = env.VITE_USE_MOCKS === 'true';
