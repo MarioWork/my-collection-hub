@@ -1,7 +1,7 @@
 import { containsText } from '../../../lib/likePatterns.ts';
 import { Prisma } from '../../../generated/prisma/client.ts';
 import { toOrderDirection, toSkipTake } from '../../../lib/pagination.ts';
-import { deletedIdOrUndefined, prisma, reloadIfUpdated, type DbExecutor } from '../../../lib/prisma.ts';
+import { prisma, reloadIfUpdated, type DbExecutor } from '../../../lib/prisma.ts';
 import type { Section } from '../../../lib/sections.ts';
 import type { CollectionSortField, CreateCollection, ListCollectionsQuery, UpdateCollection } from './basics.schema.ts';
 
@@ -14,6 +14,16 @@ const COLLECTION_SELECT = {
   createdAt: true,
   updatedAt: true,
 } as const satisfies Prisma.CollectionSelect;
+
+// How a delete went: done (with the entries it took along), no such collection, or refused and rolled back because
+// an entry would be left with no copy.
+export type CollectionDeleteResult =
+  { status: 'DELETED'; deletedEntryIds: number[] } | { status: 'NOT_FOUND' } | { status: 'LEFT_WITHOUT_COPY' };
+
+const NOT_DELETED: CollectionDeleteResult = { status: 'NOT_FOUND' };
+
+// Thrown inside the delete's transaction only to roll it back.
+class LeftWithoutCopy extends Error {}
 
 const SORT_FIELD_MAP: Record<CollectionSortField, keyof Prisma.CollectionOrderByWithRelationInput> = {
   NAME: 'name',
@@ -122,15 +132,33 @@ export const basicsRepository = {
     }),
 
   // The collection (its items cascade), then those of `entryIds` it left with no copy (their details and image rows
-  // cascade), all or nothing. An entry that still has a copy elsewhere stays.
-  delete: (id: number, entryIds: number[]): Promise<{ id: number } | undefined> =>
-    prisma.$transaction(async (tx) => {
-      const write = await tx.collection.deleteMany({ where: { id } });
+  // cascade), all or nothing. An entry that still has a copy elsewhere stays. Should any other entry be left with no
+  // copy (a copy removed elsewhere meanwhile), nothing is deleted: LEFT_WITHOUT_COPY.
+  delete: async (id: number, entryIds: number[]): Promise<CollectionDeleteResult> => {
+    try {
+      return await prisma.$transaction(async (tx) => {
+        const items = await tx.collectionItem.findMany({ where: { collectionId: id }, select: { entryId: true } });
+        const write = await tx.collection.deleteMany({ where: { id } });
 
-      if (entryIds.length > 0) {
-        await tx.entry.deleteMany({ where: { id: { in: entryIds }, collectionItems: { none: {} } } });
-      }
+        if (write.count === 0) return NOT_DELETED;
 
-      return deletedIdOrUndefined(id, write);
-    }),
+        const withoutCopy = await tx.entry.findMany({
+          where: { id: { in: items.map((item) => item.entryId) }, collectionItems: { none: {} } },
+          select: { id: true },
+        });
+        const withoutCopyIds = withoutCopy.map((entry) => entry.id);
+        const allowed = new Set(entryIds);
+
+        if (withoutCopyIds.some((entryId) => !allowed.has(entryId))) throw new LeftWithoutCopy();
+
+        await tx.entry.deleteMany({ where: { id: { in: withoutCopyIds } } });
+
+        return { status: 'DELETED', deletedEntryIds: withoutCopyIds };
+      });
+    } catch (error) {
+      if (error instanceof LeftWithoutCopy) return { status: 'LEFT_WITHOUT_COPY' };
+
+      throw error;
+    }
+  },
 };

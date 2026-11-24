@@ -316,16 +316,19 @@ writes, and what it gets for free:
      section, with a details row; named after its `<SECTION>_SECTION` constant in `lib/sections.ts`, so
      `BOOKS_ENTRY_WHERE` for `BOOKS_SECTION`), any fixed value set (a Prisma enum plus an `as const` list), and every
      field limit, prefixed with the section (`LEGO_PIECE_COUNT_MAX`, `BOOK_VOLUME_MIN`).
-   - `<section>.schema.ts`: the create body (only the name required) and its `.partial()` update,
+   - `<section>.schema.ts`: the create body (only the name and `collectionIds: NewEntryCollectionIdsSchema`
+     required) and its update, `.omit({ collectionIds: true }).partial()` (copies never change through a patch),
      `ListXQuerySchema = EntryListQuerySchema.extend({ ...its filters })` (a fixed value set filtered with
      `enumListQuerySchema`), the responses. A section that sorts by a details column exports
      `<SECTION>_SORT_FIELDS = [...ENTRY_SORT_FIELDS, 'YEAR']` and its type, and extends `sorting_fields` with it.
    - `<section>.repository.ts`: its select (with `NAMED_SELECT` from `lib/entryFilters.ts`), `entryListWhere` with
      its own word conditions and filters, `entryListOrderBy` (or `sectionListOrderBy` with a `DETAIL_SORT_COLUMNS`
      map for its own sorts: empty values last, then name and id), and create/update writing the entry and its
-     details row, the details typed as `DetailFields`.
+     details row, the details typed as `DetailFields`; create also writes its first copies with
+     `collectionItems: firstCopiesCreate(collectionIds)` (`lib/entryCopies.ts`).
    - `<section>.service.ts`: `ENTITY = SECTION_ENTRY_NOUNS[<SECTION>_SECTION]`, the reference checks (each id must be
-     the section's: 400), `getEntryExtras` for the image and collections, `deleteEntry` for the delete. A unique
+     the section's: 400), `assertNewEntryCollections` before a create, `getEntryExtras` for the image and
+     collections, `deleteEntry` for the delete. A unique
      detail is checked before the write and again on the unique index (`isUniqueViolation`), both answering the
      same 409 with `existingId`.
    - `<section>.route.ts` and `<section>.route.test.ts`: the happy paths, every 400 (a body, a filter, a
@@ -333,7 +336,7 @@ writes, and what it gets for free:
 
    Its entry and list-value factories go in `testFixtures.ts`.
 
-4. **For free**: images (`/entries/:id/images`), items in the section's collections (`entryId`), its first copies on create (`collectionIds`, ADR 0005),
+4. **For free**: images (`/entries/:id/images`), items in the section's collections (`entryId`), the last-copy rule (ADR 0005),
    `GET /stats?section=`, the global search (`GET /suggest` returns its entries as `entries`), categories, collections
    and tags per section, recent adds (its list sorted by `CREATION_DATE`).
 5. **Export**: add its block to `GET /export` (`export.repository.ts`, `ExportResponseSchema`, `getExport`), like
