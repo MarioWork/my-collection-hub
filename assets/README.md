@@ -4,9 +4,9 @@ Brand images made for the app, kept here as standalone files.
 
 | File | What |
 | --- | --- |
-| `logos/my-funko-collection-logo.png` | The round logo, centred on a square (top of the main README). |
-| `logos/my-funko-collection-row.png` | The face, the database and the magnifying glass beside the name, in one row. |
-| `logos/my-funko-collection-icon.jpeg` | The full-size app icon artwork the icons below are made from. |
+| `logos/my-collection-hub-logo.png` | The round logo, centred on a square (top of the main README). |
+| `logos/my-collection-hub-row.png` | The face, the database and the magnifying glass beside the name, in one row. |
+| `logos/my-collection-hub-icon.jpeg` | The full-size app icon artwork the icons below are made from. |
 | `logos/logo-face.png` | The Pop! face from the app icon, cut out with a clear background (sidebar and top bar logo). |
 | `funko-waiting-{light,dark}.svg` | The face as a dashed outline: no photo yet, nothing here yet. |
 | `funko-searching-{light,dark}.svg` | Holding a magnifying glass, like the logo's figure: before a search. |

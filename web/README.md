@@ -32,7 +32,7 @@ Without the API, run against the browser mocks (the same seed the tests use):
 ```bash
 yarn dev:mocks        # signed in as the mock user, Mario: what the tests see
 yarn dev:signed-out   # the sign-in page
-yarn dev:setup        # the first-run page (/setup?code=funko-first-run)
+yarn dev:setup        # the first-run page (/setup?code=collection-first-run)
 ```
 
 The mock store lives in the page: a reload starts again from the seed.
@@ -265,7 +265,7 @@ HttpOnly cookie the app never sees.
   retries (`withRecentSignIn` in `@api/recentSignIn`). A wrong password shows on its field.
 - **Mocks.** `mockStore.auth` starts signed in as Mario with two passkeys; `setMockAuthState()` (tests) or
   `VITE_MOCK_AUTH_STATE` (dev) starts signed out or before setup. Without a session every mocked route answers 401,
-  like the API. The mocks accept any well-formed ceremony response; the first-run code is `funko-first-run`. Mario
+  like the API. The mocks accept any well-formed ceremony response; the first-run code is `collection-first-run`. Mario
   has no password until one is set (the mock store keeps it as typed); `isSignInRecent = false` makes the next
   passkey or password change ask "confirm it's you", and confirming with the password checks that copy.
   `renderRoutes` (`@test-utils`) wraps the pages in a stand-in shell route that holds the mock user (`shellRoute()`
