@@ -64,11 +64,6 @@ export function imageTitle({ entry }: ImageListEntryApiModel): string {
   return entryTitle(entry);
 }
 
-// "2000 × 2667", or a dash when it could not be read.
-export function imageDimensions(image: ImageListEntryApiModel): string {
-  return image.width && image.height ? `${image.width} × ${image.height}` : UNKNOWN;
-}
-
 type ReadableSize = { width: number; height: number };
 
 function readableSizes(images: ImageListEntryApiModel[]): ReadableSize[] {
@@ -77,6 +72,13 @@ function readableSizes(images: ImageListEntryApiModel[]): ReadableSize[] {
 
 function sizeText({ width, height }: ReadableSize): string {
   return `${width} × ${height}`;
+}
+
+// "2000 × 2667", or a dash when it could not be read.
+export function imageDimensions(image: ImageListEntryApiModel): string {
+  const [size] = readableSizes([image]);
+
+  return size ? sizeText(size) : UNKNOWN;
 }
 
 // A group row's dimensions: the size its images share, "800 × 600 to 2000 × 2667" (smallest to largest, by pixel
