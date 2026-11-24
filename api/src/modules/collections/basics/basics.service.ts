@@ -1,6 +1,6 @@
 import { InternalError } from '../../../lib/errors.ts';
 import { ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
-import { assertNoLastCopiesIn, getLastCopyEntryIds, removeEntryFiles } from '../../entries/entries.service.ts';
+import { assertNoLastCopiesIn, getLastCopyEntryIds, deleteEntryFiles } from '../../entries/entries.service.ts';
 import { basicsRepository, type CollectionRow } from './basics.repository.ts';
 import type {
   CollectionListResponse,
@@ -82,5 +82,5 @@ export async function deleteCollection(id: number, { force }: DeleteCollectionQu
 
   if (!deleted) throw new NotFoundError(ENTITY, id);
 
-  await removeEntryFiles(lastCopyEntryIds);
+  await deleteEntryFiles(lastCopyEntryIds);
 }
