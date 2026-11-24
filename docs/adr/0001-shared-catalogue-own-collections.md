@@ -1,6 +1,7 @@
 # One shared catalogue, each user's own collections
 
-**Superseded** by `0003-single-user.md` (2026-11-23): the app has one user again.
+**Superseded** by `0003-single-user.md` (2026-11-23): the app has one user again. The catalogue itself is gone
+too: `0005-no-catalogue.md` (2026-11-24), every entry lives in a collection.
 
 The app started for one person and is opening to a few trusted users. Funkos (with their categories, series and images) form one catalogue shared by everyone, while collections, items and tags belong to one user and only that user sees them, admins included. A funko is the same for everyone who owns it, so sharing it avoids every user typing and photographing the same figure; lists are personal, so they stay private.
 
