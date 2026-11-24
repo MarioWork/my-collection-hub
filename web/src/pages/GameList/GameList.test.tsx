@@ -44,7 +44,7 @@ it('lists the first page of seeded games by name, each with its platform and yea
   expect(await screen.findByRole('heading', { level: 1, name: 'Games' })).toBeVisible();
   const cards = await shownCardTexts(SECTION);
 
-  expect(cards).toHaveLength(Math.min(mockStore.games.length, Number(GAME_PAGE_SIZE)));
+  expect(cards).toHaveLength(Number(GAME_PAGE_SIZE));
   expect(cards[0]).toContain('Astro Bot');
   expect(cards[1]).toContain("Baldur's Gate 3");
   expect(cards[1]).toContain('PC · 2023');
@@ -118,5 +118,5 @@ it('says so and offers to clear the filters when nothing matches', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-  expect(await shownCardTexts(SECTION)).toHaveLength(Math.min(mockStore.games.length, Number(GAME_PAGE_SIZE)));
+  expect(await shownCardTexts(SECTION)).toHaveLength(Number(GAME_PAGE_SIZE));
 });

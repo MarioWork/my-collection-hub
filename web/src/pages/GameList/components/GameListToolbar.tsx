@@ -23,8 +23,8 @@ const FILTER_COPY: Record<GameFilterField, FilterCopy> = {
   [GameApiSearchFields.PLATFORM_ID]: { label: 'Platform', anyLabel: 'Any platform' },
 };
 
-// The search box, the sort, the layout menu, and the filters drawer with a dropdown per filter (genre, collection, platform,
-// format), then the tag and images filters every section shares.
+// The search box, the sort, the layout menu, and the filters drawer with a dropdown per filter
+// (genre, collection, platform, format), then the tag and images filters every section shares.
 function GameListToolbar() {
   const { options, sort, gamesResponse } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { query, filterValues, presenceValues, activeFilterCount, setQuery, setFilter, setPresence, setSort } =
