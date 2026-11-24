@@ -61,9 +61,9 @@ export class NavigationPage {
     return this.container.getByRole('button', { name: section, exact: true });
   }
 
-  // A section's pages: a list named by the section's item, in the sidebar and the phone menu.
+  // A section's pages: the list "<section> pages", in the sidebar and the phone menu.
   private sectionPages(section: string): Locator {
-    return this.container.getByRole('list', { name: section, exact: true });
+    return this.container.getByRole('list', { name: `${section} pages`, exact: true });
   }
 
   sectionLink(section: string, name: string) {
