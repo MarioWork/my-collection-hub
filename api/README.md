@@ -222,7 +222,7 @@ The shared list params, the same on every section's list (`/funkos`, `/statues`,
 (the default without), `CREATION_DATE`, `CATEGORY` (entries with no category last either way).
 
 `GET /funkos` filters: `q`, `name`, `number`, `exclusive`, `type`, `isChase`, `categoryId`, `category`,
-`seriesId`, `series`, `tagId`, `tag`, `collectionId`, `collection`, `notInCollectionId`, `hasCollections`, `hasTags`, `hasImages`; sort
+`seriesId`, `series`, `tagId`, `tag`, `collectionId`, `collection`, `notInCollectionId`, `hasTags`, `hasImages`; sort
 `RELEVANCE` (default with `q`), `NAME`, `NUMBER`, `CREATION_DATE`, `CATEGORY`, `SERIES`. Each hit carries `category`,
 `series`, `matchedOn` (which fields the search
 hit, `SERIES` among them), `collections` (where it sits: id and name) and `primaryImage`. A funko body takes an

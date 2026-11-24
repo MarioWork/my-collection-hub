@@ -143,8 +143,9 @@ describe('orderBySharedSort', () => {
     ]);
   });
 
-  it('sorts by best match when a search is sent with no sort', () => {
+  it('sorts by best match when a search is sent with no sort, the search trimmed first', () => {
     expect(namesIn({}, 'hulk')).toEqual(['Hulk', 'Hulk Buster', 'Alpha Hulk']);
+    expect(namesIn({}, ' hulk ')).toEqual(['Hulk', 'Hulk Buster', 'Alpha Hulk']);
   });
 
   it('puts the entries with no category last either way by category', () => {

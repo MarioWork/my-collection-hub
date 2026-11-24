@@ -1,5 +1,8 @@
 import type { ImageListEntryApiModel } from '@app-types/models';
 import { SectionUtil } from '@app-types/utility';
+import { badRequest, VALIDATION_MESSAGE } from '@mocks/mockResponses';
+import { isSection } from '@mocks/mockStoreUtils';
+import { ImageApiSearchFields } from '@services/imageService/imageService';
 import { findEntryRow } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import type { MockImageRow } from '@mocks/mockStore.type';
@@ -46,6 +49,22 @@ function toListEntry(image: MockImageRow): ImageListEntryApiModel {
 }
 
 export const imageDisplayName = (entry: ImageListEntryApiModel) => entry.entry?.name ?? entry.fileName;
+
+// The API's 400 for a `section` that is not one of the sections; undefined when it is fine (or absent).
+export function sectionRefusal(params: URLSearchParams): Response | undefined {
+  const section = params.get(ImageApiSearchFields.SECTION);
+
+  if (section === null || isSection(section)) return undefined;
+
+  return badRequest(VALIDATION_MESSAGE);
+}
+
+// The `section` filter, matched whole: every image passes when the request does not send it, a loose file never.
+export function isInSection(image: ImageListEntryApiModel, params: URLSearchParams): boolean {
+  const section = params.get(ImageApiSearchFields.SECTION);
+
+  return section === null || image.entry?.section === section;
+}
 
 // What `q` looks in, as the API reads it: the entry's name and code, and the file name.
 export const imageSearchText = (image: ImageListEntryApiModel) =>
