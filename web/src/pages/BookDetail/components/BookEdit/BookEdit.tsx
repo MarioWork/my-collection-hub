@@ -13,7 +13,7 @@ import type { loader } from './bookEditLoader';
 const FORM_ID = 'edit-book';
 const BACK = -1;
 
-// Routed under the book's page (`/books/catalogue/:entryId/edit`): its fields, filled in, and its images. Images
+// Routed under the book's page (`/books/books/:entryId/edit`): its fields, filled in, and its images. Images
 // change right away; Save writes the fields and goes back to the book.
 function BookEdit() {
   const { book, options } = useLoaderData<LoaderDataUtil<typeof loader>>();

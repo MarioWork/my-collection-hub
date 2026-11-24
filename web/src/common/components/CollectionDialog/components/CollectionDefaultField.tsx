@@ -28,7 +28,7 @@ function CollectionDefaultField({ control, idPrefix, isCurrentDefault }: Props) 
           </DisabledReason>
           <div className="flex flex-col gap-0.5">
             <FieldLabel htmlFor={id}>Default collection</FieldLabel>
-            <FieldDescription>Used when Add has no collection picked.</FieldDescription>
+            <FieldDescription>Ticked to start with on the Add page.</FieldDescription>
           </div>
         </Field>
       )}

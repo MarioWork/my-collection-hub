@@ -9,7 +9,7 @@ import {
 } from '@app-types/utility';
 import { fixedSetOptions } from './fixedSetUtils';
 
-// How many titles a catalogue page holds.
+// How many titles a page of the list holds.
 export const MEDIA_PAGE_SIZE = '24';
 
 // A plausible release year; the API refuses any other (MEDIA_YEAR_MIN / MAX in api/src/modules/media/media.type.ts).

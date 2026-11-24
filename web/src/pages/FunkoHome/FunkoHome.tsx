@@ -13,7 +13,7 @@ import QuickActions from './components/QuickActions';
 import StatsGrid from './components/StatsGrid';
 import type { loader } from './funkoHomeLoader';
 
-// The Funko section's own home: its totals, a search of its catalogue, the newest funkos, its collections and
+// The Funko section's own home: its totals, a search of its funkos, the newest funkos, its collections and
 // categories, and Add.
 function FunkoHome() {
   const { section, stats, recentFunkos } = useLoaderData<LoaderDataUtil<typeof loader>>();

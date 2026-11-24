@@ -3,7 +3,7 @@ import type { BookApiModel } from '@app-types/models';
 import { BOOK_FORMAT_LABELS, BookFormatUtil, type CardDetailsUtil } from '@app-types/utility';
 import { fixedSetOptions } from './fixedSetUtils';
 
-// How many books a catalogue page holds.
+// How many books a page of the list holds.
 export const BOOK_PAGE_SIZE = '24';
 
 // Room for an ISBN-13 typed with hyphens and spaces (the API's cap).

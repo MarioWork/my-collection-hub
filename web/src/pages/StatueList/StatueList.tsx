@@ -19,7 +19,7 @@ import type { loader } from './statueListLoader';
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
-// The Statues catalogue: search, a filter per field (category, collection, tag, maker, scale), sort by name or date
+// The Statues list: search, a filter per field (category, collection, tag, maker, scale), sort by name or date
 // added, the statues as an image grid, and pages.
 function StatueList() {
   const { statuesResponse, page, pageSize } = useLoaderData<LoaderDataUtil<typeof loader>>();

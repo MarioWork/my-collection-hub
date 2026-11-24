@@ -17,7 +17,7 @@ import type { loader } from './mediaEditLoader';
 const FORM_ID = 'edit-title';
 const BACK = -1;
 
-// Routed under the title's page (`/media/catalogue/:entryId/edit`): its fields, filled in, and its images. Images
+// Routed under the title's page (`/media/titles/:entryId/edit`): its fields, filled in, and its images. Images
 // change right away; Save writes the fields and goes back to the title.
 function MediaEdit() {
   const { title, options } = useLoaderData<LoaderDataUtil<typeof loader>>();

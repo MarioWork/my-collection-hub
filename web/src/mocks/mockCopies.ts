@@ -15,6 +15,8 @@ import type { MockCollectionRow, MockEntryRow, MockItemRow } from './mockStore.t
 import { nextId, nowIso } from './mockStoreUtils';
 
 const COLLECTION_IDS_PATH = '/collectionIds';
+// zod's own words when the field is missing altogether.
+const MISSING_COLLECTION_IDS_MESSAGE = 'Invalid input: expected array, received undefined';
 // How many entries a refused collection delete names before "and <k> more".
 const NAMED_ENTRIES_MAX = 3;
 
@@ -25,12 +27,12 @@ function isPositiveInteger(value: unknown): value is number {
 }
 
 // The 400 for a missing, empty or oversized `collectionIds`, worded like the API's schema check.
-function collectionIdsValidationError(): Response {
+function collectionIdsValidationError(message: string): Response {
   return HttpResponse.json(
     {
       code: VALIDATION_ERROR_CODE,
       message: VALIDATION_MESSAGE,
-      issues: [{ path: COLLECTION_IDS_PATH, message: NO_COLLECTION_MESSAGE }],
+      issues: [{ path: COLLECTION_IDS_PATH, message }],
     },
     { status: BAD_REQUEST_STATUS },
   );
@@ -39,10 +41,12 @@ function collectionIdsValidationError(): Response {
 // A create's `collectionIds`, checked like the API: 1 to 50 positive ids (duplicates ignored), each a collection of
 // the entry's section. Either the ids to file the new entry in, or the 400 to answer.
 export function newEntryCollections(section: SectionUtil, value: unknown): NewEntryCollections {
+  if (value === undefined) return { refusal: collectionIdsValidationError(MISSING_COLLECTION_IDS_MESSAGE) };
+
   const isList = Array.isArray(value) && value.every(isPositiveInteger);
 
   if (!isList || value.length === 0 || value.length > NEW_ENTRY_COLLECTIONS_MAX) {
-    return { refusal: collectionIdsValidationError() };
+    return { refusal: collectionIdsValidationError(NO_COLLECTION_MESSAGE) };
   }
 
   const collectionIds = [...new Set(value)];

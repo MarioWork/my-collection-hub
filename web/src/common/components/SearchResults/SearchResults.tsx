@@ -28,7 +28,7 @@ const countHits = (suggestions: SuggestApiModel) =>
 const ENTRY_SECTIONS = LIVE_SECTIONS.filter((section) => section !== SectionUtil.FUNKO);
 
 // Hits from /suggest grouped Funkos / each other section / Categories / Collections / Tags, plus "all results" into
-// the catalogue search.
+// the funko list's search.
 function SearchResults({ query, suggestions, isLoading, onPick }: Props) {
   if (!query) {
     return (

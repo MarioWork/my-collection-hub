@@ -13,7 +13,7 @@ type Props = {
 
 const THUMB_SIZES = '40px';
 
-// The heading carries the way into the full catalogue search; the list below is only the first few hits.
+// The heading carries the way into the full funko search; the list below is only the first few hits.
 function FunkoGroup({ query, funkos, onPick }: Props) {
   return (
     <section aria-label="Funkos" className="flex flex-col gap-1">

@@ -9,7 +9,7 @@ import IconButton from '@components/IconButton';
 import { DropdownMenu, DropdownMenuTrigger } from '@components/ui/dropdown-menu';
 import { useActionToast } from '@hooks/useActionToast';
 import { createFormData } from '@utils/formDataUtils';
-import { isLastCopyFailure } from '@utils/lastCopyUtils';
+import { isLastCopyFailure, lastCopyEntryCount } from '@utils/lastCopyUtils';
 import CollectionMenu from './CollectionMenu';
 import CollectionTableRow from './CollectionTableRow';
 import { useSection } from '@hooks/useSection';
@@ -42,7 +42,7 @@ function CollectionCard({ collection, layout }: Props) {
   // closes. Derived during render, keyed on the settled answer.
   if (fetcher.state === 'idle' && fetcher.data !== lastSettled) {
     setLastSettled(fetcher.data);
-    if (isLastCopyFailure(fetcher.data)) setStrandedCount(fetcher.data?.error?.entryIds?.length ?? 0);
+    if (isLastCopyFailure(fetcher.data)) setStrandedCount(lastCopyEntryCount(fetcher.data));
   }
 
   const makeDefault = () =>

@@ -38,7 +38,7 @@ function VariantBadges({ funko }: VariantBadgesProps) {
   );
 }
 
-// The page's one h1, its number, category and series (each links to the filtered catalogue), and the actions.
+// The page's one h1, its number, category and series (each links to the filtered list), and the actions.
 function SummaryHeading({ funko, actions }: HeadingProps) {
   return (
     <div className="flex items-start justify-between gap-3">
@@ -70,7 +70,7 @@ function SummaryHeading({ funko, actions }: HeadingProps) {
   );
 }
 
-// The funko at a glance, in one tile: name and actions, then the catalogue facts.
+// The funko at a glance, in one tile: name and actions, then the funko's own facts.
 function FunkoSummary({ funko, actions }: Props) {
   return (
     <section aria-labelledby={TITLE_ID} className="flex flex-col gap-4 rounded-xl border bg-card p-4">

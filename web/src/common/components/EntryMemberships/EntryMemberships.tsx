@@ -1,6 +1,7 @@
 import { useState, ViewTransition } from 'react';
 import type { CollectionItemApiModel } from '@app-types/models';
 import { ITEM_CONDITION_LABELS } from '@app-types/utility';
+import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import FoldPanel from '@components/FoldPanel';
 import FoldToggle from '@components/FoldToggle';
 import { useItemActions } from '@hooks/useItemActions';
@@ -69,7 +70,7 @@ function MembershipRow({ item, isBusy, onRemove }: RowProps) {
 // undoable from the toast. It may shrink (min-h-0): beside the gallery it fills what is left of the screen and its
 // list scrolls inside it instead of the page.
 function EntryMemberships({ items, onLastCopy }: Props) {
-  const { busyItemId, remove } = useItemActions();
+  const { busyItemId, remove, lastCopyItem, dismissLastCopy } = useItemActions();
   const isLastCopy = items.length === 1;
   const removeCopy = isLastCopy ? onLastCopy : remove;
 
@@ -89,6 +90,15 @@ function EntryMemberships({ items, onLastCopy }: Props) {
           ))}
         </ul>
       )}
+      {lastCopyItem ? (
+        <EntryDeleteDialog
+          key={lastCopyItem.id}
+          entry={lastCopyItem.entry}
+          isOpen
+          isLastCopy
+          onClose={dismissLastCopy}
+        />
+      ) : null}
     </section>
   );
 }

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { conflict, toFunkoModel } from '@mocks/mockResponses';
+import { badRequest, conflict, toFunkoModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateFunko } from '@services/funkoService/funkoService.type';
 import {
@@ -22,6 +22,9 @@ export default (baseUrl: string) => [
 
     const row = target.funko;
     const body = (await request.json()) as UpdateFunko;
+
+    // Copies change through collection items, never a funko patch (strict body, like the API).
+    if ('collectionIds' in body) return badRequest(VALIDATION_MESSAGE);
     const missingSeries = 'seriesId' in body ? missingSeriesRefusal(body.seriesId) : undefined;
 
     if (missingSeries) return missingSeries;
