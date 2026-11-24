@@ -35,18 +35,15 @@ export function useAddFlow({ rememberDestination, rememberCategory }: Options) {
     setStep(AddStepUtil.FORM);
   };
 
-  // One request: the funko, its item in each chosen collection, and the images (resized on the device first).
-  // The collections and the first item's tags are remembered as the starting point for the next funko.
-  const submitCreate = async ({ funko, items, images }: AddFunkoSubmission) => {
+  // One submission: the funko, the collections it goes in with what each copy holds, and the images (resized on the
+  // device first). The collections and the copy's tags are remembered as the starting point for the next funko.
+  const submitCreate = async ({ funko, collectionIds, copy, images }: AddFunkoSubmission) => {
     rememberCategory(String(funko.categoryId));
-    rememberDestination({
-      collectionIds: items.map((item) => item.collectionId),
-      tagIds: items[0]?.tagIds ?? [],
-    });
+    rememberDestination({ collectionIds, tagIds: copy.tagIds ?? [] });
     setIsPreparing(true);
 
     const body = await prepareUpload(images);
-    const fields = createFormData({ funko, items });
+    const fields = createFormData({ funko, collectionIds, copy });
 
     setIsPreparing(false);
     fields.forEach((value, key) => body.append(key, value));
