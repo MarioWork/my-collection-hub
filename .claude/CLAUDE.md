@@ -202,6 +202,6 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
 - Mock mode: `src/mocks/mockStore.ts` is an in-memory copy of the API seed; `resetMockStore()` runs after each
   Vitest test and before each Playwright test. Handlers read and write that store, so mocks behave like a database;
   there are no per-handler `create*MockModel` factories (decided 2026-10-23, overriding the mocks skill here).
-  `yarn dev:big` adds 300 generated funkos (`VITE_MOCK_EXTRA_FUNKOS`), never in tests.
+  `yarn dev:big` adds 300 generated entries to every section (`VITE_MOCK_EXTRA_ENTRIES`), never in tests.
 - The "Development mode" banner on the sign-in page exists only under `import.meta.env.DEV`; `yarn build` ends with
   `scripts/checkProductionBundle.ts` (Yarn 4 runs no `pre`/`post` hooks), which fails any build that still holds it.
