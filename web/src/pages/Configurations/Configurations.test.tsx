@@ -212,7 +212,7 @@ describe('the Statues section', () => {
     const sentSection = recordCreatedSection('/makers');
     renderConfigurations(SectionUtil.STATUES);
 
-    await addValue(await screen.findByRole('region', { name: 'Makers' }), 'maker', 'XM Studios');
+    await addValue(await screen.findByRole('region', { name: 'Makers' }), 'maker', 'Queen Studios');
 
     expect(sentSection()).toBe(SectionUtil.STATUES);
   });
@@ -284,7 +284,7 @@ describe('the Media section', () => {
     const sentSection = recordCreatedSection('/platforms');
     renderConfigurations(SectionUtil.MEDIA);
 
-    await addValue(await screen.findByRole('region', { name: 'Platforms' }), 'platform', 'Xbox Series X');
+    await addValue(await screen.findByRole('region', { name: 'Platforms' }), 'platform', 'Sega Dreamcast');
 
     expect(sentSection()).toBe(SectionUtil.MEDIA);
   });
@@ -310,10 +310,12 @@ describe('the Media section', () => {
 
     const platforms = await screen.findByRole('region', { name: 'Platforms' });
 
-    // Another tab gives a title this platform while the page still shows it unused.
-    rowNamed(mockStore.mediaTitles, 'Alien').platformId = rowNamed(mockStore.platforms, 'PlayStation 5').id;
+    await addValue(platforms, 'platform', 'Sega Saturn');
 
-    await deleteValue(platforms, 'PlayStation 5');
+    // Another tab gives a title this platform while the page still shows it unused.
+    rowNamed(mockStore.mediaTitles, 'Alien').platformId = rowNamed(mockStore.platforms, 'Sega Saturn').id;
+
+    await deleteValue(platforms, 'Sega Saturn');
 
     expect(
       await within(platforms).findByText('Titles still use this platform. Move them to another platform first'),
@@ -337,7 +339,7 @@ describe('the Lego section', () => {
     const sentSection = recordCreatedSection('/categories');
     renderConfigurations(SectionUtil.LEGO);
 
-    await addValue(await screen.findByRole('region', { name: 'Themes' }), 'theme', 'Technic');
+    await addValue(await screen.findByRole('region', { name: 'Themes' }), 'theme', 'Creator Expert');
 
     expect(sentSection()).toBe(SectionUtil.LEGO);
   });
@@ -363,12 +365,12 @@ describe('the Lego section', () => {
 
     const themes = await screen.findByRole('region', { name: 'Themes' });
 
-    await addValue(themes, 'theme', 'Technic');
+    await addValue(themes, 'theme', 'Creator Expert');
 
     // Another tab gives a set this theme while the page still shows it unused.
-    rowNamed(mockStore.legoSets, 'Loose Bricks').categoryId = rowNamed(mockStore.categories, 'Technic').id;
+    rowNamed(mockStore.legoSets, 'Loose Bricks').categoryId = rowNamed(mockStore.categories, 'Creator Expert').id;
 
-    await deleteValue(themes, 'Technic');
+    await deleteValue(themes, 'Creator Expert');
 
     expect(
       await within(themes).findByText('Sets still use this theme. Move them to another theme first'),
@@ -395,7 +397,7 @@ describe('the Books section', () => {
     const sentSection = recordCreatedSection('/authors');
     renderConfigurations(SectionUtil.BOOKS);
 
-    await addValue(await screen.findByRole('region', { name: 'Authors' }), 'author', 'Ursula K. Le Guin');
+    await addValue(await screen.findByRole('region', { name: 'Authors' }), 'author', 'Octavia E. Butler');
 
     expect(sentSection()).toBe(SectionUtil.BOOKS);
   });
@@ -423,12 +425,12 @@ describe('the Books section', () => {
 
     const authors = await screen.findByRole('region', { name: 'Authors' });
 
-    await addValue(authors, 'author', 'Neil Gaiman');
+    await addValue(authors, 'author', 'Ann Leckie');
 
     // Another tab gives a book this author while the page still shows it unused.
-    rowNamed(mockStore.books, 'Dune').authorId = rowNamed(mockStore.authors, 'Neil Gaiman').id;
+    rowNamed(mockStore.books, 'Dune').authorId = rowNamed(mockStore.authors, 'Ann Leckie').id;
 
-    await deleteValue(authors, 'Neil Gaiman');
+    await deleteValue(authors, 'Ann Leckie');
 
     expect(
       await within(authors).findByText('Books still use this author. Move them to another author first'),

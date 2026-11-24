@@ -1,17 +1,28 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
 import { BASE_ROUTES_PATHS, FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import { entryRows } from '@mocks/mockEntries';
+import { mockStore } from '@mocks/mockStore';
+import { RECENT_ADDS_COUNT } from './homeUtils';
 
-// The mock seed's Funko section: 20 funkos in a collection, and what was paid for those in Owned.
-const FUNKO_COUNT_IN_COLLECTIONS = 20;
-// The mock seed's Statues section: one statue in its Owned.
-const STATUE_COUNT_IN_COLLECTIONS = 1;
-// The mock seed's Media section: one title in its Owned.
-const MEDIA_COUNT_IN_COLLECTIONS = 1;
-// The mock seed's Lego section: one set in its Owned.
-const LEGO_SET_COUNT_IN_COLLECTIONS = 1;
-// The mock seed's Books section: one book in its Owned.
-const BOOK_COUNT_IN_COLLECTIONS = 1;
+// How many of the section's seeded entries have a copy in one of its collections.
+function countInCollections(section: SectionUtil): number {
+  const collectedEntryIds = new Set(mockStore.items.map((item) => item.entryId));
+
+  return entryRows().filter((entry) => entry.section === section && collectedEntryIds.has(entry.id)).length;
+}
+
+// The newest seeded entries across every section, which the recent adds show, newest first.
+function newestEntries() {
+  return entryRows()
+    .toSorted((entry, other) => other.createdAt.localeCompare(entry.createdAt))
+    .slice(0, RECENT_ADDS_COUNT);
+}
+
+// The link whose accessible name holds the entry's name.
+function linkTo(name: string) {
+  return screen.getByRole('link', { name: (linkName) => linkName.includes(name) });
+}
 
 const routes = [
   { path: BASE_ROUTES_PATHS.HOME, lazy: () => import('./Home.route') },
@@ -31,7 +42,7 @@ it('shows a card for each of the five sections, with its count and value, linkin
   const funkoCard = within(sections).getByRole('article', { name: 'Funko' });
 
   expect(within(funkoCard).getByRole('link', { name: 'Funko' })).toHaveAttribute('href', FUNKO_SECTION_PATHS.HOME);
-  expect(funkoCard).toHaveTextContent(`In your collections${FUNKO_COUNT_IN_COLLECTIONS}`);
+  expect(funkoCard).toHaveTextContent(`In your collections${countInCollections(SectionUtil.FUNKO)}`);
   expect(funkoCard).toHaveTextContent(/Value.*€/);
 
   const statuesCard = within(sections).getByRole('article', { name: 'Statues' });
@@ -40,7 +51,7 @@ it('shows a card for each of the five sections, with its count and value, linkin
     'href',
     sectionRoutesPaths(SectionUtil.STATUES).HOME,
   );
-  expect(statuesCard).toHaveTextContent(`In your collections${STATUE_COUNT_IN_COLLECTIONS}`);
+  expect(statuesCard).toHaveTextContent(`In your collections${countInCollections(SectionUtil.STATUES)}`);
 
   const mediaCard = within(sections).getByRole('article', { name: 'Media' });
 
@@ -48,7 +59,7 @@ it('shows a card for each of the five sections, with its count and value, linkin
     'href',
     sectionRoutesPaths(SectionUtil.MEDIA).HOME,
   );
-  expect(mediaCard).toHaveTextContent(`In your collections${MEDIA_COUNT_IN_COLLECTIONS}`);
+  expect(mediaCard).toHaveTextContent(`In your collections${countInCollections(SectionUtil.MEDIA)}`);
 
   const legoCard = within(sections).getByRole('article', { name: 'Lego' });
 
@@ -56,7 +67,7 @@ it('shows a card for each of the five sections, with its count and value, linkin
     'href',
     sectionRoutesPaths(SectionUtil.LEGO).HOME,
   );
-  expect(legoCard).toHaveTextContent(`In your collections${LEGO_SET_COUNT_IN_COLLECTIONS}`);
+  expect(legoCard).toHaveTextContent(`In your collections${countInCollections(SectionUtil.LEGO)}`);
 
   const booksCard = within(sections).getByRole('article', { name: 'Books' });
 
@@ -64,25 +75,21 @@ it('shows a card for each of the five sections, with its count and value, linkin
     'href',
     sectionRoutesPaths(SectionUtil.BOOKS).HOME,
   );
-  expect(booksCard).toHaveTextContent(`In your collections${BOOK_COUNT_IN_COLLECTIONS}`);
+  expect(booksCard).toHaveTextContent(`In your collections${countInCollections(SectionUtil.BOOKS)}`);
 });
 
-it('shows the recent adds of every live section and has no Add button', async () => {
+it('shows the newest adds across the live sections, each linking into its section, and has no Add button', async () => {
   renderHome();
 
   expect(await screen.findByRole('heading', { name: 'Recently added' })).toBeVisible();
-  expect(screen.getByRole('link', { name: /Groot/ })).toHaveAttribute(
-    'href',
-    expect.stringContaining(sectionRoutesPaths(SectionUtil.STATUES).catalogue.BASE),
-  );
-  expect(screen.getByRole('link', { name: /Abbey Road/ })).toHaveAttribute(
-    'href',
-    expect.stringContaining(sectionRoutesPaths(SectionUtil.MEDIA).catalogue.BASE),
-  );
-  expect(screen.getByRole('link', { name: /Bonsai Tree/ })).toHaveAttribute(
-    'href',
-    expect.stringContaining(sectionRoutesPaths(SectionUtil.LEGO).catalogue.BASE),
-  );
+
+  for (const entry of newestEntries()) {
+    expect(linkTo(entry.name)).toHaveAttribute(
+      'href',
+      expect.stringContaining(sectionRoutesPaths(entry.section).catalogue.BASE),
+    );
+  }
+
   expect(screen.queryByRole('link', { name: /^Add/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();
 });

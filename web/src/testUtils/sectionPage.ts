@@ -38,6 +38,42 @@ export async function shownCardTexts(section: SectionUtil): Promise<string[]> {
     .map((link) => link.textContent ?? '');
 }
 
+// The catalogue's last page, as its `page` param: the seed holds more than one page of every section.
+export function lastPageParams(rowCount: number, pageSize: string): CatalogueParams {
+  return { [ApiUrlParamsUtil.page]: String(Math.ceil(rowCount / Number(pageSize))) };
+}
+
+// The cards show exactly these entries, one card each, in any order.
+export function expectCardsOf(cards: string[], names: string[]): void {
+  expect(cards).toHaveLength(names.length);
+
+  for (const name of names) {
+    expect(
+      cards.some((card) => card.includes(name)),
+      `a card for "${name}"`,
+    ).toBe(true);
+  }
+}
+
+// The cards show exactly these entries, in this order.
+export function expectCardsInOrder(cards: string[], names: string[]): void {
+  expect(cards).toHaveLength(names.length);
+
+  for (const [index, name] of names.entries()) {
+    expect(cards[index]).toContain(name);
+  }
+}
+
+// The last cards show these entries, in any order: where a sort puts the entries with no value.
+export function expectLastCardsOf(cards: string[], names: string[]): void {
+  expectCardsOf(cards.slice(-names.length), names);
+}
+
+// The names of the rows a filter or search should find.
+export function namesOf(rows: NamedRow[]): string[] {
+  return rows.map((row) => row.name);
+}
+
 // Waits for the catalogue's grid, opens its filters panel and picks one option in a filter.
 export async function filterCatalogueBy(section: SectionUtil, label: string, option: string): Promise<void> {
   await shownCardTexts(section);
