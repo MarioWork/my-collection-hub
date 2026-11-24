@@ -4,7 +4,7 @@ import type { MockAuth, MockPasskeyRow } from './mockStore.type';
 import { mockDate, mockEnv } from './mockStoreUtils';
 
 // The first-run code the mocks accept, as the server would print it in /setup?code=...
-export const MOCK_SETUP_CODE = 'funko-first-run';
+export const MOCK_SETUP_CODE = 'collection-first-run';
 const MOCK_USER_NAME = 'Mario';
 
 const SEED_PASSKEYS: MockPasskeyRow[] = [

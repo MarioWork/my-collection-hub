@@ -11,7 +11,7 @@ export const DEFAULT_ENTRY_LAYOUT = EntryLayoutUtil.LARGE_GRID;
 
 // --- Each list's layout preference, kept on this device; Settings → Layouts and the page share it ---------------
 
-export const FUNKO_LAYOUT_STORAGE_KEY = 'funkos.layout';
+export const FUNKO_LAYOUT_STORAGE_KEY = 'collectionhub.funkoLayout';
 
 export const COLLECTION_LAYOUT_STORAGE_KEY = 'collections.layout';
 
