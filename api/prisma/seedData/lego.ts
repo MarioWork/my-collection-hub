@@ -85,7 +85,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'AT-AT',
     collection: 'Owned',
-    condition: 'MINT_IN_BOX',
+    condition: 'SEALED',
     priceCents: 79999,
     purchasedAt: '2022-11-25',
     tags: ['Sealed'],
@@ -93,7 +93,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Razor Crest',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 59999,
     purchasedAt: '2022-10-03',
     tags: ['On display'],
@@ -101,7 +101,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'X-Wing Starfighter',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 23999,
     purchasedAt: '2023-05-04',
     tags: ['On display'],
@@ -109,7 +109,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Eiffel Tower',
     collection: 'Owned',
-    condition: 'MINT_IN_BOX',
+    condition: 'SEALED',
     priceCents: 62999,
     purchasedAt: '2023-11-24',
     tags: ['Sealed'],
@@ -118,7 +118,7 @@ export const LEGO_ITEMS: SeedItem[] = [
     entry: 'Orchid',
     collection: 'Owned',
     quantity: 2,
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 4999,
     purchasedAt: '2023-02-10',
     tags: ['On display'],
@@ -127,7 +127,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Lamborghini Sián FKP 37',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 37999,
     purchasedAt: '2020-07-11',
     tags: ['On display'],
@@ -135,7 +135,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Land Rover Defender',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 15999,
     purchasedAt: '2020-01-18',
     tags: ['Parted out'],
@@ -144,7 +144,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Saturn V',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 11999,
     purchasedAt: '2017-08-05',
     tags: ['On display'],
@@ -152,7 +152,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Tree House',
     collection: 'Owned',
-    condition: 'BOX_DAMAGED',
+    condition: 'INCOMPLETE',
     priceCents: 19999,
     purchasedAt: '2019-09-14',
     tags: ['Sealed'],
@@ -161,7 +161,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Hogwarts Castle',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 39999,
     purchasedAt: '2019-12-24',
     tags: ['On display'],
@@ -170,7 +170,7 @@ export const LEGO_ITEMS: SeedItem[] = [
     entry: 'Fire Station',
     collection: 'Owned',
     quantity: 2,
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 6999,
     purchasedAt: '2022-06-18',
     tags: ['Parted out'],
@@ -178,7 +178,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Taj Mahal',
     collection: 'Owned',
-    condition: 'MINT_IN_BOX',
+    condition: 'SEALED',
     priceCents: 11999,
     purchasedAt: '2021-06-01',
     tags: ['Sealed'],
@@ -186,7 +186,7 @@ export const LEGO_ITEMS: SeedItem[] = [
   {
     entry: 'Statue of Liberty',
     collection: 'Owned',
-    condition: 'OUT_OF_BOX',
+    condition: 'COMPLETE',
     priceCents: 10999,
     purchasedAt: '2018-08-12',
     tags: ['On display', 'Parted out'],

@@ -1,4 +1,5 @@
 import { InternalError } from '../../../lib/errors.ts';
+import { assertConditionInSection } from '../../../lib/itemConditions.ts';
 import { BadRequestError, ConflictError, NotFoundError } from '../../../lib/httpErrors.ts';
 import {
   assertNotLastCopy,
@@ -120,6 +121,8 @@ export async function getCollectionItems(
 
   if (isFunkoOnlySort && section !== FUNKO_SECTION) throw new BadRequestError(FUNKO_ONLY_SORT_MESSAGE);
 
+  assertConditionInSection(query.condition, section);
+
   const { data, totalResultNumber } = await itemsRepository.list({ ...query, collectionId: [collectionId] });
 
   return { data: await toResponses(data), totalResultNumber, currentPage: query.page };
@@ -138,6 +141,7 @@ export async function addCollectionItem(
   const section = await collectionSection(collectionId);
 
   assertCollectionFitsEntry(collectionId, section, await getEntrySection(data.entryId));
+  assertConditionInSection(data.condition, section);
   await assertTagsInSection(tagIds ?? [], section);
   await assertNotAlreadyInCollection(collectionId, data.entryId);
 
@@ -149,15 +153,18 @@ export async function addCollectionItem(
 }
 
 // `tagIds` replaces the whole set; leaving it out keeps the tags as they are. An unknown tag answers 404, a tag of
-// another section 400.
+// another section 400, and so does a condition of another section.
 export async function updateCollectionItem(
   collectionId: number,
   itemId: number,
   { tagIds, ...data }: UpdateCollectionItem,
 ): Promise<CollectionItemResponse> {
   const current = await findItem(collectionId, itemId);
+  const section = await getEntrySection(current.entryId);
 
-  if (tagIds) await assertTagsInSection(tagIds, await getEntrySection(current.entryId));
+  assertConditionInSection(data.condition, section);
+
+  if (tagIds) await assertTagsInSection(tagIds, section);
 
   const row = await itemsRepository.update(itemId, data, tagIds ? [...new Set(tagIds)] : undefined);
 

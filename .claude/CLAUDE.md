@@ -96,9 +96,11 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
   `web/README.md`, "Adding a section"): images at `/entries/:id/images`, items by `entryId` (each item answers an
   `entry` summary plus its section's `details`, tagged with `section`), `deleteEntry` / `getEntryExtras` in `modules/entries/entries.service.ts`,
   list filters in `lib/entryFilters.ts`, managed lists in `modules/managedLists/` (409 in words on a used value).
-  `lib/entryFilters.ts`, `lib/sections.ts` and `lib/entryCopies.ts` hold domain rules although node-ts-core keeps
-  `lib/` domain-free, on purpose: every section module needs them, and `entryCopies.ts` (first copies, "only copy
-  here", the entry row lock) runs inside other modules' transactions, so it cannot sit behind one module's service.
+  `lib/entryFilters.ts`, `lib/sections.ts`, `lib/entryCopies.ts` and `lib/itemConditions.ts` hold domain rules
+  although node-ts-core keeps `lib/` domain-free, on purpose: every section module needs them, `entryCopies.ts`
+  (first copies, "only copy here", the entry row lock) runs inside other modules' transactions, so it cannot sit
+  behind one module's service, and `itemConditions.ts` (each section's conditions, issue #100) is checked by both
+  the entries and the collections services (collections already imports entries, so not the other way).
   Only
   its details table, schema, filters and pages are its own. An entry's category is optional except for a funko (a
   check constraint). Do not copy the funko code instead.

@@ -77,10 +77,20 @@ enum BookFormat {
   @@map("book_format")
 }
 
+// Every section's conditions together; which ones a copy may take is its entry's section's
+// (`SECTION_CONDITIONS` in src/lib/itemConditions.ts), checked by the services.
 enum ItemCondition {
   MINT_IN_BOX
   BOX_DAMAGED
   OUT_OF_BOX
+  NEW
+  LIKE_NEW
+  GOOD
+  WORN
+  SEALED
+  SCRATCHED
+  COMPLETE
+  INCOMPLETE
 
   @@map("item_condition")
 }

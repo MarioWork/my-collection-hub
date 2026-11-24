@@ -89,8 +89,12 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `setup_codes`          | SHA-256 of the first-run code, only until someone sets the app up                                                         |
 
 Value sets: funko `type` is one of `POP`, `POP_DELUXE`, `POP_RIDES`, `POP_MOMENT`, `POP_TOWN`, `POP_ALBUM`,
-`POP_JUMBO`, `POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is `MINT_IN_BOX`,
-`BOX_DAMAGED`, `OUT_OF_BOX` or null; `section` is `FUNKO`, `STATUES`, `BOOKS`, `MEDIA` or `LEGO`
+`POP_JUMBO`, `POP_KEYCHAIN`, `SODA`, `BITTY_POP`, `MYSTERY_MINI`, `OTHER`; item `condition` is null or one of
+its entry's section's (`SECTION_CONDITIONS` in `src/lib/itemConditions.ts`): Funko and Statues `MINT_IN_BOX`,
+`BOX_DAMAGED`, `OUT_OF_BOX`; Books `NEW`, `LIKE_NEW`, `GOOD`, `WORN`; Media `SEALED`, `LIKE_NEW`, `GOOD`,
+`SCRATCHED`; Lego `SEALED`, `COMPLETE`, `INCOMPLETE`. Another section's answers 400 in words ("Books take one of these
+conditions: New, Like new, Good, Worn") on create `copies`, add, update and the item list's `condition` filter;
+`section` is `FUNKO`, `STATUES`, `BOOKS`, `MEDIA` or `LEGO`
 (`docs/adr/0004-fixed-sections.md`). The migrations insert an "Owned" (the default) and a "Wishlist" in every
 section, marked `is_built_in`: they can be renamed, never deleted. An item's collection and tags are in its entry's section; a funko's category and series are Funko ones.
 
