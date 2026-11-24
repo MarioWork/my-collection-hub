@@ -4,9 +4,9 @@ import { fetchRemoteFile } from './remoteFetch.ts';
 
 // A public, routable address so no DNS lookup is needed; MSW answers every request, nothing leaves the machine.
 const PUBLIC_HOST = 'http://93.184.216.34';
-const PUBLIC_URL = `${PUBLIC_HOST}/photo.jpg`;
+const PUBLIC_URL = `${PUBLIC_HOST}/image.jpg`;
 const MOVED_URL = `${PUBLIC_HOST}/moved.jpg`;
-const PRIVATE_URL = 'http://192.168.1.10/photo.jpg';
+const PRIVATE_URL = 'http://192.168.1.10/image.jpg';
 const MAX_BYTES = 1024;
 const SHORT_TIMEOUT_MS = 50;
 const SERVER_ERROR_STATUS = 500;

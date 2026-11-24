@@ -28,7 +28,7 @@ export class ConflictError extends HttpError {
   }
 }
 
-// Something still in use, such as a funko in collections: deleting it needs `force`.
+// Something still in use, such as an entry in collections: deleting it needs `force`.
 export class InCollectionsError extends HttpError {
   constructor(message: string) {
     super(message, { code: 'IN_COLLECTIONS', statusCode: 409 });

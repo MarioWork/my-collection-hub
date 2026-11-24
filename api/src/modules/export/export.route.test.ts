@@ -618,7 +618,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
 });
 
 describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
-  async function seedWithPhotos() {
+  async function seedWithImages() {
     const { funko } = await seed();
     const images = [await makeImage({ width: 600, height: 800 }), await makeImage({ width: 800, height: 600 })];
     await api.inject({
@@ -631,7 +631,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
   }
 
   it('links every image in full size when one entry is exported as JSON', async () => {
-    const funko = await seedWithPhotos();
+    const funko = await seedWithImages();
 
     const response = await api.inject({
       method: 'GET',
@@ -651,7 +651,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
   });
 
   it('puts the image links in the last CSV column when one entry is exported as CSV', async () => {
-    const funko = await seedWithPhotos();
+    const funko = await seedWithImages();
 
     const response = await api.inject({
       method: 'GET',
@@ -664,7 +664,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
   });
 
   it('embeds the images on a sheet of their own when one entry is exported as a spreadsheet', async () => {
-    const funko = await seedWithPhotos();
+    const funko = await seedWithImages();
 
     const response = await api.inject({
       method: 'GET',
@@ -673,14 +673,14 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
     });
 
     expect(response.statusCode).toBe(200);
-    // The zip's file list: the Photos sheet and the two pictures stored inside the file.
+    // The zip's file list: the Images sheet and the two pictures stored inside the file.
     expect(response.rawPayload.includes('xl/worksheets/sheet2.xml')).toBe(true);
     expect(response.rawPayload.includes('xl/media/sheet2-image1.jpeg')).toBe(true);
     expect(response.rawPayload.includes('xl/media/sheet2-image2.jpeg')).toBe(true);
   });
 
   it('gives each image its own short Open link when one entry is exported as a spreadsheet', async () => {
-    const funko = await seedWithPhotos();
+    const funko = await seedWithImages();
 
     const response = await api.inject({
       method: 'GET',

@@ -13,7 +13,7 @@ export const ManagedValueParamsSchema = z.object({
   valueId: IdParamSchema,
 });
 
-// A new list has no Funko-era callers, so the section is always named.
+// The section is always named, as on every create (lib/sections.ts).
 export const CreateManagedValueSchema = z.strictObject({
   section: SectionSchema,
   name: z.string().trim().min(1).max(MANAGED_VALUE_NAME_MAX_LENGTH),

@@ -58,7 +58,7 @@ async function dimensionsOf(url: string): Promise<{ width: number; height: numbe
 }
 
 describe('POST /entries/:entryId/images', () => {
-  it('stores three capped WebP sizes and a tiny placeholder when a large photo is uploaded', async () => {
+  it('stores three capped WebP sizes and a tiny placeholder when a large image is uploaded', async () => {
     const funko = await createFunko();
 
     const response = await upload(funko.id, [await makeImage({ width: 4000, height: 3000, format: 'jpeg' })]);
@@ -83,7 +83,7 @@ describe('POST /entries/:entryId/images', () => {
     expect((await readStoredFileMetadata(image?.url ?? '')).hasExif).toBe(false);
   });
 
-  it('stores the photo upright when it carries a sideways EXIF orientation', async () => {
+  it('stores the image upright when it carries a sideways EXIF orientation', async () => {
     const funko = await createFunko();
     const sideways = await makeImage({ width: 600, height: 400, format: 'jpeg', orientation: 6 });
 
@@ -107,10 +107,10 @@ describe('POST /entries/:entryId/images', () => {
 
   it('returns 409 with the existing id when the same bytes are uploaded twice', async () => {
     const funko = await createFunko();
-    const photo = await makeImage();
-    const first = await upload(funko.id, [photo]);
+    const image = await makeImage();
+    const first = await upload(funko.id, [image]);
 
-    const second = await upload(funko.id, [photo]);
+    const second = await upload(funko.id, [image]);
 
     expect(second.statusCode).toBe(409);
     expect(second.json()).toMatchObject({ code: 'CONFLICT', existingId: first.json<ImageBody[]>()[0]?.id });
@@ -179,7 +179,7 @@ describe('POST /entries/:entryId/images/from-url', () => {
     const response = await api.inject({
       method: 'POST',
       url: `${imagesUrl(funko.id)}/from-url`,
-      payload: { url: 'http://127.0.0.1:9/photo.jpg' },
+      payload: { url: 'http://127.0.0.1:9/image.jpg' },
     });
 
     expect(response.statusCode).toBe(400);
@@ -192,7 +192,7 @@ describe('POST /entries/:entryId/images/from-url', () => {
     const response = await api.inject({
       method: 'POST',
       url: `${imagesUrl(funko.id)}/from-url`,
-      payload: { url: 'ftp://example.com/photo.jpg' },
+      payload: { url: 'ftp://example.com/image.jpg' },
     });
 
     expect(response.statusCode).toBe(400);
@@ -202,7 +202,7 @@ describe('POST /entries/:entryId/images/from-url', () => {
     const response = await api.inject({
       method: 'POST',
       url: `${imagesUrl(MISSING_ID)}/from-url`,
-      payload: { url: 'https://example.com/photo.jpg' },
+      payload: { url: 'https://example.com/image.jpg' },
     });
 
     expect(response.statusCode).toBe(404);
