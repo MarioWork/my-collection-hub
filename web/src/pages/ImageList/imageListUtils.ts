@@ -1,10 +1,11 @@
 import type { ImageEntryApiModel, ImageListEntryApiModel } from '@app-types/models';
-import { SortingDirectionUtil } from '@app-types/utility';
+import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import type { FilterOption } from '@components/SelectFilter';
 import type { SortField } from '@components/SortSelect';
 import { ImageApiSortingFields } from '@services/imageService/imageService';
 import { FALSE_VALUE, TRUE_VALUE } from '@utils/listParamsUtils';
 import { formatDateTime } from '@utils/dateUtils';
+import { LIVE_SECTIONS, SECTION_LABELS } from '@utils/sectionUtils';
 import { ALPHABETICAL_LABELS, DATE_LABELS, SIZE_LABELS } from '@utils/sortUtils';
 
 export const IMAGE_PAGE_SIZE = '50';
@@ -46,15 +47,31 @@ export const HAS_ENTRY_OPTIONS: FilterOption[] = [
   { value: FALSE_VALUE, label: 'Not being used' },
 ];
 
+// One option per section, for the Section filter.
+export const SECTION_OPTIONS: FilterOption[] = LIVE_SECTIONS.map((section) => ({
+  value: section,
+  label: SECTION_LABELS[section],
+}));
+
 const UNKNOWN = '—';
 const NO_ENTRY = 'No entry';
 
-// "Eleven #421" (a funko's number) or "Hulkbuster" (an entry with no number). Every row, group and preview on the
-// page names its entry through this one.
-export function entryTitle(entry: ImageEntryApiModel): string {
-  const hasNumber = entry.number !== '';
+// How each section writes its code after the name: "#421" (a funko's number), "Set 10294", "ISBN 9780441013593".
+// Statues and titles have no code, so their entries go by name alone.
+const SECTION_CODE_SUFFIXES: Record<SectionUtil, (code: string) => string> = {
+  [SectionUtil.FUNKO]: (code) => ` #${code}`,
+  [SectionUtil.LEGO]: (code) => ` · Set ${code}`,
+  [SectionUtil.BOOKS]: (code) => ` · ISBN ${code}`,
+  [SectionUtil.STATUES]: () => '',
+  [SectionUtil.MEDIA]: () => '',
+};
 
-  return hasNumber ? `${entry.name} #${entry.number}` : entry.name;
+// "Eleven #421", "Titanic · Set 10294", "Dune · ISBN 9780441013593", or "Hulkbuster" (an entry with no code). Every
+// row, group and preview on the page names its entry through this one.
+export function entryTitle(entry: ImageEntryApiModel): string {
+  if (!entry.code) return entry.name;
+
+  return `${entry.name}${SECTION_CODE_SUFFIXES[entry.section](entry.code)}`;
 }
 
 // The entry's title, or "No entry" for a loose file.

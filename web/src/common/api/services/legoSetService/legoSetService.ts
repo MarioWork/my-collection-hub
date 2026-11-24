@@ -57,8 +57,10 @@ export default {
 };
 
 export const LegoSetApiSortingFields = {
+  RELEVANCE: 'RELEVANCE',
   NAME: 'NAME',
   CREATION_DATE: 'CREATION_DATE',
+  CATEGORY: 'CATEGORY',
   SET_NUMBER: 'SET_NUMBER',
   YEAR: 'YEAR',
 } as const;
@@ -69,6 +71,8 @@ export const LegoSetApiSearchFields = {
   CATEGORY_ID: 'categoryId',
   COLLECTION_ID: 'collectionId',
   TAG_ID: 'tagId',
+  HAS_TAGS: 'hasTags',
+  HAS_IMAGES: 'hasImages',
 } as const;
 export type LegoSetApiSearchFields = (typeof LegoSetApiSearchFields)[keyof typeof LegoSetApiSearchFields];
 

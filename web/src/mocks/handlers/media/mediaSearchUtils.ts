@@ -10,6 +10,8 @@ const SHARED_FILTER_FIELDS: MockEntryFilterFields = {
   categoryId: MediaApiSearchFields.CATEGORY_ID,
   collectionId: MediaApiSearchFields.COLLECTION_ID,
   tagId: MediaApiSearchFields.TAG_ID,
+  hasTags: MediaApiSearchFields.HAS_TAGS,
+  hasImages: MediaApiSearchFields.HAS_IMAGES,
 };
 
 // What a search word may hit in a title, besides the shared fields: its platform.

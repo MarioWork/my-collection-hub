@@ -10,6 +10,8 @@ const SHARED_FILTER_FIELDS: MockEntryFilterFields = {
   categoryId: StatueApiSearchFields.CATEGORY_ID,
   collectionId: StatueApiSearchFields.COLLECTION_ID,
   tagId: StatueApiSearchFields.TAG_ID,
+  hasTags: StatueApiSearchFields.HAS_TAGS,
+  hasImages: StatueApiSearchFields.HAS_IMAGES,
 };
 
 // What a search word may hit in a statue, besides the shared fields: its maker and scale.

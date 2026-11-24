@@ -3,9 +3,10 @@ import { delay } from 'msw/utils/delay';
 import type { LegoSetApiModel } from '@app-types/models';
 import { ApiUrlParamsUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { orderBySharedSort } from '@mocks/mockEntryFilters';
 import { orderWithEmptyLast, pageMockList, paginateMockList } from '@mocks/mockListUtils';
 import { toLegoSetModel } from '@mocks/mockResponses';
-import { LegoSetApiSortingFields } from '@services/legoSetService/legoSetService';
+import { LegoSetApiSearchFields, LegoSetApiSortingFields } from '@services/legoSetService/legoSetService';
 import { filterLegoSets } from './legoSetSearchUtils';
 
 // A details column the API sorts with the sets missing it last, in both directions.
@@ -29,6 +30,9 @@ export default (baseUrl: string) => [
     const params = new URL(request.url).searchParams;
     const legoSets = filterLegoSets(params).map(toLegoSetModel);
     const sortField = params.get(ApiUrlParamsUtil.sorting_fields) ?? '';
+    const sharedOrder = orderBySharedSort(legoSets, params, params.get(LegoSetApiSearchFields.QUERY) ?? '');
+
+    if (sharedOrder) return HttpResponse.json(pageMockList(params, sharedOrder));
 
     if (isDetailSortField(sortField)) {
       return HttpResponse.json(pageMockList(params, orderWithEmptyLast(legoSets, DETAIL_SORTS[sortField], params)));

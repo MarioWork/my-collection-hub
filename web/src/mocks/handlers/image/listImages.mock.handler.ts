@@ -5,7 +5,7 @@ import type { ResponseWithPaginationUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { paginateMockList } from '@mocks/mockListUtils';
 import { ImageApiSearchFields, ImageApiSortingFields } from '@services/imageService/imageService';
-import { allImageEntries, imageDisplayName } from './imageMockUtils';
+import { allImageEntries, imageDisplayName, imageSearchText } from './imageMockUtils';
 
 export default (baseUrl: string) => [
   http.get(
@@ -19,8 +19,9 @@ export default (baseUrl: string) => [
       return HttpResponse.json(
         paginateMockList(request, entries, {
           filters: {
-            [ImageApiSearchFields.QUERY]: (entry) => `${entry.entry?.name ?? ''} ${entry.fileName}`,
+            [ImageApiSearchFields.QUERY]: imageSearchText,
             [ImageApiSearchFields.HAS_ENTRY]: (entry) => entry.entry !== null,
+            [ImageApiSearchFields.SECTION]: (entry) => entry.entry?.section ?? '',
           },
           sorts: {
             [ImageApiSortingFields.CREATION_DATE]: (entry) => entry.createdAt,

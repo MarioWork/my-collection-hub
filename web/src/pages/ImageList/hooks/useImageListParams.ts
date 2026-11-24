@@ -1,35 +1,55 @@
 import { useLoaderData } from 'react-router';
 import { ApiUrlParamsUtil, type LoaderDataUtil, type ImageViewUtil } from '@app-types/utility';
 import type { FilterChip } from '@components/FilterChips';
+import type { FilterOption } from '@components/SelectFilter';
 import type { SortOption } from '@components/SortSelect';
 import { useListParams } from '@hooks/useListParams';
 import { ImageApiSearchFields } from '@services/imageService/imageService';
 import type { loader } from '../imageListLoader';
 import { useLocalStorage } from '@hooks/useLocalStorage';
 import { DEFAULT_IMAGE_VIEW, IMAGE_VIEW_STORAGE_KEY } from '@utils/layoutUtils';
-import { HAS_ENTRY_OPTIONS, IMAGE_VIEW_PARAM } from '../imageListUtils';
+import { HAS_ENTRY_OPTIONS, IMAGE_VIEW_PARAM, SECTION_OPTIONS } from '../imageListUtils';
 
-// The Images page's URL state, typed: the view, the search, the "being used" filter, the sort and its chip.
+// The filters the panel offers, each one value from its own options; its chip reads "Section: Lego" or "Being used".
+const IMAGE_FILTERS = [
+  { field: ImageApiSearchFields.SECTION, options: SECTION_OPTIONS, chipPrefix: 'Section: ' },
+  { field: ImageApiSearchFields.HAS_ENTRY, options: HAS_ENTRY_OPTIONS, chipPrefix: '' },
+] as const;
+
+function optionLabel(options: readonly FilterOption[], value: string | undefined): string | undefined {
+  return options.find((option) => option.value === value)?.label;
+}
+
+// The Images page's URL state, typed: the view, the search, the section and "being used" filters, the sort and the
+// filters' chips.
 export function useImageListParams() {
   const data = useLoaderData<LoaderDataUtil<typeof loader>>();
-  const { getParam, setParams } = useListParams();
+  const { getParam, setParams, clearParams } = useListParams();
   const [, setStoredView] = useLocalStorage<ImageViewUtil>(IMAGE_VIEW_STORAGE_KEY, DEFAULT_IMAGE_VIEW);
   const query = getParam(ImageApiSearchFields.QUERY) ?? '';
   const hasEntry = getParam(ImageApiSearchFields.HAS_ENTRY);
-  const hasEntryLabel = HAS_ENTRY_OPTIONS.find((option) => option.value === hasEntry)?.label;
+  const section = getParam(ImageApiSearchFields.SECTION);
 
   const setHasEntry = (value: string | undefined) => setParams({ [ImageApiSearchFields.HAS_ENTRY]: value });
-  const chips: FilterChip[] = hasEntryLabel
-    ? [{ key: ImageApiSearchFields.HAS_ENTRY, label: hasEntryLabel, onRemove: () => setHasEntry(undefined) }]
-    : [];
+  const setSection = (value: string | undefined) => setParams({ [ImageApiSearchFields.SECTION]: value });
+
+  const chips: FilterChip[] = IMAGE_FILTERS.flatMap(({ field, options, chipPrefix }) => {
+    const label = optionLabel(options, getParam(field));
+
+    if (!label) return [];
+
+    return [{ key: field, label: `${chipPrefix}${label}`, onRemove: () => setParams({ [field]: undefined }) }];
+  });
 
   return {
     data,
     query,
     hasEntry,
+    section,
     chips,
     setQuery: (value: string) => setParams({ [ImageApiSearchFields.QUERY]: value }, { isTyping: true }),
     setHasEntry,
+    setSection,
     // Picking a view saves it as this device's default (like the other lists' layouts) and puts it in the URL.
     setView: (view: ImageViewUtil) => {
       setStoredView(view);
@@ -37,6 +57,6 @@ export function useImageListParams() {
     },
     setSort: ({ field, direction }: SortOption) =>
       setParams({ [ApiUrlParamsUtil.sorting_fields]: field, [ApiUrlParamsUtil.sortingDirection]: direction }),
-    clearFilters: () => setHasEntry(undefined),
+    clearFilters: () => clearParams(IMAGE_FILTERS.map(({ field }) => field)),
   };
 }

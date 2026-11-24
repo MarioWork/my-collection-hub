@@ -7,9 +7,6 @@ import type { MockFunkoRow } from '@mocks/mockStore.type';
 
 const LEADING_HASH = /^#/;
 const WHITESPACE = /\s+/;
-const EXACT_NAME_RANK = 0;
-const NAME_PREFIX_RANK = 1;
-const OTHER_RANK = 2;
 
 function contains(haystack: string | null, needle: string): boolean {
   return haystack !== null && haystack.toLowerCase().includes(needle.toLowerCase());
@@ -58,17 +55,6 @@ export function matchedFields(row: MockFunkoRow, words: string[]): FunkoMatchFie
   }
 
   return [...matched];
-}
-
-// Exact name first, then a name that starts with the query, then the rest (the API's relevance order).
-export function relevance(name: string, query: string): number {
-  const lowered = name.toLowerCase();
-  const wanted = query.toLowerCase();
-
-  if (lowered === wanted) return EXACT_NAME_RANK;
-  if (lowered.startsWith(wanted)) return NAME_PREFIX_RANK;
-
-  return OTHER_RANK;
 }
 
 export function splitWords(query: string | null): string[] {
