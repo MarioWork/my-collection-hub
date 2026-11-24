@@ -63,11 +63,12 @@ never "photo". "Variant" means a funko version (chase, glow), never an image siz
   another collection removes its items; when it holds some entries' last copies it answers 409 `LAST_COPY`, and
   `?force=true` deletes those entries (and their images) too.
 - Six fixed sections, defined in code (`docs/adr/0004-fixed-sections.md`): `FUNKO`, `STATUES`, `BOOKS`, `MEDIA`,
-  `GAMES`, `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`). Collections,
-  categories, series and tags each belong to one; their list and create endpoints (and `/stats`, `/suggest`, the
-  per-section exports) require `section`: without it, 400 `Name a section: ...` (`SECTION_REQUIRED_MESSAGE`), never a
-  Funko default. An item only goes in a collection of its entry's section, a tag only on an item of the same
-  section; a funko's category and series are Funko ones. The section never changes after create.
+  `GAMES`, `LEGO` (the `section` enum; `api/src/lib/sections.ts`, `web/src/types/utility/sectionUtil.type.ts`).
+  Collections, categories, series and tags each belong to one; their list and create endpoints (and `/stats`,
+  `/suggest`, the per-section exports) require `section`: without it, 400 `Name a section: ...`
+  (`SECTION_REQUIRED_MESSAGE`), never a Funko default. An item only goes in a collection of its entry's section, a tag
+  only on an item of the same section; a funko's category and series are Funko ones. The section never changes after
+  create.
 - Every section's "Owned" (its default) and "Wishlist" are reference data inserted by the migrations, not the seed
   or app code, marked `is_built_in`. Names are unique per section; one default per section (a partial index). The tests' `resetTestDb()`
   puts all ten back after truncating.

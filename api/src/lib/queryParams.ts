@@ -34,7 +34,7 @@ export const ContainsQuerySchema = z
 
 export const IsoDateSchema = z.iso.date();
 
-// `?type=MOVIE,GAME` arrives as one string; this turns it into `['MOVIE', 'GAME']`, each one of `values`.
+// `?type=MOVIE,MUSIC` arrives as one string; this turns it into `['MOVIE', 'MUSIC']`, each one of `values`.
 export function enumListQuerySchema<const Value extends string>(values: readonly [Value, ...Value[]]) {
   return z
     .string()
