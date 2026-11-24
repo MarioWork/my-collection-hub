@@ -1,33 +1,54 @@
 import { screen, userEvent, waitFor } from '@test-utils';
 import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import { mockStore } from '@mocks/mockStore';
 import { LegoSetApiSearchFields, LegoSetApiSortingFields } from '@services/legoSetService/legoSetService';
+import { LEGO_SET_PAGE_SIZE } from '@utils/legoSetUtils';
 import {
   catalogueUrl,
+  expectCardsOf,
+  expectLastCardsOf,
   filterCatalogueBy,
+  lastPageParams,
+  namesOf,
   renderSectionPage,
+  rowNamed,
   shownCardTexts,
   sortParams,
 } from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.LEGO;
-// The seed's set with no set number and no year.
-const BARE_SET = 'Loose Bricks';
-
-// How many entries the mock seed holds in the section.
-const SEED_SET_COUNT = 4;
 
 const renderList = (path: string = catalogueUrl(SECTION)) => renderSectionPage(path);
 
-it('lists the seeded sets by name, each with its set number and year', async () => {
+function setsInTheme(theme: string) {
+  const themeId = rowNamed(mockStore.categories, theme).id;
+
+  return mockStore.legoSets.filter((legoSet) => legoSet.categoryId === themeId);
+}
+
+// A sort's last page: the sets with no value come last whichever way it goes.
+function renderLastPageSortedBy(field: string, direction: SortingDirectionUtil) {
+  renderList(
+    catalogueUrl(SECTION, {
+      ...sortParams(field, direction),
+      ...lastPageParams(mockStore.legoSets.length, LEGO_SET_PAGE_SIZE),
+    }),
+  );
+}
+
+const setsWithNoSetNumber = () => namesOf(mockStore.legoSets.filter((legoSet) => legoSet.setNumber === null));
+const setsWithNoYear = () => namesOf(mockStore.legoSets.filter((legoSet) => legoSet.year === null));
+
+it('lists the first page of seeded sets by name, each with its set number and year', async () => {
   renderList();
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Sets' })).toBeVisible();
-  const names = await shownCardTexts(SECTION);
+  const cards = await shownCardTexts(SECTION);
 
-  expect(names).toHaveLength(SEED_SET_COUNT);
-  expect(names[0]).toContain('Bonsai Tree');
-  expect(names[2]).toContain('75192 · 2017');
+  expect(cards).toHaveLength(Number(LEGO_SET_PAGE_SIZE));
+  expect(cards[0]).toContain('AT-AT');
+  expect(cards.find((card) => card.includes('Millennium Falcon'))).toContain('75192 · 2017');
 });
 
 it('opens the catalogue from the section home', async () => {
@@ -41,7 +62,7 @@ it('narrows to one theme with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Theme', 'Icons');
 
-  await waitFor(async () => expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Titanic')]));
+  await waitFor(async () => expectCardsOf(await shownCardTexts(SECTION), namesOf(setsInTheme('Icons'))));
 });
 
 it('searches by set number', async () => {
@@ -50,37 +71,44 @@ it('searches by set number', async () => {
   expect(await shownCardTexts(SECTION)).toEqual([expect.stringContaining('Titanic')]);
 });
 
-it('sorts by set number, the set with none last', async () => {
+it('sorts by set number, highest first', async () => {
   renderList(catalogueUrl(SECTION, sortParams(LegoSetApiSortingFields.SET_NUMBER, SortingDirectionUtil.DESC)));
 
-  expect(await shownCardTexts(SECTION)).toEqual([
-    expect.stringContaining('Millennium Falcon'),
-    expect.stringContaining('Titanic'),
-    expect.stringContaining('Bonsai Tree'),
-    expect.stringContaining(BARE_SET),
-  ]);
+  expect((await shownCardTexts(SECTION))[0]).toContain('Hogwarts Express');
 });
 
-it('sorts by year, oldest first, the set with none last', async () => {
+it('sorts by set number, the sets with none last', async () => {
+  renderLastPageSortedBy(LegoSetApiSortingFields.SET_NUMBER, SortingDirectionUtil.DESC);
+
+  expectLastCardsOf(await shownCardTexts(SECTION), setsWithNoSetNumber());
+});
+
+it('sorts by year, oldest first', async () => {
   renderList(catalogueUrl(SECTION, sortParams(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.ASC)));
 
-  expect(await shownCardTexts(SECTION)).toEqual([
-    expect.stringContaining('Millennium Falcon'),
-    expect.stringContaining('Bonsai Tree'),
-    expect.stringContaining('Titanic'),
-    expect.stringContaining(BARE_SET),
-  ]);
+  const oldestYear = Math.min(...mockStore.legoSets.flatMap((legoSet) => legoSet.year ?? []));
+
+  expect((await shownCardTexts(SECTION))[0]).toContain(`· ${oldestYear}`);
 });
 
-it('sorts by year, newest first, the set with none still last', async () => {
+it('sorts by year, oldest first, the sets with none last', async () => {
+  renderLastPageSortedBy(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.ASC);
+
+  expectLastCardsOf(await shownCardTexts(SECTION), setsWithNoYear());
+});
+
+it('sorts by year, newest first', async () => {
   renderList(catalogueUrl(SECTION, sortParams(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.DESC)));
 
-  expect(await shownCardTexts(SECTION)).toEqual([
-    expect.stringContaining('Bonsai Tree'),
-    expect.stringContaining('Titanic'),
-    expect.stringContaining('Millennium Falcon'),
-    expect.stringContaining(BARE_SET),
-  ]);
+  const newestYear = Math.max(...mockStore.legoSets.flatMap((legoSet) => legoSet.year ?? []));
+
+  expect((await shownCardTexts(SECTION))[0]).toContain(`· ${newestYear}`);
+});
+
+it('sorts by year, newest first, the sets with none still last', async () => {
+  renderLastPageSortedBy(LegoSetApiSortingFields.YEAR, SortingDirectionUtil.DESC);
+
+  expectLastCardsOf(await shownCardTexts(SECTION), setsWithNoYear());
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {
@@ -90,5 +118,5 @@ it('says so and offers to clear the filters when nothing matches', async () => {
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
 
-  expect(await shownCardTexts(SECTION)).toHaveLength(SEED_SET_COUNT);
+  expect(await shownCardTexts(SECTION)).toHaveLength(Number(LEGO_SET_PAGE_SIZE));
 });

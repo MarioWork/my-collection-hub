@@ -1,7 +1,14 @@
 import { SectionUtil } from '@app-types/utility';
+import { mockStore } from '@mocks/mockStore';
 import managedValueService, { ManagedValueApiLists } from './managedValueService';
 
 const ONE_PAGE = { page: '1', size: '50' };
+
+function statueCountMadeBy(maker: string): number {
+  const makerId = mockStore.makers.find((row) => row.name === maker)?.id;
+
+  return mockStore.statues.filter((statue) => statue.makerId === makerId).length;
+}
 
 describe('getManagedValues', () => {
   it('lists the Statues makers with how many statues use each', async () => {
@@ -12,8 +19,8 @@ describe('getManagedValues', () => {
 
     expect(response.data.map((value) => [value.name, value.entryCount])).toEqual(
       expect.arrayContaining([
-        ['Sideshow', 1],
-        ['Iron Studios', 1],
+        ['Sideshow', statueCountMadeBy('Sideshow')],
+        ['Iron Studios', statueCountMadeBy('Iron Studios')],
       ]),
     );
   });

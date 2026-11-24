@@ -3,6 +3,8 @@ import { SortingDirectionUtil } from '@app-types/utility';
 import { TEST_BASE_API_URL, server } from '@mocks/server';
 import imageService, { ImageApiSearchFields, ImageApiSortingFields } from './imageService';
 
+const GROUP_PAGE_SIZE = '100';
+
 describe('getImages', () => {
   it('sends the page, sort and filters under their wire names', async () => {
     let receivedQuery = new URLSearchParams();
@@ -72,11 +74,12 @@ describe('getImageGroups', () => {
     });
   });
 
-  it('groups the mock images by funko with the loose file last', async () => {
-    const response = await imageService.getImageGroups({ pagination: { page: '1', size: '100' } });
-    const lastGroup = response.data.at(-1);
+  it('groups the mock images by entry with the loose file last', async () => {
+    const firstPage = await imageService.getImageGroups({ pagination: { page: '1', size: GROUP_PAGE_SIZE } });
+    const lastPage = String(Math.ceil(firstPage.totalResultNumber / Number(GROUP_PAGE_SIZE)));
+    const response = await imageService.getImageGroups({ pagination: { page: lastPage, size: GROUP_PAGE_SIZE } });
 
-    expect(lastGroup?.entry).toBeNull();
-    expect(response.data[0]?.imageCount).toBe(response.data[0]?.images.length);
+    expect(response.data.at(-1)?.entry).toBeNull();
+    expect(firstPage.data[0]?.imageCount).toBe(firstPage.data[0]?.images.length);
   });
 });

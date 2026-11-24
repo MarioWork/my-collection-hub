@@ -56,13 +56,12 @@ export const BOOKS: SeedBook[] = [
   },
   { name: 'Dune', author: 'Frank Herbert', format: 'HARDCOVER' },
   {
-    name: 'The Light Fantastic',
+    name: 'Sourcery',
     category: 'Fantasy',
     author: 'Terry Pratchett',
     series: 'Discworld',
-    isbn: '9780552128483',
     format: 'PAPERBACK',
-    volumeNumber: 2,
+    volumeNumber: 5,
   },
   {
     name: 'Equal Rites',
@@ -288,7 +287,7 @@ export const BOOKS: SeedBook[] = [
 export const BOOK_ITEMS: SeedItem[] = [
   // The first copy keeps every optional field empty.
   { entry: 'The Colour of Magic', collection: 'Owned' },
-  { entry: 'The Light Fantastic', collection: 'Owned', priceCents: 899, purchasedAt: '2019-05-02', tags: ['Read'] },
+  { entry: 'Sourcery', collection: 'Owned', priceCents: 899, purchasedAt: '2019-05-02', tags: ['Read'] },
   {
     entry: 'Mort',
     collection: 'Owned',

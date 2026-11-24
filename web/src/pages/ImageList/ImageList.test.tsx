@@ -36,7 +36,11 @@ it('shows the upload time in the preview', async () => {
   window.localStorage.setItem(IMAGE_VIEW_STORAGE_KEY, ImageViewUtil.IMAGES);
   renderPage();
 
-  await userEvent.click(await screen.findByRole('button', { name: 'Preview Kratos #25, image-59.webp' }));
+  const [firstPreview] = await screen.findAllByRole('button', { name: /^Preview / });
+
+  if (!firstPreview) throw new Error('The page shows no image to preview');
+
+  await userEvent.click(firstPreview);
 
   expect(await screen.findByText(/^Uploaded on /)).toBeVisible();
 });
