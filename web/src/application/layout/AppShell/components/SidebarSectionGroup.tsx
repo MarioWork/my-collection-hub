@@ -7,6 +7,9 @@ import { useSidebarSection } from '../hooks/useSidebarSection';
 import SidebarDivider from './SidebarDivider';
 import SidebarNavigationEntry from './SidebarNavigationEntry';
 
+// shadcn's useSidebar() state while the desktop sidebar shows icons only.
+const ICON_ONLY_STATE = 'collapsed';
+
 type Props = {
   sectionNavigation: SectionNavigation;
 };
@@ -22,7 +25,7 @@ function SidebarSectionGroup({ sectionNavigation: { section, label, pages, manag
   const { pathname } = useLocation();
   const { state } = useSidebar();
   const { isOpen, setIsOpen } = useSidebarSection(section);
-  const isIconOnly = state === 'collapsed';
+  const isIconOnly = state === ICON_ONLY_STATE;
   const triggerId = `sidebar-section-${section}`;
 
   return (
