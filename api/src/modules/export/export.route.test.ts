@@ -1,5 +1,4 @@
 import { buildApp, type App } from '../../app.ts';
-import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
   createAuthor,
@@ -10,12 +9,13 @@ import {
   createItem,
   createLegoSet,
   createMaker,
-  createStatue,
   createMediaTitle,
   createPlatform,
   createScale,
   createSeries,
+  createStatue,
   createTag,
+  expectSectionRequired,
   makeImage,
   type SignedInClient,
   signIn,
@@ -774,10 +774,7 @@ describe('GET /export of one section without a section', () => {
     async (url) => {
       const response = await api.inject({ method: 'GET', url });
 
-      expect(response.statusCode).toBe(400);
-      expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
-        SECTION_REQUIRED_MESSAGE,
-      ]);
+      expectSectionRequired(response);
     },
   );
 });

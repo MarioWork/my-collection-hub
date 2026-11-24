@@ -75,13 +75,6 @@ export function isSection(value: unknown): value is SectionUtil {
   return typeof value === 'string' && SECTIONS.includes(value);
 }
 
-// The section a list request names with `?section=`, or undefined when it names none or one the API does not know.
-export function namedSection(request: Request): SectionUtil | undefined {
-  const section = new URL(request.url).searchParams.get(SECTION_QUERY_PARAM);
-
-  return isSection(section) ? section : undefined;
-}
-
 export function inSection<Row extends MockSectionRow>(rows: Row[], section: SectionUtil): Row[] {
   return rows.filter((row) => row.section === section);
 }

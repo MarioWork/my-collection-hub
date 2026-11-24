@@ -1,5 +1,4 @@
 import { buildApp, type App } from '../../app.ts';
-import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
   createAuthor,
@@ -14,6 +13,7 @@ import {
   createSeries,
   createStatue,
   createTag,
+  expectSectionRequired,
   type SignedInClient,
   signIn,
 } from '../../testFixtures.ts';
@@ -211,9 +211,6 @@ describe('GET /suggest without a section', () => {
   it('answers 400 in words when the section is missing', async () => {
     const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'groot' } });
 
-    expect(response.statusCode).toBe(400);
-    expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
-      SECTION_REQUIRED_MESSAGE,
-    ]);
+    expectSectionRequired(response);
   });
 });

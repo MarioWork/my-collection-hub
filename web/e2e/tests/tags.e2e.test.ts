@@ -12,10 +12,10 @@ test('adds a tag to the Lego section, and only the Lego tags list it', async ({ 
 
   await tags.add(NEW_TAG_NAME);
 
-  await expect(page.getByText(`Added ${NEW_TAG_NAME}`)).toBeVisible();
-  await expect(tags.main.getByText(NEW_TAG_NAME, { exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: `Added ${NEW_TAG_NAME}` })).toBeVisible();
+  await expect(tags.renameButton(NEW_TAG_NAME)).toBeVisible();
 
   await tags.goto(SectionUtil.FUNKO);
   await expect(tags.heading).toBeVisible();
-  await expect(tags.main.getByText(NEW_TAG_NAME, { exact: true })).toHaveCount(0);
+  await expect(tags.renameButton(NEW_TAG_NAME)).toHaveCount(0);
 });

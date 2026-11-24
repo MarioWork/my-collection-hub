@@ -3,7 +3,8 @@
 import { ExportScopeUtil, SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow, MockNamedRow } from '@mocks/mockStore.type';
-import { badRequest, notFound, VALIDATION_MESSAGE } from '@mocks/mockResponses';
+import { badRequest, notFound } from '@mocks/mockResponses';
+import { readSection } from '@mocks/mockSections';
 import { inSection } from '@mocks/mockStoreUtils';
 import { SECTION_PARAM } from '@services/exportService/exportService';
 import { SECTION_CATEGORY_NOUNS, SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS, SECTION_LABELS } from '@utils/sectionUtils';
@@ -348,13 +349,6 @@ function linesFor(section: SectionUtil, reader: ScopeReader | undefined, id: num
   });
 }
 
-// The section a request names; undefined when it names none or one the app does not have (the API answers 400).
-export function readSection(requestUrl: string): SectionUtil | undefined {
-  const value = new URL(requestUrl).searchParams.get(SECTION_PARAM);
-
-  return Object.values(SectionUtil).find((section) => section === value);
-}
-
 // What a file was narrowed to: the filter's kind and the name of its value.
 type ScopeLabel = { kind: string; name: string };
 
@@ -369,11 +363,11 @@ type ScopedExport = {
 // filters at once, a 404 for an id the section does not have.
 export function readScopedExport(requestUrl: string): ScopedExport | Response {
   const params = new URL(requestUrl).searchParams;
-  const section = readSection(requestUrl);
+  const section = readSection(params.get(SECTION_PARAM));
   const scopes = Object.values(ExportScopeUtil).filter((param) => params.has(param));
   const hasSeveralFilters = scopes.length > 1;
 
-  if (!section) return badRequest(VALIDATION_MESSAGE);
+  if (section instanceof Response) return section;
   if (hasSeveralFilters) return badRequest(`Pick one of ${Object.values(ExportScopeUtil).join(', ')}`);
 
   const [scope] = scopes;

@@ -1,28 +1,20 @@
 import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
-import {
-  badRequest,
-  conflict,
-  created,
-  DUPLICATE_CONFLICT_MESSAGE,
-  VALIDATION_MESSAGE,
-  toCategoryModel,
-} from '@mocks/mockResponses';
+import { readSection } from '@mocks/mockSections';
+import { conflict, created, DUPLICATE_CONFLICT_MESSAGE, toCategoryModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
-import { nextId, nowIso, isSection } from '@mocks/mockStoreUtils';
-import type { MockSectionBody } from '@mocks/mockStore.type';
+import { nextId, nowIso } from '@mocks/mockStoreUtils';
 import type { CreateCategory } from '@services/categoryService/categoryService.type';
 
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/categories`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
-    const body = (await request.json()) as CreateCategory & MockSectionBody;
-    const section = body.section;
+    const body = (await request.json()) as CreateCategory;
+    const section = readSection(body.section);
 
-    // The section is required, as the API's create schema has it.
-    if (!isSection(section)) return badRequest(VALIDATION_MESSAGE);
+    if (section instanceof Response) return section;
 
     const isTaken = mockStore.categories.some((row) => row.section === section && row.name === body.name);
 

@@ -1,9 +1,10 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { readQuerySection } from '@mocks/mockSections';
 import { paginateMockList } from '@mocks/mockListUtils';
-import { badRequest, toManagedListValueModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
-import { inSection, namedSection } from '@mocks/mockStoreUtils';
+import { toManagedListValueModel } from '@mocks/mockResponses';
+import { inSection } from '@mocks/mockStoreUtils';
 import {
   ManagedValueApiSearchFields,
   ManagedValueApiSortingFields,
@@ -19,9 +20,9 @@ export default (baseUrl: string) =>
     return http.get(`${baseUrl}/${list.path}`, async ({ request }) => {
       await delay(MOCK_DELAY);
 
-      const section = namedSection(request);
+      const section = readQuerySection(request);
 
-      if (!section) return badRequest(VALIDATION_MESSAGE);
+      if (section instanceof Response) return section;
 
       const values = inSection(list.rows(), section).map((row) => toManagedListValueModel(row, list.usedIds()));
 

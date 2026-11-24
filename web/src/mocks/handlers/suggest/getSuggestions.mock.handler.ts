@@ -3,6 +3,7 @@ import { delay } from 'msw/utils/delay';
 import type { SuggestApiModel, SuggestEntryApiModel } from '@app-types/models';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { sectionRequired } from '@mocks/mockSections';
 import { filterBooks } from '@mocks/handlers/book/bookSearchUtils';
 import { filterFunkos } from '@mocks/handlers/funko/funkoSearchUtils';
 import { filterLegoSets } from '@mocks/handlers/legoSet/legoSetSearchUtils';
@@ -92,7 +93,8 @@ export default (baseUrl: string) => [
     const sections = requestedSections(searchParams);
     const isQueryValid = query.length > 0 && query.length <= QUERY_MAX_LENGTH;
 
-    if (!sections || !isQueryValid) return badRequest(VALIDATION_MESSAGE);
+    if (!sections) return sectionRequired();
+    if (!isQueryValid) return badRequest(VALIDATION_MESSAGE);
 
     const body: SuggestApiModel = {
       entries: sections.flatMap((section) => entryHits(section, query)),
