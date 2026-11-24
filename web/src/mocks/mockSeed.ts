@@ -7,24 +7,30 @@ import {
   type ItemConditionUtil as ItemCondition,
 } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
+import { createExtraImages, createExtraItems, extraEntryCount } from './mockExtraEntries';
 import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from './mockImageUtils';
+import {
+  OWNED_NAME,
+  startAfter,
+  WISHLIST_NAME,
+  type SectionSeedRows,
+  type SectionSeedStart,
+} from './mockSectionSeedUtils';
 import type { MockCollectionRow, MockFunkoRow, MockImageRow, MockItemRow, MockStore } from './mockStore.type';
 import { createStatuesSeed } from './mockStatuesSeed';
 import { createMediaSeed } from './mockMediaSeed';
 import { createLegoSeed } from './mockLegoSeed';
 import { createBooksSeed } from './mockBooksSeed';
-import { mockDate, mockEnv } from './mockStoreUtils';
+import { mockDate } from './mockStoreUtils';
 
 type MockSeedData = Omit<MockStore, 'auth'>;
 
 const OWNED_COLLECTION_ID = 1;
 const WISHLIST_COLLECTION_ID = 2;
-const OWNED_NAME = 'Owned';
-const WISHLIST_NAME = 'Wishlist';
 const OWNED_NOTES = 'Everything on the shelves and in the boxes';
 const WISHLIST_NOTES = 'Next buys';
 // The sections that start with only their Owned and Wishlist (inserted by the API's migrations), after Funko's.
-const OTHER_SECTIONS = [SectionUtil.STATUES, SectionUtil.BOOKS, SectionUtil.MEDIA, SectionUtil.LEGO];
+const OTHER_SECTIONS: SectionUtil[] = [SectionUtil.STATUES, SectionUtil.BOOKS, SectionUtil.MEDIA, SectionUtil.LEGO];
 const COLLECTIONS_PER_SECTION = 2;
 
 const CATEGORY_NAMES = ['Pop! Marvel', 'Pop! Television', 'Pop! Star Wars', 'Pop! Animation', 'Pop! Games'];
@@ -246,23 +252,13 @@ const SEED_ITEMS: SeedItem[] = [
 ];
 
 const IMAGES_PER_FUNKO = 2;
-// Generated funkos (`yarn dev:big`) get one to six images of varied sizes, like a real shelf.
-const EXTRA_MAX_IMAGES = 6;
-const EXTRA_BASE_IMAGE_BYTES = 120_000;
-const EXTRA_IMAGE_BYTES_STEP = 37_000;
-const EXTRA_IMAGE_BYTES_SPREAD = 9;
-const EXTRA_OWNED_EVERY = 2;
-const EXTRA_WISHLIST_EVERY = 7;
 const EXTRA_CHASE_EVERY = 11;
 const EXTRA_NUMBER_START = 2000;
 
-// How many generated funkos to add: none in tests and normal mock mode.
-const extraFunkoCount = Number(mockEnv.VITE_MOCK_EXTRA_FUNKOS ?? 0) || 0;
-
 // "Iron Man 37": a seed name with a running number, in the seed's category and series, a chase now and
-// then. Only for trying long lists; never in tests.
+// then. Only for trying long lists (`yarn dev:big`); never in tests.
 function createExtraFunkos(startId: number, startIndex: number): MockFunkoRow[] {
-  return Array.from({ length: extraFunkoCount }, (_, offset) => {
+  return Array.from({ length: extraEntryCount }, (_, offset) => {
     const seed = SEED_FUNKOS[offset % SEED_FUNKOS.length] ?? SEED_FUNKOS[0];
     const index = startIndex + offset;
 
@@ -280,51 +276,6 @@ function createExtraFunkos(startId: number, startIndex: number): MockFunkoRow[] 
       updatedAt: mockDate(index),
     };
   });
-}
-
-function createExtraImages(funkos: MockFunkoRow[], startId: number): MockImageRow[] {
-  let nextId = startId;
-
-  return funkos.flatMap((funko, funkoIndex) =>
-    Array.from({ length: (funkoIndex % EXTRA_MAX_IMAGES) + 1 }, (_, position) => {
-      const id = nextId;
-      const sizeSpread = (funkoIndex + position) % EXTRA_IMAGE_BYTES_SPREAD;
-
-      nextId += 1;
-
-      return {
-        id,
-        entryId: funko.id,
-        position,
-        sizeBytes: EXTRA_BASE_IMAGE_BYTES + sizeSpread * EXTRA_IMAGE_BYTES_STEP,
-        createdAt: funko.createdAt,
-        ...createMockImageUrls(funko.name, id),
-      };
-    }),
-  );
-}
-
-// Every other generated funko is owned, every seventh wishlisted.
-function createExtraItems(funkos: MockFunkoRow[], startId: number): MockItemRow[] {
-  const memberships = funkos.flatMap((funko, funkoIndex) => [
-    ...(funkoIndex % EXTRA_OWNED_EVERY === 0 ? [{ funko, collectionId: OWNED_COLLECTION_ID }] : []),
-    ...(funkoIndex % EXTRA_WISHLIST_EVERY === 0 ? [{ funko, collectionId: WISHLIST_COLLECTION_ID }] : []),
-  ]);
-
-  return memberships.map(({ funko, collectionId }, offset) => ({
-    id: startId + offset,
-    collectionId,
-    entryId: funko.id,
-    quantity: 1,
-    condition: null,
-    purchasePriceCents: null,
-    purchaseCurrency: DEFAULT_CURRENCY,
-    purchasedAt: null,
-    notes: null,
-    tagIds: [],
-    createdAt: funko.createdAt,
-    updatedAt: funko.updatedAt,
-  }));
 }
 
 function createImages(funkos: MockFunkoRow[]): MockImageRow[] {
@@ -351,6 +302,15 @@ function createImages(funkos: MockFunkoRow[]): MockImageRow[] {
 // The id of a section's Owned, after Funko's two collections and the sections before it.
 function otherSectionOwnedId(sectionIndex: number): number {
   return WISHLIST_COLLECTION_ID + 1 + sectionIndex * COLLECTIONS_PER_SECTION;
+}
+
+// The ids of a section's Owned and Wishlist, which its seeded copies go in.
+function sectionCollectionIds(
+  section: SectionUtil,
+): Pick<SectionSeedStart, 'ownedCollectionId' | 'wishlistCollectionId'> {
+  const ownedCollectionId = otherSectionOwnedId(OTHER_SECTIONS.indexOf(section));
+
+  return { ownedCollectionId, wishlistCollectionId: ownedCollectionId + 1 };
 }
 
 // Owned (the default) and Wishlist for every section but Funko, with ids after Funko's two.
@@ -457,44 +417,37 @@ export function createSeedData(): MockSeedData {
   const seedImages = createImages(funkos);
   const extraFunkos = createExtraFunkos(funkos.length + 1, funkos.length);
   const extraImages = createExtraImages(extraFunkos, seedImages.length + 1);
-  const extraItems = createExtraItems(extraFunkos, items.length + 1);
-  const statuesSeed = createStatuesSeed({
-    entryId: funkos.length + extraFunkos.length + 1,
-    categoryId: categories.length + 1,
-    itemId: items.length + extraItems.length + 1,
-    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.STATUES)),
-    dateIndex: funkos.length,
+  const extraItems = createExtraItems(extraFunkos, items.length + 1, {
+    ownedCollectionId: OWNED_COLLECTION_ID,
+    wishlistCollectionId: WISHLIST_COLLECTION_ID,
   });
-  const mediaSeed = createMediaSeed({
-    entryId: statuesSeed.statues.length + funkos.length + extraFunkos.length + 1,
-    categoryId: categories.length + statuesSeed.categories.length + 1,
-    itemId: items.length + extraItems.length + statuesSeed.items.length + 1,
-    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.MEDIA)),
-    dateIndex: funkos.length + statuesSeed.statues.length,
-  });
-  const legoSeed = createLegoSeed({
-    entryId: statuesSeed.statues.length + mediaSeed.mediaTitles.length + funkos.length + extraFunkos.length + 1,
-    categoryId: categories.length + statuesSeed.categories.length + mediaSeed.categories.length + 1,
-    itemId: items.length + extraItems.length + statuesSeed.items.length + mediaSeed.items.length + 1,
-    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.LEGO)),
-    dateIndex: funkos.length + statuesSeed.statues.length + mediaSeed.mediaTitles.length,
-  });
-  const booksSeed = createBooksSeed({
-    entryId:
-      funkos.length +
-      extraFunkos.length +
-      statuesSeed.statues.length +
-      mediaSeed.mediaTitles.length +
-      legoSeed.legoSets.length +
-      1,
-    categoryId:
-      categories.length + statuesSeed.categories.length + mediaSeed.categories.length + legoSeed.categories.length + 1,
-    seriesId: series.length + 1,
-    itemId:
-      items.length + extraItems.length + statuesSeed.items.length + mediaSeed.items.length + legoSeed.items.length + 1,
-    ownedCollectionId: otherSectionOwnedId(OTHER_SECTIONS.indexOf(SectionUtil.BOOKS)),
-    dateIndex: funkos.length + statuesSeed.statues.length + mediaSeed.mediaTitles.length + legoSeed.legoSets.length,
-  });
+  // The other sections follow Funko in the API seed's order, each numbering its rows after the last one's.
+  const funkoRows: SectionSeedRows = {
+    entries: [...funkos, ...extraFunkos],
+    categories,
+    tags,
+    items: [...items, ...extraItems],
+    images: [...seedImages, ...extraImages],
+  };
+  const firstStart: SectionSeedStart = {
+    entryId: 1,
+    categoryId: 1,
+    tagId: 1,
+    itemId: 1,
+    imageId: 1,
+    dateIndex: 0,
+    ownedCollectionId: OWNED_COLLECTION_ID,
+    wishlistCollectionId: WISHLIST_COLLECTION_ID,
+  };
+  const statuesStart = startAfter(firstStart, funkoRows, sectionCollectionIds(SectionUtil.STATUES));
+  const statuesSeed = createStatuesSeed(statuesStart);
+  const mediaStart = startAfter(statuesStart, statuesSeed, sectionCollectionIds(SectionUtil.MEDIA));
+  const mediaSeed = createMediaSeed(mediaStart);
+  const legoStart = startAfter(mediaStart, mediaSeed, sectionCollectionIds(SectionUtil.LEGO));
+  const legoSeed = createLegoSeed(legoStart);
+  const booksStart = startAfter(legoStart, legoSeed, sectionCollectionIds(SectionUtil.BOOKS));
+  const booksSeed = createBooksSeed({ ...booksStart, seriesId: series.length + 1 });
+  const sectionSeeds = [funkoRows, statuesSeed, mediaSeed, legoSeed, booksSeed];
 
   return {
     categories: [
@@ -505,7 +458,7 @@ export function createSeedData(): MockSeedData {
       ...booksSeed.categories,
     ],
     series: [...series, ...booksSeed.series],
-    tags,
+    tags: sectionSeeds.flatMap((seed) => seed.tags),
     collections,
     funkos: [...funkos, ...extraFunkos],
     statues: statuesSeed.statues,
@@ -516,7 +469,7 @@ export function createSeedData(): MockSeedData {
     legoSets: legoSeed.legoSets,
     books: booksSeed.books,
     authors: booksSeed.authors,
-    images: [...seedImages, ...extraImages],
-    items: [...items, ...extraItems, ...statuesSeed.items, ...mediaSeed.items, ...legoSeed.items, ...booksSeed.items],
+    images: sectionSeeds.flatMap((seed) => seed.images),
+    items: sectionSeeds.flatMap((seed) => seed.items),
   };
 }
