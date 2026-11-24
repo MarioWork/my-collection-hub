@@ -23,7 +23,7 @@ function Search() {
       <PageHeader
         icon={PAGE_ICONS.SEARCH}
         title="Search"
-        description="Every section at once: entries, categories, series, collections and tags."
+        description="Every shown section at once: entries, categories, series, collections and tags."
       >
         <SearchField value={query} onChange={setQuery} />
       </PageHeader>

@@ -9,13 +9,7 @@ import { SidebarProvider } from '@components/ui/sidebar';
 import { SectionUtil, SidebarSectionsStartUtil } from '@app-types/utility';
 import { SECTION_NAMES, SECTIONS_ON_SCREEN } from '@test-utils/sectionsOnScreen';
 import { SIDEBAR_SECTIONS_START_STORAGE_KEY } from '@hooks/useSidebarSectionsStart';
-import { SECTIONS_STORAGE_KEY } from '@utils/storageKeyUtils';
-import {
-  DEFAULT_SECTION_PREFERENCES,
-  moveSection,
-  serializeSectionPreferences,
-  showSection,
-} from '@utils/sectionPreferenceUtils';
+import { saveShownSections } from '@test-utils/sectionPreferences';
 import AppSidebar from './AppSidebar';
 import SidebarSectionsProvider from './SidebarSectionsProvider';
 
@@ -78,13 +72,8 @@ it('shows a collapsed item for each of the five sections outside every section',
   expect(screen.queryByRole('link', { name: 'Overview' })).not.toBeInTheDocument();
 });
 
-it('lists only the sections shown in Settings, in their order, while a hidden one stays open on its own page', async () => {
-  const preferences = moveSection(
-    showSection(DEFAULT_SECTION_PREFERENCES, SectionUtil.STATUES, false),
-    SectionUtil.BOOKS,
-    -4,
-  );
-  window.localStorage.setItem(SECTIONS_STORAGE_KEY, serializeSectionPreferences(preferences));
+it('lists only the sections shown in Settings, in their order', async () => {
+  saveShownSections([SectionUtil.BOOKS, SectionUtil.FUNKO, SectionUtil.MEDIA, SectionUtil.LEGO], [SectionUtil.STATUES]);
 
   renderSidebar(BASE_ROUTES_PATHS.HOME);
 

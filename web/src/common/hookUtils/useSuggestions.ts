@@ -12,8 +12,8 @@ type Answer = {
 const MIN_QUERY_LENGTH = 1;
 const NO_ANSWER: Answer = { query: '', suggestions: null };
 
-// Type-ahead over /suggest, across every shown section (Settings), for the search tab and the palette. A read outside a loader on
-// purpose: it follows keystrokes, not the URL. Loading is derived: the answer on hand is for an older query.
+// Type-ahead over /suggest, across every shown section (Settings), for the search tab and the palette. A read outside a
+// loader on purpose: it follows keystrokes, not the URL. Loading is derived: the answer on hand is for an older query.
 export function useSuggestions(query: string) {
   const debounced = useDebounce(query).trim();
   const visibleSections = useVisibleSections();
