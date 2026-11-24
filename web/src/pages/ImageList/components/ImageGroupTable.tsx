@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableRow } from '@components/ui/table';
 import { formatBytes } from '@utils/byteUtils';
 import { cn } from '@utils/classNameUtils';
 import { formatDateTime } from '@utils/dateUtils';
-import { entryTitle, IMAGE_SKELETON_COLUMNS } from '../imageListUtils';
+import { entryTitle, groupDimensions, IMAGE_SKELETON_COLUMNS } from '../imageListUtils';
 import ImageTableHead from './ImageTableHead';
 import ImageTableRow from './ImageTableRow';
 
@@ -33,7 +33,7 @@ function imageCountText(count: number): string {
   return count === 1 ? '1 image' : `${count} images`;
 }
 
-// An entry's line: name, how many images, their total size and the newest date. The whole row opens or closes it.
+// An entry's line: name, how many images, their dimensions, total size and the newest date. The whole row opens or closes it.
 function GroupRow({ group, isExpanded, onToggle }: GroupRowProps) {
   return (
     <TableRow className="relative">
@@ -55,7 +55,9 @@ function GroupRow({ group, isExpanded, onToggle }: GroupRowProps) {
         </button>
         <p className="pl-6 text-xs text-muted-foreground">{imageCountText(group.imageCount)}</p>
       </TableCell>
-      <TableCell className="hidden @3xl:table-cell" />
+      <TableCell className="hidden whitespace-nowrap tabular-nums @3xl:table-cell">
+        {groupDimensions(group.images)}
+      </TableCell>
       <TableCell className="whitespace-nowrap tabular-nums">{formatBytes(group.sizeBytes)}</TableCell>
       <TableCell className="hidden whitespace-nowrap tabular-nums @3xl:table-cell">
         {formatDateTime(group.newestCreatedAt)}
