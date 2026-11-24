@@ -98,7 +98,11 @@ function TagPicker({
           {(selected: NamedApiModel[]) => (
             <>
               {selected.map((tag) => (
-                <ComboboxChip key={tag.id} aria-description="Press Backspace to remove">
+                <ComboboxChip
+                  key={tag.id}
+                  aria-description="Press Backspace to remove"
+                  removeLabel={`Remove ${tag.name}`}
+                >
                   {tag.name}
                 </ComboboxChip>
               ))}

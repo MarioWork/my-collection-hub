@@ -32,8 +32,7 @@ it('offers to create a tag no one has yet, and picks it once created', async () 
   await userEvent.type(tagsInput, 'Shelf 9');
   await userEvent.click(await screen.findByRole('option', { name: 'Create “Shelf 9”' }));
 
-  // Base UI's combobox chips have no role; data-slot is the shadcn wrapper's hook for them.
-  await waitFor(() => expect(screen.getByText('Shelf 9', { selector: '[data-slot=combobox-chip]' })).toBeVisible());
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Remove Shelf 9' })).toBeInTheDocument());
 });
 
 it('starts in the default collection, with one set of copy details for every collection', async () => {
@@ -41,7 +40,7 @@ it('starts in the default collection, with one set of copy details for every col
 
   const collections = await screen.findByRole('region', { name: 'Collections' });
 
-  expect(within(collections).getByText('Owned', { selector: '[data-slot=combobox-chip]' })).toBeVisible();
+  expect(within(collections).getByRole('button', { name: 'Remove Owned' })).toBeInTheDocument();
   expect(within(collections).getByRole('spinbutton', { name: 'Quantity' })).toHaveValue(1);
   expect(within(collections).getByRole('textbox', { name: 'Paid (EUR)' })).toBeVisible();
   expect(within(collections).queryByRole('article')).not.toBeInTheDocument();
@@ -56,8 +55,8 @@ it('starts in whichever collection the Configurations page made the default', as
 
   const collections = await screen.findByRole('region', { name: 'Collections' });
 
-  expect(within(collections).getByText('Wishlist', { selector: '[data-slot=combobox-chip]' })).toBeVisible();
-  expect(within(collections).queryByText('Owned', { selector: '[data-slot=combobox-chip]' })).not.toBeInTheDocument();
+  expect(within(collections).getByRole('button', { name: 'Remove Wishlist' })).toBeInTheDocument();
+  expect(within(collections).queryByRole('button', { name: 'Remove Owned' })).not.toBeInTheDocument();
 });
 
 it('asks for a collection when Save is pressed with none picked', async () => {
