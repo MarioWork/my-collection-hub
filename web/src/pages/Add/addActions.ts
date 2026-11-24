@@ -21,13 +21,14 @@ type CreateFormData = {
 export type AddActionData = JSONResponseUtil<AddResult>;
 
 const MIN_IMAGES = 1;
-const NEW_ITEM_QUANTITY = 1;
 const NEW_ITEM_DETAILS_SCHEMA = CreateCollectionItemSchema.omit(['entryId']);
 const IMAGES_REQUIRED = 'Add at least one image.';
 const IMAGES_FAILED = 'The images did not upload, so nothing was saved. Please try again.';
 const COPY_DETAILS_FAILED = 'The details of a copy could not be saved, so nothing was saved. Please try again.';
 // The undo itself failed: the funko is there without everything, and the error links to it (existingId).
 const PARTLY_SAVED = 'It was saved, but not completely. Open it to finish.';
+
+type CopyFacts = Omit<AddItem, 'collectionId'>;
 
 type StepResult = { success: true } | { success: false; message: string };
 
@@ -47,21 +48,27 @@ async function validateItem({ collectionId, ...details }: AddItem): Promise<AddI
   return { ...validDetails, collectionId: validCollectionId };
 }
 
-// Whether the card says more about its copy than the create already saved (one copy, nothing else known).
-function hasCopyDetails({ quantity, condition, purchasePriceCents, purchasedAt, notes, tagIds }: AddItem): boolean {
-  const isMoreThanOne = quantity !== NEW_ITEM_QUANTITY;
-  const hasPurchase = purchasePriceCents !== null || purchasedAt !== null;
-  const hasNotes = notes !== null && notes !== '';
-  const hasCondition = condition !== null;
-  const hasTags = (tagIds ?? []).length > 0;
-
-  return isMoreThanOne || hasCondition || hasPurchase || hasNotes || hasTags;
+// What a card says about its copy, without the collection it goes in.
+function copyFacts({ collectionId: _collectionId, ...facts }: AddItem): CopyFacts {
+  return facts;
 }
 
-// The create made one plain copy per collection; each card with more to say patches its copy.
-async function saveCopyDetails(funkoId: number, items: AddItem[]): Promise<StepResult> {
+// Whether two cards say the same about their copies (tags in any order).
+function isSameCopy(first: AddItem, other: AddItem): boolean {
+  const sortedTags = (item: AddItem) => [...(item.tagIds ?? [])].sort((left, right) => left - right);
+  const isSameTags = JSON.stringify(sortedTags(first)) === JSON.stringify(sortedTags(other));
+  const isSameFacts =
+    JSON.stringify({ ...copyFacts(first), tagIds: [] }) === JSON.stringify({ ...copyFacts(other), tagIds: [] });
+
+  return isSameTags && isSameFacts;
+}
+
+// The create gave every copy the first card's facts (one request, with them). A card that says something else about
+// its own copy (another price, another box) patches that copy; usually there is none.
+async function saveDifferingCopies(funkoId: number, [first, ...others]: AddItem[]): Promise<StepResult> {
+  const differing = first ? others.filter((item) => !isSameCopy(first, item)) : [];
   const results = await Promise.all(
-    items.filter(hasCopyDetails).map(async ({ collectionId, ...details }) => {
+    differing.map(async ({ collectionId, ...details }) => {
       const item = await findEntryItem(funkoId, collectionId);
 
       if (!item) return false;
@@ -100,14 +107,16 @@ async function latestFunko(fallback: FunkoApiModel): Promise<FunkoApiModel> {
   }
 }
 
-// Needs at least one image and one collection. Creates the funko with a copy in every chosen collection (one
-// request), then uploads the images and saves what each card says about its copy. All or nothing: if a later step
-// fails, the funko is deleted again.
+// Needs at least one image and one collection. Creates the funko with a copy in every chosen collection, holding
+// the first card's facts (one request), then uploads the images (their own endpoint) and patches any copy whose card
+// says otherwise. All or nothing: if a later step fails, the funko is deleted again.
 async function createAndFile({ funko, items }: CreateFormData, images: File[]): Promise<AddActionData> {
   const validItems = await Promise.all(items.map(validateItem));
+  const [firstItem] = validItems;
   const validFunko = await CreateFunkoSchema.validate({
     ...funko,
     collectionIds: validItems.map((item) => item.collectionId),
+    copies: firstItem ? copyFacts(firstItem) : undefined,
   });
 
   if (images.length < MIN_IMAGES) return { success: false, error: { message: IMAGES_REQUIRED } };
@@ -121,7 +130,7 @@ async function createAndFile({ funko, items }: CreateFormData, images: File[]): 
 
   if (!imagesResult.success) return undoCreate(funkoId, imagesResult.message);
 
-  const detailsResult = await saveCopyDetails(funkoId, validItems);
+  const detailsResult = await saveDifferingCopies(funkoId, validItems);
 
   if (!detailsResult.success) return undoCreate(funkoId, detailsResult.message);
 

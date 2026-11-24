@@ -20,13 +20,3 @@ export const collectionIsDefaultSchema = boolean().notRequired();
 // and the Wishlist.
 export const OWNED_COLLECTION_NAME = 'Owned';
 export const WISHLIST_COLLECTION_NAME = 'Wishlist';
-
-// Owned and Wishlist are built into every section: they can never be deleted (the API answers 409
-// BUILT_IN_COLLECTION), so their Delete is disabled with the reason.
-const BUILT_IN_COLLECTION_NAMES: readonly string[] = [OWNED_COLLECTION_NAME, WISHLIST_COLLECTION_NAME];
-
-type NamedCollection = { name: string };
-
-export function isBuiltInCollection({ name }: NamedCollection): boolean {
-  return BUILT_IN_COLLECTION_NAMES.includes(name);
-}

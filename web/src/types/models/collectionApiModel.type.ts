@@ -6,6 +6,8 @@ export interface CollectionApiModel {
   name: string;
   notes: string | null;
   isDefault: boolean;
+  // Owned and the Wishlist, built into every section: never deleted (renaming them is fine).
+  isBuiltIn: boolean;
   itemCount: number;
   totalQuantity: number;
   totalSpentCents: number;

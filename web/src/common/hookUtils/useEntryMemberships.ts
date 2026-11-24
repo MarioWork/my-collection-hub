@@ -2,6 +2,7 @@ import { useFetcher } from 'react-router';
 import type { CollectionApiModel, CollectionItemApiModel, EntryId } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
 import { useActionToast } from '@hooks/useActionToast';
+import { useLastCopyRefusal } from '@hooks/useLastCopyRefusal';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 import { createFormData } from '@utils/formDataUtils';
 
@@ -60,6 +61,9 @@ export function useEntryMemberships({ entryId, items, onLastCopy }: Options) {
       action: membershipPath,
     });
   };
+
+  // A stale page can still hear the API refuse the last copy: the same question then.
+  useLastCopyRefusal(fetcher, onLastCopy);
 
   useActionToast(fetcher, {
     successMessage: () =>

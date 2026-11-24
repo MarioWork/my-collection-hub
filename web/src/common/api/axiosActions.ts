@@ -3,20 +3,20 @@ import type { ApiError } from '@app-types/models';
 import type { JSONResponseUtil } from '@app-types/utility';
 import { UNAUTHORIZED_STATUS } from '@utils/httpStatusUtils';
 
-type ApiErrorBody = Partial<Pick<ApiError, 'code' | 'message' | 'existingId' | 'issues' | 'entryIds'>>;
+type ApiErrorBody = Partial<Pick<ApiError, 'code' | 'message' | 'existingId' | 'issues' | 'entryIds' | 'entries'>>;
 
 function isApiErrorBody(data: unknown): data is ApiErrorBody {
   return typeof data === 'object' && data !== null && 'code' in data;
 }
 
 // The only place a failed request becomes an ApiError. The API answers
-// { code, message, issues?, existingId?, entryIds? }.
+// { code, message, issues?, existingId?, entryIds?, entries? }.
 function toApiError(statusCode: number | undefined, data: unknown): ApiError {
   if (!isApiErrorBody(data)) return { statusCode };
 
-  const { code, message, existingId, issues, entryIds } = data;
+  const { code, message, existingId, issues, entryIds, entries } = data;
 
-  return { statusCode, code, message, existingId, issues, entryIds };
+  return { statusCode, code, message, existingId, issues, entryIds, entries };
 }
 
 // Writes go through here: a failed request becomes `{ success: false, error }` and never throws. Anything that is
