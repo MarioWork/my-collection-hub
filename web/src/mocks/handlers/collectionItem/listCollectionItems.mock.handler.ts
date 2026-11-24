@@ -1,13 +1,16 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import type { CollectionItemApiModel } from '@app-types/models';
-import type { ResponseWithPaginationUtil } from '@app-types/utility';
+import { ApiUrlParamsUtil, SectionUtil, type ResponseWithPaginationUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { idList, paginateMockList } from '@mocks/mockListUtils';
-import { notFound, toItemModel } from '@mocks/mockResponses';
+import { badRequest, notFound, toItemModel } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow } from '@mocks/mockStore.type';
 import { ItemApiSearchFields, ItemApiSortingFields } from '@services/collectionItemService/collectionItemService';
+
+// What the API answers when a collection outside Funko is sorted by number.
+const FUNKO_ONLY_SORT_MESSAGE = 'Only a Funko collection sorts by number';
 
 function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginationUtil<CollectionItemApiModel> {
   const params = new URL(request.url).searchParams;
@@ -36,7 +39,8 @@ function listItems(request: Request, rows: MockItemRow[]): ResponseWithPaginatio
     ],
     sorts: {
       [ItemApiSortingFields.NAME]: (item) => item.entry.name,
-      [ItemApiSortingFields.NUMBER]: (item) => Number.parseInt(item.funko?.number ?? '', 10) || 0,
+      [ItemApiSortingFields.NUMBER]: (item) =>
+        item.details.section === SectionUtil.FUNKO ? Number.parseInt(item.details.number, 10) || 0 : 0,
       [ItemApiSortingFields.CREATION_DATE]: (item) => item.createdAt,
       [ItemApiSortingFields.UPDATE_DATE]: (item) => item.updatedAt,
       [ItemApiSortingFields.PURCHASE_DATE]: (item) => item.purchasedAt ?? '',
@@ -52,6 +56,11 @@ export default (baseUrl: string) => [
     const collection = mockStore.collections.find((candidate) => String(candidate.id) === params.collectionId);
 
     if (!collection) return notFound('Collection', String(params.collectionId));
+
+    const sortField = new URL(request.url).searchParams.get(ApiUrlParamsUtil.sorting_fields);
+    const isFunkoOnlySort = sortField === ItemApiSortingFields.NUMBER;
+
+    if (isFunkoOnlySort && collection.section !== SectionUtil.FUNKO) return badRequest(FUNKO_ONLY_SORT_MESSAGE);
 
     return HttpResponse.json(
       listItems(

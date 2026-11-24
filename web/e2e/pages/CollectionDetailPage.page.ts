@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
-import { FUNKO_SECTION_PATHS } from '../../src/application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '../../src/application/routes/routesUtils';
 
 export class CollectionDetailPage {
   readonly main: Locator;
@@ -11,8 +12,8 @@ export class CollectionDetailPage {
     this.main = page.getByRole('main');
   }
 
-  async goto(collectionId: string) {
-    await this.page.goto(FUNKO_SECTION_PATHS.collections.detail(collectionId));
+  async goto(collectionId: string, section: SectionUtil = SectionUtil.FUNKO) {
+    await this.page.goto(sectionRoutesPaths(section).collections.detail(collectionId));
   }
 
   // Items open in the large grid; the list (a table on desktop, cards on a phone) shows each item's details.

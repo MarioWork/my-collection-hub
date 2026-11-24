@@ -1,11 +1,14 @@
-import type { FunkoApiModel, FunkoSummaryApiModel } from '@app-types/models';
+import type { FunkoApiModel, FunkoSummaryApiModel, NamedApiModel } from '@app-types/models';
 import { FUNKO_MATCH_FIELD_LABELS, EntryGridDensityUtil, FunkoMatchFieldUtil } from '@app-types/utility';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import EntryCardFrame from '@components/EntryCardFrame';
 import { Badge } from '@components/ui/badge';
 
-// A funko summary, plus what a search hit or a collection list adds to it.
-type FunkoCardFunko = FunkoSummaryApiModel & Partial<Pick<FunkoApiModel, 'matchedOn' | 'collections'>>;
+// A funko summary, plus what a search hit or a collection list adds to it. A copy's entry summary types its category
+// as optional (another section's may have none), so the card takes it that way too.
+type FunkoCardFunko = Omit<FunkoSummaryApiModel, 'category'> & { category: NamedApiModel | null } & Partial<
+    Pick<FunkoApiModel, 'matchedOn' | 'collections'>
+  >;
 
 type Props = {
   funko: FunkoCardFunko;
@@ -51,7 +54,7 @@ function FunkoCard({ funko, quantity, density = EntryGridDensityUtil.COMFORTABLE
         {funko.name}
       </span>
       <span className="truncate text-xs text-muted-foreground">
-        #{funko.number} · {funko.category.name}
+        {[`#${funko.number}`, funko.category?.name].filter(Boolean).join(' · ')}
       </span>
       {matchedBy.length > 0 ? (
         <span className="truncate text-xs text-muted-foreground">

@@ -26,6 +26,7 @@ export type { SectionNamedApiModel } from './sectionNamedApiModel.type';
 export type { ManagedValueApiModel } from './managedValueApiModel.type';
 export type { ManagedListValueApiModel } from './managedListValueApiModel.type';
 export type { EntrySummaryApiModel, EntryId } from './entrySummaryApiModel.type';
+export type { EntryDetailsApiModel, EntryDetailsBySection, EntryDetailsOf } from './entryDetailsApiModel.type';
 export type { StatueApiModel, StatueId } from './statueApiModel.type';
 export type { StatueDetailApiModel } from './statueDetailApiModel.type';
 export type { MediaTitleApiModel, MediaTitleId } from './mediaTitleApiModel.type';

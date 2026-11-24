@@ -3,6 +3,7 @@ import type {
   CategoryApiModel,
   CollectionApiModel,
   CollectionItemApiModel,
+  EntryDetailsApiModel,
   EntrySummaryApiModel,
   ManagedListValueApiModel,
   StatueApiModel,
@@ -21,7 +22,7 @@ import type {
   SeriesApiModel,
   TagApiModel,
 } from '@app-types/models';
-import type { SectionUtil } from '@app-types/utility';
+import { SectionUtil } from '@app-types/utility';
 import { HttpResponse } from 'msw/http';
 import {
   BAD_REQUEST_STATUS,
@@ -259,18 +260,66 @@ export function toFunkoDetail(row: MockFunkoRow): FunkoDetailApiModel {
   };
 }
 
+// Each section's details of one of its entries, as an item carries them; undefined when its row is gone.
+const ENTRY_DETAILS_READERS: Record<SectionUtil, (entryId: number) => EntryDetailsApiModel | undefined> = {
+  [SectionUtil.FUNKO]: (entryId) => {
+    const row = mockStore.funkos.find((candidate) => candidate.id === entryId);
+
+    if (!row) return undefined;
+
+    const { number, type, series, isChase, exclusive } = toFunkoSummary(row);
+
+    return { section: SectionUtil.FUNKO, number, type, series, isChase, exclusive };
+  },
+  [SectionUtil.STATUES]: (entryId) => {
+    const row = mockStore.statues.find((candidate) => candidate.id === entryId);
+
+    if (!row) return undefined;
+
+    const { maker, scale } = toStatueModel(row);
+
+    return { section: SectionUtil.STATUES, maker, scale };
+  },
+  [SectionUtil.BOOKS]: (entryId) => {
+    const row = mockStore.books.find((candidate) => candidate.id === entryId);
+
+    if (!row) return undefined;
+
+    const { author, series, format, volumeNumber } = toBookModel(row);
+
+    return { section: SectionUtil.BOOKS, author, series, format, volumeNumber };
+  },
+  [SectionUtil.MEDIA]: (entryId) => {
+    const row = mockStore.mediaTitles.find((candidate) => candidate.id === entryId);
+
+    if (!row) return undefined;
+
+    const { type, format, platform, year } = toMediaTitleModel(row);
+
+    return { section: SectionUtil.MEDIA, type, format, platform, year };
+  },
+  [SectionUtil.LEGO]: (entryId) => {
+    const row = mockStore.legoSets.find((candidate) => candidate.id === entryId);
+
+    if (!row) return undefined;
+
+    const { setNumber, pieceCount, year } = toLegoSetModel(row);
+
+    return { section: SectionUtil.LEGO, setNumber, pieceCount, year };
+  },
+};
+
 export function toItemModel(row: MockItemRow): CollectionItemApiModel | undefined {
   const entry = findEntryRow(row.entryId);
+  const details = entry ? ENTRY_DETAILS_READERS[entry.section](entry.id) : undefined;
 
-  if (!entry) return undefined;
-
-  const funko = mockStore.funkos.find((candidate) => candidate.id === row.entryId);
+  if (!entry || !details) return undefined;
 
   return {
     id: row.id,
     collection: named(mockStore.collections.find((collection) => collection.id === row.collectionId)),
     entry: toEntrySummary(entry),
-    funko: funko ? toFunkoSummary(funko) : null,
+    details,
     quantity: row.quantity,
     condition: row.condition,
     purchasePriceCents: row.purchasePriceCents,

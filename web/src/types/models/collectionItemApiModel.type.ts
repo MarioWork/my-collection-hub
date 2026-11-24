@@ -1,6 +1,6 @@
 import type { ItemConditionUtil } from '@app-types/utility';
 import type { EntrySummaryApiModel } from './entrySummaryApiModel.type';
-import type { FunkoSummaryApiModel } from './funkoSummaryApiModel.type';
+import type { EntryDetailsApiModel } from './entryDetailsApiModel.type';
 import type { NamedApiModel } from './namedApiModel.type';
 
 export interface CollectionItemApiModel {
@@ -8,8 +8,8 @@ export interface CollectionItemApiModel {
   collection: NamedApiModel;
   // What every section's entry has: name, category, image.
   entry: EntrySummaryApiModel;
-  // The funko's own facts, for an item of the Funko section; null for any other section's item.
-  funko: FunkoSummaryApiModel | null;
+  // Its section's own facts (a funko's number, a statue's maker...), tagged with the section.
+  details: EntryDetailsApiModel;
   quantity: number;
   condition: ItemConditionUtil | null;
   purchasePriceCents: number | null;

@@ -9,7 +9,7 @@ import { readItemListState } from '@utils/itemListUtils';
 export async function loader({ context, request, params }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
   const collectionId = Number(params.collectionId);
-  const state = readItemListState(new URL(request.url).searchParams);
+  const state = readItemListState(new URL(request.url).searchParams, section);
 
   const [collection, itemsResponse, categories, tags, collections] = await Promise.all([
     collectionService.getCollection(collectionId),
