@@ -603,6 +603,18 @@ describe('items of a statue', () => {
     });
   });
 
+  it('returns 500 with INTERNAL_ERROR when the statue has lost its details row', async () => {
+    const owned = await createCollection({ name: 'Owned', section: 'STATUES' });
+    const groot = await createStatue();
+    await createItem(owned.id, groot.id);
+    await prisma.statueDetails.delete({ where: { entryId: groot.id } });
+
+    const response = await api.inject({ method: 'GET', url: itemsUrl(owned.id) });
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toMatchObject({ code: 'INTERNAL_ERROR' });
+  });
+
   it('returns 400 when the collection is a Funko one', async () => {
     const funkoOwned = await createCollection({ name: 'Owned' });
     const groot = await createStatue();

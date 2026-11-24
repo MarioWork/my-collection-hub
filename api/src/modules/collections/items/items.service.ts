@@ -56,9 +56,13 @@ async function toResponses(rows: ItemRow[]): Promise<CollectionItemResponse[]> {
 
   return rows.flatMap((row) => {
     const entry = entriesById.get(row.entryId);
-    const details = entry ? toEntryDetails(entry.section, detailsById.get(row.entryId)) : undefined;
 
-    if (!entry || !details) return [];
+    if (!entry) return [];
+
+    const details = toEntryDetails(entry.section, detailsById.get(row.entryId));
+
+    // Every entry has its section's details row; one without is broken data, not an item to hide.
+    if (!details) throw new InternalError(`Entry ${entry.id} has no ${entry.section} details row`);
 
     return [toResponse(row, entry, details, tagsByItem.get(row.id) ?? [])];
   });
