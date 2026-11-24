@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../../app.ts';
+import { prisma } from '../../../lib/prisma.ts';
 import { resetTestDb } from '../../../testDb.ts';
 import { createCollection, createFunko, createItem, type SignedInClient, signIn } from '../../../testFixtures.ts';
 
@@ -284,6 +285,28 @@ describe('DELETE /collections/:collectionId', () => {
     expect(response.statusCode).toBe(204);
     expect((await api.inject({ method: 'GET', url: `/funkos/${onlyHere.id}` })).statusCode).toBe(404);
     expect((await api.inject({ method: 'GET', url: `/funkos/${alsoOwned.id}` })).statusCode).toBe(200);
+  });
+
+  it('never leaves the funko without a copy when its only copy is moved out while the collection is force-deleted', async () => {
+    const owned = await createCollection({ name: 'Owned' });
+    const shelf = await createCollection({ name: 'Shelf 2' });
+    const groot = await createFunko({ name: 'Groot' });
+    const item = await createItem(shelf.id, groot.id);
+
+    const [deleted, moved] = await Promise.all([
+      api.inject({ method: 'DELETE', url: `${URL}/${shelf.id}`, query: { force: 'true' } }),
+      api.inject({
+        method: 'POST',
+        url: `${URL}/${shelf.id}/items/${item.id}/move`,
+        payload: { toCollectionId: owned.id },
+      }),
+    ]);
+
+    expect(deleted.statusCode).toBe(204);
+    expect([200, 404]).toContain(moved.statusCode);
+    const isGrootThere = (await prisma.entry.count({ where: { id: groot.id } })) > 0;
+    const grootCopies = await prisma.collectionItem.count({ where: { entryId: groot.id } });
+    expect(isGrootThere ? grootCopies > 0 : grootCopies === 0).toBe(true);
   });
 
   it.each(['Owned', 'Wishlist'])(

@@ -321,7 +321,8 @@ writes, and what it gets for free:
      `BOOKS_ENTRY_WHERE` for `BOOKS_SECTION`), any fixed value set (a Prisma enum plus an `as const` list), and every
      field limit, prefixed with the section (`LEGO_PIECE_COUNT_MAX`, `BOOK_VOLUME_MIN`).
    - `<section>.schema.ts`: the create body (only the name and `collectionIds: NewEntryCollectionIdsSchema`
-     required) and its update, `.omit({ collectionIds: true }).partial()` (copies never change through a patch),
+     required, plus optional `copies: NewEntryCopiesSchema`) and its update,
+     `.omit({ collectionIds: true, copies: true }).partial()` (copies never change through a patch),
      `ListXQuerySchema = EntryListQuerySchema.extend({ ...its filters })` (a fixed value set filtered with
      `enumListQuerySchema`), the responses. A section that sorts by a details column exports
      `<SECTION>_SORT_FIELDS = [...ENTRY_SORT_FIELDS, 'YEAR']` and its type, and extends `sorting_fields` with it.
@@ -329,7 +330,7 @@ writes, and what it gets for free:
      its own word conditions and filters, `entryListOrderBy` (or `sectionListOrderBy` with a `DETAIL_SORT_COLUMNS`
      map for its own sorts: empty values last, then name and id), and create/update writing the entry and its
      details row, the details typed as `DetailFields`; create also writes its first copies with
-     `collectionItems: firstCopiesCreate(collectionIds)` (`lib/entryCopies.ts`).
+     `collectionItems: firstCopiesCreate(collectionIds, copies)` (`lib/entryCopies.ts`).
    - `<section>.service.ts`: `ENTITY = SECTION_ENTRY_NOUNS[<SECTION>_SECTION]`, the reference checks (each id must be
      the section's: 400), the create through `addWithFirstCopies`, `getEntryExtras` for the image and
      collections, `deleteEntry` for the delete. A unique

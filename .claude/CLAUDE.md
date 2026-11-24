@@ -89,7 +89,11 @@ Use them as written there, in code and in chat. "Variant" means a funko version 
 - A new section is built from the shared entry pieces (issue #61, Statues first; checklists in `api/README.md` and
   `web/README.md`, "Adding a section"): images at `/entries/:id/images`, items by `entryId` (each item answers an
   `entry` summary, plus `funko` facts or null), `deleteEntry` / `getEntryExtras` in `modules/entries/entries.service.ts`,
-  list filters in `lib/entryFilters.ts`, managed lists in `modules/managedLists/` (409 in words on a used value). Only
+  list filters in `lib/entryFilters.ts`, managed lists in `modules/managedLists/` (409 in words on a used value).
+  `lib/entryFilters.ts`, `lib/sections.ts` and `lib/entryCopies.ts` hold domain rules although node-ts-core keeps
+  `lib/` domain-free, on purpose: every section module needs them, and `entryCopies.ts` (first copies, "only copy
+  here", the entry row lock) runs inside other modules' transactions, so it cannot sit behind one module's service.
+  Only
   its details table, schema, filters and pages are its own. An entry's category is optional except for a funko (a
   check constraint). Do not copy the funko code instead.
   Funko repositories call the entry id `funkoId`, so the `/funkos` API is unchanged. The funko identity
@@ -151,7 +155,9 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   `lib/sqlFragments.ts`, the shared list pieces in `lib/entryFilters.ts`, the copy rule's queries in
   `lib/entryCopies.ts`, each `<section>.type.ts` (type-only, for
   `satisfies Prisma.EntryWhereInput` on its `<SECTION>_ENTRY_WHERE`), and test/seed code. Three queries are `$queryRaw` because Prisma can't express them: the funko list, the item
-  list (numeric `number` sort, relevance) and collection totals (price × quantity). DB errors map by Postgres
+  list (numeric `number` sort, relevance) and collection totals (price × quantity); so are the `FOR UPDATE` /
+  `FOR SHARE` row locks of the last-copy rule (`lockEntries` in `lib/entryCopies.ts`, and the collection row in
+  `collections/basics/basics.repository.ts` delete and `items.repository.ts` move). DB errors map by Postgres
   SQLSTATE (`lib/databaseErrors.ts`), not Prisma code. Ids are capped at 2^31 − 1 (`lib/ids.ts`). Prisma's
   `contains` does not escape `%`/`_`: always use `containsText()`. Check constraints, the one-default
   partial index and the default collections live by hand in the migration SQL (Prisma ignores them, so

@@ -195,14 +195,25 @@ export const itemsRepository = {
       return findRow(item, tx);
     }),
 
-  move: async (itemId: number, toCollectionId: number): Promise<ItemRow | undefined> => {
-    const write = await prisma.collectionItem.updateMany({
-      where: { id: itemId },
-      data: { collectionId: toCollectionId },
-    });
+  // Takes the same locks as a collection delete, in the same order (its collection, then its entry), so a forced
+  // delete of the collection it leaves never counts it as still there, nor deletes its entry along with it.
+  move: (
+    fromCollectionId: number,
+    itemId: number,
+    entryId: number,
+    toCollectionId: number,
+  ): Promise<ItemRow | undefined> =>
+    prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`select id from collections where id = ${fromCollectionId} for share`;
+      await lockEntries(tx, [entryId]);
 
-    return reloadIfUpdated(write, () => findRow({ id: itemId }, prisma));
-  },
+      const write = await tx.collectionItem.updateMany({
+        where: { id: itemId, collectionId: fromCollectionId },
+        data: { collectionId: toCollectionId },
+      });
+
+      return reloadIfUpdated(write, () => findRow({ id: itemId }, tx));
+    }),
 
   // Only while its entry has another copy (ADR 0005). The entry's row is locked first, so two removals of its last
   // two copies cannot both go through.
