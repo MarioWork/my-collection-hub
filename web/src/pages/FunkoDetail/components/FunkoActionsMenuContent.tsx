@@ -1,9 +1,7 @@
-import { Download, ListChecks } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 import { use } from 'react';
 import type { CollectionApiModel, FunkoDetailApiModel } from '@app-types/models';
-import { ExportScopeUtil, SectionUtil } from '@app-types/utility';
 import DisabledReason from '@components/DisabledReason';
-import ExportFormatItems from '@components/ExportFormatItems';
 import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -12,7 +10,6 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from '@components/ui/dropdown-menu';
-import exportService from '@services/exportService/exportService';
 import { DISABLED_REASONS, reasonWhen } from '@utils/disabledReasonUtils';
 import { FunkoListsContext } from '../FunkoListsContext';
 import FunkoDeleteMenuGroup from './FunkoDeleteMenuGroup';
@@ -60,35 +57,13 @@ function ListsSubmenu({ collections }: ListsSubmenuProps) {
   );
 }
 
-type ExportSubmenuProps = Pick<Props, 'funko'>;
-
-// Export → this funko as a spreadsheet (its images embedded), CSV or JSON (links to its images).
-function ExportSubmenu({ funko }: ExportSubmenuProps) {
-  return (
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger>
-        <Download aria-hidden="true" />
-        Export
-      </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="w-64">
-        <ExportFormatItems
-          hrefFor={(format) =>
-            exportService.getEntriesExportUrl(format, SectionUtil.FUNKO, ExportScopeUtil.ENTRY, funko.id)
-          }
-        />
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
-  );
-}
-
-// The open ⋯ menu: Edit, Lists (every collection), Export, then Delete on its own.
+// The open ⋯ menu: Edit, Lists (every collection), then Delete on its own. Export is its own button beside it.
 function FunkoActionsMenuContent({ funko, collections, onDelete }: Props) {
   return (
     <DropdownMenuContent align="end">
       <DropdownMenuGroup>
         <FunkoEditMenuItem funkoId={funko.id} />
         <ListsSubmenu collections={collections} />
-        <ExportSubmenu funko={funko} />
       </DropdownMenuGroup>
       <FunkoDeleteMenuGroup onDelete={onDelete} />
     </DropdownMenuContent>

@@ -304,9 +304,7 @@ export const ListExportResponseSchema = z
 
 export type ListExportResponse = z.infer<typeof ListExportResponseSchema>;
 export type ExportResponse = z.infer<typeof ExportResponseSchema>;
-export type ExportFunko = z.infer<typeof ExportFunkoSchema>;
 export type ExportFunkoSection = z.infer<typeof ExportFunkoSectionSchema>;
-export type ExportItem = z.infer<typeof ExportItemSchema>;
 export type ExportStatuesSection = z.infer<typeof ExportStatuesSectionSchema>;
 export type ExportMediaSection = z.infer<typeof ExportMediaSectionSchema>;
 export type ExportLegoSection = z.infer<typeof ExportLegoSectionSchema>;
