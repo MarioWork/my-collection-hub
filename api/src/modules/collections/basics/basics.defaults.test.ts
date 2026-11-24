@@ -17,7 +17,7 @@ describe('GET /collections', () => {
   it('lists Owned as the default collection and Wishlist when the database was just migrated', async () => {
     const api = await signIn(app);
 
-    const response = await api.inject({ method: 'GET', url: '/collections' });
+    const response = await api.inject({ method: 'GET', url: '/collections', query: { section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(200);
     const body = response.json<{ data: { name: string; isDefault: boolean }[] }>();

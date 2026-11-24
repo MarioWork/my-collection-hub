@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { IdParamSchema } from '../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../lib/pagination.ts';
 import { ContainsQuerySchema } from '../../lib/queryParams.ts';
-import { SectionSchema, SectionWithDefaultSchema } from '../../lib/sections.ts';
+import { SectionSchema } from '../../lib/sections.ts';
 
 export const TAG_NAME_MAX_LENGTH = 100;
 export const TAG_NOTES_MAX_LENGTH = 500;
@@ -15,7 +15,7 @@ export const TagParamsSchema = z.object({
 });
 
 export const CreateTagSchema = z.strictObject({
-  section: SectionWithDefaultSchema,
+  section: SectionSchema,
   name: z.string().trim().min(1).max(TAG_NAME_MAX_LENGTH),
   notes: z.string().trim().max(TAG_NOTES_MAX_LENGTH).nullable().optional(),
 });
@@ -24,7 +24,7 @@ export const CreateTagSchema = z.strictObject({
 export const UpdateTagSchema = CreateTagSchema.omit({ section: true }).partial();
 
 export const ListTagsQuerySchema = PaginationQuerySchema.extend({
-  section: SectionWithDefaultSchema,
+  section: SectionSchema,
   sorting_fields: z.enum(TAG_SORT_FIELDS).default('NAME'),
   name: ContainsQuerySchema,
 });

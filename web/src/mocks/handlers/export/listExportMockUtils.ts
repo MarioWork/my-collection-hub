@@ -2,6 +2,7 @@
 // columns, and the entries of every row when includeEntries is set.
 import { ExportListKindUtil, ExportScopeUtil, type SectionUtil } from '@app-types/utility';
 import { isTrueParam } from '@mocks/mockListUtils';
+import { badRequest, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import { inSection } from '@mocks/mockStoreUtils';
 import { INCLUDE_ENTRIES_PARAM } from '@services/exportService/exportService';
@@ -132,9 +133,13 @@ export type ListExport = {
   linesOf: (row: ListRow) => ExportLine[];
 };
 
-export function readListExport(kind: ExportListKindUtil, requestUrl: string): ListExport {
+// One list of the request's section; or the API's 400 when the request names no section.
+export function readListExport(kind: ExportListKindUtil, requestUrl: string): ListExport | Response {
   const reader = LIST_READERS[kind];
   const section = readSection(requestUrl);
+
+  if (!section) return badRequest(VALIDATION_MESSAGE);
+
   const includeEntries = isTrueParam(new URL(requestUrl).searchParams.get(INCLUDE_ENTRIES_PARAM));
   const sectionSlug = SECTION_LABELS[section].toLowerCase();
 

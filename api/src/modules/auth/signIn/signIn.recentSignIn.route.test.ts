@@ -37,7 +37,7 @@ function confirm(api: SignedInClient, password: string, remoteAddress = nextAddr
 }
 
 function getTags(token: string) {
-  return app.inject({ method: 'GET', url: '/tags', cookies: { [SESSION_COOKIE_NAME]: token } });
+  return app.inject({ method: 'GET', url: '/tags?section=FUNKO', cookies: { [SESSION_COOKIE_NAME]: token } });
 }
 
 // Adding a passkey is one of the changes that needs a recent sign-in (10 minutes).

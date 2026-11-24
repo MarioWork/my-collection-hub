@@ -32,11 +32,11 @@ function byName<Row extends MockNamedRow>(first: Row, second: Row): number {
   return first.name.localeCompare(second.name) || first.id - second.id;
 }
 
-// `?section=FUNKO,BOOKS`, or Funko when absent; undefined when one is not a section (the API answers 400).
+// `?section=FUNKO,BOOKS`; undefined when it is missing or one is not a section (the API answers 400).
 function requestedSections(searchParams: URLSearchParams): SectionUtil[] | undefined {
   const raw = searchParams.get(SUGGEST_SECTION_PARAM);
 
-  if (raw === null) return [SectionUtil.FUNKO];
+  if (raw === null || raw.trim() === '') return undefined;
 
   const sections = [...new Set(raw.split(SECTION_SEPARATOR).map((part) => part.trim()))];
 

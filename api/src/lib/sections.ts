@@ -56,22 +56,18 @@ export const SECTION_CATEGORY_NOUNS: Record<Section, string> = {
   LEGO: 'theme',
 };
 
-// What a request that takes a section (`?section=` on a list, `section` in a create body) means when it names
-// none: Funko, the first section.
-export const DEFAULT_SECTION: Section = FUNKO_SECTION;
+// What a request that takes a section (`?section=` on a list, `section` in a create body) answers when it names none
+// or names one the app does not have: every request names its section, none falls back to Funko.
+export const SECTION_REQUIRED_MESSAGE = `Name a section: ${SECTIONS.join(', ')}`;
 
-export const SectionSchema = z.enum(SECTIONS);
-
-// `?section=` on a list, or `section` in a create body; absent means Funko.
-export const SectionWithDefaultSchema = SectionSchema.default(DEFAULT_SECTION);
+export const SectionSchema = z.enum(SECTIONS, { error: SECTION_REQUIRED_MESSAGE });
 
 const LIST_SEPARATOR = ',';
 
-// `?section=FUNKO,BOOKS` (one request across several sections); absent means Funko. Each must be a section.
+// `?section=FUNKO,BOOKS` (one request across several sections). Required; each must be a section.
 export const SectionListQuerySchema = z
-  .string()
+  .string({ error: SECTION_REQUIRED_MESSAGE })
   .trim()
-  .min(1)
+  .min(1, { error: SECTION_REQUIRED_MESSAGE })
   .transform((value) => [...new Set(value.split(LIST_SEPARATOR).map((part) => part.trim()))])
-  .pipe(z.array(SectionSchema))
-  .default([DEFAULT_SECTION]);
+  .pipe(z.array(SectionSchema));
