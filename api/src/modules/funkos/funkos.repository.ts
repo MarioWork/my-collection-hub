@@ -42,10 +42,6 @@ export function toRow({ category, categoryId, funkoDetails, ...entry }: Selected
   return { ...entry, ...details, categoryId, categoryName: category.name, seriesName: series.name };
 }
 
-export function toRows(entries: SelectedFunko[]): FunkoRow[] {
-  return entries.flatMap((entry) => toRow(entry) ?? []);
-}
-
 export async function findRow(where: Prisma.EntryWhereInput): Promise<FunkoRow | undefined> {
   const entry = await prisma.entry.findFirst({
     where: { ...where, ...FUNKO_ENTRY_WHERE },

@@ -182,25 +182,3 @@ export async function updateFunko(id: number, data: UpdateFunko): Promise<FunkoR
 
   return toSingleResponse(row);
 }
-
-// For other modules (collection items): summaries keyed by id, with the primary image resolved.
-export async function getFunkoSummaries(ids: number[]): Promise<Map<number, FunkoSummary>> {
-  const uniqueIds = [...new Set(ids)];
-  const [rows, primaryImages] = await Promise.all([
-    basicsRepository.findManyByIds(uniqueIds),
-    basicsRepository.primaryImagesByFunkoIds(uniqueIds),
-  ]);
-
-  return new Map(rows.map((row) => [row.id, toSummary(row, primaryImages.get(row.id))]));
-}
-
-// For other modules (collection items): one funko's summary, or NotFoundError.
-export async function getFunkoSummary(id: number): Promise<FunkoSummary> {
-  const row = await funkosRepository.findById(id);
-
-  if (!row) throw new NotFoundError(ENTITY, id);
-
-  const primaryImages = await basicsRepository.primaryImagesByFunkoIds([id]);
-
-  return toSummary(row, primaryImages.get(id));
-}

@@ -5,7 +5,6 @@ vi.mock('./basics.repository.ts', () => ({
   basicsRepository: {
     findIdByIdentity: vi.fn(),
     create: vi.fn(),
-    findManyByIds: vi.fn(),
     primaryImagesByFunkoIds: vi.fn(),
   },
 }));

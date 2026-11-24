@@ -78,10 +78,10 @@ describe('DELETE /funkos/:funkoId', () => {
     expect((await api.inject({ method: 'GET', url: `${URL}/${spiderMan.id}` })).statusCode).toBe(404);
     const ownedItems = await api.inject({ method: 'GET', url: `/collections/${owned.id}/items` });
     const wishlistItems = await api.inject({ method: 'GET', url: `/collections/${wishlist.id}/items` });
-    expect(ownedItems.json<{ data: { funko: { name: string } }[] }>().data.map((item) => item.funko.name)).toEqual([
+    expect(ownedItems.json<{ data: { entry: { name: string } }[] }>().data.map((item) => item.entry.name)).toEqual([
       'Darth Vader',
     ]);
-    expect(wishlistItems.json<{ data: { funko: { id: number } }[] }>().data.map((item) => item.funko.id)).toEqual([
+    expect(wishlistItems.json<{ data: { entry: { id: number } }[] }>().data.map((item) => item.entry.id)).toEqual([
       thanos.id,
     ]);
     const tagsLeft = await api.inject({ method: 'GET', url: '/tags' });
