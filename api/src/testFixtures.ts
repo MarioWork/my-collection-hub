@@ -8,7 +8,6 @@ import { prisma } from './lib/prisma.ts';
 import { createSecureToken, hashSecureToken } from './lib/secureToken.ts';
 import {
   BOOKS_SECTION,
-  DEFAULT_SECTION,
   FUNKO_SECTION,
   LEGO_SECTION,
   MEDIA_SECTION,
@@ -31,14 +30,14 @@ function nextName(prefix: string): string {
 
 export async function createCategory(
   name = nextName('Category'),
-  section: Section = DEFAULT_SECTION,
+  section: Section = FUNKO_SECTION,
 ): Promise<{ id: number; name: string }> {
   return prisma.category.create({ data: { section, name }, select: { id: true, name: true } });
 }
 
 export async function createSeries(
   name = nextName('Series'),
-  section: Section = DEFAULT_SECTION,
+  section: Section = FUNKO_SECTION,
 ): Promise<{ id: number; name: string }> {
   return prisma.series.create({ data: { section, name }, select: { id: true, name: true } });
 }
@@ -221,7 +220,7 @@ export async function createCollection(
   overrides: { name?: string; section?: Section; isDefault?: boolean; notes?: string | null } = {},
 ): Promise<{ id: number; name: string }> {
   const name = overrides.name ?? nextName('Collection');
-  const section = overrides.section ?? DEFAULT_SECTION;
+  const section = overrides.section ?? FUNKO_SECTION;
 
   if (overrides.isDefault) {
     await prisma.collection.updateMany({ where: { section, isDefault: true }, data: { isDefault: false } });
@@ -236,7 +235,7 @@ export async function createCollection(
 }
 
 // A section's default collection ("Owned"), where a test's new entry puts its first copy (ADR 0005).
-export async function defaultCollectionId(section: Section = DEFAULT_SECTION): Promise<number> {
+export async function defaultCollectionId(section: Section = FUNKO_SECTION): Promise<number> {
   const collection = await prisma.collection.findFirstOrThrow({
     where: { section, isDefault: true },
     select: { id: true },
@@ -247,7 +246,7 @@ export async function defaultCollectionId(section: Section = DEFAULT_SECTION): P
 
 export async function createTag(
   name = nextName('Tag'),
-  section: Section = DEFAULT_SECTION,
+  section: Section = FUNKO_SECTION,
 ): Promise<{ id: number; name: string }> {
   return prisma.tag.create({ data: { section, name }, select: { id: true, name: true } });
 }

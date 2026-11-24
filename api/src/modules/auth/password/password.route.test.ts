@@ -43,7 +43,7 @@ function signInWithPassword(payload: object, options: { remoteAddress?: string; 
 }
 
 function getTags(token: string) {
-  return app.inject({ method: 'GET', url: '/tags', cookies: { [SESSION_COOKIE_NAME]: token } });
+  return app.inject({ method: 'GET', url: '/tags?section=FUNKO', cookies: { [SESSION_COOKIE_NAME]: token } });
 }
 
 // A signed-in owner who has set USERNAME and PASSWORD.

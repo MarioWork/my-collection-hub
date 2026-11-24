@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../app.ts';
+import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
   createAuthor,
@@ -51,7 +52,7 @@ describe('GET /suggest', () => {
     await createTag('Marvel box');
     await createTag('Box 1');
 
-    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'marvel' } });
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'marvel', section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(200);
     const body = response.json<Body>();
@@ -69,7 +70,11 @@ describe('GET /suggest', () => {
     await createSeries('Stranger Things');
     await createFunko({ name: 'Grogu', seriesId: mandalorian.id });
 
-    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'mandalorian' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/suggest',
+      query: { q: 'mandalorian', section: 'FUNKO' },
+    });
 
     const body = response.json<Body>();
     expect(body.series).toEqual([{ id: mandalorian.id, section: 'FUNKO', name: 'The Mandalorian' }]);
@@ -121,7 +126,7 @@ describe('GET /suggest', () => {
   });
 
   it('returns 400 when q is missing', async () => {
-    const response = await api.inject({ method: 'GET', url: '/suggest' });
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(400);
   });
@@ -198,6 +203,17 @@ describe('GET /suggest across sections', () => {
         name: 'Millennium Falcon',
         details: { section: 'LEGO', setNumber: '75192', pieceCount: null },
       },
+    ]);
+  });
+});
+
+describe('GET /suggest without a section', () => {
+  it('answers 400 in words', async () => {
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'groot' } });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
+      SECTION_REQUIRED_MESSAGE,
     ]);
   });
 });

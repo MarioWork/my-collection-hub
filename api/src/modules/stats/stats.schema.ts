@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { SectionWithDefaultSchema } from '../../lib/sections.ts';
+import { SectionSchema } from '../../lib/sections.ts';
 
-// `?section=` picks whose totals; absent means Funko.
+// `?section=` (required) picks whose totals.
 export const StatsQuerySchema = z.object({
-  section: SectionWithDefaultSchema,
+  section: SectionSchema,
 });
 
 const CollectionStatsSchema = z.object({

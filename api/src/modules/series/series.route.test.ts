@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../app.ts';
+import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
 import { createBook, createFunko, createSeries, type SignedInClient, signIn } from '../../testFixtures.ts';
 
@@ -23,13 +24,13 @@ beforeEach(async () => {
 });
 
 describe('GET /series', () => {
-  it('lists series by name with their funko count when no params are sent', async () => {
+  it('lists series by name with their funko count when only the section is sent', async () => {
     const strangerThings = await createSeries('Stranger Things');
     await createSeries('Daredevil: Born Again');
     await createFunko({ seriesId: strangerThings.id });
     await createFunko({ seriesId: strangerThings.id });
 
-    const response = await api.inject({ method: 'GET', url: URL });
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(200);
     const body = response.json<{ data: { name: string; entryCount: number }[]; totalResultNumber: number }>();
@@ -55,7 +56,7 @@ describe('GET /series', () => {
     await createSeries('The Mandalorian');
     await createSeries('Stranger Things');
 
-    const response = await api.inject({ method: 'GET', url: URL, query: { name: 'mandal' } });
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO', name: 'mandal' } });
 
     expect(response.json<{ data: { name: string }[] }>().data.map((oneSeries) => oneSeries.name)).toEqual([
       'The Mandalorian',
@@ -63,18 +64,22 @@ describe('GET /series', () => {
   });
 
   it('returns 400 with VALIDATION_ERROR when the sort field is unknown', async () => {
-    const response = await api.inject({ method: 'GET', url: URL, query: { sorting_fields: 'SERIES' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: URL,
+      query: { section: 'FUNKO', sorting_fields: 'SERIES' },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
-  it('lists only the Funko series when no section is sent, and only the asked section when it is', async () => {
+  it('lists only the asked section’s series when section is set', async () => {
     await createSeries('Marvel');
     await createSeries('Marvel', 'STATUES');
     await createSeries('DC', 'STATUES');
 
-    const funko = await api.inject({ method: 'GET', url: URL });
+    const funko = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO' } });
     const statues = await api.inject({ method: 'GET', url: URL, query: { section: 'STATUES' } });
 
     type Rows = { data: { name: string; section: string }[] };
@@ -113,21 +118,29 @@ describe('GET /series/:seriesId', () => {
 
 describe('POST /series', () => {
   it('creates the series with a trimmed name when the name has spaces around it', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: '  Daredevil: Born Again  ' } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { section: 'FUNKO', name: '  Daredevil: Born Again  ' },
+    });
 
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ name: 'Daredevil: Born Again', entryCount: 0 });
   });
 
   it('returns 400 when the name is empty', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: ' ' } });
+    const response = await api.inject({ method: 'POST', url: URL, payload: { section: 'FUNKO', name: ' ' } });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR', issues: [{ path: '/name' }] });
   });
 
   it('returns 400 when the body has an unknown key', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Loki', year: 2021 } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { section: 'FUNKO', name: 'Loki', year: 2021 },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
@@ -136,7 +149,7 @@ describe('POST /series', () => {
   it('returns 409 when the name is taken', async () => {
     await createSeries('Loki');
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Loki' } });
+    const response = await api.inject({ method: 'POST', url: URL, payload: { section: 'FUNKO', name: 'Loki' } });
 
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({ code: 'CONFLICT' });
@@ -249,5 +262,19 @@ describe('DELETE /series/:seriesId', () => {
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}` });
 
     expect(response.statusCode).toBe(404);
+  });
+});
+
+describe('/series without a section', () => {
+  it.each([
+    ['GET', '/series', undefined],
+    ['POST', '/series', { name: 'Homecoming' }],
+  ] as const)('answers 400 in words on %s %s', async (method, url, payload) => {
+    const response = await api.inject({ method, url, payload });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
+      SECTION_REQUIRED_MESSAGE,
+    ]);
   });
 });

@@ -6,7 +6,7 @@ import { FUNKO_TYPES } from '../funkos/funkos.type.ts';
 import type { CellValue } from './export.sectionFields.ts';
 import { MEDIA_FORMATS, MEDIA_TYPES } from '../media/media.type.ts';
 import { BooleanQuerySchema } from '../../lib/queryParams.ts';
-import { SectionSchema, SectionWithDefaultSchema, type Section } from '../../lib/sections.ts';
+import { SectionSchema, type Section } from '../../lib/sections.ts';
 
 const ExportNamedSchema = z.object({ id: z.number().int(), name: z.string() });
 
@@ -181,10 +181,10 @@ export const EXPORT_SCOPE_FILTERS = [
 
 export type ExportScopeFilter = (typeof EXPORT_SCOPE_FILTERS)[number];
 
-// One section's entries (Funko when `section` is left out), narrowed by one filter at most. No filter: every entry.
+// One section's entries (`section` is required), narrowed by one filter at most. No filter: every entry.
 export const ExportEntriesQuerySchema = z
   .object({
-    section: SectionWithDefaultSchema,
+    section: SectionSchema,
     categoryId: OptionalIdSchema,
     seriesId: OptionalIdSchema,
     makerId: OptionalIdSchema,
@@ -281,8 +281,8 @@ export const EXPORT_LIST_KINDS = [
 export type ExportListKind = (typeof EXPORT_LIST_KINDS)[number];
 
 export const ExportListQuerySchema = z.object({
-  // Whose list: Funko when left out. A list the section does not have (Funko's makers) is empty.
-  section: SectionWithDefaultSchema,
+  // Whose list (required). A list the section does not have (Funko's makers) is empty.
+  section: SectionSchema,
   // Also export the entries of every row (folded under it, the CSV's lines, or nested in the JSON).
   includeEntries: BooleanQuerySchema.default(false),
 });

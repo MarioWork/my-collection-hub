@@ -294,11 +294,15 @@ describe('POST /auth/login/verify', () => {
     expect(newToken).not.toBe(firstToken);
     const oldSession = await app.inject({
       method: 'GET',
-      url: '/tags',
+      url: '/tags?section=FUNKO',
       cookies: { [SESSION_COOKIE_NAME]: firstToken },
     });
     expect(oldSession.statusCode).toBe(401);
-    const newSession = await app.inject({ method: 'GET', url: '/tags', cookies: { [SESSION_COOKIE_NAME]: newToken } });
+    const newSession = await app.inject({
+      method: 'GET',
+      url: '/tags?section=FUNKO',
+      cookies: { [SESSION_COOKIE_NAME]: newToken },
+    });
     expect(newSession.statusCode).toBe(200);
   });
 
@@ -375,7 +379,12 @@ describe('POST /auth/setup/verify after yarn auth:reset', () => {
   it('gives the first user a new passkey and keeps their collections when the app was reset', async () => {
     const token = await setUp(new TestPasskey(), (await addSetupCode()) ?? '');
     const cookies = { [SESSION_COOKIE_NAME]: token };
-    const created = await app.inject({ method: 'POST', url: '/collections', cookies, payload: { name: 'For sale' } });
+    const created = await app.inject({
+      method: 'POST',
+      url: '/collections',
+      cookies,
+      payload: { name: 'For sale', section: 'FUNKO' },
+    });
     expect(created.statusCode).toBe(201);
     await deleteSignIns();
 
@@ -384,6 +393,7 @@ describe('POST /auth/setup/verify after yarn auth:reset', () => {
     const collections = await app.inject({
       method: 'GET',
       url: '/collections',
+      query: { section: 'FUNKO' },
       cookies: { [SESSION_COOKIE_NAME]: newToken },
     });
 
@@ -431,7 +441,11 @@ describe('GET /tags', () => {
   it('returns 401 when the cookie holds a token the app never issued', async () => {
     await signIn(app);
 
-    const response = await app.inject({ method: 'GET', url: '/tags', cookies: { [SESSION_COOKIE_NAME]: 'forged' } });
+    const response = await app.inject({
+      method: 'GET',
+      url: '/tags?section=FUNKO',
+      cookies: { [SESSION_COOKIE_NAME]: 'forged' },
+    });
 
     expect(response.statusCode).toBe(401);
   });
@@ -439,7 +453,7 @@ describe('GET /tags', () => {
   it('returns 401 when the session is past its 30-day life', async () => {
     const api = await signIn(app, { signedInAt: new Date(Date.now() - 31 * DAY_MS), lastSeenAt: new Date() });
 
-    const response = await api.inject({ method: 'GET', url: '/tags' });
+    const response = await api.inject({ method: 'GET', url: '/tags?section=FUNKO' });
 
     expect(response.statusCode).toBe(401);
   });
@@ -447,7 +461,7 @@ describe('GET /tags', () => {
   it('returns 401 when the session went unused for more than 7 days', async () => {
     const api = await signIn(app, { signedInAt: new Date(Date.now() - 8 * DAY_MS) });
 
-    const response = await api.inject({ method: 'GET', url: '/tags' });
+    const response = await api.inject({ method: 'GET', url: '/tags?section=FUNKO' });
 
     expect(response.statusCode).toBe(401);
   });
@@ -455,7 +469,7 @@ describe('GET /tags', () => {
   it('returns 200 when the session was opened by a password, without a passkey', async () => {
     const api = await signIn(app, { signInMethod: 'PASSWORD' });
 
-    const response = await api.inject({ method: 'GET', url: '/tags' });
+    const response = await api.inject({ method: 'GET', url: '/tags?section=FUNKO' });
 
     expect(response.statusCode).toBe(200);
   });
@@ -469,7 +483,7 @@ describe('POST /tags', () => {
       method: 'POST',
       url: '/tags',
       headers: { 'sec-fetch-site': 'cross-site' },
-      payload: { name: 'Box 9' },
+      payload: { name: 'Box 9', section: 'FUNKO' },
     });
 
     expect(response.statusCode).toBe(403);
@@ -483,7 +497,7 @@ describe('POST /tags', () => {
       method: 'POST',
       url: '/tags',
       headers: { 'sec-fetch-site': 'same-origin', origin: 'http://localhost:5173' },
-      payload: { name: 'Box 9' },
+      payload: { name: 'Box 9', section: 'FUNKO' },
     });
 
     expect(response.statusCode).toBe(201);
@@ -513,7 +527,7 @@ describe('POST /auth/logout', () => {
     expect(response.statusCode).toBe(204);
     expect(sessionCookieOf(response.headers['set-cookie'])).toContain('Expires=Thu, 01 Jan 1970');
     expect(response.headers['clear-site-data']).toBe('"cache"');
-    expect((await api.inject({ method: 'GET', url: '/tags' })).statusCode).toBe(401);
+    expect((await api.inject({ method: 'GET', url: '/tags?section=FUNKO' })).statusCode).toBe(401);
   });
 
   it('clears the cookie with 204 when the session has already expired', async () => {
@@ -536,7 +550,7 @@ describe('POST /auth/logout-everywhere', () => {
     const response = await phone.inject({ method: 'POST', url: `${URL}/logout-everywhere` });
 
     expect(response.statusCode).toBe(204);
-    expect((await laptop.inject({ method: 'GET', url: '/tags' })).statusCode).toBe(401);
+    expect((await laptop.inject({ method: 'GET', url: '/tags?section=FUNKO' })).statusCode).toBe(401);
   });
 
   it('returns 401 when signing out everywhere without a session', async () => {
@@ -644,13 +658,13 @@ describe('DELETE /auth/passkeys/:passkeyId', () => {
     expect(removed.statusCode).toBe(204);
     const firstSession = await app.inject({
       method: 'GET',
-      url: '/tags',
+      url: '/tags?section=FUNKO',
       cookies: { [SESSION_COOKIE_NAME]: firstToken },
     });
     expect(firstSession.statusCode).toBe(401);
     const secondSession = await app.inject({
       method: 'GET',
-      url: '/tags',
+      url: '/tags?section=FUNKO',
       cookies: { [SESSION_COOKIE_NAME]: secondToken },
     });
     expect(secondSession.statusCode).toBe(200);
@@ -663,8 +677,8 @@ describe('DELETE /auth/passkeys/:passkeyId', () => {
 
     const removed = await passwordSession.inject({ method: 'DELETE', url: `${URL}/passkeys/${spare.credentialId}` });
 
-    const passwordAfter = await passwordSession.inject({ method: 'GET', url: '/tags' });
-    const passkeyAfter = await passkeySession.inject({ method: 'GET', url: '/tags' });
+    const passwordAfter = await passwordSession.inject({ method: 'GET', url: '/tags?section=FUNKO' });
+    const passkeyAfter = await passkeySession.inject({ method: 'GET', url: '/tags?section=FUNKO' });
     expect(removed.statusCode).toBe(204);
     expect(passwordAfter.statusCode).toBe(200);
     expect(passkeyAfter.statusCode).toBe(200);

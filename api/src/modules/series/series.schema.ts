@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { IdParamSchema } from '../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../lib/pagination.ts';
 import { ContainsQuerySchema } from '../../lib/queryParams.ts';
-import { SectionSchema, SectionWithDefaultSchema } from '../../lib/sections.ts';
+import { SectionSchema } from '../../lib/sections.ts';
 
 export const SERIES_NAME_MAX_LENGTH = 100;
 
@@ -14,7 +14,7 @@ export const SeriesParamsSchema = z.object({
 });
 
 export const CreateSeriesSchema = z.strictObject({
-  section: SectionWithDefaultSchema,
+  section: SectionSchema,
   name: z.string().trim().min(1).max(SERIES_NAME_MAX_LENGTH),
 });
 
@@ -22,7 +22,7 @@ export const CreateSeriesSchema = z.strictObject({
 export const UpdateSeriesSchema = CreateSeriesSchema.omit({ section: true }).partial();
 
 export const ListSeriesQuerySchema = PaginationQuerySchema.extend({
-  section: SectionWithDefaultSchema,
+  section: SectionSchema,
   sorting_fields: z.enum(SERIES_SORT_FIELDS).default('NAME'),
   name: ContainsQuerySchema,
 });

@@ -60,7 +60,7 @@ export type CategoryApiSearchFields = (typeof CategoryApiSearchFields)[keyof typ
 type SearchFields = { [key in CategoryApiSearchFields]?: string };
 
 export type GetCategoriesFields = {
-  // Whose list: the API answers Funko when none is named, so section pages always name theirs.
+  // Whose list: the API requires it (400 without one).
   section: SectionUtil;
   pagination: PaginationUtil;
   direction?: SortingDirectionUtil;
