@@ -35,7 +35,7 @@ it('shrinks the text for a single word too long for one line', () => {
   expect(lines[0].length * fontSize * WIDEST_LETTER).toBeLessThanOrEqual(BOX_WIDTH);
 });
 
-it('writes each line into the picture, with the name’s special characters escaped', () => {
+it('writes each line into the image, with the name’s special characters escaped', () => {
   const { smallUrl } = createMockImageUrls('Rick & Morty on the Spaceship', 1);
   const svg = decodedSvg(smallUrl);
 

@@ -77,7 +77,7 @@ const SEED_BOOKS: SeedBook[] = [
     volumeNumber: 1,
   },
   { name: 'Dune', author: 'Frank Herbert', format: BookFormatUtil.HARDCOVER },
-  // Only a name: no category, author, series, ISBN, format, volume or photo.
+  // Only a name: no category, author, series, ISBN, format, volume or image.
   { name: 'Second-hand Atlas', imageCount: 0 },
   {
     name: 'Sourcery',

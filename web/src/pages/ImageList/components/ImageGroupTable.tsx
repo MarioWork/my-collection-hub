@@ -33,7 +33,8 @@ function imageCountText(count: number): string {
   return count === 1 ? '1 image' : `${count} images`;
 }
 
-// An entry's line: name, how many images, their dimensions, total size and the newest date. The whole row opens or closes it.
+// An entry's line: name, how many images, their dimensions, total size and the newest date. The whole row opens or
+// closes it.
 function GroupRow({ group, isExpanded, onToggle }: GroupRowProps) {
   return (
     <TableRow className="relative">
