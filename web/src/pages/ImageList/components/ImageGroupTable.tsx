@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableRow } from '@components/ui/table';
 import { formatBytes } from '@utils/byteUtils';
 import { cn } from '@utils/classNameUtils';
 import { formatDateTime } from '@utils/dateUtils';
-import { IMAGE_SKELETON_COLUMNS } from '../imageListUtils';
+import { entryTitle, IMAGE_SKELETON_COLUMNS } from '../imageListUtils';
 import ImageTableHead from './ImageTableHead';
 import ImageTableRow from './ImageTableRow';
 
@@ -26,7 +26,7 @@ type GroupRowProps = {
 const LOOSE_GROUP_TITLE = 'Not being used';
 
 function groupTitle(group: ImageGroupApiModel): string {
-  return group.entry ? `${group.entry.name} #${group.entry.number}` : LOOSE_GROUP_TITLE;
+  return group.entry ? entryTitle(group.entry) : LOOSE_GROUP_TITLE;
 }
 
 function imageCountText(count: number): string {
