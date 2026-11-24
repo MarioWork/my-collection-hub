@@ -20,6 +20,7 @@ export { SidebarSectionsStartUtil } from './sidebarSectionsStartUtil.type';
 export { EntryLayoutUtil } from './entryLayoutUtil.type';
 export { EntryGridDensityUtil } from './entryGridDensityUtil.type';
 export { CollectionLayoutUtil } from './collectionLayoutUtil.type';
+export { SectionListUtil } from './sectionListUtil.type';
 export { ImageViewUtil } from './imageViewUtil.type';
 export { ThemeUtil } from './themeUtil.type';
 export { SectionUtil } from './sectionUtil.type';

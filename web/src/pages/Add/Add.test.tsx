@@ -1,6 +1,9 @@
 import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
+import { mockStore } from '@mocks/mockStore';
+import { rowNamed } from '@test-utils/mockRows';
 
 const IMAGES_REQUIRED_MESSAGE = 'Add at least one image';
 const PREVIEW_URL = 'blob:image-preview';
@@ -42,6 +45,19 @@ it('starts in the default collection, with one set of copy details for every col
   expect(within(collections).getByRole('spinbutton', { name: 'Quantity' })).toHaveValue(1);
   expect(within(collections).getByRole('textbox', { name: 'Paid (EUR)' })).toBeVisible();
   expect(within(collections).queryByRole('article')).not.toBeInTheDocument();
+});
+
+it('starts in whichever collection the Configurations page made the default', async () => {
+  const funkoCollections = mockStore.collections.filter((collection) => collection.section === SectionUtil.FUNKO);
+
+  rowNamed(funkoCollections, 'Owned').isDefault = false;
+  rowNamed(funkoCollections, 'Wishlist').isDefault = true;
+  renderAddForm();
+
+  const collections = await screen.findByRole('region', { name: 'Collections' });
+
+  expect(within(collections).getByText('Wishlist', { selector: '[data-slot=combobox-chip]' })).toBeVisible();
+  expect(within(collections).queryByText('Owned', { selector: '[data-slot=combobox-chip]' })).not.toBeInTheDocument();
 });
 
 it('asks for a collection when Save is pressed with none picked', async () => {

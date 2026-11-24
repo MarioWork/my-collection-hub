@@ -12,9 +12,9 @@ import SearchInput from '@components/SearchInput';
 import ViewMenu, { type ViewOption } from '@components/ViewMenu';
 import { Button } from '@components/ui/button';
 import { useListParams } from '@hooks/useListParams';
-import { useLocalStorage } from '@hooks/useLocalStorage';
+import { useCollectionLayout } from '@hooks/useCollectionLayout';
+import { useSection } from '@hooks/useSection';
 import { CollectionApiSearchFields } from '@services/collectionService/collectionService';
-import { COLLECTION_LAYOUT_STORAGE_KEY } from '@utils/layoutUtils';
 import CollectionCard from './components/CollectionCard';
 import CollectionTable from './components/CollectionTable';
 import type { loader } from './collectionListLoader';
@@ -31,6 +31,7 @@ const LAYOUT_OPTIONS: ViewOption<CollectionLayoutUtil>[] = [
 ];
 
 function CollectionList() {
+  const section = useSection();
   const sectionPaths = useSectionPaths();
   const childPage = useMobileChildPage();
   const { collections } = useLoaderData<LoaderDataUtil<typeof loader>>();
@@ -38,13 +39,8 @@ function CollectionList() {
   const query = getParam(CollectionApiSearchFields.NAME) ?? '';
   const setQuery = (value: string) => setParams({ [CollectionApiSearchFields.NAME]: value });
   const hasNoMatch = query.length > 0 && collections.length === 0;
-  const [storedLayout, setLayout] = useLocalStorage<CollectionLayoutUtil>(
-    COLLECTION_LAYOUT_STORAGE_KEY,
-    CollectionLayoutUtil.GRID,
-  );
-  // Anything but the list (including an old or hand-edited value) shows the grid.
-  const isList = storedLayout === CollectionLayoutUtil.LIST;
-  const layout = isList ? CollectionLayoutUtil.LIST : CollectionLayoutUtil.GRID;
+  const { layout, setLayout } = useCollectionLayout(section);
+  const isList = layout === CollectionLayoutUtil.LIST;
 
   // On phones a form (new collection, add or edit an item) is its own page.
   if (childPage) return childPage;

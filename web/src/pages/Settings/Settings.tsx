@@ -3,27 +3,23 @@ import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { LoaderDataUtil } from '@app-types/utility';
 import PageHeader from '@components/PageHeader';
 import AboutSection from './components/AboutSection';
-import AddDefaultsSection from './components/AddDefaultsSection';
 import AppearanceSection from './components/AppearanceSection';
 import ConfigurationSection from './components/ConfigurationSection';
 import DataSection from './components/DataSection';
-import DefaultCollectionSection from './components/DefaultCollectionSection';
-import LayoutsSection from './components/LayoutsSection';
+import ImageViewSection from './components/ImageViewSection';
 import SecuritySection from './components/SecuritySection';
 import ShortcutsSection from './components/ShortcutsSection';
 import type { loader } from './settingsLoader';
 
 function Settings() {
-  const { collections, tags, passkeys } = useLoaderData<LoaderDataUtil<typeof loader>>();
+  const { passkeys } = useLoaderData<LoaderDataUtil<typeof loader>>();
 
   return (
     <div className="flex flex-col gap-4">
       <PageHeader icon={PAGE_ICONS.SETTINGS} title="Settings" />
       <div className="flex max-w-xl flex-col gap-4">
         <AppearanceSection />
-        <LayoutsSection />
-        <DefaultCollectionSection collections={collections} />
-        <AddDefaultsSection collections={collections} tags={tags} />
+        <ImageViewSection />
         <SecuritySection passkeys={passkeys} />
         <ConfigurationSection />
         <DataSection />
