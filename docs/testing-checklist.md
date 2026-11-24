@@ -56,7 +56,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 ## 2. Navigation
 
 - [ ] **Desktop sidebar:** Home and Search; then one group per section (Funko, Statues, Media...), each with
-      Overview, its catalogue, All items, Collections, Tags and Configurations; then Images; Settings at the bottom.
+      Overview, its list (named after its entries: Funkos, Statues, Titles, Sets, Books), Collections, Tags and
+      Configurations; then Images; Settings at the bottom. There is no All items link.
       The current page is highlighted.
 - [ ] The sidebar collapses to icons and expands again from its edge (the arrow on hover or keyboard focus), smoothly,
       with no bounce or jump in the page. Collapsed, it is wide enough not to be clicked by mistake.
@@ -82,7 +83,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       across all of them; it has no Add button. Each card opens that section's overview.
 - [ ] A **section's overview** (Funko's below; the other sections have the same shape) shows its own totals only.
 - [ ] The stats tiles show the right totals for your own collections (the funkos in them, items, money spent,
-      their images and size); the Funkos tile opens the funkos list filtered to "In a collection".
+      their images and size); the Funkos tile opens the funkos list.
 - [ ] Each linked tile opens the matching page (the Images tile opens the Images page).
 - [ ] Recently added shows the newest funkos; each opens its page.
 - [ ] Collections overview and the category bars match the real counts; their links open the filtered lists.
@@ -90,7 +91,9 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## 4. Funkos list
 
-- [ ] The header shows "N in your catalog", or "N matching" while searching or filtering.
+- [ ] The header shows "N funkos", or "N matching" while searching or filtering. The word "catalogue" appears
+      nowhere.
+- [ ] One card per funko, with no collection on it; the **Collection** filter narrows the list to one or more.
 - [ ] **Search** narrows as you type (after a short pause); Enter searches at once; ✕ clears it.
 - [ ] Search finds by name, box number (with or without #), category, series, tag and collection name.
 - [ ] **Sort field:** Name, Number, Date added, Category, Series. Each starts in its natural order (newest first for
@@ -165,15 +168,17 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] Adding or removing images (down to none) makes the section grow or shrink smoothly; the star and ✕ never
       overlap, also on a phone.
 - [ ] **Collections:** each picked collection gets its own card with quantity, condition, paid, bought on, tags and
-      notes. Picking another collection adds its card open and folds the others; ✕ on a card unpicks it; none
-      picked says it goes to the catalog only. Cards appear, fold and go smoothly.
+      notes. The section's default (Owned) is picked to start with. Picking another collection adds its card open
+      and folds the others; ✕ on a card unpicks it; Save with none picked is refused, under the field ("Pick at least
+      one collection"). Cards appear, fold and go smoothly.
 - [ ] A folded card shows what it holds on its title row ("×2 · Mint in box · 14,99 €"). A folded card with a
       mistake (a price like "lots") opens on Save, with the error under the field.
 - [ ] **Save column:** beside the form on desktop it stays in view and shows the first photo (or the placeholder),
-      "Saving to Catalog, Owned, …" and Save. On phones Save sticks above the bottom bar.
+      "Saving to Owned, …" and Save. On phones Save sticks above the bottom bar.
 - [ ] The same funko twice is refused with an **Open it** link to the existing one.
-- [ ] All or nothing: if the images or a collection fail to save (stop the server mid-save), nothing is left
-      half-saved and the form says why.
+- [ ] All or nothing: the funko and its copies in the picked collections are saved together. If saving fails
+      (stop the server mid-save), nothing is left half-saved and the form says why; there is no "saved, but could
+      not go in X" message any more.
 - [ ] After Save: the saved card shows the funko, where it went, and _Add another_. Each
       collection's item has the details typed in its card (check its page).
 - [ ] _Add another_ opens a fresh form at the top, remembering the collections, tags and last category.
@@ -195,13 +200,17 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] Edit renames it and changes its notes, in a dialog over the page you are on (it does not jump to the
       Collections page).
 - [ ] _Make default_ moves the default mark; Home's counts follow.
-- [ ] Deleting a collection removes its items but never the funkos themselves; the default cannot be deleted
-      (with a reason).
+- [ ] Deleting a collection removes its items; the funkos with a copy elsewhere stay. When it holds some funkos'
+      only copy, it says so, names them and offers to delete them (and their images) too. The default cannot be
+      deleted (with a reason).
 - [ ] **A collection's page:** its items with search, filters (category, tag, condition), sort, layouts, page links
       at the bottom, and the same empty states.
 - [ ] **Item menu:** Edit (quantity, condition, price, currency, date, tags, notes), Move to another collection
       (keeps everything), Remove (with Undo).
-- [ ] **All items** (`/items`) lists items across collections with a Collection filter.
+- [ ] **Last copy:** removing (or unticking on the funko's page) a funko's only copy asks "This is the last copy of
+      <name>. Delete <name> and its images?"; Yes deletes the funko, No keeps the copy. Moving a copy to another
+      collection never asks. The same in every section.
+- [ ] The old All items address (`/items`) and the old catalogue addresses open the section's list instead.
 
 ## 9. Categories, series and tags
 
@@ -233,7 +242,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] **⌘K / Ctrl+K** opens the search box from any page; Escape closes it.
 - [ ] Results appear as you type, grouped: Funkos, the other sections' entries, Categories, Series, Collections,
       Tags, each saying its section.
-- [ ] Each result opens the right page or filtered list; _All results_ opens the catalog search.
+- [ ] Each result opens the right page or filtered list; _All results_ opens the section list's search.
 - [ ] The Search tab (phones) works the same.
 - [ ] No match shows "Try another word or a number" with the not-found figure.
 

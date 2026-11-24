@@ -13,9 +13,11 @@ rename or remove one. Every entry, category, series, collection and tag belongs 
 _Avoid_: Category, type, area, hub
 
 **Entry**:
-One thing in a section's catalogue, the same for everyone who owns it: a funko, a statue, a book, a film or game, a
-Lego set. Every entry has a name; the rest of its facts depend on its section.
-_Avoid_: Product, record, catalog item, item
+One thing the user collects in a section: a funko, a statue, a book, a film or game, a Lego set. It exists only while
+it has at least one item in a collection; owning two copies is still one entry. Every entry has a name; the rest of
+its facts depend on its section. A section's list of its entries is named after them (Funkos, Statues, Titles, Sets,
+Books).
+_Avoid_: Product, record, catalogue, catalog item, item
 
 ### The figure
 
@@ -51,10 +53,6 @@ _Avoid_: Rare, limited
 **Exclusive**:
 The store or event a funko was sold through only, such as "SDCC 2024" or "Hot Topic". None means a regular release.
 _Avoid_: Sticker, retailer
-
-**Catalogue**:
-Every entry of one section; "the catalogue" alone means the Funko one.
-_Avoid_: Database, library, collection
 
 **Image**:
 A picture of an entry (a funko, a statue...), taken by the user. An entry can have several, in a chosen order.
@@ -146,9 +144,9 @@ _Avoid_: Issue, number, tome
 ### The lists
 
 **Collection**:
-A list within one section, such as "Owned" or "Wishlist". It holds only that section's entries; an entry can be in
-many.
-_Avoid_: List, shelf, category
+A list within one section, such as "Owned" or "Wishlist". It holds only that section's entries; every entry is in at
+least one, and can be in many.
+_Avoid_: List, shelf, category, catalogue
 
 **Default collection**:
 The collection a section's new entries go into unless the user picks another. "Owned" from the start; every section
@@ -158,6 +156,10 @@ _Avoid_: Main list, primary
 **Item**:
 The user's copy of one entry inside one collection, with its quantity, condition, price, date, notes and tags.
 _Avoid_: Entry, ownership
+
+**Last copy**:
+An entry's only item. It cannot be removed on its own: removing it means deleting the entry, with its images.
+_Avoid_: Last item, orphan
 
 **Quantity**:
 How many of the same entry an item holds. Doubles raise the quantity; they never make a second item.
