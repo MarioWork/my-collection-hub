@@ -1,19 +1,23 @@
-import { Boxes, Coins, Images, Package } from 'lucide-react';
+import { Boxes, Coins, Images } from 'lucide-react';
 import type { StatsApiModel } from '@app-types/models';
-import { IMAGE_ROUTES_PATHS } from '@application/routes/routesUtils';
+import type { SectionUtil } from '@app-types/utility';
+import { IMAGE_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
 import StatTile from './StatTile';
 import { formatCents } from '@utils/moneyUtils';
 import { formatBytes } from '@utils/byteUtils';
-import { useSectionPaths } from '@hooks/useSectionPaths';
+import { SECTION_ICONS } from '@utils/navigationUtils';
+import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
+import { entriesWordOf, SECTION_HOME_WORDS } from '../sectionHomeUtils';
 
 type Props = {
+  section: SectionUtil;
   stats: StatsApiModel;
 };
 
-// Four numbers, all about the signed-in user's own collections: the funkos in them, pieces in the default list,
-// money in it, images of those funkos (a link to the Images page).
-function StatsGrid({ stats }: Props) {
-  const sectionPaths = useSectionPaths();
+// Four numbers, all about the section's collections: the entries in them, pieces in the default collection, money in
+// it, images of those entries (a link to the Images page).
+function StatsGrid({ section, stats }: Props) {
+  const sectionPaths = sectionRoutesPaths(section);
 
   const defaultCollection = stats.collections.find((collection) => collection.isDefault);
   const ownedLabel = defaultCollection ? `In ${defaultCollection.name}` : 'Owned';
@@ -22,17 +26,17 @@ function StatsGrid({ stats }: Props) {
   return (
     <section aria-label="Overview" className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
       <StatTile
-        icon={Package}
-        label="Funkos"
+        icon={SECTION_ICONS[section]}
+        label={SECTION_ENTRY_LABELS[section]}
         value={String(stats.entryCount)}
-        hint={`${stats.categoryCount} categories`}
+        hint={`${stats.categoryCount} ${SECTION_HOME_WORDS[section].categoriesLabel}`}
         to={sectionPaths.entries.BASE}
       />
       <StatTile
         icon={Boxes}
         label={ownedLabel}
         value={String(defaultCollection?.totalQuantity ?? 0)}
-        hint={`${defaultCollection?.itemCount ?? 0} different funkos`}
+        hint={`${defaultCollection?.itemCount ?? 0} different ${entriesWordOf(section)}`}
         to={ownedPath}
       />
       <StatTile

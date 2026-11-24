@@ -124,7 +124,8 @@ navigation, the Home cards, the global search and the recent adds are all built 
   (`ManagedListUtil`). A section's lists are `SECTION_MANAGED_LISTS`; each list's API calls are in
   `common/api/managedLists.ts` and its copy in `pages/Configurations/configurationsUtils.ts`.
 - **Making a section live:** add it to `LIVE_SECTIONS`, give it `SECTION_OWN_ROUTES`, `SECTION_MANAGED_LISTS`, a
-  reader in `SECTION_RECENT_ADDS` and a card in `RECENT_ADD_CARDS` (`pages/Home`). The compiler asks for each.
+  reader in `SECTION_RECENT_ENTRIES` (`common/api/recentEntries.ts`), a card in `RECENT_ENTRY_CARDS`
+  (`components/RecentEntries`) and its words in `SECTION_HOME_WORDS` (`pages/SectionHome`). The compiler asks for each.
 
 ### Adding a section
 
@@ -140,11 +141,11 @@ changes.
    `*Util` type with its labels in `types/utility/`, mirroring the API's list; its options for the form and the list's
    filter come from `fixedSetOptions` (`@utils/fixedSetUtils`).
 2. **Section wiring** (the compiler asks for each once the section is in `LIVE_SECTIONS`): `SECTION_OWN_ROUTES`
-   (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: index redirects to the list, Add, the list,
+   (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: Add, the list,
    detail with its Edit and item sheet, then the delete, membership, images and image actions from the detail page's
-   own `<entry>DetailActions.ts`), `SECTION_MANAGED_LISTS`, `SECTION_RECENT_ADDS` (`pages/Home/homeUtils.ts`) plus its
-   item in `RecentAddItems` (`pages/Home/types/recentAdd.type.ts`) and its card in `RECENT_ADD_CARDS`
-   (`pages/Home/components/RecentAdds.tsx`), `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and
+   own `<entry>DetailActions.ts`), `SECTION_MANAGED_LISTS`, `SECTION_RECENT_ENTRIES` (`common/api/recentEntries.ts`) plus
+   its item in `RecentEntryItemsUtil` (`types/utility/recentEntryUtil.type.ts`), its card in `RECENT_ENTRY_CARDS`
+   (`common/components/RecentEntries`) and its words in `SECTION_HOME_WORDS` (`pages/SectionHome/sectionHomeUtils.ts`), `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and
    `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES` (`pages/Configurations/configurationsUtils.ts`; categories reworded
    for the section, no export menus outside Funko).
 3. **Pages** (`pages/<Entry>List`, `<Entry>Add`, `<Entry>Detail` with `components/<Entry>Edit`; when the entry word
@@ -160,8 +161,8 @@ changes.
    reads the entry's copies with `getEntryItems` (one read per collection it is in). Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
    `imageAction` (copy the statue ones): each validates (`MembershipSchema`, `UploadImagesSchema`,
    `ReorderImagesSchema`, `RotateImageSchema`), then calls `@utils/entryMembershipUtils` or `entryImageService`.
-4. **For free**: items in collections (`item.entry`; `item.funko` is null outside Funko), the Home card
-   and stats, the global search (`EntryGroup`, from `suggestions.entries`), Tags, Collections, the image list.
+4. **For free**: items in collections (`item.entry`; `item.funko` is null outside Funko), the section's home
+   (`SectionHome`, the index route of every section), the Home card and stats, the global search (`EntryGroup`, from `suggestions.entries`), Tags, Collections, the image list.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
    (`mocks/handlers/<entry>/`, copy `statue/`; the list handler filters with `filterEntries` from
@@ -188,20 +189,20 @@ redirect to their Funko pages, and each section's old catalogue (`/<section>/cat
 | Path                                           | What                                                                                                                                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/home`                                        | The overview: a card per live section (count in its collections, value of its default collection), recent adds, a search across every section (opens `/search`). No Add |
-| `/funko`                                       | The Funko section's home: its stats, a funko search, recent funkos, its collections, by category, Add funko                                                             |
-| `/statues`                                     | The Statues section: its home is its list                                                                                                                               |
+| `/funko`                                       | The Funko section's home: its stats, a funko search, recent funkos, its collections, by category, Add funko. Every section has the same home (`SectionHome`)            |
+| `/statues`                                     | The Statues section's home: the same parts for its statues (stats, search, recent, collections, by category, Add statue)                                                |
 | `/statues/statues`, `/statues/statues/:id`     | Statues: search, filters (category, collection, tag, maker, scale), sort (name, date added), pages; detail with photos, collections, Edit, Delete                       |
 | `/statues/add`                                 | Add a statue: name (required), category, maker, scale, its collections; saving opens its page                                                                           |
 | `/statues/configurations`                      | Its managed lists: categories, makers and scales (a value in use cannot be deleted)                                                                                     |
-| `/media`                                       | The Media section (titles: films, series, games, music): its home is its list                                                                                           |
+| `/media`                                       | The Media section's home (titles: films, series, games, music): the same parts, Add title                                                                               |
 | `/media/titles`, `/media/titles/:id`           | Titles: search, filters (category, collection, tag, type, format, platform), sort (name, date added, year), pages; detail with photos, collections, Edit, Delete        |
 | `/media/add`                                   | Add a title: name (required), category, type, format, platform, year, its collections; saving opens its page                                                            |
 | `/media/configurations`                        | Its managed lists: categories and platforms (a value in use cannot be deleted)                                                                                          |
-| `/lego`                                        | The Lego section: its home is its list                                                                                                                                  |
+| `/lego`                                        | The Lego section's home: the same parts, by theme, Add set                                                                                                              |
 | `/lego/sets`, `/lego/sets/:id`                 | Lego sets: search, filters (theme, collection, tag), sort (name, date added, set number, year), pages; detail with photos, collections, Edit, Delete                    |
 | `/lego/add`                                    | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                            |
 | `/lego/configurations`                         | Its one managed list: themes (its categories; a theme in use cannot be deleted)                                                                                         |
-| `/books`                                       | The Books section: its home is its list                                                                                                                                 |
+| `/books`                                       | The Books section's home: the same parts, Add book                                                                                                                      |
 | `/books/books`, `/books/books/:id`             | Books: search (ISBN too), filters (category, collection, tag, author, series, format), sort (name, date added), pages; detail                                           |
 | `/books/add`                                   | Add a book: name (required), category, author, series, volume, format, ISBN (unique), its collections                                                                   |
 | `/books/configurations`                        | Its managed lists: categories, authors and series (a value in use cannot be deleted)                                                                                    |

@@ -45,6 +45,19 @@ test('a section card opens the section’s own home, with its totals and Add', a
   await expect(page.getByRole('link', { name: 'Add funko' })).toBeVisible();
 });
 
+test('the Statues card opens the Statues home, with its own totals and Add statue', async ({ page }) => {
+  const home = new HomePage(page);
+
+  await home.goto();
+  await home.openSection('Statues');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Statues' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Overview' })).toContainText(
+    `Statues${SECTION_COUNT_IN_COLLECTIONS.Statues}`,
+  );
+  await expect(page.getByRole('link', { name: 'Add statue' })).toBeVisible();
+});
+
 // One seed entry per section besides Funko: what to type, and the entry it finds.
 type SectionSearch = { section: SectionUtil; search: string; entryName: string };
 

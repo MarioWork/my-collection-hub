@@ -28,7 +28,6 @@ import { LIVE_SECTIONS, SECTION_ENTRY_LABELS, SECTION_LABELS } from './sectionUt
 export const PAGE_ICONS = {
   HOME: House,
   OVERVIEW: LayoutDashboard,
-  FUNKOS: Package,
   COLLECTIONS: FolderHeart,
   SEARCH: Search,
   CATEGORIES: Book,
@@ -99,21 +98,22 @@ export const GLOBAL_ITEMS: NavigationItem[] = [
   { label: 'Search', to: BASE_ROUTES_PATHS.SEARCH, icon: PAGE_ICONS.SEARCH },
 ];
 
-const [FIRST_SECTION_PATHS] = LIVE_SECTIONS.map(sectionRoutesPaths);
-const [FIRST_SECTION] = LIVE_SECTIONS;
+// The section the bottom bar shows before any section was visited.
+export const [FIRST_SECTION] = LIVE_SECTIONS;
 
-// The four tabs of the phone's bottom bar: Home, the first section's list and collections, Search. Every
-// section is in the phone's menu. "Add" is an action, so it is a button, never a tab.
-export const BOTTOM_NAV_ITEMS: NavigationItem[] = [
-  { label: 'Home', to: BASE_ROUTES_PATHS.HOME, icon: PAGE_ICONS.HOME },
-  {
-    label: SECTION_ENTRY_LABELS[FIRST_SECTION],
-    to: FIRST_SECTION_PATHS.entries.BASE,
-    icon: SECTION_ICONS[FIRST_SECTION],
-  },
-  { label: 'Collections', to: FIRST_SECTION_PATHS.collections.BASE, icon: PAGE_ICONS.COLLECTIONS },
-  { label: 'Search', to: BASE_ROUTES_PATHS.SEARCH, icon: PAGE_ICONS.SEARCH },
-];
+// The four tabs of the phone's bottom bar: Home, one section's list and collections, Search. Tabs 2-3 follow the
+// section on screen (useBottomNavSection). Every section is in the phone's menu. "Add" is an action, so it is a
+// button, never a tab.
+export function bottomNavItemsOf(section: SectionUtil): NavigationItem[] {
+  const paths = sectionRoutesPaths(section);
+
+  return [
+    { label: 'Home', to: BASE_ROUTES_PATHS.HOME, icon: PAGE_ICONS.HOME },
+    { label: SECTION_ENTRY_LABELS[section], to: paths.entries.BASE, icon: SECTION_ICONS[section] },
+    { label: 'Collections', to: paths.collections.BASE, icon: PAGE_ICONS.COLLECTIONS },
+    { label: 'Search', to: BASE_ROUTES_PATHS.SEARCH, icon: PAGE_ICONS.SEARCH },
+  ];
+}
 
 // The pages outside every section, below them: in the sidebar on desktop, in the menu on phones.
 export const MANAGE_ITEMS: NavigationItem[] = [

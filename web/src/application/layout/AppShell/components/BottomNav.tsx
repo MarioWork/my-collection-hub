@@ -1,20 +1,24 @@
 import { NavLink } from 'react-router';
-import { BOTTOM_NAV_ITEMS } from '@utils/navigationUtils';
+import { bottomNavItemsOf } from '@utils/navigationUtils';
 import { cn } from '@utils/classNameUtils';
+import { useBottomNavSection } from '../hooks/useBottomNavSection';
 
 // The active tab's icon is drawn a little bolder, besides its colour.
 const ACTIVE_STROKE_WIDTH = 2.5;
 const STROKE_WIDTH = 2;
 
-// Four tabs, labels always on, never hidden on scroll. Height is --bottom-nav-height plus the iOS safe area.
+// Four tabs, labels always on, never hidden on scroll. Height is --bottom-nav-height plus the iOS safe area. The
+// middle two follow the section on screen (or the last one visited).
 function BottomNav() {
+  const section = useBottomNavSection();
+
   return (
     <nav
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm supports-backdrop-filter:bg-card/80 lg:hidden"
     >
       <ul className="grid h-(--bottom-nav-height) grid-cols-4">
-        {BOTTOM_NAV_ITEMS.map(({ label, to, icon: Icon }) => (
+        {bottomNavItemsOf(section).map(({ label, to, icon: Icon }) => (
           <li key={to} className="flex">
             <NavLink
               viewTransition

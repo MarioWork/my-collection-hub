@@ -1,15 +1,13 @@
 import type { RouteObject } from 'react-router';
 import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '../routesUtils';
-import { listIndexRoute } from './redirectRoutes';
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 const { entries } = BOOKS_PATHS;
 
-// The Books section's own pages: Add, its list and each book's page. Its home is the list. The pages
-// every section shares (collections, tags, Configurations) come from sectionRoutes.tsx.
+// The Books section's own pages: Add, its list and each book's page. The pages every section shares
+// (its home, collections, tags, Configurations) come from sectionRoutes.tsx.
 export const bookRoutes: RouteObject[] = [
-  listIndexRoute,
   { path: BOOKS_PATHS.ADD, lazy: () => import('@pages/BookAdd/BookAdd.route') },
   { path: entries.BASE, lazy: () => import('@pages/BookList/BookList.route') },
   {

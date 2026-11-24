@@ -1,7 +1,7 @@
 import { Package } from 'lucide-react';
-import { PAGE_ICONS } from '@utils/navigationUtils';
+import { SECTION_ICONS } from '@utils/navigationUtils';
 import type { FunkoApiModel } from '@app-types/models';
-import type { LoaderDataUtil } from '@app-types/utility';
+import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import AddFab from '@components/AddFab';
 import LinkButton from '@components/LinkButton';
@@ -56,7 +56,7 @@ function FunkoList() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        icon={PAGE_ICONS.FUNKOS}
+        icon={SECTION_ICONS[SectionUtil.FUNKO]}
         title="Funkos"
         description={
           isFiltered

@@ -18,6 +18,19 @@ export class AppShellPage {
     await this.page.reload();
   }
 
+  async gotoPath(path: string) {
+    await this.page.goto(path);
+  }
+
+  // Phone only: the bottom tab bar.
+  bottomBarTab(name: string) {
+    return this.page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name });
+  }
+
+  async openBottomBarTab(name: string) {
+    await this.bottomBarTab(name).click();
+  }
+
   // Desktop: the sidebar's Theme menu. Phone: the top bar's Menu sheet, which has Light / Dark / System buttons.
   async setTheme(name: ThemeName) {
     const menuButton = this.page.getByRole('banner').getByRole('button', { name: 'Menu' });

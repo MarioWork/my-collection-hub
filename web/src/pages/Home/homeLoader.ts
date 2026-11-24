@@ -1,7 +1,8 @@
 import type { SectionUtil } from '@app-types/utility';
 import statsService from '@services/statsService/statsService';
 import { LIVE_SECTIONS } from '@utils/sectionUtils';
-import { newestRecentAdds, SECTION_RECENT_ADDS } from './homeUtils';
+import { SECTION_RECENT_ENTRIES } from '@api/recentEntries';
+import { newestRecentEntries } from './homeUtils';
 import type { SectionTotals } from './types';
 
 async function sectionTotalsOf(section: SectionUtil): Promise<SectionTotals> {
@@ -14,8 +15,8 @@ async function sectionTotalsOf(section: SectionUtil): Promise<SectionTotals> {
 export async function loader() {
   const [sectionTotals, recentPerSection] = await Promise.all([
     Promise.all(LIVE_SECTIONS.map(sectionTotalsOf)),
-    Promise.all(LIVE_SECTIONS.map((section) => SECTION_RECENT_ADDS[section]())),
+    Promise.all(LIVE_SECTIONS.map((section) => SECTION_RECENT_ENTRIES[section]())),
   ]);
 
-  return { sectionTotals, recentAdds: newestRecentAdds(recentPerSection) };
+  return { sectionTotals, recentEntries: newestRecentEntries(recentPerSection) };
 }

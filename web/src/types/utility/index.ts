@@ -31,3 +31,4 @@ export { MEDIA_TYPE_LABELS, MediaTypeUtil } from './mediaTypeUtil.type';
 export { MEDIA_FORMAT_LABELS, MediaFormatUtil } from './mediaFormatUtil.type';
 export { BOOK_FORMAT_LABELS, BookFormatUtil } from './bookFormatUtil.type';
 export type { CardDetailsUtil } from './cardDetailsUtil.type';
+export type { RecentEntryItemsUtil, RecentEntryOfUtil, RecentEntryUtil } from './recentEntryUtil.type';

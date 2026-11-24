@@ -63,7 +63,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       with no bounce or jump in the page. Collapsed, it is wide enough not to be clicked by mistake.
 - [ ] Collapsed, each icon still shows its name in a tooltip.
 - [ ] _Settings → Sidebar starts_ (expanded or collapsed) is how it opens next time.
-- [ ] **Phone bottom bar:** Home, Funkos, Collections (the Funko section's), Search; the current tab is highlighted.
+- [ ] **Phone bottom bar:** Home, the current section's list and Collections (Sets and Collections in Lego), Search;
+      on Home, Search or Settings it keeps the last section visited (Funko before any). The current tab is highlighted.
 - [ ] **Phone menu (☰):** reaches every page the sidebar does, every section included, and Settings.
 - [ ] The bottom bar never covers the last row of a list or a form's Save button.
 - [ ] Moving between pages cross-fades; the sidebar and page headers stay perfectly still.
@@ -81,7 +82,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 - [ ] **Home** shows one card per section with its totals, the newest entries of every section and a search box
       across all of them; it has no Add button. Each card opens that section's overview.
-- [ ] A **section's overview** (Funko's below; the other sections have the same shape) shows its own totals only.
+- [ ] A **section's overview** (Funko's below; every section has the same parts, named after its entries) shows its
+      own totals only. The sidebar's Overview opens it in every section.
 - [ ] The stats tiles show the right totals for your own collections (the funkos in them, items, money spent,
       their images and size); the Funkos tile opens the funkos list.
 - [ ] Each linked tile opens the matching page (the Images tile opens the Images page).
