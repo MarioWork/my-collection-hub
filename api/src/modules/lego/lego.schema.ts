@@ -43,7 +43,7 @@ export const UpdateLegoSetSchema = CreateLegoSetSchema.omit({ collectionIds: tru
 
 // The shared entry filters (category, collection, tag), with Lego's own sort fields.
 export const ListLegoSetsQuerySchema = EntryListQuerySchema.extend({
-  sorting_fields: z.enum(LEGO_SORT_FIELDS).default('NAME'),
+  sorting_fields: z.enum(LEGO_SORT_FIELDS).optional(),
 });
 
 export const LegoSetResponseSchema = z
