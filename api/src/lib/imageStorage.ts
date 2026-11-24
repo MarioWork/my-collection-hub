@@ -9,7 +9,7 @@ import { logger } from './logger.ts';
 
 const log = logger.child({ module: 'imageStorage' });
 
-export const FUNKOS_UPLOAD_FOLDER = 'funkos';
+export const ENTRIES_UPLOAD_FOLDER = 'entries';
 export const UPLOADS_URL_PREFIX = '/uploads';
 // The folder the uploads plugin serves under UPLOADS_URL_PREFIX.
 export const UPLOADS_ROOT = resolve(env.UPLOADS_DIR);
@@ -65,7 +65,7 @@ export function hashImage(buffer: Buffer): string {
 }
 
 function entryFolder(entryId: number): string {
-  return join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER, String(entryId));
+  return join(env.UPLOADS_DIR, ENTRIES_UPLOAD_FOLDER, String(entryId));
 }
 
 export function sizeFileName(fileKey: string, size: ImageSize): string {
@@ -73,14 +73,14 @@ export function sizeFileName(fileKey: string, size: ImageSize): string {
 }
 
 export function sizeUrl(entryId: number, fileKey: string, size: ImageSize): string {
-  return `${UPLOADS_URL_PREFIX}/${FUNKOS_UPLOAD_FOLDER}/${entryId}/${sizeFileName(fileKey, size)}`;
+  return `${UPLOADS_URL_PREFIX}/${ENTRIES_UPLOAD_FOLDER}/${entryId}/${sizeFileName(fileKey, size)}`;
 }
 
 // Called once by the uploads plugin: caps sharp's threads and cache, and creates the folder.
 export async function initImageStorage(): Promise<void> {
   sharp.concurrency(SHARP_CONCURRENCY);
   sharp.cache({ memory: SHARP_CACHE_MB });
-  await mkdir(join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER), { recursive: true });
+  await mkdir(join(env.UPLOADS_DIR, ENTRIES_UPLOAD_FOLDER), { recursive: true });
 }
 
 // Write-then-rename so a crash never leaves a half-written file under its final name.
@@ -230,7 +230,7 @@ export async function removeImageFiles(entryId: number, fileKey: string): Promis
   }
 }
 
-// Any section's entry: every entry's images live under the `funkos` folder, by entry id.
+// Any section's entry: every entry's images live under the `entries` folder, by entry id.
 export async function removeEntryFolder(entryId: number): Promise<void> {
   forgetStoredFiles();
 
@@ -243,7 +243,7 @@ export async function removeEntryFolder(entryId: number): Promise<void> {
 
 // Every image's files as they sit on disk, grouped by file key: what the Images page lists, rows or not.
 export type StoredImageFiles = {
-  // The folder under funkos/: the entry id the files were saved for.
+  // The folder under entries/: the entry id the files were saved for.
   folder: string;
   fileKey: string;
   sizes: ImageSize[];
@@ -267,7 +267,7 @@ function parseSizeFile(fileName: string): { fileKey: string; size: ImageSize } |
 }
 
 async function listFolderImages(folder: string): Promise<StoredImageFiles[]> {
-  const folderPath = join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER, folder);
+  const folderPath = join(env.UPLOADS_DIR, ENTRIES_UPLOAD_FOLDER, folder);
   const byKey = new Map<string, StoredImageFiles>();
 
   for (const fileName of await readdir(folderPath)) {
@@ -293,9 +293,9 @@ async function listFolderImages(folder: string): Promise<StoredImageFiles[]> {
   return [...byKey.values()];
 }
 
-// The entry folders under funkos/; none yet when nothing was ever uploaded.
+// The entry folders under entries/; none yet when nothing was ever uploaded.
 async function readEntryFolderNames(): Promise<string[]> {
-  const root = join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER);
+  const root = join(env.UPLOADS_DIR, ENTRIES_UPLOAD_FOLDER);
 
   try {
     const entries = await readdir(root, { withFileTypes: true });
@@ -347,7 +347,7 @@ export async function listStoredImageFiles(): Promise<StoredImageFiles[]> {
 }
 
 export function storedFileUrl(folder: string, fileKey: string, size: ImageSize): string {
-  return `${UPLOADS_URL_PREFIX}/${FUNKOS_UPLOAD_FOLDER}/${folder}/${sizeFileName(fileKey, size)}`;
+  return `${UPLOADS_URL_PREFIX}/${ENTRIES_UPLOAD_FOLDER}/${folder}/${sizeFileName(fileKey, size)}`;
 }
 
 // Loose files' dimensions, which mean decoding the file's header: remembered by file and size, so a changed file is
@@ -360,7 +360,7 @@ export async function readImageDimensions(
   fileKey: string,
   size: ImageSize,
 ): Promise<ImageDimensions | null> {
-  const path = join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER, folder, sizeFileName(fileKey, size));
+  const path = join(env.UPLOADS_DIR, ENTRIES_UPLOAD_FOLDER, folder, sizeFileName(fileKey, size));
 
   try {
     const { size: byteSize } = await stat(path);
@@ -393,7 +393,7 @@ export function storedFileKey(entryId: number | string, fileKey: string): string
 }
 
 async function pruneFolder(folder: string, knownKeys: Set<string>): Promise<number> {
-  const folderPath = join(env.UPLOADS_DIR, FUNKOS_UPLOAD_FOLDER, folder);
+  const folderPath = join(env.UPLOADS_DIR, ENTRIES_UPLOAD_FOLDER, folder);
   let removed = 0;
 
   for (const fileName of await readdir(folderPath)) {

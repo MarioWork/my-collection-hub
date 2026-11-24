@@ -307,7 +307,7 @@ describe('GET /books/:bookId', () => {
     expect(response.statusCode).toBe(200);
     const body = response.json<BookBody & { images: { url: string }[] }>();
     expect(body.images).toHaveLength(1);
-    expect(body.primaryImage?.smallUrl).toContain(`/uploads/funkos/${dune.id}/`);
+    expect(body.primaryImage?.smallUrl).toContain(`/uploads/entries/${dune.id}/`);
   });
 
   it('returns 404 when the id is a funko’s', async () => {
