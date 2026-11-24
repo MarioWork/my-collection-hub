@@ -7,7 +7,7 @@ type Props = {
   children: ReactNode;
 };
 
-// The list layout, built like the funkos page's list: a real table in a white tile, the header sticky.
+// The list layout, built like a section's list: a real table in a white tile, the header sticky.
 function CollectionTable({ children }: Props) {
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">

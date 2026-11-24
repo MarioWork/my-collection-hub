@@ -1,4 +1,4 @@
-// The Collections page as a grid of cards (the default) or as a table, like the funkos page's list.
+// The Collections page as a grid of cards (the default) or as a table, like a section's list.
 export const CollectionLayoutUtil = {
   GRID: 'grid',
   LIST: 'list',

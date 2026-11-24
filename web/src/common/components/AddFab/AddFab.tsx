@@ -4,7 +4,7 @@ import LinkButton from '@components/LinkButton';
 type Props = {
   // Where + goes: a section's Add flow, or a page's own "new" form.
   to: string;
-  // The button's name, since it shows only the +: "Add funko", "New tag".
+  // The button's name, since it shows only the +: "Add statue", "New tag".
   label: string;
 };
 

@@ -1,6 +1,6 @@
 # MyCollectionHub — web
 
-The React app: browse each section's list, open a funko with its photos, add one with a plain form, keep
+The React app: browse each section's list, open an entry with its images, add one with a plain form, keep
 collections (Owned, Wishlist, ...) and tag items with the box they live in. Phone-first, with a proper desktop
 layout (sidebar, wide grid, tables, ⌘K search).
 
@@ -110,8 +110,8 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 
 ## Pages
 
-The app is split into sections (`docs/adr/0004-fixed-sections.md`). Funko, Statues and Media are built; the other two
-are not shown anywhere yet. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of live sections: the routes, the
+The app is split into five sections (`docs/adr/0004-fixed-sections.md`): Funko, Statues, Media, Lego and Books, all
+live and built from the same shared pieces. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of live sections: the routes, the
 navigation, the Home cards, the global search and the recent adds are all built from it.
 
 - **Paths.** `sectionRoutesPaths(section)` (`application/routes/routesUtils.ts`) builds every path of a section from its
@@ -124,7 +124,7 @@ navigation, the Home cards, the global search and the recent adds are all built 
   (`ManagedListUtil`). A section's lists are `SECTION_MANAGED_LISTS`; each list's API calls are in
   `common/api/managedLists.ts` and its copy in `pages/Configurations/configurationsUtils.ts`.
 - **Making a section live:** add it to `LIVE_SECTIONS`, give it `SECTION_OWN_ROUTES`, `SECTION_MANAGED_LISTS`, a
-  reader in `SECTION_RECENT_ENTRIES` (`common/api/recentEntries.ts`), a card in `RECENT_ENTRY_CARDS`
+  reader in `NEWEST_PAGE_READERS` (`common/api/recentEntries.ts`), a card in `RECENT_ENTRY_CARDS`
   (`components/RecentEntries`) and its words in `SECTION_HOME_WORDS` (`pages/SectionHome`). The compiler asks for each.
 
 ### Adding a section
@@ -144,7 +144,7 @@ changes.
 2. **Section wiring** (the compiler asks for each once the section is in `LIVE_SECTIONS`): `SECTION_OWN_ROUTES`
    (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: Add, the list,
    detail with its Edit and item sheet, then the delete, membership, images and image actions from the detail page's
-   own `<entry>DetailActions.ts`), `SECTION_MANAGED_LISTS`, `SECTION_RECENT_ENTRIES` (`common/api/recentEntries.ts`) plus
+   own `<entry>DetailActions.ts`), `SECTION_MANAGED_LISTS`, `NEWEST_PAGE_READERS` (`common/api/recentEntries.ts`) plus
    its item in `RecentEntryItemsUtil` (`types/utility/recentEntryUtil.type.ts`), its card in `RECENT_ENTRY_CARDS`
    (`common/components/RecentEntries`) and its words in `SECTION_HOME_WORDS` (`pages/SectionHome/sectionHomeUtils.ts`), `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and
    `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES` (`pages/Configurations/configurationsUtils.ts`; categories reworded
@@ -162,7 +162,7 @@ changes.
    `Create<Entry>Schema` and answers through `openCreatedEntry` (`@utils/entryRouteActions`): the API saves the entry
    and its first copies in one go. The detail page is `BackLink`, `EntryGallery`, its summary,
    `EntryCollectionToggles`, `EntryExportMenu` (its Export button), `EntryMemberships`, `EntryDeleteDialog` (opened by `useEntryDeleteDialog`: from Delete, or
-   when a toggle or a collection row would take away the last copy), and Edit holds `EntryPhotoManager`. Its loader
+   when a toggle or a collection row would take away the last copy), and Edit holds `EntryImageManager`. Its loader
    reads the entry's copies with `getEntryItems` (one read per collection it is in). Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
    `imageAction` (copy the statue ones): each validates (`MembershipSchema`, `UploadImagesSchema`,
    `ReorderImagesSchema`, `RotateImageSchema`), then calls `@utils/entryMembershipUtils` or `entryImageService`.
@@ -198,37 +198,37 @@ The old addresses (`/funkos/...`, `/collections/...`, `/items`, `/add`, `/tags/.
 redirect to their Funko pages, and each section's old catalogue (`/<section>/catalogue/...`) and All items
 (`/<section>/items`) to its list, query kept (`featureRoutes/redirectRoutes.tsx`).
 
-| Path                                           | What                                                                                                                                                                                                       |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/home`                                        | The overview: a card per live section (count in its collections, value of its default collection), recent adds, a search across every section (opens `/search`). No Add                                    |
-| `/funko`                                       | The Funko section's home: its stats, a funko search, recent funkos, its collections, by category, Add funko. Every section has the same home (`SectionHome`)                                               |
-| `/statues`                                     | The Statues section's home: the same parts for its statues (stats, search, recent, collections, by category, Add statue)                                                                                   |
-| `/statues/statues`, `/statues/statues/:id`     | Statues: search, filters (category, collection, maker, scale, and the shared tag / images), the shared sorts, pages; detail with images, collections, Edit, Export, Delete                                 |
-| `/statues/add`                                 | Add a statue: name (required), category, maker, scale, its collections; saving opens its page                                                                                                              |
-| `/statues/configurations`                      | Preferences (new entries go into, layouts); categories, makers and scales, each with Export (a value in use cannot be deleted)                                                                             |
-| `/media`                                       | The Media section's home (titles: films, series, games, music): the same parts, Add title                                                                                                                  |
-| `/media/titles`, `/media/titles/:id`           | Titles: search, filters (category, collection, type, format, platform, and the shared ones), the shared sorts and year, pages; detail with images, collections, Edit, Export, Delete                       |
-| `/media/add`                                   | Add a title: name (required), category, type, format, platform, year, its collections; saving opens its page                                                                                               |
-| `/media/configurations`                        | Preferences (new entries go into, layouts); categories and platforms, each with Export (a value in use cannot be deleted)                                                                                  |
-| `/lego`                                        | The Lego section's home: the same parts, by theme, Add set                                                                                                                                                 |
-| `/lego/sets`, `/lego/sets/:id`                 | Lego sets: search, filters (theme, collection, and the shared ones), the shared sorts (theme for category), set number, year, pages; detail with images, collections, Edit, Export, Delete                 |
-| `/lego/add`                                    | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                                                               |
-| `/lego/configurations`                         | Preferences (new entries go into, layouts); its one managed list: themes (with Export; a theme in use cannot be deleted)                                                                                   |
-| `/books`                                       | The Books section's home: the same parts, Add book                                                                                                                                                         |
-| `/books/books`, `/books/books/:id`             | Books: search (ISBN too), filters (category, collection, author, series, format, and the shared ones), the shared sorts, pages; detail with Edit, Export, Delete                                           |
-| `/books/add`                                   | Add a book: name (required), category, author, series, volume, format, ISBN (unique), its collections                                                                                                      |
-| `/books/configurations`                        | Preferences (new entries go into, layouts); categories, authors and series, each with Export (a value in use cannot be deleted)                                                                            |
-| `/funko/funkos`, `/funko/funkos/:id`           | The funkos: grid or table, search + filters (collection, tag...) + sort, detail with gallery, Export and the ⋯ menu                                                                                        |
-| `/funko/add`                                   | Add page: images, details, its collections (at least one) and one set of copy details for all of them, saved in one create                                                                                 |
-| `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                                                             |
-| `/funko/tags`                                  | The section's tags (storage boxes)                                                                                                                                                                         |
-| `/funko/configurations`                        | Preferences (new entries go into, layouts); managed lists (`/funko/configurations/:listKind`): categories and series, with Export                                                                          |
-| `/search`                                      | Every section at once, each found by its own fields and grouped per section; the phone's search tab; on desktop ⌘K / Ctrl+K                                                                                |
-| `/settings`                                    | Theme, sidebar, the Images page's layout, Security, exports                                                                                                                                                |
-| `/images`                                      | Every stored image, loose files included, and when it was uploaded; each titled with its entry's code ("Spider-Man #03", "Titanic · Set 10294-1", "Dune · ISBN ..."); filters by section and by being used |
-| `/settings` → Security                         | Passkeys (add, remove), sign out, sign out everywhere                                                                                                                                                      |
-| `/login`                                       | Sign in with a passkey (outside the app shell); `?redirectTo=` returns                                                                                                                                     |
-| `/setup?code=...`                              | First run: your name and the first passkey, from the link in the log                                                                                                                                       |
+| Path                                                   | What                                                                                                                                                                                                       |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/home`                                                | The overview: a card per live section (count in its collections, value of its default collection), recent adds, a search across every section (opens `/search`). No Add                                    |
+| `/funko`                                               | The Funko section's home: its stats, a funko search, recent funkos, its collections, by category, Add funko. Every section has the same home (`SectionHome`)                                               |
+| `/funko/funkos`, `/funko/funkos/:id`                   | The funkos: grid or table, search + filters (collection, tag...) + sort, detail with gallery, Export and the ⋯ menu                                                                                        |
+| `/funko/add`                                           | Add page: images, details, its collections (at least one) and one set of copy details for all of them, saved in one create                                                                                 |
+| `/funko/configurations`                                | Preferences (new entries go into, layouts); managed lists (`/funko/configurations/:listKind`): categories and series, with Export                                                                          |
+| `/statues`                                             | The Statues section's home: the same parts for its statues (stats, search, recent, collections, by category, Add statue)                                                                                   |
+| `/statues/statues`, `/statues/statues/:id`             | Statues: search, filters (category, collection, maker, scale, and the shared tag / images), the shared sorts, pages; detail with images, collections, Edit, Export, Delete                                 |
+| `/statues/add`                                         | Add a statue: name (required), category, maker, scale, its collections; saving opens its page                                                                                                              |
+| `/statues/configurations`                              | Preferences (new entries go into, layouts); categories, makers and scales, each with Export (a value in use cannot be deleted)                                                                             |
+| `/media`                                               | The Media section's home (titles: films, series, games, music): the same parts, Add title                                                                                                                  |
+| `/media/titles`, `/media/titles/:id`                   | Titles: search, filters (category, collection, type, format, platform, and the shared ones), the shared sorts and year, pages; detail with images, collections, Edit, Export, Delete                       |
+| `/media/add`                                           | Add a title: name (required), category, type, format, platform, year, its collections; saving opens its page                                                                                               |
+| `/media/configurations`                                | Preferences (new entries go into, layouts); categories and platforms, each with Export (a value in use cannot be deleted)                                                                                  |
+| `/lego`                                                | The Lego section's home: the same parts, by theme, Add set                                                                                                                                                 |
+| `/lego/sets`, `/lego/sets/:id`                         | Lego sets: search, filters (theme, collection, and the shared ones), the shared sorts (theme for category), set number, year, pages; detail with images, collections, Edit, Export, Delete                 |
+| `/lego/add`                                            | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                                                               |
+| `/lego/configurations`                                 | Preferences (new entries go into, layouts); its one managed list: themes (with Export; a theme in use cannot be deleted)                                                                                   |
+| `/books`                                               | The Books section's home: the same parts, Add book                                                                                                                                                         |
+| `/books/books`, `/books/books/:id`                     | Books: search (ISBN too), filters (category, collection, author, series, format, and the shared ones), the shared sorts, pages; detail with Edit, Export, Delete                                           |
+| `/books/add`                                           | Add a book: name (required), category, author, series, volume, format, ISBN (unique), its collections                                                                                                      |
+| `/books/configurations`                                | Preferences (new entries go into, layouts); categories, authors and series, each with Export (a value in use cannot be deleted)                                                                            |
+| `/<section>/collections`, `/<section>/collections/:id` | Every section's collections and their items (table on desktop, cards on phones): `/funko/collections`, `/lego/collections`...                                                                              |
+| `/<section>/tags`                                      | Every section's tags (storage boxes)                                                                                                                                                                       |
+| `/search`                                              | Every section at once, each found by its own fields and grouped per section; the phone's search tab; on desktop ⌘K / Ctrl+K                                                                                |
+| `/settings`                                            | Theme, sidebar, the Images page's layout, Security, exports                                                                                                                                                |
+| `/images`                                              | Every stored image, loose files included, and when it was uploaded; each titled with its entry's code ("Spider-Man #03", "Titanic · Set 10294-1", "Dune · ISBN ..."); filters by section and by being used |
+| `/settings` → Security                                 | Passkeys (add, remove), sign out, sign out everywhere                                                                                                                                                      |
+| `/login`                                               | Sign in with a passkey (outside the app shell); `?redirectTo=` returns                                                                                                                                     |
+| `/setup?code=...`                                      | First run: your name and the first passkey, from the link in the log                                                                                                                                       |
 
 ## How data flows
 
@@ -240,10 +240,10 @@ redirect to their Funko pages, and each section's old catalogue (`/<section>/cat
 4. **Every write is a route action** submitted with `useFetcher`: forms, deletes, toggles, uploads. The action
    validates against the service's yup schema, then the router reloads the loaders. Safe writes end in a toast with
    Undo (`useActionToast`); errors show inline next to the form.
-5. **Routed dialogs and sheets** (edit funko, add/edit item, add/edit collection) are child routes with their own
+5. **Routed dialogs and sheets** (edit an entry, add/edit item, add/edit collection) are child routes with their own
    loader and action; closing navigates back.
 
-Every funko has a series (issue #40), like its category. The Add and Edit forms
+In the Funko section, every funko has a series (issue #40), like its category. The Add and Edit forms
 require it (`funkoSeriesIdSchema`, the message under the Series field through `aria-describedby` and
 `aria-invalid`), the actions refuse a payload without one, and the mock handlers answer 400 like the API. A category
 or series with funkos cannot be deleted: the button is disabled with the reason, and if one slips
@@ -286,9 +286,9 @@ HttpOnly cookie the app never sees.
 - **E2E.** `auth.e2e.test.ts` runs the real ceremonies against Chrome's virtual authenticator (the
   `virtualAuthenticator` fixture): first run, sign out, sign back in.
 
-## Photos
+## Images
 
-- Photos are resized on the device to a 2000 px long edge before upload; the API makes the three WebP sizes.
+- Images are resized on the device to a 2000 px long edge before upload; the API makes the three WebP sizes.
 
 ## Deployment
 

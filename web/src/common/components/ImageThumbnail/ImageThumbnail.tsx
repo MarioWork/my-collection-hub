@@ -6,7 +6,7 @@ type Props = {
   image: EntryImageApiModel;
   // The button's name: "Show image 2 of 3", "Open image 1 of 3 (main image)".
   label: string;
-  // Ringed: the image shown in the big frame (funko page) or the main image (edit).
+  // Ringed: the image shown in the big frame (an entry's page) or the main image (edit).
   isHighlighted: boolean;
   // Set where the thumbnails pick the image on show, so assistive tech hears which one is picked.
   isPressed?: boolean;

@@ -6,7 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_PLAYWRIGHT: string;
   readonly VITE_BASE_API_URL: string;
   readonly VITE_USE_MOCKS: string;
-  // Mock mode only: this many generated funkos on top of the seed, to try long lists (`yarn dev:big`).
+  // Mock mode only: this many generated entries per section on top of the seed, to try long lists (`yarn dev:big`).
   readonly VITE_MOCK_EXTRA_ENTRIES?: string;
   // Mock mode only: open signed out (`signedOut`) or before the first run (`setup`) instead of signed in.
   readonly VITE_MOCK_AUTH_STATE?: string;

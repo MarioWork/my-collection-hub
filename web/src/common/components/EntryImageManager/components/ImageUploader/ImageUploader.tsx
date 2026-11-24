@@ -13,7 +13,7 @@ import { MULTIPART_CONTENT_TYPE } from '@services/entryImageService/entryImageSe
 import { DISABLED_REASONS, reasonWhen } from '@utils/disabledReasonUtils';
 
 type Props = {
-  // The images action of the funko: POST with the files under the "file" field.
+  // The images action of the entry: POST with the files under the "file" field.
   actionPath: string;
   onUploaded?: () => void;
 };
