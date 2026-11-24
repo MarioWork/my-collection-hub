@@ -40,7 +40,7 @@ export const UpdateMediaTitleSchema = CreateMediaTitleSchema.omit({ collectionId
 
 // The shared entry filters, plus the title's own.
 export const ListMediaTitlesQuerySchema = EntryListQuerySchema.extend({
-  sorting_fields: z.enum(MEDIA_SORT_FIELDS).default('NAME'),
+  sorting_fields: z.enum(MEDIA_SORT_FIELDS).optional(),
   type: enumListQuerySchema(MEDIA_TYPES).optional(),
   format: enumListQuerySchema(MEDIA_FORMATS).optional(),
   platformId: IdListQuerySchema.optional(),

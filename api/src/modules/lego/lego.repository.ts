@@ -2,15 +2,16 @@
 // is called the set id.
 import type { Prisma } from '../../generated/prisma/client.ts';
 import {
+  entryListParts,
   entryListWhere,
   NAMED_SELECT,
-  sectionListOrderBy,
+  readEntryListPage,
+  type EntryListPart,
   type NamedRow,
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
 import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
-import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { LEGO_SECTION } from '../../lib/sections.ts';
 import { LEGO_ENTRY_WHERE } from './lego.type.ts';
@@ -71,8 +72,8 @@ function buildListWhere(query: ListLegoSetsQuery): Prisma.EntryWhereInput {
 }
 
 // Sets without the value go last either way (lib/entryFilters.ts).
-function buildListOrderBy({ sorting_fields, direction }: ListLegoSetsQuery): Prisma.EntryOrderByWithRelationInput[] {
-  return sectionListOrderBy(sorting_fields, direction, (field: DetailSortField, order) => ({
+function buildListParts(query: ListLegoSetsQuery): EntryListPart[] {
+  return entryListParts(query, (field: DetailSortField, order) => ({
     legoDetails: { [DETAIL_SORT_COLUMNS[field]]: order },
   }));
 }
@@ -95,18 +96,14 @@ export const legoRepository = {
   findIdBySetNumber,
 
   list: async (query: ListLegoSetsQuery): Promise<{ data: LegoSetRow[]; totalResultNumber: number }> => {
-    const where = buildListWhere(query);
-    const [rows, totalResultNumber] = await prisma.$transaction([
-      prisma.entry.findMany({
-        where,
-        select: LEGO_SET_SELECT,
-        orderBy: buildListOrderBy(query),
-        ...toSkipTake(query),
-      }),
-      prisma.entry.count({ where }),
-    ]);
+    const { data, totalResultNumber } = await readEntryListPage(
+      buildListWhere(query),
+      buildListParts(query),
+      query,
+      (read) => prisma.entry.findMany({ ...read, select: LEGO_SET_SELECT }),
+    );
 
-    return { data: rows.map(toRow), totalResultNumber };
+    return { data: data.map(toRow), totalResultNumber };
   },
 
   // The entry and its details in one write.

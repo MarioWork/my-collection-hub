@@ -2,15 +2,16 @@
 // is called the title id.
 import type { Prisma } from '../../generated/prisma/client.ts';
 import {
+  entryListParts,
   entryListWhere,
   NAMED_SELECT,
-  sectionListOrderBy,
+  readEntryListPage,
+  type EntryListPart,
   type NamedRow,
   type SectionWordConditions,
 } from '../../lib/entryFilters.ts';
 import { firstCopiesCreate } from '../../lib/entryCopies.ts';
 import { containsText } from '../../lib/likePatterns.ts';
-import { toSkipTake } from '../../lib/pagination.ts';
 import { prisma, reloadIfUpdated } from '../../lib/prisma.ts';
 import { MEDIA_SECTION } from '../../lib/sections.ts';
 import { MEDIA_ENTRY_WHERE, type MediaFormat, type MediaType } from './media.type.ts';
@@ -81,8 +82,8 @@ function buildListWhere(query: ListMediaTitlesQuery): Prisma.EntryWhereInput {
 }
 
 // Titles with no year go last either way (lib/entryFilters.ts).
-function buildListOrderBy({ sorting_fields, direction }: ListMediaTitlesQuery): Prisma.EntryOrderByWithRelationInput[] {
-  return sectionListOrderBy(sorting_fields, direction, (field: DetailSortField, order) => ({
+function buildListParts(query: ListMediaTitlesQuery): EntryListPart[] {
+  return entryListParts(query, (field: DetailSortField, order) => ({
     mediaDetails: { [DETAIL_SORT_COLUMNS[field]]: order },
   }));
 }
@@ -97,18 +98,14 @@ export const mediaRepository = {
   findById,
 
   list: async (query: ListMediaTitlesQuery): Promise<{ data: MediaTitleRow[]; totalResultNumber: number }> => {
-    const where = buildListWhere(query);
-    const [rows, totalResultNumber] = await prisma.$transaction([
-      prisma.entry.findMany({
-        where,
-        select: MEDIA_TITLE_SELECT,
-        orderBy: buildListOrderBy(query),
-        ...toSkipTake(query),
-      }),
-      prisma.entry.count({ where }),
-    ]);
+    const { data, totalResultNumber } = await readEntryListPage(
+      buildListWhere(query),
+      buildListParts(query),
+      query,
+      (read) => prisma.entry.findMany({ ...read, select: MEDIA_TITLE_SELECT }),
+    );
 
-    return { data: rows.map(toRow), totalResultNumber };
+    return { data: data.map(toRow), totalResultNumber };
   },
 
   // The entry and its details in one write.
