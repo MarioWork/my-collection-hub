@@ -1,10 +1,11 @@
 import axios from 'axios';
-import type { ExportFormatUtil, ExportFunkosScopeUtil, ExportListKindUtil } from '@app-types/utility';
+import type { ExportFormatUtil, ExportListKindUtil, ExportScopeUtil, SectionUtil } from '@app-types/utility';
 
 const BASE_EXPORT_URL = '/export';
 const ITEMS_CSV_SEGMENT = 'items.csv';
-const FUNKOS_FILE_NAME = 'funkos';
-export const INCLUDE_FUNKOS_PARAM = 'includeFunkos';
+const ENTRIES_FILE_NAME = 'entries';
+export const SECTION_PARAM = 'section';
+export const INCLUDE_ENTRIES_PARAM = 'includeEntries';
 const IMAGES_FILE_NAME = 'images';
 
 function exportUrl(segment: string): string {
@@ -14,16 +15,23 @@ function exportUrl(segment: string): string {
 // Plain downloads: the browser follows these links; no axios call is involved.
 export default {
   getExportJsonUrl: (): string => `${axios.defaults.baseURL ?? ''}${BASE_EXPORT_URL}`,
+  // One line per item of every section.
   getExportCsvUrl: (): string => exportUrl(ITEMS_CSV_SEGMENT),
-  // The funkos of one category, series, collection or tag, as a spreadsheet, CSV or JSON file.
-  getFunkosExportUrl: (format: ExportFormatUtil, scope: ExportFunkosScopeUtil, id: number): string => {
-    const params = new URLSearchParams({ [scope]: String(id) });
+  // The entries of one category, series, maker, collection, tag... of a section, or one entry, as a spreadsheet,
+  // CSV or JSON file.
+  getEntriesExportUrl: (format: ExportFormatUtil, section: SectionUtil, scope: ExportScopeUtil, id: number): string => {
+    const params = new URLSearchParams({ [SECTION_PARAM]: section, [scope]: String(id) });
 
-    return `${exportUrl(`${FUNKOS_FILE_NAME}.${format}`)}?${params.toString()}`;
+    return `${exportUrl(`${ENTRIES_FILE_NAME}.${format}`)}?${params.toString()}`;
   },
-  // A whole list (every category, series, collection or tag), with or without the funkos of each.
-  getListExportUrl: (format: ExportFormatUtil, kind: ExportListKindUtil, includeFunkos: boolean): string => {
-    const params = new URLSearchParams({ [INCLUDE_FUNKOS_PARAM]: String(includeFunkos) });
+  // A section's whole list (every category, series, maker... collection or tag), with or without each one's entries.
+  getListExportUrl: (
+    format: ExportFormatUtil,
+    section: SectionUtil,
+    kind: ExportListKindUtil,
+    includeEntries: boolean,
+  ): string => {
+    const params = new URLSearchParams({ [SECTION_PARAM]: section, [INCLUDE_ENTRIES_PARAM]: String(includeEntries) });
 
     return `${exportUrl(`${kind}.${format}`)}?${params.toString()}`;
   },

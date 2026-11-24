@@ -260,7 +260,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] **Default collection** can be changed here too.
 - [ ] **Adding to:** the collections and tags new funkos go to, kept on this device.
 - [ ] **Configuration** links to each section's Tags and Configurations (phones).
-- [ ] **Data:** _Export JSON_ downloads everything; _Export CSV_ opens in Excel, Numbers and Google Sheets with
+- [ ] **Data:** _Export JSON_ downloads everything, a block per section; _Export CSV_ holds every section's items
+      (a `section` column, each section's own columns) and opens in Excel, Numbers and Google Sheets with
       accents and € intact. (The other exports are in _19. Exports_.)
 - [ ] **About** shows the version.
 
@@ -323,12 +324,14 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 
 ## 19. Exports
 
-- [ ] **Header Export** (an icon with a tooltip) on Categories, Series, Collections and Tags offers spreadsheet, CSV
-      and JSON, and an **Include their funkos** switch that looks and works like a switch.
-- [ ] Each row's ⋯ (a category, series, collection or tag) exports just its funkos.
+- [ ] In every section, **Header Export** (an icon with a tooltip) on each Configurations list (categories or
+      themes, series, makers, scales, platforms, authors), Collections and Tags offers spreadsheet, CSV and JSON,
+      and an **Include their entries** switch that looks and works like a switch. The files hold only that
+      section's rows, with its own columns (a statue's maker and scale, a book's author and ISBN...).
+- [ ] Each row's Export (a list value, a collection or a tag) exports just its entries.
 - [ ] On phones the Export icon sits at the end of the title's row.
-- [ ] A funko's ⋯ → Export: the spreadsheet has its images embedded on a second sheet; CSV and JSON carry the
-      image links.
+- [ ] A funko's ⋯ → Export, and the Export button on a statue, title, set or book page: the spreadsheet has its
+      images embedded on a second sheet; CSV and JSON carry the image links.
 - [ ] **Images page** Export lists the images' data with a link to each, not the files.
 - [ ] Spreadsheets open in Excel, Numbers, LibreOffice and Google Sheets without a repair prompt: a teal header,
       filters, stripes, Chase rows marked, text wrapped (no overflowing Tags or Images), one "Open" link per image.

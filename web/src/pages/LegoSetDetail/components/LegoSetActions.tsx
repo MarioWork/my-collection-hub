@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import EntryExportMenu from '@components/EntryExportMenu';
 import IconButton from '@components/IconButton';
 import LinkButton from '@components/LinkButton';
 
@@ -12,7 +13,7 @@ type Props = {
 
 const LEGO_PATHS = sectionRoutesPaths(SectionUtil.LEGO);
 
-// Edit (its fields and images, over this page) and Delete (a confirm dialog).
+// Edit (its fields and images, over this page), Export (spreadsheet, CSV or JSON) and Delete (a confirm dialog).
 function LegoSetActions({ legoSetId, legoSetName, onDelete }: Props) {
   return (
     <>
@@ -24,6 +25,7 @@ function LegoSetActions({ legoSetId, legoSetName, onDelete }: Props) {
       >
         <Pencil aria-hidden="true" />
       </LinkButton>
+      <EntryExportMenu section={SectionUtil.LEGO} entryId={legoSetId} entryName={legoSetName} />
       <IconButton aria-label={`Delete ${legoSetName}`} variant="ghost" onClick={onDelete}>
         <Trash2 aria-hidden="true" />
       </IconButton>

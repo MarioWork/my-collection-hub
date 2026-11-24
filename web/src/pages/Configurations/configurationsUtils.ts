@@ -1,5 +1,5 @@
 import type { ManagedValueApiModel } from '@app-types/models';
-import { ExportFunkosScopeUtil, ExportListKindUtil, ManagedListUtil, SectionUtil } from '@app-types/utility';
+import { ExportListKindUtil, ExportScopeUtil, ManagedListUtil, SectionUtil } from '@app-types/utility';
 import type { ManageRow } from '@components/ManageList';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
@@ -22,7 +22,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first line; new funkos pick from this list.',
     deleteDescription: 'No funko uses this line. This cannot be undone.',
     exportKind: ExportListKindUtil.CATEGORIES,
-    exportScope: ExportFunkosScopeUtil.CATEGORY,
+    exportScope: ExportScopeUtil.CATEGORY,
   },
   [ManagedListUtil.SERIES]: {
     icon: PAGE_ICONS.SERIES,
@@ -36,7 +36,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: "Add one like Stranger Things, or create it right from a funko's form.",
     deleteDescription: 'No funko uses this series. This cannot be undone.',
     exportKind: ExportListKindUtil.SERIES,
-    exportScope: ExportFunkosScopeUtil.SERIES,
+    exportScope: ExportScopeUtil.SERIES,
   },
   [ManagedListUtil.MAKERS]: {
     icon: PAGE_ICONS.MAKERS,
@@ -48,6 +48,8 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyTitle: 'No makers yet',
     emptyDescription: 'Add the first maker; new statues pick from this list.',
     deleteDescription: 'No statue uses this maker. This cannot be undone.',
+    exportKind: ExportListKindUtil.MAKERS,
+    exportScope: ExportScopeUtil.MAKER,
   },
   [ManagedListUtil.SCALES]: {
     icon: PAGE_ICONS.SCALES,
@@ -59,6 +61,8 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyTitle: 'No scales yet',
     emptyDescription: 'Add the first scale; new statues pick from this list.',
     deleteDescription: 'No statue uses this scale. This cannot be undone.',
+    exportKind: ExportListKindUtil.SCALES,
+    exportScope: ExportScopeUtil.SCALE,
   },
   [ManagedListUtil.PLATFORMS]: {
     icon: PAGE_ICONS.PLATFORMS,
@@ -70,6 +74,8 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyTitle: 'No platforms yet',
     emptyDescription: 'Add the first platform; new games pick from this list.',
     deleteDescription: 'No title uses this platform. This cannot be undone.',
+    exportKind: ExportListKindUtil.PLATFORMS,
+    exportScope: ExportScopeUtil.PLATFORM,
   },
   [ManagedListUtil.AUTHORS]: {
     icon: PAGE_ICONS.AUTHORS,
@@ -81,13 +87,15 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyTitle: 'No authors yet',
     emptyDescription: 'Add the first author; new books pick from this list.',
     deleteDescription: 'No book uses this author. This cannot be undone.',
+    exportKind: ExportListKindUtil.AUTHORS,
+    exportScope: ExportScopeUtil.AUTHOR,
   },
 };
 
 // A section's rewording of some of its lists.
 type SectionCopyOverrides = Partial<Record<ManagedListUtil, Partial<ManagedListCopy>>>;
 
-// A shared list worded for one section. Outside Funko the export menus are left out: they export funkos.
+// A shared list worded for one section.
 const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>> = {
   [SectionUtil.STATUES]: {
     [ManagedListUtil.CATEGORIES]: {
@@ -95,8 +103,6 @@ const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>>
       addDescription: 'A grouping of statues: Marvel, DC, Star Wars…',
       emptyDescription: 'Add the first category; new statues pick from this list.',
       deleteDescription: 'No statue uses this category. This cannot be undone.',
-      exportKind: undefined,
-      exportScope: undefined,
     },
   },
   [SectionUtil.MEDIA]: {
@@ -105,8 +111,6 @@ const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>>
       addDescription: 'A grouping of titles: Sci-fi, Adventure, Jazz…',
       emptyDescription: 'Add the first category; new titles pick from this list.',
       deleteDescription: 'No title uses this category. This cannot be undone.',
-      exportKind: undefined,
-      exportScope: undefined,
     },
   },
   [SectionUtil.BOOKS]: {
@@ -115,8 +119,6 @@ const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>>
       addDescription: 'A grouping of books: Fantasy, Manga, Science fiction…',
       emptyDescription: 'Add the first category; new books pick from this list.',
       deleteDescription: 'No book uses this category. This cannot be undone.',
-      exportKind: undefined,
-      exportScope: undefined,
     },
     [ManagedListUtil.SERIES]: {
       description:
@@ -124,8 +126,6 @@ const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>>
       addDescription: 'A run of books: Discworld, One Piece…',
       emptyDescription: 'Add the first series; new books pick from this list.',
       deleteDescription: 'No book uses this series. This cannot be undone.',
-      exportKind: undefined,
-      exportScope: undefined,
     },
   },
   // Lego calls its categories themes, LEGO's own product lines.
@@ -139,8 +139,6 @@ const SECTION_COPY_OVERRIDES: Partial<Record<SectionUtil, SectionCopyOverrides>>
       emptyTitle: 'No themes yet',
       emptyDescription: 'Add the first theme; new sets pick from this list.',
       deleteDescription: 'No set uses this theme. This cannot be undone.',
-      exportKind: undefined,
-      exportScope: undefined,
     },
   },
 };
@@ -162,7 +160,7 @@ export function toManagedRow(value: ManagedValueApiModel, copy: ManagedListCopy,
     notes: null,
     meta: isInUse ? `${value.entryCount} ${entryWord}` : NOT_USED_META,
     isDeletable: !isInUse,
-    exportScope: copy.exportScope,
+    entryExportScope: copy.exportScope,
     exportDisabledReason: isInUse ? undefined : `No ${entryNoun} is in ${value.name} yet.`,
     deleteDescription: copy.deleteDescription,
   };

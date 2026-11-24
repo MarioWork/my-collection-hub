@@ -7,54 +7,56 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import {
   attachment,
   CSV_CONTENT_TYPE,
-  CSV_HEADER,
-  CSV_LINE_BREAK,
+  entryCsvHeader,
   toCells,
-  toCsvLine,
-  toFunkoFields,
-  toItemFields,
+  toCsv,
+  toEntryTree,
   XLSX_CONTENT_TYPE,
-} from './funkosExportMockUtils';
+} from './entriesExportMockUtils';
 import { readListExport, uniqueLines, type ListExport } from './listExportMockUtils';
 
-function toCsv(listExport: ListExport): string {
-  const rows = listExport.includeFunkos
-    ? [CSV_HEADER.join(','), ...uniqueLines(listExport).map(({ funko, item }) => toCsvLine(toCells(funko, item)))]
-    : [listExport.columns.join(','), ...listExport.entries.map((entry) => toCsvLine(Object.values(entry.summary)))];
+function toListCsv(listExport: ListExport): string {
+  if (!listExport.includeEntries) {
+    return toCsv(
+      listExport.columns,
+      listExport.rows.map((row) => Object.values(row.summary)),
+    );
+  }
 
-  return rows.join(CSV_LINE_BREAK) + CSV_LINE_BREAK;
+  const header = entryCsvHeader(listExport.section);
+
+  return toCsv(
+    header,
+    uniqueLines(listExport).map((line) => toCells(line, header)),
+  );
 }
 
 function toJson(kind: ExportListKindUtil, listExport: ListExport) {
-  const entries = listExport.entries.map((entry) => {
-    if (!listExport.includeFunkos) return entry.summary;
+  const rows = listExport.rows.map((row) => {
+    if (!listExport.includeEntries) return row.summary;
 
-    const funkos = listExport.linesOf(entry).map(({ funko, item }) => ({
-      ...toFunkoFields(funko),
-      items: item ? [toItemFields(item)] : [],
-    }));
-
-    return { ...entry.summary, funkos };
+    return { ...row.summary, entries: toEntryTree(listExport.linesOf(row)) };
   });
 
-  return { exportedAt: nowIso(), kind, includesFunkos: listExport.includeFunkos, entries };
+  return { exportedAt: nowIso(), section: listExport.section, kind, includesEntries: listExport.includeEntries, rows };
 }
 
 async function toSpreadsheet(listExport: ListExport): Promise<Blob> {
   const bold = (title: string) => ({ value: title, fontWeight: 'bold' as const });
   const listSheet = {
     sheet: 'List',
-    data: [listExport.columns.map(bold), ...listExport.entries.map((entry) => Object.values(entry.summary))],
+    data: [listExport.columns.map(bold), ...listExport.rows.map((row) => Object.values(row.summary))],
   };
-  const funkosSheet = {
-    sheet: 'Funkos',
-    data: [CSV_HEADER.map(bold), ...uniqueLines(listExport).map(({ funko, item }) => toCells(funko, item))],
+  const header = entryCsvHeader(listExport.section);
+  const entriesSheet = {
+    sheet: 'Entries',
+    data: [header.map(bold), ...uniqueLines(listExport).map((line) => toCells(line, header))],
   };
 
-  return writeExcelFile(listExport.includeFunkos ? [listSheet, funkosSheet] : [listSheet]).toBlob();
+  return writeExcelFile(listExport.includeEntries ? [listSheet, entriesSheet] : [listSheet]).toBlob();
 }
 
-// GET /export/<list>.{csv,json,xlsx}: one handler per list and format, like the API's routes.
+// GET /export/<list>.{csv,json,xlsx}?section=: one handler per list and format, like the API's routes.
 export default (baseUrl: string) =>
   Object.values(ExportListKindUtil).flatMap((kind) => [
     http.get(`${baseUrl}/export/${kind}.csv`, async ({ request }) => {
@@ -62,7 +64,7 @@ export default (baseUrl: string) =>
 
       const listExport = readListExport(kind, request.url);
 
-      return new HttpResponse(toCsv(listExport), {
+      return new HttpResponse(toListCsv(listExport), {
         headers: { 'content-type': CSV_CONTENT_TYPE, 'content-disposition': attachment(`${listExport.fileBase}.csv`) },
       });
     }),

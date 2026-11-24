@@ -1,18 +1,16 @@
 import { useLoaderData } from 'react-router';
 import type { TagApiModel } from '@app-types/models';
-import { ExportFunkosScopeUtil, ExportListKindUtil, type LoaderDataUtil } from '@app-types/utility';
+import { ExportListKindUtil, ExportScopeUtil, type LoaderDataUtil } from '@app-types/utility';
 import type { ManageRow } from '@components/ManageList';
 import ManageListPage from '@components/ManageListPage';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { loader } from './tagListLoader';
-import { useSection } from '@hooks/useSection';
 import { useSectionPaths } from '@hooks/useSectionPaths';
-import { hasListExports } from '@utils/sectionUtils';
 
 // The row's meta line for one that nothing uses yet.
 const NOT_USED_META = 'Not used yet';
 
-function toRow(tag: TagApiModel, isExportable: boolean): ManageRow {
+function toRow(tag: TagApiModel): ManageRow {
   const isInUse = tag.itemCount > 0;
 
   return {
@@ -21,7 +19,7 @@ function toRow(tag: TagApiModel, isExportable: boolean): ManageRow {
     notes: tag.notes,
     meta: isInUse ? `${tag.itemCount} items` : NOT_USED_META,
     isDeletable: true,
-    exportScope: isExportable ? ExportFunkosScopeUtil.TAG : undefined,
+    entryExportScope: ExportScopeUtil.TAG,
     exportDisabledReason: isInUse ? undefined : `No item carries ${tag.name} yet.`,
     deleteDescription: isInUse
       ? `The label comes off ${tag.itemCount} items. The items stay in their collections.`
@@ -31,7 +29,6 @@ function toRow(tag: TagApiModel, isExportable: boolean): ManageRow {
 
 function TagList() {
   const sectionPaths = useSectionPaths();
-  const isExportable = hasListExports(useSection());
   const { tags } = useLoaderData<LoaderDataUtil<typeof loader>>();
 
   return (
@@ -41,8 +38,8 @@ function TagList() {
       description="Labels on your items: which box, which shelf, anything you like. Deleting one only removes the label."
       noun="tag"
       pluralNoun="tags"
-      exportKind={isExportable ? ExportListKindUtil.TAGS : undefined}
-      rows={tags.map((tag) => toRow(tag, isExportable))}
+      exportKind={ExportListKindUtil.TAGS}
+      rows={tags.map(toRow)}
       hasNotes
       rowPath={sectionPaths.tags.update}
       addPath={sectionPaths.tags.ADD}

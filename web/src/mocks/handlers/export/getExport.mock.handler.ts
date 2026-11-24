@@ -4,13 +4,18 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { mockStore } from '@mocks/mockStore';
 import { SectionUtil } from '@app-types/utility';
 import { inSection, nowIso } from '@mocks/mockStoreUtils';
-import { attachment, CSV_CONTENT_TYPE, CSV_LINE_BREAK } from './funkosExportMockUtils';
+import {
+  attachment,
+  CSV_CONTENT_TYPE,
+  entriesOf,
+  ITEMS_CSV_HEADER,
+  toCells,
+  toCsv,
+  type ExportLine,
+} from './entriesExportMockUtils';
 
 const FULL_EXPORT_FILE_NAME = 'my-collection-hub.json';
 const ITEMS_CSV_FILE_NAME = 'items.csv';
-// The empty items.csv carries only its header; it has no image_urls column, unlike the funkos export.
-const ITEMS_CSV_HEADER =
-  'collection,funko_id,name,number,category,series,type,is_chase,exclusive,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes';
 
 const named = ({ id, name }: { id: number; name: string }) => ({ id, name });
 
@@ -26,6 +31,27 @@ function imagesOf(entryId: number) {
   return mockStore.images
     .filter((image) => image.entryId === entryId)
     .map(({ id, url, position }) => ({ id, fileKey: url, position }));
+}
+
+// The Funko section's block of the full backup, like the API's.
+function funkoSection() {
+  return {
+    categories: inSection(mockStore.categories, SectionUtil.FUNKO).map(named),
+    series: inSection(mockStore.series, SectionUtil.FUNKO).map(named),
+    funkos: mockStore.funkos.map(({ section: _section, ...funko }) => ({ ...funko, images: imagesOf(funko.id) })),
+    collections: inSection(mockStore.collections, SectionUtil.FUNKO),
+    tags: inSection(mockStore.tags, SectionUtil.FUNKO),
+    items: itemsIn(SectionUtil.FUNKO),
+  };
+}
+
+// One line per item of every section, like the API's items CSV.
+function itemLines(): ExportLine[] {
+  return Object.values(SectionUtil).flatMap((section) =>
+    entriesOf(section).flatMap((entry) =>
+      mockStore.items.filter((item) => item.entryId === entry.id).map((item) => ({ entry, item })),
+    ),
+  );
 }
 
 // The Statues section's block of the full backup, like the API's.
@@ -87,11 +113,7 @@ export default (baseUrl: string) => [
     return HttpResponse.json(
       {
         exportedAt: nowIso(),
-        categories: inSection(mockStore.categories, SectionUtil.FUNKO).map(named),
-        funkos: mockStore.funkos.map(({ section: _section, ...funko }) => funko),
-        collections: inSection(mockStore.collections, SectionUtil.FUNKO),
-        tags: inSection(mockStore.tags, SectionUtil.FUNKO),
-        items: itemsIn(SectionUtil.FUNKO),
+        funko: funkoSection(),
         statues: statuesSection(),
         media: mediaSection(),
         lego: legoSection(),
@@ -103,7 +125,12 @@ export default (baseUrl: string) => [
   http.get(`${baseUrl}/export/items.csv`, async () => {
     await delay(MOCK_DELAY);
 
-    return new HttpResponse(`${ITEMS_CSV_HEADER}${CSV_LINE_BREAK}`, {
+    const csv = toCsv(
+      ITEMS_CSV_HEADER,
+      itemLines().map((line) => toCells(line, ITEMS_CSV_HEADER)),
+    );
+
+    return new HttpResponse(csv, {
       headers: { 'content-type': CSV_CONTENT_TYPE, 'content-disposition': attachment(ITEMS_CSV_FILE_NAME) },
     });
   }),

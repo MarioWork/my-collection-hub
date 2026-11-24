@@ -1,7 +1,7 @@
 import { Download, ListChecks } from 'lucide-react';
 import { use } from 'react';
 import type { CollectionApiModel, FunkoDetailApiModel } from '@app-types/models';
-import { ExportFunkosScopeUtil } from '@app-types/utility';
+import { ExportScopeUtil, SectionUtil } from '@app-types/utility';
 import DisabledReason from '@components/DisabledReason';
 import ExportFormatItems from '@components/ExportFormatItems';
 import {
@@ -72,7 +72,9 @@ function ExportSubmenu({ funko }: ExportSubmenuProps) {
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-64">
         <ExportFormatItems
-          hrefFor={(format) => exportService.getFunkosExportUrl(format, ExportFunkosScopeUtil.FUNKO, funko.id)}
+          hrefFor={(format) =>
+            exportService.getEntriesExportUrl(format, SectionUtil.FUNKO, ExportScopeUtil.ENTRY, funko.id)
+          }
         />
       </DropdownMenuSubContent>
     </DropdownMenuSub>

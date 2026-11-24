@@ -147,7 +147,8 @@ changes.
    its item in `RecentEntryItemsUtil` (`types/utility/recentEntryUtil.type.ts`), its card in `RECENT_ENTRY_CARDS`
    (`common/components/RecentEntries`) and its words in `SECTION_HOME_WORDS` (`pages/SectionHome/sectionHomeUtils.ts`), `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and
    `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES` (`pages/Configurations/configurationsUtils.ts`; categories reworded
-   for the section, no export menus outside Funko).
+   for the section; a new list also gets its `exportKind` / `exportScope`, an `ExportListKindUtil` and an
+   `ExportScopeUtil` value).
 3. **Pages** (`pages/<Entry>List`, `<Entry>Add`, `<Entry>Detail` with `components/<Entry>Edit`; when the entry word
    is too plain for a name, the pages take the section's and the code the entry's: `MediaList`, `MediaTitleApiModel`): the list reads its
    URL state with `read<Entry>ListState`, keeps its filters in the shared `FilterPanel` drawer and draws `EntryCard`s
@@ -169,7 +170,8 @@ changes.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
    (`mocks/handlers/<entry>/`, copy `statue/`; the list handler filters with `filterEntries` from
-   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), and its block in the export mock. Its create
+   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), its block in the full-backup mock and its entries in `ENTRY_READERS` / `SECTION_FIELDS`
+   (`mocks/handlers/export/entriesExportMockUtils.ts`, the API's columns). Its create
    handler checks `collectionIds` and files the first copies (`newEntryCollections` / `addFirstCopies`,
    `mocks/mockCopies.ts`), and every seeded entry gets at least one item (`mockSeed.test.ts` checks it). A section whose entries use series also counts them in `toSeriesModel` and the
    series delete handler (Books).

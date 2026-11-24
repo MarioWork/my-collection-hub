@@ -154,12 +154,15 @@ it('exports a category in use as a spreadsheet, CSV or JSON from its Export menu
 
   const spreadsheet = await screen.findByRole('menuitem', { name: /Spreadsheet/ });
 
-  expect(spreadsheet).toHaveAttribute('href', expect.stringMatching(/\/export\/funkos\.xlsx\?categoryId=\d+$/));
+  expect(spreadsheet).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/export\/entries\.xlsx\?section=FUNKO&categoryId=\d+$/),
+  );
   expect(spreadsheet).toHaveAttribute('download');
-  expect(screen.getByRole('menuitem', { name: /CSV/ })).toHaveAttribute('href', expect.stringContaining('funkos.csv'));
+  expect(screen.getByRole('menuitem', { name: /CSV/ })).toHaveAttribute('href', expect.stringContaining('entries.csv'));
   expect(screen.getByRole('menuitem', { name: /JSON/ })).toHaveAttribute(
     'href',
-    expect.stringContaining('funkos.json'),
+    expect.stringContaining('entries.json'),
   );
 });
 
@@ -174,27 +177,27 @@ it('disables Export, with the reason, when the category has no funkos', async ()
   expect(emptyExport).toHaveAccessibleDescription('No funko is in Pop! Empty yet.');
 });
 
-it('exports every category from the header, with their funkos once the switch is on', async () => {
+it('exports every category from the header, with their entries once the switch is on', async () => {
   renderConfigurations();
 
   await userEvent.click(await screen.findByRole('button', { name: 'Export all categories' }));
 
   expect(await screen.findByRole('menuitem', { name: /Spreadsheet/ })).toHaveAttribute(
     'href',
-    expect.stringMatching(/\/export\/categories\.xlsx\?includeFunkos=false$/),
+    expect.stringMatching(/\/export\/categories\.xlsx\?section=FUNKO&includeEntries=false$/),
   );
 
-  await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Include their funkos/ }));
+  await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /Include their entries/ }));
 
-  expect(screen.getByRole('menuitemcheckbox', { name: /Include their funkos/ })).toBeChecked();
+  expect(screen.getByRole('menuitemcheckbox', { name: /Include their entries/ })).toBeChecked();
   expect(screen.getByRole('menuitem', { name: /JSON/ })).toHaveAttribute(
     'href',
-    expect.stringMatching(/\/export\/categories\.json\?includeFunkos=true$/),
+    expect.stringMatching(/\/export\/categories\.json\?section=FUNKO&includeEntries=true$/),
   );
 });
 
 describe('the Statues section', () => {
-  it('holds its categories, makers and scales, and no export menus', async () => {
+  it('holds its categories, makers and scales, each with its export menus', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
     const makers = await screen.findByRole('region', { name: 'Makers' });
@@ -205,7 +208,28 @@ describe('the Statues section', () => {
     expect(within(scales).getByText('1:4')).toBeVisible();
     expect(within(categories).getByText('Marvel')).toBeVisible();
     expect(within(categories).queryByText('Pop! Marvel')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+    expect(within(makers).getByRole('button', { name: 'Export all makers' })).toBeInTheDocument();
+    expect(within(scales).getByRole('button', { name: 'Export all scales' })).toBeInTheDocument();
+  });
+
+  it('exports a maker’s statues and every maker of the Statues section from their Export menus', async () => {
+    renderConfigurations(SectionUtil.STATUES);
+    const makers = await screen.findByRole('region', { name: 'Makers' });
+
+    await userEvent.click(within(makers).getByRole('button', { name: 'Export Sideshow' }));
+
+    expect(await screen.findByRole('menuitem', { name: /Spreadsheet/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\/export\/entries\.xlsx\?section=STATUES&makerId=\d+$/),
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(within(makers).getByRole('button', { name: 'Export all makers' }));
+
+    expect(await screen.findByRole('menuitem', { name: /CSV/ })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\/export\/makers\.csv\?section=STATUES&includeEntries=false$/),
+    );
   });
 
   it('adds a maker through the New maker form, in the Statues section', async () => {
@@ -268,7 +292,7 @@ describe('the Statues section', () => {
 });
 
 describe('the Media section', () => {
-  it('holds its categories and platforms, and no export menus', async () => {
+  it('holds its categories and platforms, each with its export menu', async () => {
     renderConfigurations(SectionUtil.MEDIA);
 
     const platforms = await screen.findByRole('region', { name: 'Platforms' });
@@ -277,7 +301,7 @@ describe('the Media section', () => {
     expect(within(platforms).getByText('Switch')).toBeVisible();
     expect(within(categories).getByText('Sci-fi')).toBeVisible();
     expect(screen.queryByRole('region', { name: 'Makers' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+    expect(within(platforms).getByRole('button', { name: 'Export all platforms' })).toBeInTheDocument();
   });
 
   it('adds a platform through the New platform form, in the Media section', async () => {
@@ -324,7 +348,7 @@ describe('the Media section', () => {
 });
 
 describe('the Lego section', () => {
-  it('holds only its categories, called themes, and no export menus', async () => {
+  it('holds only its categories, called themes, with their export menu', async () => {
     renderConfigurations(SectionUtil.LEGO);
 
     const themes = await screen.findByRole('region', { name: 'Themes' });
@@ -332,7 +356,7 @@ describe('the Lego section', () => {
     expect(within(themes).getByText('Star Wars')).toBeVisible();
     expect(within(themes).queryByText('Marvel')).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Makers' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+    expect(within(themes).getByRole('button', { name: 'Export all themes' })).toBeInTheDocument();
   });
 
   it('adds a theme in the Lego section', async () => {
@@ -379,7 +403,7 @@ describe('the Lego section', () => {
 });
 
 describe('the Books section', () => {
-  it('holds its categories, authors and series, and no export menus', async () => {
+  it('holds its categories, authors and series, each with its export menu', async () => {
     renderConfigurations(SectionUtil.BOOKS);
 
     const authors = await screen.findByRole('region', { name: 'Authors' });
@@ -390,7 +414,7 @@ describe('the Books section', () => {
     expect(within(series).getByText('Discworld')).toBeVisible();
     expect(within(series).queryByText('The Mandalorian')).not.toBeInTheDocument();
     expect(within(categories).getByText('Fantasy')).toBeVisible();
-    expect(screen.queryByRole('button', { name: /^Export/ })).not.toBeInTheDocument();
+    expect(within(authors).getByRole('button', { name: 'Export all authors' })).toBeInTheDocument();
   });
 
   it('adds an author through the New author form, in the Books section', async () => {

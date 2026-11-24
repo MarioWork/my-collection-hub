@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { SectionUtil } from '@app-types/utility';
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import EntryExportMenu from '@components/EntryExportMenu';
 import IconButton from '@components/IconButton';
 import LinkButton from '@components/LinkButton';
 
@@ -12,7 +13,7 @@ type Props = {
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
-// Edit (its fields and images, over this page) and Delete (a confirm dialog).
+// Edit (its fields and images, over this page), Export (spreadsheet, CSV or JSON) and Delete (a confirm dialog).
 function StatueActions({ statueId, statueName, onDelete }: Props) {
   return (
     <>
@@ -24,6 +25,7 @@ function StatueActions({ statueId, statueName, onDelete }: Props) {
       >
         <Pencil aria-hidden="true" />
       </LinkButton>
+      <EntryExportMenu section={SectionUtil.STATUES} entryId={statueId} entryName={statueName} />
       <IconButton aria-label={`Delete ${statueName}`} variant="ghost" onClick={onDelete}>
         <Trash2 aria-hidden="true" />
       </IconButton>

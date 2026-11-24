@@ -5,23 +5,25 @@ import { notFound } from '@mocks/mockResponses';
 import {
   attachment,
   CSV_CONTENT_TYPE,
-  CSV_HEADER,
-  CSV_LINE_BREAK,
+  entryCsvHeader,
   readScopedExport,
   toCells,
-  toCsvLine,
-} from './funkosExportMockUtils';
+  toCsv,
+} from './entriesExportMockUtils';
 
 export default (baseUrl: string) => [
-  http.get(`${baseUrl}/export/funkos.csv`, async ({ request }) => {
+  http.get(`${baseUrl}/export/entries.csv`, async ({ request }) => {
     await delay(MOCK_DELAY);
 
     const scoped = readScopedExport(request.url);
 
     if (!scoped) return notFound('Export filter', request.url);
 
-    const rows = scoped.lines.map(({ funko, item }) => toCsvLine(toCells(funko, item)));
-    const csv = [CSV_HEADER.join(','), ...rows].join(CSV_LINE_BREAK) + CSV_LINE_BREAK;
+    const header = entryCsvHeader(scoped.section);
+    const csv = toCsv(
+      header,
+      scoped.lines.map((line) => toCells(line, header)),
+    );
 
     return new HttpResponse(csv, {
       headers: { 'content-type': CSV_CONTENT_TYPE, 'content-disposition': attachment(`${scoped.fileBase}.csv`) },
