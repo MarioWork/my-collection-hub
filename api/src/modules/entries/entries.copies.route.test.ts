@@ -44,6 +44,7 @@ const CREATE_CASES: CreateCase[] = [
   },
   { section: 'STATUES', url: '/statues', body: async () => ({ name: 'Groot' }) },
   { section: 'MEDIA', url: '/media', body: async () => ({ name: 'Alien' }) },
+  { section: 'GAMES', url: '/games', body: async () => ({ name: 'Hades' }) },
   { section: 'LEGO', url: '/lego', body: async () => ({ name: 'Bonsai Tree' }) },
   { section: 'BOOKS', url: '/books', body: async () => ({ name: 'Dune' }) },
 ];

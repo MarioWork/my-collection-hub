@@ -34,7 +34,8 @@ const DETAILS_SELECT = {
   funkoDetails: { select: { number: true, type: true, isChase: true, exclusive: true, series: NAMED_SELECT } },
   statueDetails: { select: { maker: NAMED_SELECT, scale: NAMED_SELECT } },
   bookDetails: { select: { format: true, volumeNumber: true, author: NAMED_SELECT, series: NAMED_SELECT } },
-  mediaDetails: { select: { type: true, format: true, year: true, platform: NAMED_SELECT } },
+  mediaDetails: { select: { type: true, format: true, year: true } },
+  gameDetails: { select: { format: true, year: true, platform: NAMED_SELECT } },
   legoDetails: { select: { setNumber: true, pieceCount: true, year: true } },
 } as const satisfies Prisma.EntrySelect;
 

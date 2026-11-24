@@ -8,7 +8,6 @@ import {
   createFunko,
   createItem,
   createMediaTitle,
-  createPlatform,
   createTag,
   makeImage,
   type SignedInClient,
@@ -27,7 +26,6 @@ type TitleBody = {
   category: NamedBody;
   type: string | null;
   format: string | null;
-  platform: NamedBody;
   year: number | null;
   collections: { id: number; name: string }[];
   primaryImage: { smallUrl: string } | null;
@@ -62,8 +60,6 @@ async function listNames(query: Record<string, string>): Promise<string[]> {
 
 async function seedShelf() {
   const sciFi = await createCategory('Sci-fi', 'MEDIA');
-  const playStation = await createPlatform('PlayStation 5');
-  const switchConsole = await createPlatform('Switch');
   const alien = await createMediaTitle({
     name: 'Alien',
     categoryId: sciFi.id,
@@ -71,12 +67,11 @@ async function seedShelf() {
     format: 'UHD_4K',
     year: 1979,
   });
-  const zelda = await createMediaTitle({
-    name: 'Zelda: Tears of the Kingdom',
-    type: 'GAME',
-    format: 'CARTRIDGE',
-    platformId: switchConsole.id,
-    year: 2023,
+  const breakingBad = await createMediaTitle({
+    name: 'Breaking Bad',
+    type: 'TV_SERIES',
+    format: 'BLU_RAY',
+    year: 2013,
   });
   const abbeyRoad = await createMediaTitle({ name: 'Abbey Road', type: 'MUSIC', format: 'VINYL', year: 1969 });
   const owned = await createCollection({ name: 'Owned', section: 'MEDIA' });
@@ -84,7 +79,7 @@ async function seedShelf() {
 
   await createItem(owned.id, alien.id, { tagIds: [shelf.id] });
 
-  return { sciFi, playStation, switchConsole, alien, zelda, abbeyRoad, owned, shelf };
+  return { sciFi, alien, breakingBad, abbeyRoad, owned, shelf };
 }
 
 describe('POST /media', () => {
@@ -101,38 +96,34 @@ describe('POST /media', () => {
       category: null,
       type: null,
       format: null,
-      platform: null,
       year: null,
       collections: [{ id: ownedId, name: 'Owned' }],
       primaryImage: null,
     });
   });
 
-  it('creates a title when its category, type, format, platform and year are sent', async () => {
-    const games = await createCategory('Adventure', 'MEDIA');
-    const switchConsole = await createPlatform('Switch');
+  it('creates a title when its category, type, format and year are sent', async () => {
+    const drama = await createCategory('Drama', 'MEDIA');
 
     const response = await api.inject({
       method: 'POST',
       url: URL,
       payload: {
         collectionIds: [ownedId],
-        name: 'Zelda',
-        categoryId: games.id,
-        type: 'GAME',
-        format: 'CARTRIDGE',
-        platformId: switchConsole.id,
-        year: 2023,
+        name: 'Breaking Bad',
+        categoryId: drama.id,
+        type: 'TV_SERIES',
+        format: 'BLU_RAY',
+        year: 2013,
       },
     });
 
     expect(response.statusCode).toBe(201);
     expect(response.json<TitleBody>()).toMatchObject({
-      category: { id: games.id, name: 'Adventure' },
-      type: 'GAME',
-      format: 'CARTRIDGE',
-      platform: { id: switchConsole.id, name: 'Switch' },
-      year: 2023,
+      category: { id: drama.id, name: 'Drama' },
+      type: 'TV_SERIES',
+      format: 'BLU_RAY',
+      year: 2013,
     });
   });
 
@@ -158,6 +149,19 @@ describe('POST /media', () => {
     expect(badType.statusCode).toBe(400);
     expect(badFormat.statusCode).toBe(400);
   });
+
+  it.each([{ type: 'GAME' }, { format: 'CARTRIDGE' }, { platformId: 1 }])(
+    'returns 400 when a game field is sent (%j): games are their own section',
+    async (gameField) => {
+      const response = await api.inject({
+        method: 'POST',
+        url: URL,
+        payload: { collectionIds: [ownedId], name: 'Zelda', ...gameField },
+      });
+
+      expect(response.statusCode).toBe(400);
+    },
+  );
 
   it('returns 400 when the year is out of range or not a whole number', async () => {
     const tooOld = await api.inject({
@@ -193,17 +197,6 @@ describe('POST /media', () => {
     expect(response.statusCode).toBe(400);
     expect(response.json<{ message: string }>().message).toContain('Category');
   });
-
-  it('returns 400 when the platform does not exist', async () => {
-    const response = await api.inject({
-      method: 'POST',
-      url: URL,
-      payload: { collectionIds: [ownedId], name: 'Zelda', platformId: MISSING_ID },
-    });
-
-    expect(response.statusCode).toBe(400);
-    expect(response.json<{ message: string }>().message).toContain('Platform');
-  });
 });
 
 describe('GET /media', () => {
@@ -214,44 +207,37 @@ describe('GET /media', () => {
     const response = await api.inject({ method: 'GET', url: URL });
 
     const body = response.json<ListBody>();
-    expect(body.data.map((title) => title.name)).toEqual(['Abbey Road', 'Alien', 'Zelda: Tears of the Kingdom']);
+    expect(body.data.map((title) => title.name)).toEqual(['Abbey Road', 'Alien', 'Breaking Bad']);
     expect(body.totalResultNumber).toBe(3);
     expect(body.data[1]?.collections).toEqual([{ id: owned.id, name: 'Owned' }]);
   });
 
-  it('finds a title when q matches its name, category, platform, collection or tag', async () => {
+  it('finds a title when q matches its name, category, collection or tag', async () => {
     await seedShelf();
 
     expect(await listNames({ q: 'abbey' })).toEqual(['Abbey Road']);
     expect(await listNames({ q: 'sci-fi' })).toEqual(['Alien']);
-    expect(await listNames({ q: 'switch' })).toEqual(['Zelda: Tears of the Kingdom']);
     expect(await listNames({ q: 'owned' })).toEqual(['Alien']);
     expect(await listNames({ q: 'shelf' })).toEqual(['Alien']);
   });
 
-  it('keeps only the matching titles when a category, collection, tag, type, format or platform is given', async () => {
-    const { sciFi, owned, shelf, switchConsole } = await seedShelf();
+  it('keeps only the matching titles when a category, collection, tag, type or format is given', async () => {
+    const { sciFi, owned, shelf } = await seedShelf();
 
     expect(await listNames({ categoryId: String(sciFi.id) })).toEqual(['Alien']);
     expect(await listNames({ collectionId: String(owned.id) })).toEqual(['Alien']);
     expect(await listNames({ tagId: String(shelf.id) })).toEqual(['Alien']);
-    expect(await listNames({ type: 'GAME,MUSIC' })).toEqual(['Abbey Road', 'Zelda: Tears of the Kingdom']);
+    expect(await listNames({ type: 'TV_SERIES,MUSIC' })).toEqual(['Abbey Road', 'Breaking Bad']);
     expect(await listNames({ format: 'UHD_4K' })).toEqual(['Alien']);
-    expect(await listNames({ platformId: String(switchConsole.id) })).toEqual(['Zelda: Tears of the Kingdom']);
   });
 
   it('puts titles with no year last when sorted by YEAR', async () => {
     await seedShelf();
     await createMediaTitle({ name: 'Undated' });
 
-    expect(await listNames({ sorting_fields: 'YEAR' })).toEqual([
-      'Abbey Road',
-      'Alien',
-      'Zelda: Tears of the Kingdom',
-      'Undated',
-    ]);
+    expect(await listNames({ sorting_fields: 'YEAR' })).toEqual(['Abbey Road', 'Alien', 'Breaking Bad', 'Undated']);
     expect(await listNames({ sorting_fields: 'YEAR', direction: 'DESC' })).toEqual([
-      'Zelda: Tears of the Kingdom',
+      'Breaking Bad',
       'Alien',
       'Abbey Road',
       'Undated',
@@ -263,7 +249,7 @@ describe('GET /media', () => {
 
     expect(await listNames({ sorting_fields: 'CREATION_DATE', direction: 'DESC' })).toEqual([
       'Abbey Road',
-      'Zelda: Tears of the Kingdom',
+      'Breaking Bad',
       'Alien',
     ]);
   });
@@ -276,16 +262,10 @@ describe('GET /media', () => {
   });
 
   it('returns 400 with VALIDATION_ERROR when a type filter is not a media type', async () => {
-    const response = await api.inject({ method: 'GET', url: URL, query: { type: 'MOVIE,BOOK' } });
+    const response = await api.inject({ method: 'GET', url: URL, query: { type: 'MOVIE,GAME' } });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
-  });
-
-  it('returns 400 with VALIDATION_ERROR when a platform id is not a number', async () => {
-    const response = await api.inject({ method: 'GET', url: URL, query: { platformId: 'abc' } });
-
-    expect(response.statusCode).toBe(400);
   });
 });
 
@@ -342,20 +322,6 @@ describe('PATCH /media/:titleId', () => {
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
-  });
-
-  it('returns 400 when the platform is a Statues one', async () => {
-    const { zelda } = await seedShelf();
-    const statuesPlatform = await createPlatform('Plinth', 'STATUES');
-
-    const response = await api.inject({
-      method: 'PATCH',
-      url: `${URL}/${zelda.id}`,
-      payload: { platformId: statuesPlatform.id },
-    });
-
-    expect(response.statusCode).toBe(400);
-    expect(response.json<{ message: string }>().message).toContain('Platform');
   });
 
   it('returns 404 when it does not exist', async () => {

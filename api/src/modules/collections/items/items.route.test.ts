@@ -7,6 +7,7 @@ import {
   createCategory,
   createCollection,
   createFunko,
+  createGame,
   createItem,
   createLegoSet,
   createMaker,
@@ -639,12 +640,8 @@ describe("items' section details", () => {
       format: 'PAPERBACK',
       volumeNumber: 4,
     });
-    const title = await createMediaTitle({
-      type: 'GAME',
-      format: 'CARTRIDGE',
-      platformId: switchPlatform.id,
-      year: 2017,
-    });
+    const title = await createMediaTitle({ type: 'MOVIE', format: 'UHD_4K', year: 1979 });
+    const game = await createGame({ platformId: switchPlatform.id, format: 'CARTRIDGE', year: 2017 });
     const set = await createLegoSet({ setNumber: '10497', pieceCount: 2861, year: 2022 });
     const cases = [
       {
@@ -665,7 +662,12 @@ describe("items' section details", () => {
       {
         section: 'MEDIA' as const,
         entryId: title.id,
-        details: { type: 'GAME', format: 'CARTRIDGE', platform: { name: 'Switch' }, year: 2017 },
+        details: { type: 'MOVIE', format: 'UHD_4K', year: 1979 },
+      },
+      {
+        section: 'GAMES' as const,
+        entryId: game.id,
+        details: { platform: { name: 'Switch' }, format: 'CARTRIDGE', year: 2017 },
       },
       {
         section: 'LEGO' as const,

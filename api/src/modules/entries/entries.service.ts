@@ -100,6 +100,7 @@ const DETAILS_KEYS = {
   STATUES: 'statueDetails',
   BOOKS: 'bookDetails',
   MEDIA: 'mediaDetails',
+  GAMES: 'gameDetails',
   LEGO: 'legoDetails',
 } as const satisfies Record<Section, keyof EntryDetailsRow>;
 

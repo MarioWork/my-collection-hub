@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { IdParamSchema, IdSchema } from '../../lib/ids.ts';
 import { paginatedResponseSchema } from '../../lib/pagination.ts';
-import { enumListQuerySchema, IdListQuerySchema } from '../../lib/queryParams.ts';
+import { enumListQuerySchema } from '../../lib/queryParams.ts';
 import {
   ENTRY_NAME_MAX_LENGTH,
   NewEntryCollectionIdsSchema,
@@ -22,8 +22,7 @@ export const MediaTitleParamsSchema = z.object({
   titleId: IdParamSchema,
 });
 
-// Only the name is required. null clears an optional field on a patch. The platform is meant for games, but any title
-// may name one.
+// Only the name is required. null clears an optional field on a patch.
 export const CreateMediaTitleSchema = z.strictObject({
   name: z.string().trim().min(1).max(ENTRY_NAME_MAX_LENGTH),
   collectionIds: NewEntryCollectionIdsSchema,
@@ -31,7 +30,6 @@ export const CreateMediaTitleSchema = z.strictObject({
   categoryId: IdSchema.nullable().optional(),
   type: z.enum(MEDIA_TYPES).nullable().optional(),
   format: z.enum(MEDIA_FORMATS).nullable().optional(),
-  platformId: IdSchema.nullable().optional(),
   year: z.number().int().min(MEDIA_YEAR_MIN).max(MEDIA_YEAR_MAX).nullable().optional(),
 });
 
@@ -43,7 +41,6 @@ export const ListMediaTitlesQuerySchema = EntryListQuerySchema.extend({
   sorting_fields: z.enum(MEDIA_SORT_FIELDS).optional(),
   type: enumListQuerySchema(MEDIA_TYPES).optional(),
   format: enumListQuerySchema(MEDIA_FORMATS).optional(),
-  platformId: IdListQuerySchema.optional(),
 });
 
 export const MediaTitleResponseSchema = z
@@ -53,7 +50,6 @@ export const MediaTitleResponseSchema = z
     category: NamedRefSchema.nullable(),
     type: z.enum(MEDIA_TYPES).nullable(),
     format: z.enum(MEDIA_FORMATS).nullable(),
-    platform: NamedRefSchema.nullable(),
     year: z.number().int().nullable(),
     primaryImage: PrimaryImageSchema.nullable(),
     collections: z.array(NamedRefSchema),

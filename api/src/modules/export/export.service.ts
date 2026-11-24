@@ -6,6 +6,7 @@ import {
   BOOKS_SECTION,
   FUNKO_SECTION,
   LEGO_SECTION,
+  GAMES_SECTION,
   MEDIA_SECTION,
   SECTION_ENTRY_PLURALS,
   SECTION_NAMES,
@@ -42,6 +43,7 @@ import type {
   ExportBooksSection,
   ExportEntriesQuery,
   ExportFunkoSection,
+  ExportGamesSection,
   ExportLegoSection,
   ExportListKind,
   ExportListQuery,
@@ -61,15 +63,16 @@ export type ExportFile<Content> = { fileName: string; content: Content };
 
 export async function getExport(): Promise<ExportResponse> {
   const tagIdsByItem = groupBy(await exportRepository.itemTags(), (itemTag) => itemTag.itemId);
-  const [funko, statues, media, books, lego] = await Promise.all([
+  const [funko, statues, media, games, books, lego] = await Promise.all([
     loadFunkoSection(tagIdsByItem),
     loadStatuesSection(tagIdsByItem),
     loadMediaSection(tagIdsByItem),
+    loadGamesSection(tagIdsByItem),
     loadBooksSection(tagIdsByItem),
     loadLegoSection(tagIdsByItem),
   ]);
 
-  return { exportedAt: new Date().toISOString(), funko, statues, media, books, lego };
+  return { exportedAt: new Date().toISOString(), funko, statues, media, games, books, lego };
 }
 
 type ItemTagsByItem = Map<number, { itemId: number; tagId: number }[]>;
@@ -182,9 +185,8 @@ async function loadBooksSection(tagIdsByItem: ItemTagsByItem): Promise<ExportBoo
 
 // The Media section's block of the full backup.
 async function loadMediaSection(tagIdsByItem: ItemTagsByItem): Promise<ExportMediaSection> {
-  const [categories, platforms, titles, images, collections, tags, items] = await Promise.all([
+  const [categories, titles, images, collections, tags, items] = await Promise.all([
     exportRepository.categories(MEDIA_SECTION),
-    exportRepository.platforms(MEDIA_SECTION),
     exportRepository.mediaTitles(),
     exportRepository.images(MEDIA_SECTION),
     exportRepository.collections(MEDIA_SECTION),
@@ -195,12 +197,39 @@ async function loadMediaSection(tagIdsByItem: ItemTagsByItem): Promise<ExportMed
 
   return {
     categories,
-    platforms,
     titles: titles.map((title) => ({
       ...title,
       images: imagesOf(title.id),
       createdAt: title.createdAt.toISOString(),
       updatedAt: title.updatedAt.toISOString(),
+    })),
+    collections,
+    tags,
+    items: toExportItems(items, tagIdsByItem),
+  };
+}
+
+// The Games section's block of the full backup.
+async function loadGamesSection(tagIdsByItem: ItemTagsByItem): Promise<ExportGamesSection> {
+  const [categories, platforms, games, images, collections, tags, items] = await Promise.all([
+    exportRepository.categories(GAMES_SECTION),
+    exportRepository.platforms(GAMES_SECTION),
+    exportRepository.games(),
+    exportRepository.images(GAMES_SECTION),
+    exportRepository.collections(GAMES_SECTION),
+    exportRepository.tags(GAMES_SECTION),
+    exportRepository.items(GAMES_SECTION),
+  ]);
+  const imagesOf = groupExportImages(images);
+
+  return {
+    categories,
+    platforms,
+    games: games.map((game) => ({
+      ...game,
+      images: imagesOf(game.id),
+      createdAt: game.createdAt.toISOString(),
+      updatedAt: game.updatedAt.toISOString(),
     })),
     collections,
     tags,

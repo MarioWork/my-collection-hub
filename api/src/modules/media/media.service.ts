@@ -10,7 +10,6 @@ import {
   getEntryImages,
 } from '../entries/entries.service.ts';
 import { NO_ENTRY_EXTRAS, type DeleteEntryQuery, type EntryExtras } from '../entries/entries.type.ts';
-import { managedValueExistsInSection } from '../managedLists/managedLists.service.ts';
 import { mediaRepository, type MediaTitleRow } from './media.repository.ts';
 import type {
   CreateMediaTitle,
@@ -25,15 +24,13 @@ const ENTITY = SECTION_ENTRY_NOUNS[MEDIA_SECTION];
 
 const log = logger.child({ module: 'media' });
 
-// A category or platform a body points at that does not exist, or is in another section, is the caller's input
-// error: 400.
+// A category a body points at that does not exist, or is in another section, is the caller's input error: 400.
 type ReferenceCheck = { label: string; exists: (id: number, section: Section) => Promise<boolean> };
 
-type ReferenceIds = Pick<UpdateMediaTitle, 'categoryId' | 'platformId'>;
+type ReferenceIds = Pick<UpdateMediaTitle, 'categoryId'>;
 
 const REFERENCE_CHECKS: Record<keyof ReferenceIds, ReferenceCheck> = {
   categoryId: { label: 'Category', exists: categoryExistsInSection },
-  platformId: { label: 'Platform', exists: (id, section) => managedValueExistsInSection('PLATFORMS', id, section) },
 };
 
 function toResponse(row: MediaTitleRow, extras: EntryExtras): MediaTitleResponse {
@@ -43,7 +40,6 @@ function toResponse(row: MediaTitleRow, extras: EntryExtras): MediaTitleResponse
     category: row.category,
     type: row.type,
     format: row.format,
-    platform: row.platform,
     year: row.year,
     primaryImage: extras.primaryImage,
     collections: extras.collections,

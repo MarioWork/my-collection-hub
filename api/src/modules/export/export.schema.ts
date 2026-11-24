@@ -5,6 +5,7 @@ import { ITEM_CONDITIONS } from '../collections/collections.type.ts';
 import { FUNKO_TYPES } from '../funkos/funkos.type.ts';
 import type { CellValue } from './export.sectionFields.ts';
 import { MEDIA_FORMATS, MEDIA_TYPES } from '../media/media.type.ts';
+import { GAME_FORMATS } from '../games/games.type.ts';
 import { BooleanQuerySchema } from '../../lib/queryParams.ts';
 import { SectionSchema, type Section } from '../../lib/sections.ts';
 
@@ -88,7 +89,18 @@ const ExportMediaTitleSchema = z.object({
   categoryId: z.number().int().nullable(),
   type: z.enum(MEDIA_TYPES).nullable(),
   format: z.enum(MEDIA_FORMATS).nullable(),
+  year: z.number().int().nullable(),
+  images: z.array(ExportImageSchema),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+const ExportGameSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  categoryId: z.number().int().nullable(),
   platformId: z.number().int().nullable(),
+  format: z.enum(GAME_FORMATS).nullable(),
   year: z.number().int().nullable(),
   images: z.array(ExportImageSchema),
   createdAt: z.iso.datetime(),
@@ -120,11 +132,20 @@ const ExportBooksSectionSchema = z.object({
   items: z.array(ExportItemSchema),
 });
 
-// The Media section, in the full backup: its own lists, titles, collections, tags and items.
+// The Media section, in the full backup: its categories, titles, collections, tags and items.
 const ExportMediaSectionSchema = z.object({
   categories: z.array(ExportNamedSchema),
-  platforms: z.array(ExportNamedSchema),
   titles: z.array(ExportMediaTitleSchema),
+  collections: z.array(ExportCollectionSchema),
+  tags: z.array(ExportTagSchema),
+  items: z.array(ExportItemSchema),
+});
+
+// The Games section, in the full backup: its genres (categories), platforms, games, collections, tags and items.
+const ExportGamesSectionSchema = z.object({
+  categories: z.array(ExportNamedSchema),
+  platforms: z.array(ExportNamedSchema),
+  games: z.array(ExportGameSchema),
   collections: z.array(ExportCollectionSchema),
   tags: z.array(ExportTagSchema),
   items: z.array(ExportItemSchema),
@@ -158,6 +179,7 @@ export const ExportResponseSchema = z
     funko: ExportFunkoSectionSchema,
     statues: ExportStatuesSectionSchema,
     media: ExportMediaSectionSchema,
+    games: ExportGamesSectionSchema,
     lego: ExportLegoSectionSchema,
     books: ExportBooksSectionSchema,
   })
@@ -228,7 +250,7 @@ const EntryExportItemSchema = z.object({
 
 // One entry in its readable form. Its section's own fields sit between `category` and `imageUrls`: a funko's
 // number, series, type, isChase and exclusive; a statue's maker and scale; a book's author, series, volumeNumber,
-// isbn and format; a title's type, format, platform and year; a set's setNumber, pieceCount and year.
+// isbn and format; a title's type, format and year; a game's platform, format and year; a set's setNumber, pieceCount and year.
 const EntryExportSchema = z.looseObject({
   id: z.number().int(),
   section: SectionSchema,
@@ -307,6 +329,7 @@ export type ExportResponse = z.infer<typeof ExportResponseSchema>;
 export type ExportFunkoSection = z.infer<typeof ExportFunkoSectionSchema>;
 export type ExportStatuesSection = z.infer<typeof ExportStatuesSectionSchema>;
 export type ExportMediaSection = z.infer<typeof ExportMediaSectionSchema>;
+export type ExportGamesSection = z.infer<typeof ExportGamesSectionSchema>;
 export type ExportLegoSection = z.infer<typeof ExportLegoSectionSchema>;
 export type ExportBooksSection = z.infer<typeof ExportBooksSectionSchema>;
 

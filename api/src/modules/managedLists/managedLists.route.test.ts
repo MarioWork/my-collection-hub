@@ -1,7 +1,7 @@
 // Every managed list answers the same five routes; a new list adds a row to LISTS.
 import { buildApp, type App } from '../../app.ts';
 import { resetTestDb } from '../../testDb.ts';
-import { createBook, createMediaTitle, createStatue, type SignedInClient, signIn } from '../../testFixtures.ts';
+import { createBook, createGame, createStatue, type SignedInClient, signIn } from '../../testFixtures.ts';
 
 const MISSING_ID = 999;
 // A section with none of these lists' values, to try the same name elsewhere.
@@ -36,11 +36,11 @@ const LISTS: ListCase[] = [
   },
   {
     path: '/platforms',
-    section: 'MEDIA',
-    useValue: (id) => createMediaTitle({ platformId: id }),
+    section: 'GAMES',
+    useValue: (id) => createGame({ platformId: id }),
     first: 'PlayStation 5',
     second: 'Switch',
-    inUse: 'Titles still use this platform. Move them to another platform first',
+    inUse: 'Games still use this platform. Move them to another platform first',
   },
   {
     path: '/authors',

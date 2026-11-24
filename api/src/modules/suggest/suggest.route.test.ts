@@ -6,6 +6,7 @@ import {
   createCategory,
   createCollection,
   createFunko,
+  createGame,
   createLegoSet,
   createMaker,
   createMediaTitle,
@@ -180,15 +181,25 @@ describe('GET /suggest across sections', () => {
     expect(byIsbn.json<Body>().entries).toMatchObject([hit]);
   });
 
-  it('returns a Media title with its platform when q matches the platform', async () => {
+  it('returns a game with its platform when q matches the platform', async () => {
     const nintendoSwitch = await createPlatform('Nintendo Switch');
-    await createMediaTitle({ name: 'Zelda', platformId: nintendoSwitch.id, year: 2017 });
-    await createMediaTitle({ name: 'Alien' });
+    await createGame({ name: 'Zelda', platformId: nintendoSwitch.id, year: 2017 });
+    await createGame({ name: 'Hades' });
 
-    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'switch', section: 'MEDIA' } });
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'switch', section: 'GAMES' } });
 
     expect(response.json<Body>().entries).toMatchObject([
-      { section: 'MEDIA', name: 'Zelda', details: { section: 'MEDIA', platform: nintendoSwitch, year: 2017 } },
+      { section: 'GAMES', name: 'Zelda', details: { section: 'GAMES', platform: nintendoSwitch, year: 2017 } },
+    ]);
+  });
+
+  it('returns a Media title with its type and year when q matches its name', async () => {
+    await createMediaTitle({ name: 'Alien', type: 'MOVIE', year: 1979 });
+
+    const response = await api.inject({ method: 'GET', url: '/suggest', query: { q: 'alien', section: 'MEDIA' } });
+
+    expect(response.json<Body>().entries).toMatchObject([
+      { section: 'MEDIA', name: 'Alien', details: { section: 'MEDIA', type: 'MOVIE', year: 1979 } },
     ]);
   });
 
