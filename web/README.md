@@ -1,6 +1,6 @@
 # MyCollectionHub — web
 
-The React app: browse the catalog, open a funko with its photos, add one with a plain form, keep
+The React app: browse each section's list, open a funko with its photos, add one with a plain form, keep
 collections (Owned, Wishlist, ...) and tag items with the box they live in. Phone-first, with a proper desktop
 layout (sidebar, wide grid, tables, ⌘K search).
 
@@ -140,7 +140,7 @@ changes.
    `*Util` type with its labels in `types/utility/`, mirroring the API's list; its options for the form and the list's
    filter come from `fixedSetOptions` (`@utils/fixedSetUtils`).
 2. **Section wiring** (the compiler asks for each once the section is in `LIVE_SECTIONS`): `SECTION_OWN_ROUTES`
-   (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: index redirects to the catalogue, Add, catalogue,
+   (`featureRoutes/<entry>Routes.tsx`, copy `statueRoutes.tsx`: index redirects to the list, Add, the list,
    detail with its Edit and item sheet, then the delete, membership, images and image actions from the detail page's
    own `<entry>DetailActions.ts`), `SECTION_MANAGED_LISTS`, `SECTION_RECENT_ADDS` (`pages/Home/homeUtils.ts`) plus its
    item in `RecentAddItems` (`pages/Home/types/recentAdd.type.ts`) and its card in `RECENT_ADD_CARDS`
@@ -151,50 +151,62 @@ changes.
    is too plain for a name, the pages take the section's and the code the entry's: `MediaList`, `MediaTitleApiModel`): the list reads its
    URL state with `read<Entry>ListState`, keeps its filters in the shared `FilterPanel` drawer and draws `EntryCard`s
    with `ListPagination`; the form is a `<Entry>FormFields` component (`TextField` + one `OptionalSelectField` per
-   managed list or fixed value set); Add uses the shared `CollectionChecklist` and files the entry with
-   `addNewEntryToCollections` / `partlySavedEntry` (`@utils/entryMembershipUtils`), saying which collections failed; the detail page is
-   `BackLink`, `EntryGallery`, its summary, `EntryCollectionToggles`, `EntryMemberships`, `EntryDeleteDialog`, and
-   Edit holds `EntryPhotoManager`. Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
+   managed list or fixed value set); Add is `EntryAddForm` + `useEntryAdd` (the shared `CollectionChecklist`: at least
+   one collection, the default ticked) and its action validates `{ ...entry, collectionIds }` against the service's
+   `Create<Entry>Schema` and answers through `openCreatedEntry` (`@utils/entryRouteActions`): the API saves the entry
+   and its first copies in one go. The detail page is `BackLink`, `EntryGallery`, its summary,
+   `EntryCollectionToggles`, `EntryMemberships`, `EntryDeleteDialog` (opened by `useEntryDeleteDialog`: from Delete, or
+   when a toggle or a collection row would take away the last copy), and Edit holds `EntryPhotoManager`. Its loader
+   reads the entry's copies with `getEntryItems` (one read per collection it is in). Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
    `imageAction` (copy the statue ones): each validates (`MembershipSchema`, `UploadImagesSchema`,
    `ReorderImagesSchema`, `RotateImageSchema`), then calls `@utils/entryMembershipUtils` or `entryImageService`.
-4. **For free**: items in collections and All items (`item.entry`; `item.funko` is null outside Funko), the Home card
+4. **For free**: items in collections (`item.entry`; `item.funko` is null outside Funko), the Home card
    and stats, the global search (`EntryGroup`, from `suggestions.entries`), Tags, Collections, the image list.
 5. **Mocks**: rows in `mockStore.type.ts` / `mockStore` (a seed file like `mockStatuesSeed.ts`, mirroring the API
    seed), the section's rows in `entryRows()` (`mocks/mockEntries.ts`, one id space for every entry), its handlers
    (`mocks/handlers/<entry>/`, copy `statue/`; the list handler filters with `filterEntries` from
-   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), and its block in the export mock. A section whose entries use series also counts them in `toSeriesModel` and the
+   `mocks/mockEntryFilters.ts`; a sort on a details column orders with `orderWithEmptyLast` from `mocks/mockListUtils.ts`, empty values last, like Media's year and Lego's set number), a new list in `MOCK_MANAGED_LISTS` (with the ids its entries point at), and its block in the export mock. Its create
+   handler checks `collectionIds` and files the first copies (`newEntryCollections` / `addFirstCopies`,
+   `mocks/mockCopies.ts`), and every seeded entry gets at least one item (`mockSeed.test.ts` checks it). A section whose entries use series also counts them in `toSeriesModel` and the
    series delete handler (Books).
 6. **Tests**: page tests (list, add, detail + edit, delete), a Configurations block for its lists (the refused delete
    included), the Home and sidebar tests' live-section lists (`Home.test.tsx`, `AppSidebar.test.tsx`,
    `home.e2e.test.ts`), and an e2e file with its page object (`e2e/pages/StatuesPage.page.ts`).
 
+There is no catalogue (ADR 0005 in `docs/adr/`): an entry exists only while it has a copy in a collection of its section.
+Each section has one list, named after its entries (Funkos, Statues, Titles, Sets, Books; never "catalogue", and not
+"items": an item is a copy), at `/<section>/<entries>`. Taking away an entry's last copy asks "This is the last copy of
+<name>. Delete <name> and its images?" (`EntryDeleteDialog`): the entry page knows its copies; a collection's page
+reads the API's 409 `LAST_COPY` (`isLastCopyFailure`, `@utils/lastCopyUtils`) and stays. Deleting a collection that
+holds some entries' last copy asks again before deleting them with it (`force`).
+
 The old addresses (`/funkos/...`, `/collections/...`, `/items`, `/add`, `/tags/...`, `/categories`, `/series`)
-redirect to their Funko pages, query kept (`featureRoutes/legacyRoutes.tsx`).
+redirect to their Funko pages, and each section's old catalogue (`/<section>/catalogue/...`) and All items
+(`/<section>/items`) to its list, query kept (`featureRoutes/redirectRoutes.tsx`).
 
 | Path                                           | What                                                                                                                                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/home`                                        | The overview: a card per live section (count in its collections, value of its default collection), recent adds, a search across every section (opens `/search`). No Add |
-| `/funko`                                       | The Funko section's home: its stats, a catalogue search, recent funkos, its collections, by category, Add funko                                                         |
-| `/statues`                                     | The Statues section: its home is its catalogue                                                                                                                          |
-| `/statues/catalogue`, `/statues/catalogue/:id` | Statues: search, filters (category, collection, tag, maker, scale), sort (name, date added), pages; detail with photos, collections, Edit, Delete                       |
+| `/funko`                                       | The Funko section's home: its stats, a funko search, recent funkos, its collections, by category, Add funko                                                             |
+| `/statues`                                     | The Statues section: its home is its list                                                                                                                               |
+| `/statues/statues`, `/statues/statues/:id`     | Statues: search, filters (category, collection, tag, maker, scale), sort (name, date added), pages; detail with photos, collections, Edit, Delete                       |
 | `/statues/add`                                 | Add a statue: name (required), category, maker, scale, its collections; saving opens its page                                                                           |
 | `/statues/configurations`                      | Its managed lists: categories, makers and scales (a value in use cannot be deleted)                                                                                     |
-| `/media`                                       | The Media section (titles: films, series, games, music): its home is its catalogue                                                                                      |
-| `/media/catalogue`, `/media/catalogue/:id`     | Titles: search, filters (category, collection, tag, type, format, platform), sort (name, date added, year), pages; detail with photos, collections, Edit, Delete        |
+| `/media`                                       | The Media section (titles: films, series, games, music): its home is its list                                                                                           |
+| `/media/titles`, `/media/titles/:id`           | Titles: search, filters (category, collection, tag, type, format, platform), sort (name, date added, year), pages; detail with photos, collections, Edit, Delete        |
 | `/media/add`                                   | Add a title: name (required), category, type, format, platform, year, its collections; saving opens its page                                                            |
 | `/media/configurations`                        | Its managed lists: categories and platforms (a value in use cannot be deleted)                                                                                          |
-| `/lego`                                        | The Lego section: its home is its catalogue                                                                                                                             |
-| `/lego/catalogue`, `/lego/catalogue/:id`       | Lego sets: search, filters (theme, collection, tag), sort (name, date added, set number, year), pages; detail with photos, collections, Edit, Delete                    |
+| `/lego`                                        | The Lego section: its home is its list                                                                                                                                  |
+| `/lego/sets`, `/lego/sets/:id`                 | Lego sets: search, filters (theme, collection, tag), sort (name, date added, set number, year), pages; detail with photos, collections, Edit, Delete                    |
 | `/lego/add`                                    | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                            |
 | `/lego/configurations`                         | Its one managed list: themes (its categories; a theme in use cannot be deleted)                                                                                         |
-| `/books`                                       | The Books section: its home is its catalogue                                                                                                                            |
-| `/books/catalogue`, `/books/catalogue/:id`     | Books: search (ISBN too), filters (category, collection, tag, author, series, format), sort (name, date added), pages; detail                                           |
+| `/books`                                       | The Books section: its home is its list                                                                                                                                 |
+| `/books/books`, `/books/books/:id`             | Books: search (ISBN too), filters (category, collection, tag, author, series, format), sort (name, date added), pages; detail                                           |
 | `/books/add`                                   | Add a book: name (required), category, author, series, volume, format, ISBN (unique), its collections                                                                   |
 | `/books/configurations`                        | Its managed lists: categories, authors and series (a value in use cannot be deleted)                                                                                    |
-| `/funko/catalogue`, `/funko/catalogue/:id`     | The catalogue: grid or table, search + filters + sort, detail with gallery                                                                                              |
-| `/funko/add`                                   | Add page: images, details, a card per collection (own copy)                                                                                                             |
+| `/funko/funkos`, `/funko/funkos/:id`           | The funkos: grid or table, search + filters (collection, tag...) + sort, detail with gallery                                                                            |
+| `/funko/add`                                   | Add page: images, details, a card per collection (own copy; at least one)                                                                                               |
 | `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                          |
-| `/funko/items`                                 | Every item across collections (filter by tag to find a box); its grid cards show the collection as a tag on the photo, then number + name, series, chase and exclusive  |
 | `/funko/tags`                                  | The section's tags (storage boxes)                                                                                                                                      |
 | `/funko/configurations`                        | The section's managed lists (`/funko/configurations/:listKind`): categories and series, each with New, rename, delete (refused while in use) and Export                 |
 | `/search`                                      | Every section at once; the phone's search tab; on desktop press ⌘K / Ctrl+K anywhere                                                                                    |

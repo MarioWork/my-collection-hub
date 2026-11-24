@@ -8,7 +8,7 @@ import {
   listUrl,
   expectCardsOf,
   expectLastCardsOf,
-  filterCatalogueBy,
+  filterListBy,
   lastPageParams,
   namesOf,
   renderSectionPage,
@@ -51,7 +51,7 @@ it('lists the first page of seeded sets by name, each with its set number and ye
   expect(cards.find((card) => card.includes('Millennium Falcon'))).toContain('75192 · 2017');
 });
 
-it('opens the catalogue from the section home', async () => {
+it('opens the list from the section home', async () => {
   renderList(sectionRoutesPaths(SECTION).HOME);
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Sets' })).toBeVisible();
@@ -60,7 +60,7 @@ it('opens the catalogue from the section home', async () => {
 it('narrows to one theme with its filter in the filters panel', async () => {
   renderList();
 
-  await filterCatalogueBy(SECTION, 'Theme', 'Icons');
+  await filterListBy(SECTION, 'Theme', 'Icons');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(setsInTheme('Icons'))));
 });

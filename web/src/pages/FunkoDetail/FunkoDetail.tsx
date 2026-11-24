@@ -8,6 +8,7 @@ import EntryDetailColumns from '@components/EntryDetailColumns';
 import { useEntryDeleteDialog } from '@hooks/useEntryDeleteDialog';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
 import FunkoActionsMenu from './components/FunkoActionsMenu';
+import { FunkoLastCopyContext } from './FunkoLastCopyContext';
 import FunkoSummary from './components/FunkoSummary';
 import type { loader } from './funkoDetailLoader';
 
@@ -22,26 +23,27 @@ function FunkoDetail() {
   if (childPage) return childPage;
 
   const summary = (
-    <FunkoSummary
-      funko={funko}
-      actions={
-        <>
-          <EntryCollectionToggles
-            entryId={funko.id}
-            collections={collections}
-            items={items}
-            onLastCopy={deleteDialog.openLastCopy}
-          />
-          <FunkoActionsMenu
-            funko={funko}
-            collections={collections}
-            items={items}
-            onDelete={deleteDialog.openDelete}
-            onLastCopy={deleteDialog.openLastCopy}
-          />
-        </>
-      }
-    />
+    <FunkoLastCopyContext value={deleteDialog.openLastCopy}>
+      <FunkoSummary
+        funko={funko}
+        actions={
+          <>
+            <EntryCollectionToggles
+              entryId={funko.id}
+              collections={collections}
+              items={items}
+              onLastCopy={deleteDialog.openLastCopy}
+            />
+            <FunkoActionsMenu
+              funko={funko}
+              collections={collections}
+              items={items}
+              onDelete={deleteDialog.openDelete}
+            />
+          </>
+        }
+      />
+    </FunkoLastCopyContext>
   );
 
   return (

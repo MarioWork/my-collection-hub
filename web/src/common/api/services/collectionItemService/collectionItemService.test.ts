@@ -53,23 +53,6 @@ describe('getCollectionItems', () => {
   });
 });
 
-describe('deleteCollectionItem', () => {
-  it('returns the 409 LAST_COPY envelope, naming the entry, for its last copy', async () => {
-    const items = await collectionItemService.getCollectionItems(1, {
-      pagination: { page: '1', size: '1' },
-      [ItemApiSearchFields.ENTRY_ID]: '1',
-    });
-    const [onlyCopy] = items.data;
-
-    const result = await collectionItemService.deleteCollectionItem(1, onlyCopy?.id ?? 0);
-
-    expect(result).toMatchObject({
-      success: false,
-      error: { statusCode: 409, code: 'LAST_COPY', entryIds: [1] },
-    });
-  });
-});
-
 describe('addCollectionItem', () => {
   it('creates the item with its tags and answers 409 with the existing id on a repeat', async () => {
     const created = await collectionItemService.addCollectionItem(2, {
@@ -138,6 +121,21 @@ describe('moveCollectionItem', () => {
 });
 
 describe('deleteCollectionItem', () => {
+  it('returns the 409 LAST_COPY envelope, naming the entry, for its last copy', async () => {
+    const items = await collectionItemService.getCollectionItems(1, {
+      pagination: { page: '1', size: '1' },
+      [ItemApiSearchFields.ENTRY_ID]: '1',
+    });
+    const [onlyCopy] = items.data;
+
+    const result = await collectionItemService.deleteCollectionItem(1, onlyCopy?.id ?? 0);
+
+    expect(result).toMatchObject({
+      success: false,
+      error: { statusCode: 409, code: 'LAST_COPY', entryIds: [1] },
+    });
+  });
+
   it('deletes the item from its collection when its funko has another copy', async () => {
     await collectionItemService.addCollectionItem(WISHLIST_COLLECTION_ID, {
       entryId: 1,

@@ -13,7 +13,6 @@ type Props = {
   existingFunkoId?: number;
 };
 
-// Every funko goes in the catalogue; the collections come on top of it.
 const NO_IMAGE_ALT = 'New funko';
 const THUMB_SIZES = '64px';
 

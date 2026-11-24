@@ -1,4 +1,4 @@
-// What the section pages' tests share: rendering a section's route, its catalogue's URL and the names its grid
+// What the section pages' tests share: rendering a section's route, its list's URL and the names its grid
 // shows, and the mock store's rows they aim at, found by name (a missing one fails the test, never skips it).
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { ApiUrlParamsUtil, type SectionUtil, type SortingDirectionUtil } from '@app-types/utility';
@@ -12,7 +12,7 @@ export { rowNamed };
 
 type NamedRow = { name: string };
 
-// A catalogue's query string, by param name (`q`, a filter, the sort).
+// A list's query string, by param name (`q`, a filter, the sort).
 type ListUrlParams = Record<string, string>;
 
 // Any page of the live sections, with its real loader and action.
@@ -27,12 +27,12 @@ export function listUrl(section: SectionUtil, params: ListUrlParams = {}): strin
   return query ? `${base}?${query}` : base;
 }
 
-// A catalogue's sort params: one of its `*ApiSortingFields`, in a direction.
+// A list's sort params: one of its `*ApiSortingFields`, in a direction.
 export function sortParams(field: string, direction: SortingDirectionUtil): ListUrlParams {
   return { [ApiUrlParamsUtil.sorting_fields]: field, [ApiUrlParamsUtil.sortingDirection]: direction };
 }
 
-// The text of each card in the section's catalogue grid, in order: the entry's name and the facts under it.
+// The text of each card in the section's list grid, in order: the entry's name and the facts under it.
 export async function shownCardTexts(section: SectionUtil): Promise<string[]> {
   const grid = await screen.findByRole('list', { name: SECTION_ENTRY_LABELS[section] });
 
@@ -41,12 +41,12 @@ export async function shownCardTexts(section: SectionUtil): Promise<string[]> {
     .map((link) => link.textContent ?? '');
 }
 
-// The catalogue's last page, as its `page` param: the seed holds more than one page of every section.
+// The list's last page, as its `page` param: the seed holds more than one page of every section.
 export function lastPageParams(rowCount: number, pageSize: string): ListUrlParams {
   return { [ApiUrlParamsUtil.page]: String(Math.ceil(rowCount / Number(pageSize))) };
 }
 
-// The cards of the section's catalogue grid, in order.
+// The cards of the section's list grid, in order.
 async function shownCards(section: SectionUtil): Promise<HTMLElement[]> {
   const grid = await screen.findByRole('list', { name: SECTION_ENTRY_LABELS[section] });
 
@@ -102,8 +102,8 @@ export function namesOf(rows: NamedRow[]): string[] {
   return rows.map((row) => row.name);
 }
 
-// Waits for the catalogue's grid, opens its filters panel and picks one option in a filter.
-export async function filterCatalogueBy(section: SectionUtil, label: string, option: string): Promise<void> {
+// Waits for the list's grid, opens its filters panel and picks one option in a filter.
+export async function filterListBy(section: SectionUtil, label: string, option: string): Promise<void> {
   await shownCardTexts(section);
   await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
   await userEvent.selectOptions(screen.getByRole('combobox', { name: label }), option);

@@ -6,7 +6,7 @@ import { deleteEntry, entryImageAction, entryImagesAction, entryMembershipAction
 
 const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
-// DELETE /statues/:statueId, with `force` from the confirm dialog's checkbox. Success leaves the page.
+// DELETE /statues/:statueId, with `force` (out of its collections too). Success leaves the page, unless asked to stay.
 export const deleteStatueAction = (args: ActionFunctionArgs) =>
   deleteEntry(args, statueService.deleteStatue, STATUES_PATHS.entries.BASE);
 

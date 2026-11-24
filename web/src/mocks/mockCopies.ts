@@ -82,7 +82,7 @@ export function addFirstCopies(entryId: number, collectionIds: number[]): void {
   });
 }
 
-function lastCopy(message: string, entryIds: number[]): Response {
+function lastCopyConflict(message: string, entryIds: number[]): Response {
   return HttpResponse.json({ code: LAST_COPY_ERROR_CODE, message, entryIds }, { status: CONFLICT_STATUS });
 }
 
@@ -99,7 +99,7 @@ export function lastCopyOfItemRefusal(item: MockItemRow): Response | undefined {
 
   const message = `This is the last copy of "${entry.name}". Delete the ${SECTION_ENTRY_NOUNS[entry.section]} instead`;
 
-  return lastCopy(message, [entry.id]);
+  return lastCopyConflict(message, [entry.id]);
 }
 
 // The entries whose only copy is in this collection: deleting it would leave them with none.
@@ -128,7 +128,7 @@ export function lastCopiesInCollectionRefusal(collection: MockCollectionRow, ent
     `Deleting "${collection.name}" would leave ${entryCount(collection.section, entries.length)} with no copy: ` +
     `${names}. Send force=true to delete them, and their images, with the collection`;
 
-  return lastCopy(
+  return lastCopyConflict(
     message,
     entries.map((entry) => entry.id),
   );

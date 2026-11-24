@@ -41,6 +41,15 @@ export class CollectionDetailPage {
     await this.page.getByRole('menuitem', { name: 'Remove', exact: true }).click();
   }
 
+  // The question a removal of an entry's last copy asks instead: "This is the last copy of <name>".
+  lastCopyDialog(funkoName: string): Locator {
+    return this.page.getByRole('alertdialog', { name: `This is the last copy of ${funkoName}` });
+  }
+
+  async confirmDeleteEntry(funkoName: string) {
+    await this.lastCopyDialog(funkoName).getByRole('button', { name: 'Delete' }).click();
+  }
+
   async undo() {
     await this.page.getByRole('region', { name: 'Notifications' }).getByRole('button', { name: 'Undo' }).click();
   }

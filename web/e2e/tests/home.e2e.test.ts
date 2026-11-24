@@ -3,10 +3,10 @@ import { SectionUtil } from '@app-types/utility';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
 import { HomePage } from '../pages/HomePage.page';
 
-// The mock seed's funkos that sit in one of the Funko collections (the catalogue has 30).
-const FUNKO_COUNT_IN_COLLECTIONS = '20';
+// The mock seed's funkos: every one sits in one of the Funko collections.
+const FUNKO_COUNT_IN_COLLECTIONS = '30';
 // The same count for the other sections, by their card's name.
-const SECTION_COUNT_IN_COLLECTIONS: Record<string, string> = { Statues: '20', Media: '22', Lego: '21', Books: '21' };
+const SECTION_COUNT_IN_COLLECTIONS: Record<string, string> = { Statues: '38', Media: '38', Lego: '38', Books: '37' };
 
 test('home shows a card per live section with its count from the stats endpoint, and no Add', async ({ page }) => {
   const home = new HomePage(page);
