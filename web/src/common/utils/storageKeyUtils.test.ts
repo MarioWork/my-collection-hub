@@ -4,6 +4,7 @@ import { moveOldStorageKeys } from './storageKeyUtils';
 const OLD_TO_NEW_KEYS = [
   ['funkos.theme', 'collectionhub.theme'],
   ['funkos.sidebarStart', 'collectionhub.sidebarStart'],
+  ['images.view', 'collectionhub.imagesView'],
 ];
 
 // The layouts that were one setting for the whole app, each now kept by every section.
