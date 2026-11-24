@@ -5,7 +5,11 @@ import { EntryLayoutUtil } from '@app-types/utility';
 type Props = {
   value: EntryLayoutUtil;
   onChange: (layout: EntryLayoutUtil) => void;
+  // The layouts this list offers; every one when left out. A section without a table offers only the grids.
+  layouts?: EntryLayoutUtil[];
 };
+
+const EVERY_LAYOUT = Object.values(EntryLayoutUtil);
 
 const LAYOUT_OPTIONS: ViewOption<EntryLayoutUtil>[] = [
   {
@@ -18,9 +22,11 @@ const LAYOUT_OPTIONS: ViewOption<EntryLayoutUtil>[] = [
   { value: EntryLayoutUtil.LIST, label: 'List', description: 'A table with every detail', icon: List },
 ];
 
-// Large grid, small grid or list, picked from one menu.
-function LayoutMenu({ value, onChange }: Props) {
-  return <ViewMenu label="Layout" options={LAYOUT_OPTIONS} value={value} onChange={onChange} />;
+// Large grid, small grid or list (those the list offers), picked from one menu.
+function LayoutMenu({ value, onChange, layouts = EVERY_LAYOUT }: Props) {
+  const options = LAYOUT_OPTIONS.filter((option) => layouts.includes(option.value));
+
+  return <ViewMenu label="Layout" options={options} value={value} onChange={onChange} />;
 }
 
 export default LayoutMenu;

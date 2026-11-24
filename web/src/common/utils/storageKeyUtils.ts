@@ -1,5 +1,5 @@
 import { SectionListUtil, SectionUtil } from '@app-types/utility';
-import { sectionLayoutStorageKey } from './layoutUtils';
+import { IMAGE_VIEW_STORAGE_KEY, sectionLayoutStorageKey } from './layoutUtils';
 import { THEME_STORAGE_KEY } from './themeUtils';
 
 // How the desktop sidebar opens (Settings); read by useSidebarStart.
@@ -11,8 +11,9 @@ function everySectionKey(list: SectionListUtil): string[] {
 }
 
 // The keys preferences had before, each with the keys it lives under now: renamed when the app became
-// MyCollectionHub (issue #98), and the app-wide layouts split per section (issue #93). Moved in this order, and a
-// key already saved is never overwritten, so the newer funko layout key wins over the older one when both exist.
+// MyCollectionHub (issue #98), and the app-wide layouts split per section with the Images view renamed (issue #93).
+// Moved in this order, and a key already saved is never overwritten, so the newer funko layout key wins over the
+// older one when both exist.
 const OLD_STORAGE_KEYS: [oldKey: string, newKeys: string[]][] = [
   ['funkos.theme', [THEME_STORAGE_KEY]],
   ['funkos.sidebarStart', [SIDEBAR_START_STORAGE_KEY]],
@@ -20,6 +21,7 @@ const OLD_STORAGE_KEYS: [oldKey: string, newKeys: string[]][] = [
   ['funkos.layout', everySectionKey(SectionListUtil.ENTRIES)],
   ['collections.layout', everySectionKey(SectionListUtil.COLLECTIONS)],
   ['items.layout', everySectionKey(SectionListUtil.ITEMS)],
+  ['images.view', [IMAGE_VIEW_STORAGE_KEY]],
 ];
 
 // What the Funko Add page remembered on this device before it started from the section's default collection

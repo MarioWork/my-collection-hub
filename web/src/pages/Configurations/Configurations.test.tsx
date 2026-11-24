@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw/http';
-import { screen, userEvent, waitFor, within } from '@test-utils';
+import type { createMemoryRouter } from 'react-router';
+import { act, screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS as FUNKO_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
 import { DUPLICATE_CONFLICT_MESSAGE } from '@mocks/mockResponses';
 import { mockStore } from '@mocks/mockStore';
 import { SECTION_QUERY_PARAM } from '@mocks/mockStoreUtils';
@@ -10,7 +11,10 @@ import { renderSectionPage, rowNamed } from '@test-utils/sectionPage';
 
 // What the handler sees of a request, and the part of a create body the test reads.
 type HandlerArgs = { request: Request };
+type Router = ReturnType<typeof createMemoryRouter>;
 type SectionBody = { section?: unknown };
+
+const STATUES_PATHS = sectionRoutesPaths(SectionUtil.STATUES);
 
 afterEach(() => {
   server.events.removeAllListeners();
@@ -463,19 +467,15 @@ describe('the Books section', () => {
 });
 
 describe('the section’s preferences', () => {
-  // A section's collection in the mock store, by name.
-  const sectionCollection = (section: SectionUtil, name: string) =>
-    rowNamed(
-      mockStore.collections.filter((collection) => collection.section === section),
-      name,
-    );
+  // One layout row's choices on the Preferences card, by the row's name ("Statues", "Collections").
+  const layoutRow = (rowName: string) =>
+    within(within(screen.getByRole('region', { name: 'Preferences' })).getByRole('group', { name: rowName }));
 
-  // One layout row's choices, by the row's name ("Statues", "Collections").
-  const layoutRow = (preferences: HTMLElement, rowName: string) =>
-    within(within(preferences).getByRole('group', { name: rowName }));
+  // Opens another page in the same app, as following a link would.
+  const goTo = (router: Router, path: string) => act(() => router.navigate(path));
 
-  it('moves the section’s default collection on the server, keeping one default and leaving other sections alone', async () => {
-    renderConfigurations(SectionUtil.STATUES);
+  it('moves the section’s default collection: its Add page ticks the new one, other sections keep theirs', async () => {
+    const { router } = renderConfigurations(SectionUtil.STATUES);
 
     const preferences = await screen.findByRole('region', { name: 'Preferences' });
     const select = within(preferences).getByRole('combobox', { name: 'New entries go into' });
@@ -485,43 +485,79 @@ describe('the section’s preferences', () => {
 
     await userEvent.selectOptions(select, 'Wishlist');
 
-    await waitFor(() => expect(sectionCollection(SectionUtil.STATUES, 'Wishlist').isDefault).toBe(true));
-    expect(sectionCollection(SectionUtil.STATUES, 'Owned').isDefault).toBe(false);
-    expect(sectionCollection(SectionUtil.FUNKO, 'Owned').isDefault).toBe(true);
     // The select is drawn again once the save settles, so it is found afresh.
     await waitFor(() =>
       expect(within(preferences).getByRole('combobox', { name: 'New entries go into' })).toHaveDisplayValue('Wishlist'),
     );
+
+    await goTo(router, STATUES_PATHS.ADD);
+
+    expect(await screen.findByRole('checkbox', { name: 'Wishlist' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Owned' })).not.toBeChecked();
+
+    await goTo(router, FUNKO_PATHS.configurations.BASE);
+
+    expect(await screen.findByRole('combobox', { name: 'New entries go into' })).toHaveDisplayValue('Owned');
   });
 
-  it('offers only grids for a list with no table', async () => {
+  it('keeps the field’s description while the change saves', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    const statuesPreferences = await screen.findByRole('region', { name: 'Preferences' });
+    const select = await screen.findByRole('combobox', { name: 'New entries go into' });
 
-    expect(layoutRow(statuesPreferences, 'Statues').getByRole('button', { name: 'Small grid' })).toBeVisible();
-    expect(layoutRow(statuesPreferences, 'Statues').queryByRole('button', { name: 'List' })).not.toBeInTheDocument();
+    await userEvent.selectOptions(select, 'Wishlist');
+
+    const savingSelect = screen.getByRole('combobox', { name: 'New entries go into' });
+
+    expect(savingSelect).toBeDisabled();
+    expect(savingSelect).toHaveAccessibleDescription(/Ticked on the Add page to start with/);
   });
 
-  it('offers the list for Funko', async () => {
-    renderConfigurations(SectionUtil.FUNKO);
+  it('offers only grids for a list with no table, and the list for Funko', async () => {
+    const { router } = renderConfigurations(SectionUtil.STATUES);
 
-    const funkoPreferences = await screen.findByRole('region', { name: 'Preferences' });
+    await screen.findByRole('region', { name: 'Preferences' });
 
-    expect(layoutRow(funkoPreferences, 'Funkos').getByRole('button', { name: 'List' })).toBeVisible();
+    expect(layoutRow('Statues').getByRole('button', { name: 'Small grid' })).toBeVisible();
+    expect(layoutRow('Statues').queryByRole('button', { name: 'List' })).not.toBeInTheDocument();
+
+    await goTo(router, FUNKO_PATHS.configurations.BASE);
+    await screen.findByRole('group', { name: 'Funkos' });
+
+    expect(layoutRow('Funkos').getByRole('button', { name: 'List' })).toBeVisible();
   });
 
-  it('keeps each section’s layouts on this device, under keys of its own', async () => {
+  it('opens the section’s lists in the layouts picked here, and leaves another section’s alone', async () => {
+    const { router } = renderConfigurations(SectionUtil.STATUES);
+
+    await screen.findByRole('region', { name: 'Preferences' });
+    await userEvent.click(layoutRow('Statues').getByRole('button', { name: 'Small grid' }));
+    await userEvent.click(layoutRow('Collections').getByRole('button', { name: 'List' }));
+
+    await goTo(router, STATUES_PATHS.entries.BASE);
+
+    expect(await screen.findByRole('button', { name: 'Layout: Small grid' })).toBeVisible();
+
+    await goTo(router, STATUES_PATHS.collections.BASE);
+
+    expect(await screen.findByRole('table')).toBeVisible();
+
+    await goTo(router, FUNKO_PATHS.entries.BASE);
+
+    expect(await screen.findByRole('button', { name: 'Layout: Large grid' })).toBeVisible();
+
+    await goTo(router, FUNKO_PATHS.collections.BASE);
+
+    await screen.findByRole('heading', { level: 1, name: 'Collections' });
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('counts the entries using a value in the section’s words, one or many', async () => {
     renderConfigurations(SectionUtil.STATUES);
 
-    const preferences = await screen.findByRole('region', { name: 'Preferences' });
+    const makers = await screen.findByRole('region', { name: 'Makers' });
 
-    await userEvent.click(layoutRow(preferences, 'Statues').getByRole('button', { name: 'Small grid' }));
-    await userEvent.click(layoutRow(preferences, 'Collections').getByRole('button', { name: 'List' }));
-
-    expect(window.localStorage.getItem('collectionhub.statues.entriesLayout')).toBe('small-grid');
-    expect(window.localStorage.getItem('collectionhub.statues.collectionsLayout')).toBe('list');
-    expect(window.localStorage.getItem('collectionhub.funko.entriesLayout')).toBeNull();
-    expect(window.localStorage.getItem('collectionhub.funko.collectionsLayout')).toBeNull();
+    expect(within(makers).getByText('1 statue')).toBeVisible();
+    expect(within(makers).getByText('8 statues')).toBeVisible();
   });
 });

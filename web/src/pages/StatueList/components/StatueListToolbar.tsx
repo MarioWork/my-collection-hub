@@ -2,6 +2,7 @@ import { useLoaderData } from 'react-router';
 import type { LoaderDataUtil } from '@app-types/utility';
 import FilterPanel from '@components/FilterPanel';
 import SearchInput from '@components/SearchInput';
+import SectionLayoutMenu from '@components/SectionLayoutMenu';
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
 import { toFilterOptions } from '@utils/filterOptionUtils';
@@ -20,7 +21,7 @@ const FILTER_COPY: Record<StatueFilterField, FilterCopy> = {
   [StatueApiSearchFields.SCALE_ID]: { label: 'Scale', anyLabel: 'Any scale' },
 };
 
-// The search box, the sort, and the filters drawer with a dropdown per filter (category, collection, tag, maker,
+// The search box, the sort, the layout menu, and the filters drawer with a dropdown per filter (category, collection, tag, maker,
 // scale).
 function StatueListToolbar() {
   const { options, sort, statuesResponse } = useLoaderData<LoaderDataUtil<typeof loader>>();
@@ -57,6 +58,7 @@ function StatueListToolbar() {
           />
         ))}
       </FilterPanel>
+      <SectionLayoutMenu />
     </div>
   );
 }
