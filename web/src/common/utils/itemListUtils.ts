@@ -53,16 +53,19 @@ const ITEM_SORT_FIELDS: SortField[] = [
 
 // The sorts a collection of that section offers.
 export function itemSortFields(section: SectionUtil): SortField[] {
-  if (section === SectionUtil.FUNKO) return ITEM_SORT_FIELDS;
-
-  return ITEM_SORT_FIELDS.filter(({ field }) => !FUNKO_ONLY_SORT_FIELDS.includes(field));
+  return ITEM_SORT_FIELDS.filter(({ field }) => isSortOffered(section, field));
 }
 
 // The sort fields a collection of that section understands.
 function sortFieldsOf(section: SectionUtil): ItemApiSortingFields[] {
-  if (section === SectionUtil.FUNKO) return SORT_FIELDS;
+  return SORT_FIELDS.filter((field) => isSortOffered(section, field));
+}
 
-  return SORT_FIELDS.filter((field) => !FUNKO_ONLY_SORT_FIELDS.includes(field));
+// Whether a collection of that section sorts by that field.
+function isSortOffered(section: SectionUtil, field: string): boolean {
+  const isFunko = section === SectionUtil.FUNKO;
+
+  return isFunko || !FUNKO_ONLY_SORT_FIELDS.includes(field);
 }
 
 export type ItemListState = {
