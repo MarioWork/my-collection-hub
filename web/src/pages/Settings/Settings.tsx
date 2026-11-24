@@ -19,7 +19,7 @@ function Settings() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader icon={PAGE_ICONS.SETTINGS} title="Settings" />
-      <div className="grid gap-4 @3xl:grid-cols-2">
+      <div className="flex max-w-xl flex-col gap-4">
         <AppearanceSection />
         <LayoutsSection />
         <DefaultCollectionSection collections={collections} />
