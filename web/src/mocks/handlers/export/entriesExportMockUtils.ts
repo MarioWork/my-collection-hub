@@ -20,14 +20,16 @@ const NEEDS_QUOTING = /[",\r\n]/;
 
 export type Cell = string | number | boolean | null;
 
-// The managed values an entry points at, by the filter that selects them.
-type EntryListIds = Partial<Record<ManagedScope, number | null>>;
+// The filters that select a managed value (a series, a maker...).
 type ManagedScope =
   | typeof ExportScopeUtil.SERIES
   | typeof ExportScopeUtil.MAKER
   | typeof ExportScopeUtil.SCALE
   | typeof ExportScopeUtil.PLATFORM
   | typeof ExportScopeUtil.AUTHOR;
+
+// The managed values an entry points at, by the filter that selects them.
+type EntryListIds = Partial<Record<ManagedScope, number | null>>;
 
 // Any section's entry as the export reads it: its shared columns, the ids it points at, and its own fields.
 export type MockExportEntry = {
