@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../app.ts';
+import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
   createCategory,
@@ -37,7 +38,7 @@ describe('GET /stats', () => {
     await createFunko({ categoryId: marvel.id });
     await createItem(owned.id, funko.id, { quantity: 2, purchasePriceCents: 1000 });
 
-    const response = await api.inject({ method: 'GET', url: '/stats' });
+    const response = await api.inject({ method: 'GET', url: '/stats', query: { section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
@@ -87,5 +88,16 @@ describe('GET /stats', () => {
     const response = await api.inject({ method: 'GET', url: '/stats?section=COMICS' });
 
     expect(response.statusCode).toBe(400);
+  });
+});
+
+describe('GET /stats without a section', () => {
+  it('answers 400 in words', async () => {
+    const response = await api.inject({ method: 'GET', url: '/stats' });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
+      SECTION_REQUIRED_MESSAGE,
+    ]);
   });
 });

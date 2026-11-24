@@ -3,7 +3,7 @@
 import { ExportScopeUtil, SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow, MockNamedRow } from '@mocks/mockStore.type';
-import { badRequest, notFound } from '@mocks/mockResponses';
+import { badRequest, notFound, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { inSection } from '@mocks/mockStoreUtils';
 import { SECTION_PARAM } from '@services/exportService/exportService';
 import { SECTION_CATEGORY_NOUNS, SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS, SECTION_LABELS } from '@utils/sectionUtils';
@@ -348,11 +348,11 @@ function linesFor(section: SectionUtil, reader: ScopeReader | undefined, id: num
   });
 }
 
-// The section a request names; Funko when it names none, like the API.
-export function readSection(requestUrl: string): SectionUtil {
+// The section a request names; undefined when it names none or one the app does not have (the API answers 400).
+export function readSection(requestUrl: string): SectionUtil | undefined {
   const value = new URL(requestUrl).searchParams.get(SECTION_PARAM);
 
-  return Object.values(SectionUtil).find((section) => section === value) ?? SectionUtil.FUNKO;
+  return Object.values(SectionUtil).find((section) => section === value);
 }
 
 // What a file was narrowed to: the filter's kind and the name of its value.
@@ -365,14 +365,15 @@ type ScopedExport = {
   lines: ExportLine[];
 };
 
-// The section and the filter in a request's query, resolved; or the API's refusal: a 400 for two filters at once,
-// a 404 for an id the section does not have.
+// The section and the filter in a request's query, resolved; or the API's refusal: a 400 for no section or two
+// filters at once, a 404 for an id the section does not have.
 export function readScopedExport(requestUrl: string): ScopedExport | Response {
   const params = new URL(requestUrl).searchParams;
   const section = readSection(requestUrl);
   const scopes = Object.values(ExportScopeUtil).filter((param) => params.has(param));
   const hasSeveralFilters = scopes.length > 1;
 
+  if (!section) return badRequest(VALIDATION_MESSAGE);
   if (hasSeveralFilters) return badRequest(`Pick one of ${Object.values(ExportScopeUtil).join(', ')}`);
 
   const [scope] = scopes;

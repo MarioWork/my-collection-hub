@@ -84,7 +84,7 @@ describe('DELETE /funkos/:funkoId', () => {
     expect(wishlistItems.json<{ data: { entry: { id: number } }[] }>().data.map((item) => item.entry.id)).toEqual([
       thanos.id,
     ]);
-    const tagsLeft = await api.inject({ method: 'GET', url: '/tags' });
+    const tagsLeft = await api.inject({ method: 'GET', url: '/tags?section=FUNKO' });
     expect(tagsLeft.json<{ data: { name: string; itemCount: number }[] }>().data).toEqual([
       expect.objectContaining({ name: 'Box 3', itemCount: 0 }),
     ]);

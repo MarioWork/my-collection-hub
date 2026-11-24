@@ -78,7 +78,7 @@ export type CollectionApiSearchFields = (typeof CollectionApiSearchFields)[keyof
 type SearchFields = { [key in CollectionApiSearchFields]?: string };
 
 export type GetCollectionsFields = {
-  // Whose list: the API answers Funko when none is named, so section pages always name theirs.
+  // Whose list: the API requires it (400 without one).
   section: SectionUtil;
   pagination: PaginationUtil;
   direction?: SortingDirectionUtil;

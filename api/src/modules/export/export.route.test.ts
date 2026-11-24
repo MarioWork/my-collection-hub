@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../app.ts';
+import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
   createAuthor,
@@ -240,7 +241,7 @@ describe('GET /export/entries.csv', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.csv',
-      query: { categoryId: String(marvel.id) },
+      query: { section: 'FUNKO', categoryId: String(marvel.id) },
     });
 
     expect(response.statusCode).toBe(200);
@@ -260,7 +261,7 @@ describe('GET /export/entries.csv', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.csv',
-      query: { collectionId: String(owned.id) },
+      query: { section: 'FUNKO', collectionId: String(owned.id) },
     });
 
     expect(response.headers['content-disposition']).toBe('attachment; filename="collection-owned.csv"');
@@ -273,7 +274,11 @@ describe('GET /export/entries.csv', () => {
     const { box, owned } = await seed();
     await createItem(owned.id, (await createFunko({ name: 'Untagged' })).id);
 
-    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { tagId: String(box.id) } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.csv',
+      query: { section: 'FUNKO', tagId: String(box.id) },
+    });
 
     expect(response.headers['content-disposition']).toBe('attachment; filename="tag-box-3.csv"');
     expect(csvLines(response.body)).toHaveLength(2);
@@ -287,7 +292,7 @@ describe('GET /export/entries.csv', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.csv',
-      query: { seriesId: String(homecoming.id) },
+      query: { section: 'FUNKO', seriesId: String(homecoming.id) },
     });
 
     expect(response.headers['content-disposition']).toBe('attachment; filename="series-homecoming.csv"');
@@ -295,14 +300,22 @@ describe('GET /export/entries.csv', () => {
   });
 
   it('returns 404 when the category does not exist', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { categoryId: '999' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.csv',
+      query: { section: 'FUNKO', categoryId: '999' },
+    });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
   });
 
   it.each([['seriesId'], ['collectionId'], ['tagId']])('returns 404 when the %s does not exist', async (filter) => {
-    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { [filter]: '999' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.csv',
+      query: { section: 'FUNKO', [filter]: '999' },
+    });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
@@ -359,7 +372,7 @@ describe('GET /export/entries.csv', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.csv',
-      query: { categoryId: '1', tagId: '1' },
+      query: { section: 'FUNKO', categoryId: '1', tagId: '1' },
     });
 
     expect(response.statusCode).toBe(400);
@@ -378,7 +391,7 @@ describe('GET /export/entries.json', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.json',
-      query: { categoryId: String(marvel.id) },
+      query: { section: 'FUNKO', categoryId: String(marvel.id) },
     });
 
     expect(response.statusCode).toBe(200);
@@ -398,7 +411,11 @@ describe('GET /export/entries.json', () => {
   });
 
   it('returns 404 when the tag does not exist', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/entries.json', query: { tagId: '999' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.json',
+      query: { section: 'FUNKO', tagId: '999' },
+    });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
@@ -415,7 +432,7 @@ describe('GET /export/entries.xlsx', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.xlsx',
-      query: { collectionId: String(owned.id) },
+      query: { section: 'FUNKO', collectionId: String(owned.id) },
     });
 
     expect(response.statusCode).toBe(200);
@@ -425,7 +442,11 @@ describe('GET /export/entries.xlsx', () => {
   });
 
   it('returns 400 when the id is not a number', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/entries.xlsx', query: { seriesId: 'abc' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.xlsx',
+      query: { section: 'FUNKO', seriesId: 'abc' },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
@@ -441,7 +462,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     await seed();
     await createCategory('Empty line');
 
-    const response = await api.inject({ method: 'GET', url: '/export/categories.csv' });
+    const response = await api.inject({ method: 'GET', url: '/export/categories.csv', query: { section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toBe(
@@ -459,7 +480,11 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     const shelf = await createTag('Shelf');
     await createItem(owned.id, (await createFunko({ name: 'Two tags' })).id, { tagIds: [box.id, shelf.id] });
 
-    const response = await api.inject({ method: 'GET', url: '/export/tags.csv', query: { includeEntries: 'true' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/tags.csv',
+      query: { section: 'FUNKO', includeEntries: 'true' },
+    });
 
     expect(response.headers['content-disposition']).toBe(
       'attachment; filename="my-collection-hub-funko-tags-with-entries.csv"',
@@ -477,7 +502,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/collections.json',
-      query: { includeEntries: 'true' },
+      query: { section: 'FUNKO', includeEntries: 'true' },
     });
 
     expect(response.statusCode).toBe(200);
@@ -496,7 +521,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
   it('leaves the entries out of the JSON when they are not asked for', async () => {
     await seed();
 
-    const response = await api.inject({ method: 'GET', url: '/export/series.json' });
+    const response = await api.inject({ method: 'GET', url: '/export/series.json', query: { section: 'FUNKO' } });
 
     expect(response.json<{ rows: object[] }>().rows[0]).not.toHaveProperty('entries');
   });
@@ -551,7 +576,11 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
     await seed();
     await createSeries('Empty series');
 
-    const response = await api.inject({ method: 'GET', url: '/export/series.xlsx', query: { includeEntries: 'true' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/series.xlsx',
+      query: { section: 'FUNKO', includeEntries: 'true' },
+    });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toBe(
@@ -569,7 +598,7 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
   it('keeps the plain table when entries are not included', async () => {
     await seed();
 
-    const response = await api.inject({ method: 'GET', url: '/export/series.xlsx' });
+    const response = await api.inject({ method: 'GET', url: '/export/series.xlsx', query: { section: 'FUNKO' } });
 
     const sheet = readXlsxFile(response.rawPayload, 'xl/worksheets/sheet1.xml') ?? '';
     expect(sheet).not.toContain('outlineLevel');
@@ -577,7 +606,11 @@ describe('GET /export/<list>.{csv,json,xlsx}', () => {
   });
 
   it('returns 400 when includeEntries is not true or false', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/tags.csv', query: { includeEntries: 'yes' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/tags.csv',
+      query: { section: 'FUNKO', includeEntries: 'yes' },
+    });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
@@ -603,7 +636,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.json',
-      query: { entryId: String(funko.id) },
+      query: { section: 'FUNKO', entryId: String(funko.id) },
     });
 
     expect(response.statusCode).toBe(200);
@@ -623,7 +656,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.csv',
-      query: { entryId: String(funko.id) },
+      query: { section: 'FUNKO', entryId: String(funko.id) },
     });
 
     const [, line] = response.body.trim().split('\r\n');
@@ -636,7 +669,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.xlsx',
-      query: { entryId: String(funko.id) },
+      query: { section: 'FUNKO', entryId: String(funko.id) },
     });
 
     expect(response.statusCode).toBe(200);
@@ -652,7 +685,7 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.xlsx',
-      query: { entryId: String(funko.id) },
+      query: { section: 'FUNKO', entryId: String(funko.id) },
     });
 
     const sheet = readXlsxFile(response.rawPayload, 'xl/worksheets/sheet1.xml') ?? '';
@@ -667,14 +700,18 @@ describe('GET /export/entries.{csv,json,xlsx}?entryId=', () => {
     const response = await api.inject({
       method: 'GET',
       url: '/export/entries.xlsx',
-      query: { entryId: String(funko.id) },
+      query: { section: 'FUNKO', entryId: String(funko.id) },
     });
 
     expect(response.rawPayload.includes('xl/worksheets/sheet2.xml')).toBe(false);
   });
 
   it('returns 404 when the entry does not exist', async () => {
-    const response = await api.inject({ method: 'GET', url: '/export/entries.csv', query: { entryId: '999' } });
+    const response = await api.inject({
+      method: 'GET',
+      url: '/export/entries.csv',
+      query: { section: 'FUNKO', entryId: '999' },
+    });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toMatchObject({ code: 'NOT_FOUND' });
@@ -729,4 +766,18 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-disposition']).toBe('attachment; filename="my-collection-hub-images.xlsx"');
   });
+});
+
+describe('GET /export of one section without a section', () => {
+  it.each(['/export/entries.csv', '/export/entries.json', '/export/categories.csv', '/export/tags.xlsx'])(
+    'answers 400 in words on %s',
+    async (url) => {
+      const response = await api.inject({ method: 'GET', url });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
+        SECTION_REQUIRED_MESSAGE,
+      ]);
+    },
+  );
 });

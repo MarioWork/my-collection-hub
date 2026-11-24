@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../../app.ts';
+import { SECTION_REQUIRED_MESSAGE } from '../../../lib/sections.ts';
 import { prisma } from '../../../lib/prisma.ts';
 import { resetTestDb } from '../../../testDb.ts';
 import { createCollection, createFunko, createItem, type SignedInClient, signIn } from '../../../testFixtures.ts';
@@ -34,13 +35,13 @@ beforeEach(async () => {
 });
 
 describe('GET /collections', () => {
-  it('lists collections with item count, total quantity and money spent when no params are sent', async () => {
+  it('lists collections with item count, total quantity and money spent when only the section is sent', async () => {
     const owned = await createCollection({ name: 'Owned', isDefault: true });
     await createCollection({ name: 'Wishlist' });
     await createItem(owned.id, (await createFunko()).id, { quantity: 2, purchasePriceCents: 1000 });
     await createItem(owned.id, (await createFunko()).id, { purchasePriceCents: 1550 });
 
-    const response = await api.inject({ method: 'GET', url: URL });
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(200);
     const body = response.json<{ data: CollectionBody[] }>();
@@ -59,7 +60,7 @@ describe('GET /collections', () => {
   });
 
   it('returns 400 with VALIDATION_ERROR when the page is not a positive integer', async () => {
-    const response = await api.inject({ method: 'GET', url: URL, query: { page: '0' } });
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO', page: '0' } });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
@@ -69,7 +70,7 @@ describe('GET /collections', () => {
     await createCollection({ name: 'Display', section: 'LEGO' });
 
     const lego = await api.inject({ method: 'GET', url: URL, query: { section: 'LEGO' } });
-    const funko = await api.inject({ method: 'GET', url: URL });
+    const funko = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO' } });
 
     const legoRows = lego.json<{ data: SectionCollectionBody[] }>().data;
     expect(legoRows.map(({ name, isDefault, section }) => [name, isDefault, section])).toEqual([
@@ -120,7 +121,11 @@ describe('POST /collections', () => {
   it('creates the collection and moves the default flag to it when isDefault is true', async () => {
     const owned = await createCollection({ name: 'Owned', isDefault: true });
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Display', isDefault: true } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { section: 'FUNKO', name: 'Display', isDefault: true },
+    });
 
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ name: 'Display', isDefault: true, itemCount: 0 });
@@ -129,7 +134,7 @@ describe('POST /collections', () => {
   });
 
   it('returns 400 when the name is empty', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: ' ' } });
+    const response = await api.inject({ method: 'POST', url: URL, payload: { section: 'FUNKO', name: ' ' } });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR', issues: [{ path: '/name' }] });
@@ -138,7 +143,7 @@ describe('POST /collections', () => {
   it('returns 409 when the name is taken', async () => {
     await createCollection({ name: 'Owned' });
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Owned' } });
+    const response = await api.inject({ method: 'POST', url: URL, payload: { section: 'FUNKO', name: 'Owned' } });
 
     expect(response.statusCode).toBe(409);
   });
@@ -352,5 +357,19 @@ describe('DELETE /collections/:collectionId', () => {
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}` });
 
     expect(response.statusCode).toBe(404);
+  });
+});
+
+describe('/collections without a section', () => {
+  it.each([
+    ['GET', '/collections', undefined],
+    ['POST', '/collections', { name: 'Shelf' }],
+  ] as const)('answers 400 in words on %s %s', async (method, url, payload) => {
+    const response = await api.inject({ method, url, payload });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
+      SECTION_REQUIRED_MESSAGE,
+    ]);
   });
 });

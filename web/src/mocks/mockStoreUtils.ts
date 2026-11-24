@@ -82,16 +82,6 @@ export function namedSection(request: Request): SectionUtil | undefined {
   return isSection(section) ? section : undefined;
 }
 
-// The section a create body names, or Funko when it names none, as the API answers.
-export function sectionOrFunko(value: unknown): SectionUtil {
-  return isSection(value) ? value : SectionUtil.FUNKO;
-}
-
-// The section a list request asks for with `?section=`, or Funko.
-export function requestedSection(request: Request): SectionUtil {
-  return sectionOrFunko(new URL(request.url).searchParams.get(SECTION_QUERY_PARAM));
-}
-
 export function inSection<Row extends MockSectionRow>(rows: Row[], section: SectionUtil): Row[] {
   return rows.filter((row) => row.section === section);
 }

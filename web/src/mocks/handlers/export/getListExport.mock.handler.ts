@@ -77,6 +77,8 @@ export default (baseUrl: string) =>
 
       const listExport = readListExport(kind, request.url);
 
+      if (listExport instanceof Response) return listExport;
+
       return new HttpResponse(toListCsv(listExport), {
         headers: { 'content-type': CSV_CONTENT_TYPE, 'content-disposition': attachment(`${listExport.fileBase}.csv`) },
       });
@@ -86,6 +88,8 @@ export default (baseUrl: string) =>
 
       const listExport = readListExport(kind, request.url);
 
+      if (listExport instanceof Response) return listExport;
+
       return HttpResponse.json(toJson(kind, listExport), {
         headers: { 'content-disposition': attachment(`${listExport.fileBase}.json`) },
       });
@@ -94,6 +98,8 @@ export default (baseUrl: string) =>
       await delay(MOCK_DELAY);
 
       const listExport = readListExport(kind, request.url);
+
+      if (listExport instanceof Response) return listExport;
 
       return new HttpResponse(await toSpreadsheet(listExport), {
         headers: {

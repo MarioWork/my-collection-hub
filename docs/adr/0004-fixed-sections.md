@@ -24,7 +24,9 @@ How the data is shaped:
   own; adding happens inside a section.
 
 The API names a section with `section` (`FUNKO`, `STATUES`, `BOOKS`, `MEDIA`, `LEGO`) on list and create requests and
-answers Funko when it is absent, so the existing Funko screens kept working while the rest was built.
+answered Funko when it was absent, so the existing Funko screens kept working while the rest was built. Follow-up
+(issue #102): with every section live, that default is gone. `section` is required on every request that takes one
+(lists, create bodies, `/stats`, `/suggest`, the per-section exports); without it the API answers 400 in words.
 
 ## Considered Options
 

@@ -1,4 +1,5 @@
 import { buildApp, type App } from '../../app.ts';
+import { SECTION_REQUIRED_MESSAGE } from '../../lib/sections.ts';
 import { resetTestDb } from '../../testDb.ts';
 import {
   createCollection,
@@ -32,14 +33,14 @@ beforeEach(async () => {
 });
 
 describe('GET /tags', () => {
-  it('lists tags with how many items carry them when no params are sent', async () => {
+  it('lists tags with how many items carry them when only the section is sent', async () => {
     const box = await createTag('Box 1');
     await createTag('Shelf');
     const collection = await createCollection();
     await createItem(collection.id, (await createFunko()).id, { tagIds: [box.id] });
     await createItem(collection.id, (await createFunko()).id, { tagIds: [box.id] });
 
-    const response = await api.inject({ method: 'GET', url: URL });
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO' } });
 
     expect(response.statusCode).toBe(200);
     const body = response.json<{ data: { name: string; itemCount: number }[] }>();
@@ -55,8 +56,8 @@ describe('GET /tags', () => {
     await createTag('Box_A');
     await createTag('BoxBA');
 
-    const percent = await api.inject({ method: 'GET', url: URL, query: { name: '%' } });
-    const underscore = await api.inject({ method: 'GET', url: URL, query: { name: 'x_' } });
+    const percent = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO', name: '%' } });
+    const underscore = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO', name: 'x_' } });
 
     const names = (response: typeof percent) =>
       response.json<{ data: { name: string }[] }>().data.map((tag) => tag.name);
@@ -67,24 +68,24 @@ describe('GET /tags', () => {
   it('matches the name filter ignoring case when the case differs', async () => {
     await createTag('Display Shelf');
 
-    const response = await api.inject({ method: 'GET', url: URL, query: { name: 'display shelf' } });
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO', name: 'display shelf' } });
 
     expect(response.json<{ data: { name: string }[] }>().data.map((tag) => tag.name)).toEqual(['Display Shelf']);
   });
 
   it('returns 400 with VALIDATION_ERROR when the direction is unknown', async () => {
-    const response = await api.inject({ method: 'GET', url: URL, query: { direction: 'UP' } });
+    const response = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO', direction: 'UP' } });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
-  it('lists only the Funko tags when no section is sent, and only the asked section when it is', async () => {
+  it('lists only the asked section’s tags when section is set', async () => {
     await createTag('Marvel');
     await createTag('Marvel', 'STATUES');
     await createTag('DC', 'STATUES');
 
-    const funko = await api.inject({ method: 'GET', url: URL });
+    const funko = await api.inject({ method: 'GET', url: URL, query: { section: 'FUNKO' } });
     const statues = await api.inject({ method: 'GET', url: URL, query: { section: 'STATUES' } });
 
     type Rows = { data: { name: string; section: string }[] };
@@ -130,14 +131,22 @@ describe('GET /tags/:tagId', () => {
 
 describe('POST /tags', () => {
   it('creates the tag with its notes when notes are sent', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Box 3', notes: 'Attic' } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { section: 'FUNKO', name: 'Box 3', notes: 'Attic' },
+    });
 
     expect(response.statusCode).toBe(201);
     expect(response.json()).toMatchObject({ name: 'Box 3', notes: 'Attic', itemCount: 0 });
   });
 
   it('returns 400 when the body carries an unknown key', async () => {
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Box 3', colour: 'red' } });
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: { section: 'FUNKO', name: 'Box 3', colour: 'red' },
+    });
 
     expect(response.statusCode).toBe(400);
   });
@@ -145,7 +154,7 @@ describe('POST /tags', () => {
   it('returns 409 when the name is taken', async () => {
     await createTag('Box 3');
 
-    const response = await api.inject({ method: 'POST', url: URL, payload: { name: 'Box 3' } });
+    const response = await api.inject({ method: 'POST', url: URL, payload: { section: 'FUNKO', name: 'Box 3' } });
 
     expect(response.statusCode).toBe(409);
   });
@@ -235,5 +244,19 @@ describe('DELETE /tags/:tagId', () => {
     const response = await api.inject({ method: 'DELETE', url: `${URL}/${MISSING_ID}` });
 
     expect(response.statusCode).toBe(404);
+  });
+});
+
+describe('/tags without a section', () => {
+  it.each([
+    ['GET', '/tags', undefined],
+    ['POST', '/tags', { name: 'Box 3' }],
+  ] as const)('answers 400 in words on %s %s', async (method, url, payload) => {
+    const response = await api.inject({ method, url, payload });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json<{ issues: { message: string }[] }>().issues.map((issue) => issue.message)).toEqual([
+      SECTION_REQUIRED_MESSAGE,
+    ]);
   });
 });
