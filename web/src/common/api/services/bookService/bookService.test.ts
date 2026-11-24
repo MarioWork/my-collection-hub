@@ -1,8 +1,9 @@
 import { http, HttpResponse } from 'msw/http';
-import { BookFormatUtil, SortingDirectionUtil } from '@app-types/utility';
+import { BookFormatUtil, SectionUtil, SortingDirectionUtil } from '@app-types/utility';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
+import { defaultCollectionIdOf } from '@test-utils/mockRows';
 import bookService, { BookApiSearchFields, BookApiSortingFields } from './bookService';
-import { CreateBookSchema } from './bookService.type';
+import { BookFieldsSchema } from './bookService.type';
 
 const UNKNOWN_ID = 999;
 const EMPTY_BOOK = {
@@ -50,36 +51,50 @@ describe('getBooks', () => {
 
 describe('addBook', () => {
   it('creates a book from only its name', async () => {
-    const result = await bookService.addBook({ name: 'Mort', ...EMPTY_BOOK });
+    const result = await bookService.addBook({
+      name: 'Mort',
+      ...EMPTY_BOOK,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.BOOKS)],
+    });
 
     expect(result.success).toBe(true);
     expect(result.data).toMatchObject({ name: 'Mort', author: null, series: null, isbn: null, format: null });
   });
 
   it('returns the 400 envelope for an author of no book list', async () => {
-    const result = await bookService.addBook({ name: 'Mort', ...EMPTY_BOOK, authorId: UNKNOWN_ID });
+    const result = await bookService.addBook({
+      name: 'Mort',
+      ...EMPTY_BOOK,
+      authorId: UNKNOWN_ID,
+      collectionIds: [defaultCollectionIdOf(SectionUtil.BOOKS)],
+    });
 
     expect(result).toMatchObject({ success: false, error: { statusCode: 400 } });
   });
 
   it('returns the 409 envelope when another book has the ISBN', async () => {
-    const result = await bookService.addBook({ name: 'Copy', ...EMPTY_BOOK, isbn: '9780552124751' });
+    const result = await bookService.addBook({
+      name: 'Copy',
+      ...EMPTY_BOOK,
+      isbn: '9780552124751',
+      collectionIds: [defaultCollectionIdOf(SectionUtil.BOOKS)],
+    });
 
     expect(result).toMatchObject({ success: false, error: { statusCode: 409 } });
   });
 });
 
-describe('CreateBookSchema', () => {
+describe('BookFieldsSchema', () => {
   it('sends an ISBN typed with hyphens without them, and an empty one as null', async () => {
-    const typed = await CreateBookSchema.validate({ name: 'Mort', ...EMPTY_BOOK, isbn: '978-0-552-13106-6' });
-    const empty = await CreateBookSchema.validate({ name: 'Mort', ...EMPTY_BOOK, isbn: '  ' });
+    const typed = await BookFieldsSchema.validate({ name: 'Mort', ...EMPTY_BOOK, isbn: '978-0-552-13106-6' });
+    const empty = await BookFieldsSchema.validate({ name: 'Mort', ...EMPTY_BOOK, isbn: '  ' });
 
     expect(typed.isbn).toBe('9780552131066');
     expect(empty.isbn).toBeNull();
   });
 
   it('refuses an ISBN that is not 10 or 13 digits', async () => {
-    await expect(CreateBookSchema.validate({ name: 'Mort', ...EMPTY_BOOK, isbn: '12345' })).rejects.toThrow(
+    await expect(BookFieldsSchema.validate({ name: 'Mort', ...EMPTY_BOOK, isbn: '12345' })).rejects.toThrow(
       'An ISBN is 10 or 13 digits',
     );
   });

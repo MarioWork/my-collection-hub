@@ -1,6 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { CategoryApiModel, CollectionApiModel, CollectionItemApiModel, TagApiModel } from '@app-types/models';
 import type { ResponseWithPaginationUtil } from '@app-types/utility';
+import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import PageHeader from '@components/PageHeader';
 import type { SortOption } from '@components/SortSelect';
 import { useIsRefreshing } from '@hooks/useIsRefreshing';
@@ -25,7 +26,6 @@ type Props = {
   categories: CategoryApiModel[];
   tags: TagApiModel[];
   collections: CollectionApiModel[];
-  hasCollectionFilter: boolean;
   emptyTitle: string;
   emptyDescription: string;
   emptyAction?: ReactNode;
@@ -34,7 +34,7 @@ type Props = {
 const ITEMS_LAYOUT_STORAGE_KEY = 'items.layout';
 
 // The page header with the toolbar in it, then one tile with the items as a large or small grid (the default is the large one) or as a list (a table from `lg`,
-// rows below it) and the pager. Used by a collection's page and /items.
+// rows below it) and the pager: a collection's page.
 function ItemsList({
   header,
   itemsResponse,
@@ -44,23 +44,19 @@ function ItemsList({
   categories,
   tags,
   collections,
-  hasCollectionFilter,
   emptyTitle,
   emptyDescription,
   emptyAction,
 }: Props) {
   const isRefreshing = useIsRefreshing();
-  const { busyItemId, move, remove } = useItemActions();
+  const { busyItemId, move, remove, lastCopyItem, dismissLastCopy } = useItemActions();
+  // The dialog closes by itself once the entry is gone from the list.
+  const isLastCopyListed = itemsResponse.data.some((item) => item.id === lastCopyItem?.id);
   const { layout, density, setLayout } = useLayoutPreference(ITEMS_LAYOUT_STORAGE_KEY);
   const hasItems = itemsResponse.data.length > 0;
-  const { query, chips, setQuery, clearFilters } = useItemListParams({
-    categories,
-    tags,
-    collections,
-    hasCollectionFilter,
-  });
+  const { query, chips, setQuery, clearFilters } = useItemListParams({ categories, tags });
   const isFiltered = query.length > 0 || chips.length > 0;
-  const contextValue = { categories, tags, collections, hasCollectionFilter, busyItemId, move, remove };
+  const contextValue = { categories, tags, collections, busyItemId, move, remove };
 
   const clearAll = () => {
     setQuery('');
@@ -100,6 +96,16 @@ function ItemsList({
           )}
           <ListPagination page={page} size={pageSize} total={itemsResponse.totalResultNumber} />
         </div>
+        {lastCopyItem ? (
+          <EntryDeleteDialog
+            key={lastCopyItem.id}
+            entry={lastCopyItem.entry}
+            isOpen={isLastCopyListed}
+            isLastCopy
+            isStaying
+            onClose={dismissLastCopy}
+          />
+        ) : null}
       </div>
     </ItemsListContext>
   );

@@ -65,14 +65,13 @@ it('adds the set to its Wishlist with the heart toggle', async () => {
   expect(await within(collections).findByText('Wishlist')).toBeVisible();
 });
 
-it('deletes a set in a collection only once the box is ticked, then goes back to the list', async () => {
+it('deletes a set, out of its collections too, then goes back to the list', async () => {
   renderDetail('Millennium Falcon');
 
   await userEvent.click(await screen.findByRole('button', { name: 'Delete Millennium Falcon' }));
 
   const dialog = await screen.findByRole('alertdialog', { name: 'Delete Millennium Falcon?' });
 
-  await userEvent.click(within(dialog).getByRole('checkbox', { name: /Also remove it from Owned/ }));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Sets' })).toBeVisible();

@@ -1,7 +1,7 @@
 import { boolean, object, string, type InferType } from 'yup';
 import type { FunkoApiModel } from '@app-types/models';
 import { FunkoTypeUtil } from '@app-types/utility';
-import type { CreateFunko } from '@services/funkoService/funkoService.type';
+import type { FunkoFields } from '@services/funkoService/funkoService.type';
 import {
   FUNKO_CATEGORY_REQUIRED_MESSAGE,
   FUNKO_SERIES_REQUIRED_MESSAGE,
@@ -45,7 +45,7 @@ export const funkoToFormValues = (funko: FunkoApiModel): FunkoFormValues => ({
   exclusive: funko.exclusive,
 });
 
-export const toFunkoPayload = (values: FunkoFormValues): CreateFunko => ({
+export const toFunkoPayload = (values: FunkoFormValues): FunkoFields => ({
   name: values.name,
   number: values.number,
   type: values.type,

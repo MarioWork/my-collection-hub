@@ -1,4 +1,4 @@
-import { render, renderRoutes, screen, userEvent, waitFor } from '@test-utils';
+import { render, renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
 import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
 import { Toaster } from '@components/ui/toast';
@@ -33,8 +33,17 @@ function richOwnedItem() {
   return { collectionId: owned.id, item, funkoName: nameOf(item) };
 }
 
+// A second copy of the item's funko, in the Wishlist: removing the Owned one is then not its last copy.
+function addWishlistCopy(item: MockItemRow) {
+  const wishlist = mockStore.collections.find((collection) => collection.name === 'Wishlist' && !collection.isDefault);
+  const id = Math.max(...mockStore.items.map((row) => row.id)) + 1;
+
+  mockStore.items.push({ ...item, id, collectionId: wishlist?.id ?? 0, tagIds: [] });
+}
+
 it('puts a removed item back with all its details when Undo is pressed', async () => {
   const { collectionId, item, funkoName } = richOwnedItem();
+  addWishlistCopy(item);
   render(<Toaster />);
   renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.detail(String(collectionId))] });
 
@@ -49,4 +58,37 @@ it('puts a removed item back with all its details when Undo is pressed', async (
   );
   const restored = mockStore.items.find((row) => row.collectionId === collectionId && row.entryId === item.entryId);
   expect(restored && savedFields(restored)).toEqual(savedFields(item));
+});
+
+it('asks to delete the funko when its last copy is removed, and stays on the collection once deleted', async () => {
+  const { collectionId, item, funkoName } = richOwnedItem();
+  render(<Toaster />);
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.detail(String(collectionId))] });
+
+  await userEvent.click(await screen.findByRole('button', { name: `Actions for ${funkoName}` }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }));
+
+  const dialog = await screen.findByRole('alertdialog', { name: `This is the last copy of ${funkoName}` });
+
+  expect(dialog).toHaveTextContent(`Delete ${funkoName} and its images?`);
+
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+  await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+  expect(mockStore.funkos.some((funko) => funko.id === item.entryId)).toBe(false);
+  expect(screen.getByRole('heading', { level: 1, name: 'Owned' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: `Actions for ${funkoName}` })).not.toBeInTheDocument();
+});
+
+it('keeps the copy when the last-copy question is cancelled', async () => {
+  const { collectionId, item, funkoName } = richOwnedItem();
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.detail(String(collectionId))] });
+
+  await userEvent.click(await screen.findByRole('button', { name: `Actions for ${funkoName}` }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }));
+  const dialog = await screen.findByRole('alertdialog', { name: `This is the last copy of ${funkoName}` });
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+  expect(mockStore.items.some((row) => row.id === item.id)).toBe(true);
+  expect(screen.getByRole('button', { name: `Actions for ${funkoName}` })).toBeVisible();
 });

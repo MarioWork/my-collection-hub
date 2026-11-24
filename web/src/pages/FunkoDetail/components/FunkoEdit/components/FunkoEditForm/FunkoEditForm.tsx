@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Save } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import type { CategoryApiModel, CollectionId, FunkoDetailApiModel } from '@app-types/models';
 import FunkoFormError from '@components/FunkoFormError';
 import FunkoFormFields, {
@@ -13,6 +13,7 @@ import EntryImageManager from '@components/EntryImageManager';
 import SubmitButton from '@components/SubmitButton';
 import { FieldDescription, FieldLegend, FieldSeparator, FieldSet } from '@components/ui/field';
 import { useFormCompat } from '@hooks/useFormCompat';
+import { NO_COLLECTION_MESSAGE } from '@utils/entryUtils';
 import FunkoCollectionsField from './components/FunkoCollectionsField';
 import type { FunkoEditSubmission } from './types';
 
@@ -45,11 +46,22 @@ function FunkoEditForm({
     resolver: yupResolver(funkoFormSchema),
   });
   const [collectionIds, setCollectionIds] = useState<CollectionId[]>(initialCollectionIds);
+  const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
+  const isMissingCollection = collectionIds.length === 0;
 
-  const submit = handleSubmit((values) => onSubmit({ funko: toFunkoPayload(values), collectionIds }));
+  const submit = handleSubmit((values) => {
+    if (isMissingCollection) return;
+
+    onSubmit({ funko: toFunkoPayload(values), collectionIds });
+  });
+
+  const submitForm = (event: FormEvent<HTMLFormElement>) => {
+    setHasTriedSubmit(true);
+    void submit(event);
+  };
 
   return (
-    <form id={FORM_ID} onSubmit={(event) => void submit(event)} noValidate className="flex flex-col gap-5">
+    <form id={FORM_ID} onSubmit={submitForm} noValidate className="flex flex-col gap-5">
       <FunkoFormFields control={control} categories={categories} idPrefix={FORM_ID} />
       <FieldSeparator />
       <FunkoCollectionsField
@@ -57,6 +69,7 @@ function FunkoEditForm({
         initialCollectionIds={initialCollectionIds}
         collectionIds={collectionIds}
         onChange={setCollectionIds}
+        errorMessage={hasTriedSubmit && isMissingCollection ? NO_COLLECTION_MESSAGE : undefined}
       />
       <FieldSeparator />
       <FieldSet className="gap-3">

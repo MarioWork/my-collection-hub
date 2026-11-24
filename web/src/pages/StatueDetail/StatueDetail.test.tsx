@@ -42,14 +42,42 @@ it('adds the statue to its Wishlist with the heart toggle', async () => {
   expect(await within(collections).findByText('Wishlist')).toBeVisible();
 });
 
-it('deletes a statue in a collection only once the box is ticked, then goes back to the list', async () => {
+it('asks to delete the statue when its last copy is untoggled, and keeps it on Cancel', async () => {
+  renderDetail('Iron Man Mark III');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Owned', pressed: true }));
+
+  const dialog = await screen.findByRole('alertdialog', { name: 'This is the last copy of Iron Man Mark III' });
+
+  expect(dialog).toHaveTextContent('Delete Iron Man Mark III and its images?');
+
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+
+  expect(screen.getByRole('button', { name: 'Owned', pressed: true })).toBeVisible();
+  expect(mockStore.statues.some((statue) => statue.name === 'Iron Man Mark III')).toBe(true);
+});
+
+it('deletes the statue from the last-copy question, then goes back to the list', async () => {
+  renderDetail('Iron Man Mark III');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Actions for Owned' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove from Owned' }));
+
+  const dialog = await screen.findByRole('alertdialog', { name: 'This is the last copy of Iron Man Mark III' });
+
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+
+  expect(await screen.findByRole('heading', { level: 1, name: 'Statues' })).toBeVisible();
+  expect(mockStore.statues.some((statue) => statue.name === 'Iron Man Mark III')).toBe(false);
+});
+
+it('deletes a statue, out of its collections too, then goes back to the list', async () => {
   renderDetail('Iron Man Mark III');
 
   await userEvent.click(await screen.findByRole('button', { name: 'Delete Iron Man Mark III' }));
 
   const dialog = await screen.findByRole('alertdialog', { name: 'Delete Iron Man Mark III?' });
 
-  await userEvent.click(within(dialog).getByRole('checkbox', { name: /Also remove it from Owned/ }));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Statues' })).toBeVisible();

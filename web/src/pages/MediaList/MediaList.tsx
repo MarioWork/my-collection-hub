@@ -33,7 +33,7 @@ function MediaList() {
       <PageHeader
         icon={SECTION_ICONS[SectionUtil.MEDIA]}
         title="Titles"
-        description={isFiltered ? `${total} matching` : `${total} in your catalogue`}
+        description={isFiltered ? `${total} matching` : `${total} in your collections`}
         actions={
           <LinkButton to={MEDIA_PATHS.ADD} aria-label="New title">
             <Clapperboard data-icon="inline-start" aria-hidden="true" />
@@ -57,7 +57,7 @@ function MediaList() {
           <EntryResultsGrid
             label="Titles"
             entries={titles}
-            pathOf={(title) => MEDIA_PATHS.catalogue.detail(String(title.id))}
+            pathOf={(title) => MEDIA_PATHS.entries.detail(String(title.id))}
             detailsOf={mediaTitleCardDetails}
           />
         )}

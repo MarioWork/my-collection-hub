@@ -1,7 +1,8 @@
 import { redirect, type ActionFunctionArgs } from 'react-router';
 import { boolean, object, type InferType } from 'yup';
-import type { EntryId } from '@app-types/models';
-import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
+import type { CollectionId, EntryId } from '@app-types/models';
+import { HttpVerbsUtil, type JSONResponseUtil, type SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import entryImageService from '@services/entryImageService/entryImageService';
 import {
   ReorderImagesSchema,
@@ -21,30 +22,48 @@ import { IMAGE_FIELD } from '@utils/pendingImageUtils';
 // The actions every section's entry page shares. Each page's Actions file exports them under its own names, one line
 // each, so the routes keep pointing at the page's own file.
 
-// What an entry page's delete action receives: `force` from the confirm dialog's checkbox (also takes it out of its
-// collections).
+// What an entry delete receives: `force` (also takes it out of its collections; every entry is in one, so the
+// dialogs always send it) and `isStaying`, sent by the last-copy confirm on a collection's page, which stays where it
+// is instead of leaving for the section's list.
 export const DeleteEntrySchema = object({
   force: boolean().default(false),
+  isStaying: boolean().default(false),
 });
 
-type DeleteEntryOptions = InferType<typeof DeleteEntrySchema>;
+type DeleteEntryFormData = InferType<typeof DeleteEntrySchema>;
+type DeleteEntryOptions = Pick<DeleteEntryFormData, 'force'>;
 type DeleteEntry = (entryId: EntryId, options: DeleteEntryOptions) => Promise<JSONResponseUtil>;
+
+// What every section's Add form sends: the entry's own fields and the collections its first copies go in.
+export type NewEntryFormData<Fields> = { entry: Fields; collectionIds: CollectionId[] };
+
+// What a create answers the Add form: the new entry's page on success, otherwise the failure (a duplicate names the
+// entry that already exists, and the form links to it).
+export function openCreatedEntry(
+  created: JSONResponseUtil<{ id: EntryId }>,
+  section: SectionUtil,
+): JSONResponseUtil | Response {
+  if (!created.success || !created.data) return created;
+
+  return redirect(sectionRoutesPaths(section).entries.detail(String(created.data.id)));
+}
 type ReorderFormData = { imageIds: number[] };
 type RotateFormData = { degrees: number };
 
-// DELETE the entry with the section's own service call. Success leaves the page for `leaveTo`.
+// DELETE the entry with the section's own service call. Success leaves the page for `leaveTo`, unless asked to stay.
 export async function deleteEntry(
   { request, params }: ActionFunctionArgs,
   deleteWith: DeleteEntry,
   leaveTo: string,
 ): Promise<JSONResponseUtil | Response> {
-  const { force } = parseFormData<Partial<DeleteEntryOptions>>(await request.formData());
+  const { force, isStaying } = parseFormData<Partial<DeleteEntryFormData>>(await request.formData());
 
   return failWhenInvalid(async () => {
-    const valid = await DeleteEntrySchema.validate({ force });
-    const result = await deleteWith(Number(params.entryId), valid);
+    const valid = await DeleteEntrySchema.validate({ force, isStaying });
+    const result = await deleteWith(Number(params.entryId), { force: valid.force });
+    const isLeaving = result.success && !valid.isStaying;
 
-    return result.success ? redirect(leaveTo) : result;
+    return isLeaving ? redirect(leaveTo) : result;
   });
 }
 

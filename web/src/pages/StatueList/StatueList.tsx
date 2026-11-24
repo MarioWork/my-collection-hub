@@ -33,7 +33,7 @@ function StatueList() {
       <PageHeader
         icon={SECTION_ICONS[SectionUtil.STATUES]}
         title="Statues"
-        description={isFiltered ? `${total} matching` : `${total} in your catalogue`}
+        description={isFiltered ? `${total} matching` : `${total} in your collections`}
         actions={
           <LinkButton to={STATUES_PATHS.ADD} aria-label="New statue">
             <Trophy data-icon="inline-start" aria-hidden="true" />
@@ -57,7 +57,7 @@ function StatueList() {
           <EntryResultsGrid
             label="Statues"
             entries={statues}
-            pathOf={(statue) => STATUES_PATHS.catalogue.detail(String(statue.id))}
+            pathOf={(statue) => STATUES_PATHS.entries.detail(String(statue.id))}
             detailsOf={statueCardDetails}
           />
         )}

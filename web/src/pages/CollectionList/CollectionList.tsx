@@ -61,21 +61,10 @@ function CollectionList() {
         // Owned and Wishlist always exist, so the list is never empty.
         iconActions={isExportable ? <ListExportMenu kind={ExportListKindUtil.COLLECTIONS} noun="collections" /> : null}
         actions={
-          <>
-            <LinkButton to={sectionPaths.ITEMS} variant="outline">
-              <List data-icon="inline-start" aria-hidden="true" />
-              All items
-            </LinkButton>
-            <LinkButton
-              to={sectionPaths.collections.ADD}
-              aria-label="New collection"
-
-              className="hidden lg:inline-flex"
-            >
-              <FolderHeart data-icon="inline-start" aria-hidden="true" />
-              New
-            </LinkButton>
-          </>
+          <LinkButton to={sectionPaths.collections.ADD} aria-label="New collection" className="hidden lg:inline-flex">
+            <FolderHeart data-icon="inline-start" aria-hidden="true" />
+            New
+          </LinkButton>
         }
       >
         <div className="flex flex-wrap items-center gap-2">

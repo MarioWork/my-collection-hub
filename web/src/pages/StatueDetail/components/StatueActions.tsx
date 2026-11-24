@@ -17,7 +17,7 @@ function StatueActions({ statueId, statueName, onDelete }: Props) {
   return (
     <>
       <LinkButton
-        to={STATUES_PATHS.catalogue.edit(String(statueId))}
+        to={STATUES_PATHS.entries.edit(String(statueId))}
         variant="outline"
         size="icon"
         aria-label={`Edit ${statueName}`}

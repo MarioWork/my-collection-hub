@@ -1,61 +1,54 @@
 import { useFetcher } from 'react-router';
-import type { CollectionItemApiModel, EntryId } from '@app-types/models';
+import type { EntryId } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
 import ConfirmDialog from '@components/ConfirmDialog';
+import { useActionToast } from '@hooks/useActionToast';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData } from '@utils/formDataUtils';
-import { CONFLICT_STATUS } from '@utils/httpStatusUtils';
 
 // Any section's entry: it posts to the open section's delete action.
 type DeletedEntry = { id: EntryId; name: string };
 
 type Props = {
   entry: DeletedEntry;
-  items: CollectionItemApiModel[];
   isOpen: boolean;
+  // Opened because a removal would take away the entry's last copy, not from Delete: says so first.
+  isLastCopy?: boolean;
+  // Stays on the page once deleted (a collection's page) instead of leaving for the section's list.
+  isStaying?: boolean;
   onClose: () => void;
 };
 
-// The confirm dialog's answer: whether the extra "also remove it from its collections" box was ticked.
-type ConfirmChoice = { isChecked: boolean };
-
-const STILL_IN_COLLECTION_MESSAGE = 'It is still in a collection: tick the box above to remove it from there as well.';
-
-// What went wrong with the last delete, if it failed: still in a collection (409), or anything else.
-function failureMessage(answer: JSONResponseUtil | undefined): string | undefined {
-  if (answer?.success !== false) return undefined;
-
-  if (answer.error?.statusCode === CONFLICT_STATUS) return STILL_IN_COLLECTION_MESSAGE;
-
-  return GENERIC_WRITE_ERROR;
-}
-
-// Deleting is not undoable (images go too), so it confirms. When it is in collections
-// the checkbox maps to ?force=true.
-function EntryDeleteDialog({ entry, items, isOpen, onClose }: Props) {
-  const { catalogue } = useSectionPaths();
+// Deleting is not undoable (images go too), so it confirms. Every entry is in a collection, so the delete always
+// takes it out of them too (force). From a removal of its last copy it reads "This is the last copy of <name>.
+// Delete <name> and its images?"; Cancel keeps the copy.
+function EntryDeleteDialog({ entry, isOpen, isLastCopy = false, isStaying = false, onClose }: Props) {
+  const { entries } = useSectionPaths();
   const fetcher = useFetcher<JSONResponseUtil>();
-  const collectionNames = [...new Set(items.map((item) => item.collection.name))];
-  const isInCollections = collectionNames.length > 0;
-  const errorMessage = failureMessage(fetcher.data);
+  const hasFailed = fetcher.data?.success === false;
+  const title = isLastCopy ? `This is the last copy of ${entry.name}` : `Delete ${entry.name}?`;
+  const description = isLastCopy
+    ? `Delete ${entry.name} and its images? This cannot be undone.`
+    : 'It leaves every collection, and its images are deleted too. This cannot be undone.';
 
-  const confirm = ({ isChecked }: ConfirmChoice) =>
-    void fetcher.submit(createFormData({ force: isChecked }), {
+  useActionToast(fetcher, { successMessage: `Deleted ${entry.name}` });
+
+  const confirm = () =>
+    void fetcher.submit(createFormData({ force: true, isStaying }), {
       method: HttpVerbsUtil.DELETE,
-      action: catalogue.delete(String(entry.id)),
+      action: entries.delete(String(entry.id)),
     });
 
   return (
     <ConfirmDialog
       isOpen={isOpen}
-      title={`Delete ${entry.name}?`}
-      description="Its images are deleted too. This cannot be undone."
-      errorMessage={errorMessage}
+      title={title}
+      description={description}
+      errorMessage={hasFailed ? GENERIC_WRITE_ERROR : undefined}
       confirmLabel="Delete"
       isDestructive
       isPending={fetcher.state !== 'idle'}
-      checkboxLabel={isInCollections ? `Also remove it from ${collectionNames.join(', ')}` : undefined}
       onConfirm={confirm}
       onClose={onClose}
     />

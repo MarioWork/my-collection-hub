@@ -28,7 +28,7 @@ export class SectionPage {
   }
 
   async gotoCatalogue() {
-    await this.page.goto(sectionRoutesPaths(this.section).catalogue.BASE);
+    await this.page.goto(sectionRoutesPaths(this.section).entries.BASE);
   }
 
   async gotoAdd() {

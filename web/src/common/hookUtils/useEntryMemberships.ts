@@ -8,6 +8,8 @@ import { createFormData } from '@utils/formDataUtils';
 type Options = {
   entryId: EntryId;
   items: CollectionItemApiModel[];
+  // Taking the entry out of its only collection would leave it with no copy: the page asks to delete it instead.
+  onLastCopy: () => void;
 };
 
 const COLLECTION_ID_FIELD = 'collectionId';
@@ -36,15 +38,22 @@ function optimisticMemberIds(savedIds: Set<number>, pendingFormData: FormData | 
 // Which collections the entry (of the open section) is in, and one write that adds it to or removes it from one: the Owned / Wishlist
 // toggles and the Lists menu both use it. Each caller owns its fetcher, so each shows its own busy state. The
 // membership shows as changed at once (optimistic), not after the server answers.
-export function useEntryMemberships({ entryId, items }: Options) {
+export function useEntryMemberships({ entryId, items, onLastCopy }: Options) {
   const fetcher = useFetcher<JSONResponseUtil>();
-  const { catalogue } = useSectionPaths();
-  const membershipPath = catalogue.membership(String(entryId));
+  const { entries } = useSectionPaths();
+  const membershipPath = entries.membership(String(entryId));
   const savedIds = new Set(items.map((item) => item.collection.id));
   const memberIds = optimisticMemberIds(savedIds, fetcher.formData, fetcher.formMethod);
 
   const toggle = (collection: CollectionApiModel) => {
     const isMember = memberIds.has(collection.id);
+    const isLastCopy = isMember && memberIds.size === 1;
+
+    if (isLastCopy) {
+      onLastCopy();
+
+      return;
+    }
 
     void fetcher.submit(createFormData({ [COLLECTION_ID_FIELD]: collection.id }), {
       method: isMember ? HttpVerbsUtil.DELETE : HttpVerbsUtil.POST,

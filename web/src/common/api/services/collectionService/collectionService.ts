@@ -3,6 +3,7 @@ import { axiosActions } from '@api/axiosActions';
 import type { CollectionApiModel, CollectionId } from '@app-types/models';
 import {
   ApiUrlParamsUtil,
+  FORCE_DELETE_VALUE,
   HttpVerbsUtil,
   SortingDirectionUtil,
   type SectionUtil,
@@ -10,7 +11,7 @@ import {
   type PaginationUtil,
   type ResponseWithPaginationUtil,
 } from '@app-types/utility';
-import type { CreateCollection, UpdateCollection } from './collectionService.type';
+import type { CreateCollection, DeleteCollectionOptions, UpdateCollection } from './collectionService.type';
 
 const BASE_COLLECTIONS_URL = '/collections';
 
@@ -52,8 +53,15 @@ export default {
       data: fields,
     }),
 
-  deleteCollection: async (id: CollectionId): Promise<JSONResponseUtil> =>
-    axiosActions({ url: `${BASE_COLLECTIONS_URL}/${id}`, method: HttpVerbsUtil.DELETE }),
+  deleteCollection: async (
+    id: CollectionId,
+    { force = false }: Partial<DeleteCollectionOptions> = {},
+  ): Promise<JSONResponseUtil> =>
+    axiosActions({
+      url: `${BASE_COLLECTIONS_URL}/${id}`,
+      method: HttpVerbsUtil.DELETE,
+      params: force ? { [ApiUrlParamsUtil.force]: FORCE_DELETE_VALUE } : undefined,
+    }),
 };
 
 export const CollectionApiSortingFields = {

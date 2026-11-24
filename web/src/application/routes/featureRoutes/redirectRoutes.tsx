@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router';
-import { LEGACY_ROUTES_PATHS } from '../routesUtils';
+import { LEGACY_ROUTES_PATHS, type SectionRoutesPaths } from '../routesUtils';
 
 const ANY_BELOW = '/*';
 // They only redirect; an explicit empty element keeps React Router from warning about a route with nothing to render.
@@ -47,9 +47,25 @@ export const legacyRoutes: RouteObject[] = [
   },
 ];
 
-// The index route of a section with no home page of its own (every section but Funko): opens its catalogue.
-export const catalogueIndexRoute: RouteObject = {
+// The index route of a section with no home page of its own (every section but Funko): opens its list.
+export const listIndexRoute: RouteObject = {
   index: true,
-  lazy: { loader: async () => (await redirects()).catalogueRedirectLoader },
+  lazy: { loader: async () => (await redirects()).listRedirectLoader },
   element: NOTHING,
 };
+
+// A section's addresses from before its one list: the catalogue (with whatever followed it) and All items.
+export function retiredSectionRoutes({ retired }: SectionRoutesPaths): RouteObject[] {
+  return [
+    {
+      path: `${retired.CATALOGUE}${ANY_BELOW}`,
+      lazy: { loader: async () => (await redirects()).retiredCatalogueRedirectLoader },
+      element: NOTHING,
+    },
+    {
+      path: retired.ITEMS,
+      lazy: { loader: async () => (await redirects()).retiredItemsRedirectLoader },
+      element: NOTHING,
+    },
+  ];
+}

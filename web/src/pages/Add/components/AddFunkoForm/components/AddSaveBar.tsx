@@ -14,14 +14,13 @@ type Props = {
 };
 
 // Every funko goes in the catalogue; the collections come on top of it.
-const CATALOGUE_NAME = 'Catalogue';
 const NO_IMAGE_ALT = 'New funko';
 const THUMB_SIZES = '64px';
 
 // What Save will do, and Save itself. A column beside the form on a computer, so it stays in view however long
 // the form gets; on a phone the button sticks above the bottom bar and the summary is left out.
 function AddSaveBar({ formId, mainImage, collectionNames, isSubmitting, errorMessage, existingFunkoId }: Props) {
-  const destination = [CATALOGUE_NAME, ...collectionNames].join(', ');
+  const destination = collectionNames.join(', ');
 
   return (
     // `contents` on a phone: the button's sticky box then spans the whole form, not just this column.

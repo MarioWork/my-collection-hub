@@ -24,7 +24,7 @@ it.each([
   ['/add', FUNKO_SECTION_PATHS.ADD],
   ['/collections', FUNKO_SECTION_PATHS.collections.BASE],
   ['/collections/1', FUNKO_SECTION_PATHS.collections.detail('1')],
-  ['/items?tagId=1', `${FUNKO_SECTION_PATHS.ITEMS}?tagId=1`],
+  ['/items?tagId=1', `${FUNKO_ROUTES_PATHS.BASE}?tagId=1`],
   ['/tags', FUNKO_SECTION_PATHS.tags.BASE],
   ['/categories', FUNKO_CONFIGURATIONS],
   ['/series', FUNKO_CONFIGURATIONS],
@@ -33,10 +33,23 @@ it.each([
 });
 
 it.each([SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.BOOKS, SectionUtil.LEGO])(
-  'opens the %s section on its catalogue',
+  'opens the %s section on its list',
   async (section) => {
     const paths = sectionRoutesPaths(section);
 
-    expect(await landingPathOf(paths.HOME)).toBe(paths.catalogue.BASE);
+    expect(await landingPathOf(paths.HOME)).toBe(paths.entries.BASE);
+  },
+);
+
+it.each([SectionUtil.FUNKO, SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.BOOKS, SectionUtil.LEGO])(
+  'sends the %s section’s old catalogue and All items addresses to its list',
+  async (section) => {
+    const { entries, retired } = sectionRoutesPaths(section);
+
+    expect(await landingPathOf(`${retired.CATALOGUE}?q=a`)).toBe(`${entries.BASE}?q=a`);
+    expect(await landingPathOf(`${retired.CATALOGUE}/3`)).toBe(entries.detail('3'));
+    expect(await landingPathOf(`${retired.ITEMS}?collectionId=2&tagId=1`)).toBe(
+      `${entries.BASE}?collectionId=2&tagId=1`,
+    );
   },
 );

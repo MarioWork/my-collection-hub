@@ -4,7 +4,6 @@ import { IMAGE_ROUTES_PATHS } from '@application/routes/routesUtils';
 import StatTile from './StatTile';
 import { formatCents } from '@utils/moneyUtils';
 import { formatBytes } from '@utils/byteUtils';
-import { funkosInOwnCollectionsPath } from '@utils/funkoLinkUtils';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 
 type Props = {
@@ -27,7 +26,7 @@ function StatsGrid({ stats }: Props) {
         label="Funkos"
         value={String(stats.entryCount)}
         hint={`${stats.categoryCount} categories`}
-        to={funkosInOwnCollectionsPath()}
+        to={sectionPaths.entries.BASE}
       />
       <StatTile
         icon={Boxes}

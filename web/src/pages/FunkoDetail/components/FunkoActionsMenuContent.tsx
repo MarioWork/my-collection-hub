@@ -22,13 +22,15 @@ type Props = {
   collections: CollectionApiModel[];
   items: CollectionItemApiModel[];
   onDelete: () => void;
+  // Unticking its only list: the page asks to delete the funko instead.
+  onLastCopy: () => void;
 };
 
-type ListsSubmenuProps = Pick<Props, 'funko' | 'collections' | 'items'>;
+type ListsSubmenuProps = Pick<Props, 'funko' | 'collections' | 'items' | 'onLastCopy'>;
 
 // Every collection as a checkbox: ticked while the funko is in it, a tap adds or removes it.
-function ListsSubmenu({ funko, collections, items }: ListsSubmenuProps) {
-  const { memberIds, isBusy, toggle } = useEntryMemberships({ entryId: funko.id, items });
+function ListsSubmenu({ funko, collections, items, onLastCopy }: ListsSubmenuProps) {
+  const { memberIds, isBusy, toggle } = useEntryMemberships({ entryId: funko.id, items, onLastCopy });
   const reason = reasonWhen(isBusy, DISABLED_REASONS.WORKING);
 
   return (
@@ -74,12 +76,12 @@ function ExportSubmenu({ funko }: ExportSubmenuProps) {
 }
 
 // The open ⋯ menu: Edit, Lists (every collection), Export, then Delete on its own.
-function FunkoActionsMenuContent({ funko, collections, items, onDelete }: Props) {
+function FunkoActionsMenuContent({ funko, collections, items, onDelete, onLastCopy }: Props) {
   return (
     <DropdownMenuContent align="end">
       <DropdownMenuGroup>
         <FunkoEditMenuItem funkoId={funko.id} />
-        <ListsSubmenu funko={funko} collections={collections} items={items} />
+        <ListsSubmenu funko={funko} collections={collections} items={items} onLastCopy={onLastCopy} />
         <ExportSubmenu funko={funko} />
       </DropdownMenuGroup>
       <FunkoDeleteMenuGroup onDelete={onDelete} />

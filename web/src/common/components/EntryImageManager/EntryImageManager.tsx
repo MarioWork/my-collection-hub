@@ -21,9 +21,9 @@ type Props = {
 function EntryImageManager({ entry }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const orderFetcher = useFetcher<JSONResponseUtil>();
-  const { catalogue } = useSectionPaths();
+  const { entries } = useSectionPaths();
   const { images } = entry;
-  const imagesPath = catalogue.images(String(entry.id));
+  const imagesPath = entries.images(String(entry.id));
 
   const submitOrder = (imageIds: EntryImageId[]) =>
     void orderFetcher.submit(createFormData({ imageIds }), { method: HttpVerbsUtil.PATCH, action: imagesPath });

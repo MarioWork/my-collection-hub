@@ -12,7 +12,6 @@ import {
 import type { CreateCollectionItem, MoveCollectionItem, UpdateCollectionItem } from './collectionItemService.type';
 
 const BASE_COLLECTIONS_URL = '/collections';
-const BASE_ITEMS_URL = '/items';
 const ITEMS_SEGMENT = 'items';
 const MOVE_SEGMENT = 'move';
 
@@ -36,15 +35,6 @@ export default {
     fields: GetItemsFields,
   ): Promise<ResponseWithPaginationUtil<CollectionItemApiModel>> => {
     const response = await axios.get<ResponseWithPaginationUtil<CollectionItemApiModel>>(itemsUrl(collectionId), {
-      params: listParams(fields),
-    });
-
-    return response.data;
-  },
-
-  // Across every collection; `collectionId` is then an ordinary filter.
-  getItems: async (fields: GetItemsFields): Promise<ResponseWithPaginationUtil<CollectionItemApiModel>> => {
-    const response = await axios.get<ResponseWithPaginationUtil<CollectionItemApiModel>>(BASE_ITEMS_URL, {
       params: listParams(fields),
     });
 
@@ -107,9 +97,6 @@ export const ItemApiSearchFields = {
   CONDITION: 'condition',
   PURCHASED_FROM: 'purchasedFrom',
   PURCHASED_TO: 'purchasedTo',
-  COLLECTION_ID: 'collectionId',
-  // `GET /items` only: whose items (Funko when absent).
-  SECTION: 'section',
 } as const;
 export type ItemApiSearchFields = (typeof ItemApiSearchFields)[keyof typeof ItemApiSearchFields];
 

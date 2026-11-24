@@ -12,6 +12,8 @@ type Props = {
   entryId: EntryId;
   collections: CollectionApiModel[];
   items: CollectionItemApiModel[];
+  // Untoggling its only collection: the page asks to delete the entry instead.
+  onLastCopy: () => void;
 };
 
 type ToggleProps = {
@@ -63,8 +65,8 @@ function CollectionToggle({ collection, icon: Icon, isMember, isBusy, onToggle }
 
 // The two collections an entry moves between most, as one-tap icons beside its name: the default one (Owned, a
 // bookmark) and the Wishlist (a heart). Every other collection is in ⋯ → Lists.
-function EntryCollectionToggles({ entryId, collections, items }: Props) {
-  const { memberIds, isBusy, toggle } = useEntryMemberships({ entryId, items });
+function EntryCollectionToggles({ entryId, collections, items, onLastCopy }: Props) {
+  const { memberIds, isBusy, toggle } = useEntryMemberships({ entryId, items, onLastCopy });
   const defaultCollection = collections.find((collection) => collection.isDefault);
   const wishlist = collections.find(
     (collection) => collection.name === WISHLIST_COLLECTION_NAME && !collection.isDefault,

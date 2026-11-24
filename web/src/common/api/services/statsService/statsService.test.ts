@@ -3,9 +3,9 @@ import { SectionUtil } from '@app-types/utility';
 import { TEST_BASE_API_URL, server } from '@mocks/server';
 import statsService from './statsService';
 
-// The collections and the funkos in them: 20 of the mock seed's 30 funkos, two images each.
-const OWN_FUNKO_COUNT = 20;
-const OWN_IMAGE_COUNT = 40;
+// The collections and the funkos in them: all 30 of the mock seed's funkos, two images each.
+const OWN_FUNKO_COUNT = 30;
+const OWN_IMAGE_COUNT = 60;
 const CATEGORY_COUNT = 5;
 const TAG_COUNT = 3;
 

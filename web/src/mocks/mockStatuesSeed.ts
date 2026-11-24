@@ -186,6 +186,25 @@ const SEED_ITEMS: MockSeedItem[] = [
   { entry: 'Master Chief', collection: 'Wishlist' },
   { entry: 'Samus Aran', collection: 'Wishlist' },
   { entry: 'Predator', collection: 'Wishlist', notes: 'Only under 600' },
+  // Every entry has a copy (an entry exists only while it is in a collection): one plain item each for the rest.
+  { entry: 'Batman Hush', collection: 'Owned' },
+  { entry: 'Groot', collection: 'Owned' },
+  { entry: 'Thanos Deluxe', collection: 'Owned' },
+  { entry: 'Wolverine Premium Format', collection: 'Owned' },
+  { entry: 'Doctor Strange', collection: 'Owned' },
+  { entry: 'The Joker Premium Format', collection: 'Owned' },
+  { entry: 'Batman Arkham Knight', collection: 'Owned' },
+  { entry: 'Boba Fett Mythos', collection: 'Owned' },
+  { entry: 'Stormtrooper', collection: 'Owned' },
+  { entry: 'Unpainted Dragon Kit', collection: 'Owned' },
+  { entry: 'Vegeta Super Saiyan', collection: 'Owned' },
+  { entry: 'Saitama', collection: 'Owned' },
+  { entry: 'Kratos and Atreus', collection: 'Owned' },
+  { entry: 'Geralt of Rivia', collection: 'Owned' },
+  { entry: 'Sonic the Hedgehog', collection: 'Owned' },
+  { entry: 'Freddy Krueger', collection: 'Owned' },
+  { entry: 'Gollum', collection: 'Owned' },
+  { entry: 'Smaug', collection: 'Owned' },
 ];
 
 type StatuesSeed = SectionSeedRows & {

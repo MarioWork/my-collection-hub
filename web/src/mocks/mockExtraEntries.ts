@@ -10,7 +10,6 @@ const EXTRA_MAX_IMAGES = 6;
 const EXTRA_BASE_IMAGE_BYTES = 120_000;
 const EXTRA_IMAGE_BYTES_STEP = 37_000;
 const EXTRA_IMAGE_BYTES_SPREAD = 9;
-const EXTRA_OWNED_EVERY = 2;
 const EXTRA_WISHLIST_EVERY = 7;
 
 type ExtraEntryRow = MockEntryRow & { updatedAt: string };
@@ -62,10 +61,12 @@ export function createExtraItems(
   firstId: number,
   collectionIds: ExtraCollectionIds,
 ): MockItemRow[] {
-  const memberships = entries.flatMap((entry, entryIndex): ExtraMembership[] => [
-    ...(entryIndex % EXTRA_OWNED_EVERY === 0 ? [{ entry, collectionId: collectionIds.ownedCollectionId }] : []),
-    ...(entryIndex % EXTRA_WISHLIST_EVERY === 0 ? [{ entry, collectionId: collectionIds.wishlistCollectionId }] : []),
-  ]);
+  // Every entry has a copy: every seventh in the Wishlist, the rest Owned.
+  const memberships = entries.map((entry, entryIndex): ExtraMembership => ({
+    entry,
+    collectionId:
+      entryIndex % EXTRA_WISHLIST_EVERY === 0 ? collectionIds.wishlistCollectionId : collectionIds.ownedCollectionId,
+  }));
 
   return memberships.map(({ entry, collectionId }, offset) => ({
     id: firstId + offset,

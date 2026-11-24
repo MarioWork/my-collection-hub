@@ -57,7 +57,7 @@ type MockJsonBody = Parameters<typeof HttpResponse.json>[0];
 const NOT_FOUND_ERROR_CODE = 'NOT_FOUND';
 const CONFLICT_ERROR_CODE = 'CONFLICT';
 const IN_COLLECTIONS_ERROR_CODE = 'IN_COLLECTIONS';
-const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
+export const VALIDATION_ERROR_CODE = 'VALIDATION_ERROR';
 
 // What the API answers when a unique name is taken.
 export const DUPLICATE_CONFLICT_MESSAGE = 'A record with these values already exists';
