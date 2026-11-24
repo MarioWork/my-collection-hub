@@ -34,8 +34,11 @@ const groupsPageOf = (loaderData: unknown) => (loaderData as ImageLoaderData)?.g
 
 type TotalDescriber = (total: number, isFiltered: boolean) => string;
 
+// What a view lists, in the singular and the plural.
+type ViewNouns = { noun: string; pluralNoun: string };
+
 // What each view lists, counted: one image or group, or more.
-const VIEW_NOUNS: Record<ImageViewUtil, { noun: string; pluralNoun: string }> = {
+const VIEW_NOUNS: Record<ImageViewUtil, ViewNouns> = {
   [ImageViewUtil.IMAGES]: { noun: 'image', pluralNoun: 'images' },
   [ImageViewUtil.ENTRIES]: { noun: 'group', pluralNoun: 'groups' },
 };
