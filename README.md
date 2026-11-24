@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/funkos.webp" alt="The Funkos page: a grid of funko photos with search, sort, filters and quick filters" width="900" />
+  <img src="docs/screenshots/funko-catalogue.webp" alt="The Funko section's catalogue: a grid of funko images with search, sort, filters and quick filters" width="900" />
 </p>
 
 ---
@@ -69,29 +69,37 @@ right next to the shelf.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/funko.webp" alt="A funko's page with its photo gallery, details and collections" /></td>
-    <td width="50%"><img src="docs/screenshots/images.webp" alt="The Images page grouped by funko, with image counts and total sizes" /></td>
+    <td width="50%"><img src="docs/screenshots/home.webp" alt="The global Home with search everywhere, the five section cards and the recently added entries" /></td>
+    <td width="50%"><img src="docs/screenshots/statues-catalogue.webp" alt="The Statues section's catalogue: a grid of statue images" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Every funko gets its own page: photos, details and the collections it's in.</sub></td>
-    <td align="center"><sub>The Images page shows what your photos take up, per funko.</sub></td>
+    <td align="center"><sub>Home: every section at a glance, and one search for all of them.</sub></td>
+    <td align="center"><sub>Five sections: Funko, Statues, Books, Media and Lego, each with its own catalogue.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/home.webp" alt="The home page with totals, recent funkos and collections" /></td>
-    <td width="50%"><img src="docs/screenshots/funkos-dark.webp" alt="The Funkos page in dark mode" /></td>
+    <td width="50%"><img src="docs/screenshots/funko-entry.webp" alt="A funko's entry page with its image gallery, details and collections" /></td>
+    <td width="50%"><img src="docs/screenshots/images.webp" alt="The Images page grouped by entry, with image counts and total sizes" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Home: your collection at a glance.</sub></td>
+    <td align="center"><sub>Every entry gets its own page: images, details and the collections it's in.</sub></td>
+    <td align="center"><sub>The Images page shows what your images take up, per entry.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/funko-catalogue-dark.webp" alt="The Funko section's catalogue in dark mode" /></td>
+    <td width="50%"><img src="docs/screenshots/lego-catalogue.webp" alt="The Lego section's catalogue: a grid of set images with their numbers and years" /></td>
+  </tr>
+  <tr>
     <td align="center"><sub>Dark mode, for late-night shelf sorting.</sub></td>
+    <td align="center"><sub>Lego sets, books, films and games get their own fields.</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/phone-funkos.webp" alt="The Funkos page on a phone" width="260" />
+  <img src="docs/screenshots/phone-funko-catalogue.webp" alt="The Funko section's catalogue on a phone" width="260" />
   &nbsp;&nbsp;
   <img src="docs/screenshots/phone-add.webp" alt="Adding a new funko on a phone" width="260" />
 </p>
-<p align="center"><sub>On your phone: browse with one thumb, add a new Pop in one save.</sub></p>
+<p align="center"><sub>On your phone: browse with one thumb, add a new entry in one save.</sub></p>
 
 ## Get it running at home
 
