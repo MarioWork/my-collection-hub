@@ -8,7 +8,7 @@ import {
   listUrl,
   expectCardsInOrder,
   expectCardsOf,
-  filterCatalogueBy,
+  filterListBy,
   namesOf,
   renderSectionPage,
   rowNamed,
@@ -43,7 +43,7 @@ it('lists the first page of seeded statues by name, each with its maker and scal
   expect(cards.find((card) => card.includes('Iron Man Mark III'))).toContain('Sideshow · 1:4');
 });
 
-it('opens the catalogue from the section home', async () => {
+it('opens the list from the section home', async () => {
   renderList(sectionRoutesPaths(SECTION).HOME);
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Statues' })).toBeVisible();
@@ -52,7 +52,7 @@ it('opens the catalogue from the section home', async () => {
 it('narrows to one maker with its filter in the filters panel', async () => {
   renderList();
 
-  await filterCatalogueBy(SECTION, 'Maker', 'Iron Studios');
+  await filterListBy(SECTION, 'Maker', 'Iron Studios');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(statuesMadeBy('Iron Studios'))));
 });
@@ -60,7 +60,7 @@ it('narrows to one maker with its filter in the filters panel', async () => {
 it('narrows to one scale with its filter in the filters panel', async () => {
   renderList();
 
-  await filterCatalogueBy(SECTION, 'Scale', '1:4');
+  await filterListBy(SECTION, 'Scale', '1:4');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(statuesInScale('1:4'))));
 });

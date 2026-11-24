@@ -4,7 +4,7 @@ import { BOOK_PAGE_SIZE } from '@utils/bookUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
-// The seed holds more than a page of books: the catalogue opens on a full first page.
+// The seed holds more than a page of books: the list opens on a full first page.
 const FIRST_PAGE_COUNT = Number(BOOK_PAGE_SIZE);
 
 test('adds a book with its author, series and ISBN, then edits it', async ({ page }) => {
@@ -27,10 +27,10 @@ test('adds a book with its author, series and ISBN, then edits it', async ({ pag
   await expect(books.summary('The Light Fantastic')).toContainText('Hardcover');
 });
 
-test('filters the catalogue by author and opens a book', async ({ page }) => {
+test('filters the books by author and opens a book', async ({ page }) => {
   const books = new SectionPage(page, SectionUtil.BOOKS);
 
-  await books.gotoCatalogue();
+  await books.gotoList();
   await expect(books.grid.getByRole('link')).toHaveCount(FIRST_PAGE_COUNT);
 
   await books.filterBy('Author', 'Mary Shelley');

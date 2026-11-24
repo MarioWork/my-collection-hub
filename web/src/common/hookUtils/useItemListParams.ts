@@ -25,10 +25,9 @@ export type ItemFilterField = (typeof ITEM_FILTER_FIELDS)[number];
 export function useItemListParams({ categories, tags }: Options) {
   const { getParam, setParams, clearParams } = useListParams();
   const nameOf = (rows: NamedApiModel[], id: string) => rows.find((row) => String(row.id) === id)?.name ?? id;
-  const activeFields = ITEM_FILTER_FIELDS;
 
   const query = getParam(ItemApiSearchFields.NAME) ?? '';
-  const filters = Object.fromEntries(activeFields.map((field) => [field, getParam(field)])) as Record<
+  const filters = Object.fromEntries(ITEM_FILTER_FIELDS.map((field) => [field, getParam(field)])) as Record<
     ItemFilterField,
     string | undefined
   >;
@@ -42,7 +41,7 @@ export function useItemListParams({ categories, tags }: Options) {
     [ItemApiSearchFields.PURCHASED_TO]: (value) => `Bought until ${formatIsoDate(value)}`,
   };
 
-  const chips: FilterChip[] = activeFields.flatMap((field) => {
+  const chips: FilterChip[] = ITEM_FILTER_FIELDS.flatMap((field) => {
     const value = filters[field];
 
     return value
@@ -58,6 +57,6 @@ export function useItemListParams({ categories, tags }: Options) {
     setFilter: (field: ItemFilterField, value: string | undefined) => setParams({ [field]: value }),
     setSort: ({ field, direction }: SortOption) =>
       setParams({ [ApiUrlParamsUtil.sorting_fields]: field, [ApiUrlParamsUtil.sortingDirection]: direction }),
-    clearFilters: () => clearParams([...activeFields]),
+    clearFilters: () => clearParams([...ITEM_FILTER_FIELDS]),
   };
 }

@@ -52,8 +52,10 @@ function hasCopyDetails({ quantity, condition, purchasePriceCents, purchasedAt, 
   const isMoreThanOne = quantity !== NEW_ITEM_QUANTITY;
   const hasPurchase = purchasePriceCents !== null || purchasedAt !== null;
   const hasNotes = notes !== null && notes !== '';
+  const hasCondition = condition !== null;
+  const hasTags = (tagIds ?? []).length > 0;
 
-  return isMoreThanOne || condition !== null || hasPurchase || hasNotes || (tagIds ?? []).length > 0;
+  return isMoreThanOne || hasCondition || hasPurchase || hasNotes || hasTags;
 }
 
 // The create made one plain copy per collection; each card with more to say patches its copy.

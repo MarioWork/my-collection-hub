@@ -9,12 +9,11 @@ type Props = {
   collections: CollectionApiModel[];
   items: CollectionItemApiModel[];
   onDelete: () => void;
-  onLastCopy: () => void;
 };
 
 // The page header's ⋯: Edit, Lists (every collection), Export and Delete. Owned and Wishlist are one-tap toggles
 // on the page.
-function FunkoActionsMenu({ funko, collections, items, onDelete, onLastCopy }: Props) {
+function FunkoActionsMenu({ funko, collections, items, onDelete }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -29,13 +28,7 @@ function FunkoActionsMenu({ funko, collections, items, onDelete, onLastCopy }: P
       >
         <MoreHorizontal aria-hidden="true" />
       </DropdownMenuTrigger>
-      <FunkoActionsMenuContent
-        funko={funko}
-        collections={collections}
-        items={items}
-        onDelete={onDelete}
-        onLastCopy={onLastCopy}
-      />
+      <FunkoActionsMenuContent funko={funko} collections={collections} items={items} onDelete={onDelete} />
     </DropdownMenu>
   );
 }

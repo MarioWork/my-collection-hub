@@ -4,7 +4,7 @@ import { MEDIA_PAGE_SIZE } from '@utils/mediaUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
-// The seed holds more than a page of titles: the catalogue opens on a full first page.
+// The seed holds more than a page of titles: the list opens on a full first page.
 const FIRST_PAGE_COUNT = Number(MEDIA_PAGE_SIZE);
 
 test('adds a game with its type, format, platform and year, then edits it', async ({ page }) => {
@@ -27,10 +27,10 @@ test('adds a game with its type, format, platform and year, then edits it', asyn
   await expect(media.summary('Astro Bot')).toContainText('2025');
 });
 
-test('filters the catalogue by platform and opens a title', async ({ page }) => {
+test('filters the titles by platform and opens a title', async ({ page }) => {
   const media = new SectionPage(page, SectionUtil.MEDIA);
 
-  await media.gotoCatalogue();
+  await media.gotoList();
   await expect(media.grid.getByRole('link')).toHaveCount(FIRST_PAGE_COUNT);
 
   await media.filterBy('Platform', 'Game Boy');

@@ -4,7 +4,7 @@ import { STATUE_PAGE_SIZE } from '@utils/statueUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
-// The seed holds more than a page of statues: the catalogue opens on a full first page.
+// The seed holds more than a page of statues: the list opens on a full first page.
 const FIRST_PAGE_COUNT = Number(STATUE_PAGE_SIZE);
 
 test('adds a statue with its maker and scale, then edits it', async ({ page }) => {
@@ -23,10 +23,10 @@ test('adds a statue with its maker and scale, then edits it', async ({ page }) =
   await expect(statues.summary('Thor Ragnarok')).toContainText('Marvel');
 });
 
-test('filters the catalogue by maker and opens a statue', async ({ page }) => {
+test('filters the statues by maker and opens a statue', async ({ page }) => {
   const statues = new SectionPage(page, SectionUtil.STATUES);
 
-  await statues.gotoCatalogue();
+  await statues.gotoList();
   await expect(statues.grid.getByRole('link')).toHaveCount(FIRST_PAGE_COUNT);
 
   await statues.filterBy('Maker', 'Gentle Giant');

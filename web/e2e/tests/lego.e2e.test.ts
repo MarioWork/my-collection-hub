@@ -4,7 +4,7 @@ import { LEGO_SET_PAGE_SIZE } from '@utils/legoSetUtils';
 import { ConfigurationsPage } from '../pages/ConfigurationsPage.page';
 import { SectionPage } from '../pages/SectionPage.page';
 
-// The seed holds more than a page of sets: the catalogue opens on a full first page.
+// The seed holds more than a page of sets: the list opens on a full first page.
 const FIRST_PAGE_COUNT = Number(LEGO_SET_PAGE_SIZE);
 // The seed's City sets: Fire Station and Police Station.
 const CITY_SET_COUNT = 2;
@@ -29,10 +29,10 @@ test('adds a set with its theme, set number, pieces and year, then edits it', as
   await expect(lego.summary('Rivendell')).toContainText('2024');
 });
 
-test('filters the catalogue by theme and opens a set', async ({ page }) => {
+test('filters the sets by theme and opens a set', async ({ page }) => {
   const lego = new SectionPage(page, SectionUtil.LEGO);
 
-  await lego.gotoCatalogue();
+  await lego.gotoList();
   await expect(lego.grid.getByRole('link')).toHaveCount(FIRST_PAGE_COUNT);
 
   await lego.filterBy('Theme', 'City');

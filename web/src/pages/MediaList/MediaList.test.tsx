@@ -8,7 +8,7 @@ import {
   listUrl,
   expectCardsOf,
   expectLastCardsOf,
-  filterCatalogueBy,
+  filterListBy,
   lastPageParams,
   namesOf,
   renderSectionPage,
@@ -51,7 +51,7 @@ it('lists the first page of seeded titles by name, each with its year and format
   expect(cards[1]).toContain('1979 · 4K');
 });
 
-it('opens the catalogue from the section home', async () => {
+it('opens the list from the section home', async () => {
   renderList(sectionRoutesPaths(SECTION).HOME);
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Titles' })).toBeVisible();
@@ -63,7 +63,7 @@ it('narrows to one type with its filter in the filters panel', async () => {
 
   expect(games.length).toBeGreaterThan(0);
 
-  await filterCatalogueBy(SECTION, 'Media type', 'Game');
+  await filterListBy(SECTION, 'Media type', 'Game');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(games)));
 });
@@ -74,7 +74,7 @@ it('narrows to one format with its filter in the filters panel', async () => {
 
   expect(vinyls.length).toBeGreaterThan(0);
 
-  await filterCatalogueBy(SECTION, 'Format', 'Vinyl');
+  await filterListBy(SECTION, 'Format', 'Vinyl');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(vinyls)));
 });
@@ -82,7 +82,7 @@ it('narrows to one format with its filter in the filters panel', async () => {
 it('narrows to one platform with its filter', async () => {
   renderList();
 
-  await filterCatalogueBy(SECTION, 'Platform', 'Switch');
+  await filterListBy(SECTION, 'Platform', 'Switch');
 
   await waitFor(() => expectCardsOf(SECTION, namesOf(titlesOn('Switch'))));
 });

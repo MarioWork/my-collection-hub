@@ -1,13 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 
-type ConfirmDeleteOptions = { alsoRemoveFromCollections: boolean };
-
 export class FunkoDetailPage {
   readonly title: Locator;
-  // The delete confirmation, once openDeleteDialog() has opened it.
+  // The delete confirmation, once Delete (or taking away the last copy) has opened it.
   readonly deleteDialog: Locator;
-  // The delete dialog for a funko other users have, which asks why, once openDeleteDialog() has opened it.
-  readonly removeDialog: Locator;
 
   private readonly page: Page;
 
@@ -15,12 +11,6 @@ export class FunkoDetailPage {
     this.page = page;
     this.title = page.getByRole('heading', { level: 1 });
     this.deleteDialog = page.getByRole('alertdialog');
-    this.removeDialog = page.getByRole('dialog', { name: /^Delete / });
-  }
-
-  // The dialog's "Also remove it from <collection>" checkbox, shown while the funko is in a collection.
-  removeFromCollectionCheckbox(collectionName: string): Locator {
-    return this.deleteDialog.getByRole('checkbox', { name: `Also remove it from ${collectionName}` });
   }
 
   // An item of the open ⋯ menu.
@@ -45,15 +35,12 @@ export class FunkoDetailPage {
     await this.menuItem('Delete').click();
   }
 
-  async confirmDelete({ alsoRemoveFromCollections }: ConfirmDeleteOptions) {
-    if (alsoRemoveFromCollections)
-      await this.deleteDialog.getByRole('checkbox', { name: /^Also remove it from / }).check();
-
-    await this.deleteDialog.getByRole('button', { name: 'Delete' }).click();
+  // Untoggles a one-tap collection (Owned, Wishlist) the funko is in.
+  async untoggleCollection(collectionName: string) {
+    await this.page.getByRole('button', { name: collectionName, pressed: true }).click();
   }
 
-  async confirmRemove(reason: string) {
-    await this.removeDialog.getByRole('textbox', { name: 'Why?' }).fill(reason);
-    await this.removeDialog.getByRole('button', { name: 'Delete' }).click();
+  async confirmDelete() {
+    await this.deleteDialog.getByRole('button', { name: 'Delete' }).click();
   }
 }

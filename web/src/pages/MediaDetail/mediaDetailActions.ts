@@ -6,7 +6,7 @@ import { deleteEntry, entryImageAction, entryImagesAction, entryMembershipAction
 
 const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
-// DELETE /media/:titleId, with `force` from the confirm dialog's checkbox. Success leaves the page.
+// DELETE /media/:titleId, with `force` (out of its collections too). Success leaves the page, unless asked to stay.
 export const deleteMediaTitleAction = (args: ActionFunctionArgs) =>
   deleteEntry(args, mediaService.deleteMediaTitle, MEDIA_PATHS.entries.BASE);
 

@@ -6,7 +6,7 @@ import { deleteEntry, entryImageAction, entryImagesAction, entryMembershipAction
 
 const BOOKS_PATHS = sectionRoutesPaths(SectionUtil.BOOKS);
 
-// DELETE /books/:bookId, with `force` from the confirm dialog's checkbox. Success leaves the page.
+// DELETE /books/:bookId, with `force` (out of its collections too). Success leaves the page, unless asked to stay.
 export const deleteBookAction = (args: ActionFunctionArgs) =>
   deleteEntry(args, bookService.deleteBook, BOOKS_PATHS.entries.BASE);
 

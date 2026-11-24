@@ -10,7 +10,7 @@ export type EntryFormFill = {
   texts?: Record<string, string>;
 };
 
-// A section's own pages (Statues, Media, Lego, Books): the catalogue, Add, and an entry's page with its Edit form.
+// A section's own pages (Statues, Media, Lego, Books): the list, Add, and an entry's page with its Edit form.
 export class SectionPage {
   readonly grid: Locator;
   readonly heading: Locator;
@@ -27,7 +27,7 @@ export class SectionPage {
     this.heading = page.getByRole('heading', { level: 1 });
   }
 
-  async gotoCatalogue() {
+  async gotoList() {
     await this.page.goto(sectionRoutesPaths(this.section).entries.BASE);
   }
 
