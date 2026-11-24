@@ -11,6 +11,7 @@ import {
   FUNKO_SECTION,
   LEGO_SECTION,
   MEDIA_SECTION,
+  SECTION_REQUIRED_MESSAGE,
   STATUES_SECTION,
   type Section,
 } from './lib/sections.ts';
@@ -387,4 +388,14 @@ export async function signIn(app: App, options: SignInOptions = {}): Promise<Sig
     inject: (injectOptions) =>
       app.inject({ ...injectOptions, cookies: { ...injectOptions.cookies, [SESSION_COOKIE_NAME]: token } }),
   };
+}
+
+// The answer to a request that names no section: a 400 whose one issue says to name one.
+export function expectSectionRequired(response: LightMyRequestResponse) {
+  expect(response.statusCode).toBe(400);
+  expect(response.json()).toMatchObject({
+    code: 'VALIDATION_ERROR',
+    issues: [{ message: SECTION_REQUIRED_MESSAGE }],
+  });
+  expect(response.json<{ issues: unknown[] }>().issues).toHaveLength(1);
 }

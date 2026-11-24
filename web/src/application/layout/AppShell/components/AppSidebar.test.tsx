@@ -6,21 +6,11 @@ import {
   sectionRoutesPaths,
 } from '@application/routes/routesUtils';
 import { SidebarProvider } from '@components/ui/sidebar';
-import { SectionUtil, SidebarSectionsStartUtil } from '@app-types/utility';
+import { SidebarSectionsStartUtil } from '@app-types/utility';
+import { SECTION_NAMES, SECTIONS_ON_SCREEN } from '@test-utils/sectionsOnScreen';
 import { SIDEBAR_SECTIONS_START_STORAGE_KEY } from '@hooks/useSidebarSectionsStart';
 import AppSidebar from './AppSidebar';
 import SidebarSectionsProvider from './SidebarSectionsProvider';
-
-const SECTION_NAMES = ['Funko', 'Statues', 'Media', 'Lego', 'Books'];
-
-// Each section, its name in the navigation and the name of its list.
-const SECTIONS_ON_SCREEN = [
-  [SectionUtil.FUNKO, 'Funko', 'Funkos'],
-  [SectionUtil.STATUES, 'Statues', 'Statues'],
-  [SectionUtil.MEDIA, 'Media', 'Titles'],
-  [SectionUtil.LEGO, 'Lego', 'Sets'],
-  [SectionUtil.BOOKS, 'Books', 'Books'],
-] as const;
 
 const renderSidebar = (path: string, isExpanded = true) =>
   renderRoutes(

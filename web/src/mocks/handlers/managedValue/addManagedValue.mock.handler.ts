@@ -1,6 +1,7 @@
 import { http } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { readSection } from '@mocks/mockSections';
 import {
   badRequest,
   conflict,
@@ -10,7 +11,7 @@ import {
   VALIDATION_MESSAGE,
 } from '@mocks/mockResponses';
 import type { MockManagedValueRow } from '@mocks/mockStore.type';
-import { isSection, nextId, nowIso } from '@mocks/mockStoreUtils';
+import { nextId, nowIso } from '@mocks/mockStoreUtils';
 import type { CreateManagedValue } from '@services/managedValueService/managedValueService.type';
 import { isNameTaken, MANAGED_LIST_KEYS, MOCK_MANAGED_LISTS, validManagedValueName } from './managedValueMockUtils';
 
@@ -25,9 +26,10 @@ export default (baseUrl: string) =>
 
       const body = (await request.json()) as Partial<CreateManagedValue>;
       const name = validManagedValueName(body.name);
-      const section = body.section;
+      const section = readSection(body.section);
 
-      if (name === undefined || !isSection(section)) return badRequest(VALIDATION_MESSAGE);
+      if (section instanceof Response) return section;
+      if (name === undefined) return badRequest(VALIDATION_MESSAGE);
       if (isNameTaken(list, section, name)) return conflict(DUPLICATE_CONFLICT_MESSAGE);
 
       const rows = list.rows();

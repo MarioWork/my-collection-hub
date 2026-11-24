@@ -23,11 +23,11 @@ it('lists only the open section’s own tags outside Funko', async () => {
   expect(legoTags.length).toBeGreaterThan(0);
 
   for (const name of legoTags) {
-    expect(screen.getByText(name)).toBeVisible();
+    expect(screen.getByRole('button', { name: `Rename ${name}` })).toBeVisible();
   }
 
   for (const name of funkoOnlyTags) {
-    expect(screen.queryByText(name)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: `Rename ${name}` })).not.toBeInTheDocument();
   }
 });
 
@@ -42,5 +42,5 @@ it('lists the new tag in the open section when it is added outside Funko', async
   await userEvent.type(within(dialog).getByLabelText('Name'), NEW_TAG_NAME);
   await userEvent.click(within(dialog).getByRole('button', { name: 'Add tag' }));
 
-  expect(await screen.findByText(NEW_TAG_NAME)).toBeVisible();
+  expect(await screen.findByRole('button', { name: `Rename ${NEW_TAG_NAME}` })).toBeVisible();
 });
