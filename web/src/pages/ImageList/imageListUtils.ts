@@ -1,4 +1,4 @@
-import type { ImageListEntryApiModel } from '@app-types/models';
+import type { ImageEntryApiModel, ImageListEntryApiModel } from '@app-types/models';
 import { SortingDirectionUtil } from '@app-types/utility';
 import type { FilterOption } from '@components/SelectFilter';
 import type { SortField } from '@components/SortSelect';
@@ -49,13 +49,19 @@ export const HAS_ENTRY_OPTIONS: FilterOption[] = [
 const UNKNOWN = '—';
 const NO_ENTRY = 'No entry';
 
-// "Eleven #421" (a funko's number), "Hulkbuster" (an entry with no number), or "No entry" for a loose file.
-export function imageTitle({ entry }: ImageListEntryApiModel): string {
-  if (!entry) return NO_ENTRY;
-
+// "Eleven #421" (a funko's number) or "Hulkbuster" (an entry with no number). Every row, group and preview on the
+// page names its entry through this one.
+export function entryTitle(entry: ImageEntryApiModel): string {
   const hasNumber = entry.number !== '';
 
   return hasNumber ? `${entry.name} #${entry.number}` : entry.name;
+}
+
+// The entry's title, or "No entry" for a loose file.
+export function imageTitle({ entry }: ImageListEntryApiModel): string {
+  if (!entry) return NO_ENTRY;
+
+  return entryTitle(entry);
 }
 
 // "2000 × 2667", or a dash when it could not be read.

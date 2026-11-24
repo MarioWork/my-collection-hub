@@ -32,6 +32,14 @@ it('saves a view picked on the page as this device’s default', async () => {
   expect(window.localStorage.getItem(IMAGE_VIEW_STORAGE_KEY)).toBe(ImageViewUtil.IMAGES);
 });
 
+it('names a group by its entry, with a number only for a funko that has one', async () => {
+  renderPage();
+
+  expect(await screen.findByRole('button', { name: 'Titanic', expanded: false })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Spider-Man #03', expanded: false })).toBeVisible();
+  expect(screen.queryByRole('button', { name: /#$/ })).not.toBeInTheDocument();
+});
+
 it('shows the upload time in the preview', async () => {
   window.localStorage.setItem(IMAGE_VIEW_STORAGE_KEY, ImageViewUtil.IMAGES);
   renderPage();
