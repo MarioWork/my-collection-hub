@@ -36,6 +36,11 @@ type ImageGroupBody = {
 };
 type GroupListBody = { data: ImageGroupBody[]; totalResultNumber: number };
 
+// More room than Vitest's 5 s default: it stores real images with sharp before listing them, and under a busy
+// machine (other test files in parallel) a test here took over 5 s, so a load spike timed one out at random.
+const SLOW_TEST_TIMEOUT_MS = 15_000;
+vi.setConfig({ testTimeout: SLOW_TEST_TIMEOUT_MS });
+
 let app: App;
 let api: SignedInClient;
 
