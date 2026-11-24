@@ -96,12 +96,12 @@ const ENTRY_IMAGES_SHEET_NAME = 'Images';
 const JPEG_CONTENT_TYPE = 'image/jpeg';
 // Each image is shown this wide, its height kept in proportion, in a row exactly that tall (Excel, Numbers and
 // LibreOffice disagree on the default row height, so counting default rows would make images overlap).
-const PHOTO_DISPLAY_WIDTH = 320;
+const IMAGE_DISPLAY_WIDTH = 320;
 const POINTS_PER_PIXEL = 0.75;
-const PHOTO_ROW_PADDING_PX = 12;
+const IMAGE_ROW_PADDING_PX = 12;
 const LABEL_COLUMN_WIDTH = 10;
-const PHOTO_COLUMN_WIDTH = 50;
-const PHOTO_COLUMN = 2;
+const IMAGE_COLUMN_WIDTH = 50;
+const IMAGE_COLUMN = 2;
 const SCREEN_DPI = 96;
 
 const IMAGE_LINK_HEADERS = new Set(['url', 'medium_url', 'small_url']);
@@ -332,27 +332,27 @@ export type SheetImage = { content: Buffer; width: number; height: number };
 
 // One image per row, its number beside it at the top.
 function toEntryImagesSheet(sheetImages: SheetImage[]): Sheet {
-  const heights = sheetImages.map((image) => Math.round((image.height / image.width) * PHOTO_DISPLAY_WIDTH));
+  const heights = sheetImages.map((image) => Math.round((image.height / image.width) * IMAGE_DISPLAY_WIDTH));
   const data: Row[] = heights.map((height, index) => [
     {
       value: `Image ${index + 1}`,
       alignVertical: 'top',
-      height: Math.ceil((height + PHOTO_ROW_PADDING_PX) * POINTS_PER_PIXEL),
+      height: Math.ceil((height + IMAGE_ROW_PADDING_PX) * POINTS_PER_PIXEL),
     },
   ]);
   const images = sheetImages.map((image, index) => ({
     content: image.content,
     contentType: JPEG_CONTENT_TYPE,
-    width: PHOTO_DISPLAY_WIDTH,
-    height: heights[index] ?? PHOTO_DISPLAY_WIDTH,
+    width: IMAGE_DISPLAY_WIDTH,
+    height: heights[index] ?? IMAGE_DISPLAY_WIDTH,
     dpi: SCREEN_DPI,
-    anchor: { row: index + 1, column: PHOTO_COLUMN },
+    anchor: { row: index + 1, column: IMAGE_COLUMN },
   }));
 
   return {
     sheet: ENTRY_IMAGES_SHEET_NAME,
     data,
-    columns: [{ width: LABEL_COLUMN_WIDTH }, { width: PHOTO_COLUMN_WIDTH }],
+    columns: [{ width: LABEL_COLUMN_WIDTH }, { width: IMAGE_COLUMN_WIDTH }],
     images,
   };
 }

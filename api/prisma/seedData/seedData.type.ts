@@ -18,7 +18,7 @@ export type SeedItem = {
   notes?: string;
 };
 
-// The entries of the new sections get one placeholder image unless they say otherwise (0 for none).
+// How many placeholder images a section's entries get: one unless the section or the row says otherwise (0 for none).
 export type SeedImageCount = { imageCount?: number };
 
 export type SeedFunko = {

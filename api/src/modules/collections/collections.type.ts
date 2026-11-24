@@ -14,7 +14,7 @@ export const MAX_TAGS_PER_ITEM = 20;
 
 export const ITEM_NOTES_MAX_LENGTH = 2000;
 export const CURRENCY_LENGTH = 3;
-// The price column is a Postgres integer: 21 million in cents is far past any funko, and the cap keeps a typo a 400.
+// The price column is a Postgres integer: 21 million in cents is far past any price paid, and the cap keeps a typo a 400.
 export const MAX_PRICE_CENTS = 2_147_483_647;
 
 const CURRENCY_PATTERN = /^[A-Z]{3}$/;
