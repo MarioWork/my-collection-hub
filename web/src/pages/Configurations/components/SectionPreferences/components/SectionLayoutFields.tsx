@@ -7,7 +7,7 @@ import { useItemLayout } from '@hooks/useItemLayout';
 import { useSection } from '@hooks/useSection';
 import { SECTION_ENTRY_LAYOUTS } from '@utils/layoutUtils';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
-import LayoutRow from './LayoutRow';
+import LayoutRow from '@components/LayoutRow';
 
 const ENTRY_LAYOUT_OPTIONS: SegmentedOption<EntryLayoutUtil>[] = [
   { value: EntryLayoutUtil.LARGE_GRID, label: 'Large grid', icon: LayoutGrid },

@@ -17,7 +17,7 @@ function read(key: string): string | null {
   }
 }
 
-// A per-browser preference (view mode, density, last-used collection). Never for data the server should hold.
+// A per-browser preference (view mode, layout, sidebar). Never for data the server should hold.
 export function useLocalStorage<Value extends string>(key: string, fallback: Value): LocalStorageState<Value> {
   const stored = useSyncExternalStore(
     (onChange) => {
