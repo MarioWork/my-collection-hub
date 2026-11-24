@@ -25,6 +25,21 @@ export function mockDate(index: number): string {
   return new Date(FIRST_DATE + index * DAY_MS).toISOString();
 }
 
+// The order the sections take turns in when the seed adds its entries.
+const SEED_SECTION_ORDER: SectionUtil[] = [
+  SectionUtil.FUNKO,
+  SectionUtil.STATUES,
+  SectionUtil.MEDIA,
+  SectionUtil.LEGO,
+  SectionUtil.BOOKS,
+];
+
+// The day a seeded entry counts as added: one entry a day, the sections taking turns, so recent adds mix the
+// sections. Keep in step with seedEntryDate() in api/prisma/seed.ts.
+export function seedEntryDate(section: SectionUtil, index: number): string {
+  return mockDate(index * SEED_SECTION_ORDER.length + SEED_SECTION_ORDER.indexOf(section));
+}
+
 // The seeds' lookup of a row they made by its name (a category, maker, author...); null when it names none.
 export function idOfName(rows: MockNamedRow[], name: string | null | undefined): number | null {
   return rows.find((row) => row.name === name)?.id ?? null;

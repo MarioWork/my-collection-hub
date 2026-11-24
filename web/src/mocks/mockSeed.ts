@@ -9,19 +9,21 @@ import {
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { createExtraImages, createExtraItems, extraEntryCount } from './mockExtraEntries';
 import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from './mockImageUtils';
-import {
-  OWNED_NAME,
-  startAfter,
-  WISHLIST_NAME,
-  type SectionSeedRows,
-  type SectionSeedStart,
-} from './mockSectionSeedUtils';
-import type { MockCollectionRow, MockFunkoRow, MockImageRow, MockItemRow, MockStore } from './mockStore.type';
+import { OWNED_NAME, startAfter, WISHLIST_NAME } from './mockSectionSeedUtils';
+import type {
+  MockCollectionRow,
+  MockFunkoRow,
+  MockImageRow,
+  MockItemRow,
+  MockStore,
+  SectionSeedRows,
+  SectionSeedStart,
+} from './mockStore.type';
 import { createStatuesSeed } from './mockStatuesSeed';
 import { createMediaSeed } from './mockMediaSeed';
 import { createLegoSeed } from './mockLegoSeed';
 import { createBooksSeed } from './mockBooksSeed';
-import { mockDate } from './mockStoreUtils';
+import { mockDate, seedEntryDate } from './mockStoreUtils';
 
 type MockSeedData = Omit<MockStore, 'auth'>;
 
@@ -35,7 +37,7 @@ const COLLECTIONS_PER_SECTION = 2;
 
 const CATEGORY_NAMES = ['Pop! Marvel', 'Pop! Television', 'Pop! Star Wars', 'Pop! Animation', 'Pop! Games'];
 const TAG_NAMES = ['Box 1', 'Box 2', 'Display shelf'];
-// Every funko has one. Mirrors api/prisma/seed.ts, in the same order (ids are positions).
+// Every funko has one. Mirrors api/prisma/seedData/funko.ts, in the same order (ids are positions).
 const SERIES_NAMES = [
   'Daredevil: Born Again',
   'The Mandalorian',
@@ -75,7 +77,7 @@ type SeedFunko = {
   exclusive?: string;
 };
 
-// Mirrors api/prisma/seed.ts so mock mode and a seeded API look alike.
+// Mirrors api/prisma/seedData/funko.ts so mock mode and a seeded API look alike.
 const SEED_FUNKOS: SeedFunko[] = [
   { name: 'Spider-Man', number: '03', category: 1, series: 4 },
   { name: 'Iron Man', number: '04', category: 1, series: 5 },
@@ -272,8 +274,8 @@ function createExtraFunkos(startId: number, startIndex: number): MockFunkoRow[] 
       seriesId: seed?.series ?? 1,
       isChase: offset % EXTRA_CHASE_EVERY === 0,
       exclusive: '',
-      createdAt: mockDate(index),
-      updatedAt: mockDate(index),
+      createdAt: seedEntryDate(SectionUtil.FUNKO, index),
+      updatedAt: seedEntryDate(SectionUtil.FUNKO, index),
     };
   });
 }
@@ -292,7 +294,7 @@ function createImages(funkos: MockFunkoRow[]): MockImageRow[] {
         entryId: funko.id,
         position,
         sizeBytes: MOCK_IMAGE_SIZE_BYTES,
-        createdAt: mockDate(index),
+        createdAt: funko.createdAt,
         ...createMockImageUrls(funko.name, index * IMAGES_PER_FUNKO + position),
       };
     }),
@@ -396,8 +398,8 @@ export function createSeedData(): MockSeedData {
     seriesId: seed.series,
     isChase: seed.isChase ?? false,
     exclusive: seed.exclusive ?? '',
-    createdAt: mockDate(index),
-    updatedAt: mockDate(index),
+    createdAt: seedEntryDate(SectionUtil.FUNKO, index),
+    updatedAt: seedEntryDate(SectionUtil.FUNKO, index),
   }));
   const items: MockItemRow[] = SEED_ITEMS.map((seed, index) => ({
     id: index + 1,
@@ -435,7 +437,6 @@ export function createSeedData(): MockSeedData {
     tagId: 1,
     itemId: 1,
     imageId: 1,
-    dateIndex: 0,
     ownedCollectionId: OWNED_COLLECTION_ID,
     wishlistCollectionId: WISHLIST_COLLECTION_ID,
   };

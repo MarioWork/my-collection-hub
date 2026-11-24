@@ -1,16 +1,17 @@
 // The Media section's seed rows. Mirrors api/prisma/seedData/media.ts, in the same order. Prices are
 // illustrative, not a price guide.
 import { ItemConditionUtil, MediaFormatUtil, MediaTypeUtil, SectionUtil } from '@app-types/utility';
-import type { MockCategoryRow, MockManagedValueRow, MockMediaTitleRow } from './mockStore.type';
-import {
-  sectionEntryRows,
-  sectionTagRows,
-  type MockSeedImageCount,
-  type MockSeedItem,
-  type SectionSeedRows,
-  type SectionSeedStart,
-} from './mockSectionSeedUtils';
-import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
+import type {
+  MockCategoryRow,
+  MockManagedValueRow,
+  MockMediaTitleRow,
+  MockSeedImageCount,
+  MockSeedItem,
+  SectionSeedRows,
+  SectionSeedStart,
+} from './mockStore.type';
+import { sectionEntryRows, sectionTagRows } from './mockSectionSeedUtils';
+import { idOfName, sectionValueRows, seedEntryDate } from './mockStoreUtils';
 
 type SeedMediaTitle = MockSeedImageCount & {
   name: string;
@@ -371,8 +372,8 @@ export function createMediaSeed(start: SectionSeedStart): MediaSeed {
     format: seed.format ?? null,
     platformId: idOfName(platforms, seed.platform),
     year: seed.year ?? null,
-    createdAt: mockDate(start.dateIndex + index),
-    updatedAt: mockDate(start.dateIndex + index),
+    createdAt: seedEntryDate(SectionUtil.MEDIA, index),
+    updatedAt: seedEntryDate(SectionUtil.MEDIA, index),
   }));
   const { entries, items, images } = sectionEntryRows(seededTitles, SEED_TITLES, SEED_ITEMS, tags, start);
 

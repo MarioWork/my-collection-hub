@@ -1,16 +1,18 @@
 // The Books section's seed rows. Mirrors api/prisma/seedData/books.ts, in the same order. Prices are
 // illustrative, not a price guide.
 import { BookFormatUtil, ItemConditionUtil, SectionUtil } from '@app-types/utility';
-import type { MockBookRow, MockCategoryRow, MockManagedValueRow, MockSeriesRow } from './mockStore.type';
-import {
-  sectionEntryRows,
-  sectionTagRows,
-  type MockSeedImageCount,
-  type MockSeedItem,
-  type SectionSeedRows,
-  type SectionSeedStart,
-} from './mockSectionSeedUtils';
-import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
+import type {
+  MockBookRow,
+  MockCategoryRow,
+  MockManagedValueRow,
+  MockSeedImageCount,
+  MockSeedItem,
+  MockSeriesRow,
+  SectionSeedRows,
+  SectionSeedStart,
+} from './mockStore.type';
+import { sectionEntryRows, sectionTagRows } from './mockSectionSeedUtils';
+import { idOfName, sectionValueRows, seedEntryDate } from './mockStoreUtils';
 
 type SeedBook = MockSeedImageCount & {
   name: string;
@@ -440,8 +442,8 @@ export function createBooksSeed(start: BooksSeedStart): BooksSeed {
     isbn: seed.isbn ?? null,
     format: seed.format ?? null,
     volumeNumber: seed.volumeNumber ?? null,
-    createdAt: mockDate(start.dateIndex + index),
-    updatedAt: mockDate(start.dateIndex + index),
+    createdAt: seedEntryDate(SectionUtil.BOOKS, index),
+    updatedAt: seedEntryDate(SectionUtil.BOOKS, index),
   }));
   const { entries, items, images } = sectionEntryRows(seededBooks, SEED_BOOKS, SEED_ITEMS, tags, start);
 

@@ -1,11 +1,12 @@
 import { SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
+import { rowNamed } from '@test-utils/mockRows';
 import managedValueService, { ManagedValueApiLists } from './managedValueService';
 
 const ONE_PAGE = { page: '1', size: '50' };
 
 function statueCountMadeBy(maker: string): number {
-  const makerId = mockStore.makers.find((row) => row.name === maker)?.id;
+  const makerId = rowNamed(mockStore.makers, maker).id;
 
   return mockStore.statues.filter((statue) => statue.makerId === makerId).length;
 }

@@ -55,8 +55,6 @@ export const FUNKOS: SeedFunko[] = [
     series: 'Spider-Man',
     exclusive: 'Walmart',
   },
-  { name: 'Daredevil', number: '1406', category: 'Pop! Marvel', series: 'Daredevil: Born Again' },
-  { name: 'Kingpin', number: '1408', category: 'Pop! Marvel', series: 'Daredevil: Born Again' },
   { name: 'Eleven', number: '421', category: 'Pop! Television', series: 'Stranger Things' },
   { name: 'Eddie Munson', number: '1250', category: 'Pop! Television', series: 'Stranger Things' },
   { name: 'Dustin', number: '424', category: 'Pop! Television', series: 'Stranger Things' },
