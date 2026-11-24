@@ -323,7 +323,7 @@ model BookDetails {
 }
 
 // One uploaded image of an entry. The three WebP sizes on disk share `fileKey`: `<key>.webp`, `<key>.md.webp`,
-// `<key>.sm.webp`, in the entry's folder (`uploads/funkos/<entry id>/`). `createdAt` is when it was uploaded.
+// `<key>.sm.webp`, in the entry's folder (`uploads/entries/<entry id>/`). `createdAt` is when it was uploaded.
 model EntryImage {
   id          Int      @id @default(autoincrement())
   entryId     Int      @map("entry_id")

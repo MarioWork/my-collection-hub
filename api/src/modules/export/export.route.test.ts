@@ -489,7 +489,7 @@ describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
     expect(body.scope).toEqual({ kind: 'funko', name: 'Spider-Man, "Classic"' });
     expect(body.funkos).toHaveLength(1);
     expect(body.funkos[0]?.imageUrls).toEqual([
-      expect.stringMatching(new RegExp(`^http://localhost:5173/uploads/funkos/${funko.id}/.+\\.webp$`)),
+      expect.stringMatching(new RegExp(`^http://localhost:5173/uploads/entries/${funko.id}/.+\\.webp$`)),
       expect.stringMatching(/\.webp$/),
     ]);
   });
@@ -534,7 +534,7 @@ describe('GET /export/funkos.{csv,json,xlsx}?funkoId=', () => {
 
     const sheet = readXlsxFile(response.rawPayload, 'xl/worksheets/sheet1.xml') ?? '';
     expect(sheet).toMatch(
-      /<f>HYPERLINK\("http:\/\/localhost:5173\/uploads\/funkos\/\d+\/[^"]+\.webp","Open"\)<\/f>.*<f>HYPERLINK\("[^"]+","Open"\)<\/f>/,
+      /<f>HYPERLINK\("http:\/\/localhost:5173\/uploads\/entries\/\d+\/[^"]+\.webp","Open"\)<\/f>.*<f>HYPERLINK\("[^"]+","Open"\)<\/f>/,
     );
   });
 
@@ -574,7 +574,7 @@ describe('GET /export/images.{csv,json,xlsx}', () => {
     const body = response.json<{ images: { entryId: number; entryName: string; isMain: boolean; url: string }[] }>();
     expect(body.images).toHaveLength(1);
     expect(body.images[0]).toMatchObject({ entryId: funko.id, entryName: 'Spider-Man, "Classic"', isMain: true });
-    expect(body.images[0]?.url).toMatch(/^http:\/\/localhost:5173\/uploads\/funkos\/\d+\/.+\.webp$/);
+    expect(body.images[0]?.url).toMatch(/^http:\/\/localhost:5173\/uploads\/entries\/\d+\/.+\.webp$/);
   });
 
   it('writes one CSV line per image with its links when exported as CSV', async () => {
