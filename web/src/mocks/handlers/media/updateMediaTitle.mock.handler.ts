@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { SectionUtil } from '@app-types/utility';
 import { MOCK_DELAY } from '@mocks/handlers';
+import { createOnlyFieldsRefusal } from '@mocks/mockCopies';
 import { updatedEntryName } from '@mocks/mockEntryBodies';
 import { badRequest, entryNotFound, toMediaTitleModel, VALIDATION_MESSAGE } from '@mocks/mockResponses';
 import { nowIso } from '@mocks/mockStoreUtils';
@@ -18,6 +19,10 @@ export default (baseUrl: string) => [
     if (!row) return entryNotFound(SectionUtil.MEDIA, String(params.titleId));
 
     const body = (await request.json()) as UpdateMediaTitle;
+    const createOnly = createOnlyFieldsRefusal(body);
+
+    if (createOnly) return createOnly;
+
     const name = updatedEntryName(body.name, row.name);
 
     if (name === undefined) return badRequest(VALIDATION_MESSAGE);

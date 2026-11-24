@@ -4,7 +4,8 @@ import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRout
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
-import { SERVER_ERROR_STATUS } from '@utils/httpStatusUtils';
+import { CONFLICT_STATUS, SERVER_ERROR_STATUS } from '@utils/httpStatusUtils';
+import { LAST_COPY_ERROR_CODE } from '@utils/lastCopyUtils';
 
 const WISHLIST_NAME = 'Wishlist';
 
@@ -113,4 +114,28 @@ it('folds each collection to a quick look and unfolds it to every labelled detai
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText('Notes')).toBeVisible();
   expect(screen.getByText(itemWithNotes?.notes ?? '')).toBeVisible();
+});
+
+it('asks to delete the funko when an edit takes away what the API says is its last copy', async () => {
+  const ironMan = mockStore.funkos.find((funko) => funko.name === 'Iron Man');
+  server.use(
+    http.delete(`${TEST_BASE_API_URL}/collections/:collectionId/items/:itemId`, () =>
+      HttpResponse.json(
+        { code: LAST_COPY_ERROR_CODE, message: 'This is the last copy', entryIds: [ironMan?.id] },
+        { status: CONFLICT_STATUS },
+      ),
+    ),
+  );
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.edit(String(ironMan?.id))] });
+
+  const picker = await screen.findByRole('combobox', { name: 'In collections' });
+  // Backspace in the empty input drops Owned, its one chip; then the Wishlist goes in.
+  await userEvent.click(picker);
+  await userEvent.keyboard('{Backspace}');
+  await userEvent.type(picker, 'Wish');
+  await userEvent.click(await screen.findByRole('option', { name: 'Wishlist' }));
+  await userEvent.click(screen.getByRole('textbox', { name: 'Name' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+  expect(await screen.findByRole('alertdialog', { name: 'This is the last copy of Iron Man' })).toBeVisible();
 });

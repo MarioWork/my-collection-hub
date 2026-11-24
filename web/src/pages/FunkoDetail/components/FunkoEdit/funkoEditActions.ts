@@ -6,6 +6,7 @@ import funkoService from '@services/funkoService/funkoService';
 import { UpdateFunkoSchema, type UpdateFunko } from '@services/funkoService/funkoService.type';
 import { failWhenInvalid } from '@utils/actionUtils';
 import { getEntryItems } from '@utils/entryMembershipUtils';
+import { isLastCopyFailure } from '@utils/lastCopyUtils';
 import { newEntryCollectionIdsSchema } from '@utils/entryUtils';
 import { parseFormData } from '@utils/formDataUtils';
 import { newItemPayload } from '@utils/newItemUtils';
@@ -15,8 +16,9 @@ type EditFunkoFormData = { funko: UpdateFunko; collectionIds: number[] };
 const COLLECTIONS_FAILED_MESSAGE = 'The details are saved, but a collection could not be changed. Please try again.';
 
 // Adds the funko to the newly picked collections, then removes its items from the ones taken away: added first, so
-// it never drops to no copy on the way (the API refuses that). True when every change went through.
-async function syncCollections(funko: FunkoApiModel, collectionIds: number[]): Promise<boolean> {
+// it never drops to no copy on the way. Answers the first refusal (a stale page's LAST_COPY included), or undefined
+// when every change went through.
+async function syncCollections(funko: FunkoApiModel, collectionIds: number[]): Promise<JSONResponseUtil | undefined> {
   const current = await getEntryItems(funko);
   const currentIds = current.map((item) => item.collection.id);
   const toAdd = collectionIds.filter((collectionId) => !currentIds.includes(collectionId));
@@ -26,13 +28,15 @@ async function syncCollections(funko: FunkoApiModel, collectionIds: number[]): P
     toAdd.map((collectionId) => collectionItemService.addCollectionItem(collectionId, newItemPayload(funko.id))),
   );
 
-  if (!added.every((result) => result.success)) return false;
+  const failedAdd = added.find((result) => !result.success);
+
+  if (failedAdd) return failedAdd;
 
   const removed = await Promise.all(
     toRemove.map((item) => collectionItemService.deleteCollectionItem(item.collection.id, item.id)),
   );
 
-  return removed.every((result) => result.success);
+  return removed.find((result) => !result.success);
 }
 
 // PATCH /funkos/:funkoId, then the collection changes (at least one stays). Images are not part of it: they change
@@ -51,9 +55,12 @@ export const editFunkoAction = async ({
 
     if (!updated.success || !updated.data) return updated;
 
-    const isEverySynced = await syncCollections(updated.data, validCollectionIds);
+    const syncFailure = await syncCollections(updated.data, validCollectionIds);
 
-    if (!isEverySynced) return { success: false, error: { message: COLLECTIONS_FAILED_MESSAGE } };
+    // The API still refused the funko's last copy (a stale page): the form asks to delete the funko instead.
+    if (isLastCopyFailure(syncFailure)) return { success: false, error: syncFailure?.error };
+
+    if (syncFailure) return { success: false, error: { message: COLLECTIONS_FAILED_MESSAGE } };
 
     return updated;
   });

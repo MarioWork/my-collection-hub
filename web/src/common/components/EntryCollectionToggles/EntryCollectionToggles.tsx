@@ -1,5 +1,6 @@
 import { Bookmark, Heart, type LucideIcon } from 'lucide-react';
 import type { CollectionApiModel, CollectionItemApiModel, EntryId } from '@app-types/models';
+import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import DisabledReason from '@components/DisabledReason';
 import { Toggle } from '@components/ui/toggle';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@components/ui/tooltip';
@@ -8,8 +9,10 @@ import { WISHLIST_COLLECTION_NAME } from '@utils/collectionUtils';
 import { DISABLED_REASONS } from '@utils/disabledReasonUtils';
 import { useEntryMemberships } from '@hooks/useEntryMemberships';
 
+type ToggledEntry = { id: EntryId; name: string };
+
 type Props = {
-  entryId: EntryId;
+  entry: ToggledEntry;
   collections: CollectionApiModel[];
   items: CollectionItemApiModel[];
   // Untoggling its only collection: the page asks to delete the entry instead.
@@ -65,8 +68,12 @@ function CollectionToggle({ collection, icon: Icon, isMember, isBusy, onToggle }
 
 // The two collections an entry moves between most, as one-tap icons beside its name: the default one (Owned, a
 // bookmark) and the Wishlist (a heart). Every other collection is in ⋯ → Lists.
-function EntryCollectionToggles({ entryId, collections, items, onLastCopy }: Props) {
-  const { memberIds, isBusy, toggle } = useEntryMemberships({ entryId, items, onLastCopy });
+function EntryCollectionToggles({ entry, collections, items, onLastCopy }: Props) {
+  const { memberIds, isBusy, toggle, isLastCopyRefused, dismissLastCopyRefusal } = useEntryMemberships({
+    entryId: entry.id,
+    items,
+    onLastCopy,
+  });
   const defaultCollection = collections.find((collection) => collection.isDefault);
   const wishlist = collections.find(
     (collection) => collection.name === WISHLIST_COLLECTION_NAME && !collection.isDefault,
@@ -88,6 +95,8 @@ function EntryCollectionToggles({ entryId, collections, items, onLastCopy }: Pro
           onToggle={toggle}
         />
       ))}
+      {/* The API refused a removal the page thought was safe (a stale page): the entry's last copy. */}
+      <EntryDeleteDialog entry={entry} isOpen={isLastCopyRefused} isLastCopy onClose={dismissLastCopyRefusal} />
     </div>
   );
 }

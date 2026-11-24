@@ -29,7 +29,7 @@ function LegoSetDetail() {
       actions={
         <>
           <EntryCollectionToggles
-            entryId={legoSet.id}
+            entry={legoSet}
             collections={collections}
             items={items}
             onLastCopy={deleteDialog.openLastCopy}
