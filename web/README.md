@@ -110,7 +110,7 @@ Aliases: `@api`, `@services`, `@application`, `@app-types`, `@utils`, `@pages`, 
 
 ## Pages
 
-The app is split into five sections (`docs/adr/0004-fixed-sections.md`): Funko, Statues, Media, Lego and Books, all
+The app is split into six sections (`docs/adr/0004-fixed-sections.md`): Funko, Statues, Media, Games, Lego and Books, all
 live and built from the same shared pieces. `LIVE_SECTIONS` in `common/utils/sectionUtils.ts` is the one list of live sections: the routes, the
 navigation, the Home cards, the global search and the recent adds are all built from it.
 
@@ -129,7 +129,7 @@ navigation, the Home cards, the global search and the recent adds are all built 
 
 ### Adding a section
 
-Statues was the first section built from the shared entry pieces; Books, Media and Lego follow the same steps (do the
+Statues was the first section built from the shared entry pieces; Books, Media, Games and Lego follow the same steps (do the
 API side first, `api/README.md` "Adding a section"). Copy the Statues files and rename; only what is the section's own
 changes.
 
@@ -184,10 +184,19 @@ changes.
    series delete handler (Books).
 6. **Tests**: page tests (list, add, detail + edit, delete), a Configurations block for its lists (the refused delete
    included), the Home and sidebar tests' live-section lists (`Home.test.tsx`, `AppSidebar.test.tsx`,
-   `home.e2e.test.ts`), and an e2e file with its page object (`e2e/pages/StatuesPage.page.ts`).
+   `home.e2e.test.ts`), the section-order lists (`testUtils/sectionsOnScreen.ts`, the Settings Sections card tests,
+   `sectionPreferenceUtils.test.ts`, `sectionPreferences.e2e.test.ts`, and any `saveShownSections` call that lists
+   every section), and an e2e file (`e2e/tests/<section>.e2e.test.ts` on the shared `SectionPage` page object).
+7. **A brand-new section** (not only making an existing one live, like Games in issue #128): its value in
+   `SectionUtil`, `LIVE_SECTIONS` in its place in the default order, its words in `SECTION_LABELS`,
+   `SECTION_ENTRY_LABELS`, `SECTION_ENTRY_NOUNS` and `SECTION_CATEGORY_NOUNS`, its segment and list name in
+   `routesUtils.ts`, its icon in `navigationUtils.ts`, its layouts in `layoutUtils.ts`, its conditions in
+   `SECTION_ITEM_CONDITIONS` (`ItemConditionUtil` for a new value), its row in `mockStoreUtils.ts`'s
+   `SEED_SECTION_ORDER` (the API seed's order) and in `OTHER_SECTIONS` (`mockSeed.ts`, in the API's collection id
+   order). The compiler asks for every `Record<SectionUtil, ...>`.
 
 There is no catalogue (ADR 0005 in `docs/adr/`): an entry exists only while it has a copy in a collection of its section.
-Each section has one list, named after its entries (Funkos, Statues, Titles, Sets, Books; never "catalogue", and not
+Each section has one list, named after its entries (Funkos, Statues, Titles, Games, Sets, Books; never "catalogue", and not
 "items": an item is a copy), at `/<section>/<entries>`. Taking away an entry's last copy asks "This is the last copy of
 <name>. Delete <name> and its images?" (`EntryDeleteDialog`): the entry page knows its copies and also hears the API's
 409 (`useLastCopyRefusal`), a stale page included; a collection's page reads the API's 409 `LAST_COPY` (`isLastCopyFailure`, `@utils/lastCopyUtils`) and stays. Deleting a collection that
@@ -205,10 +214,14 @@ never deleted (the collection's `isBuiltIn`; the API answers 409 `BUILT_IN_COLLE
 | `/statues/statues`, `/statues/statues/:id`             | Statues: search, filters (category, collection, maker, scale, and the shared tag / images), the shared sorts, pages; detail with images, collections, Edit, Export, Delete                                 |
 | `/statues/add`                                         | Add a statue: name (required), category, maker, scale, its collections; saving opens its page                                                                                                              |
 | `/statues/configurations`                              | Preferences (new entries go into, layouts); categories, makers and scales, each with Export (a value in use cannot be deleted)                                                                             |
-| `/media`                                               | The Media section's home (titles: films, series, games, music): the same parts, Add title                                                                                                                  |
-| `/media/titles`, `/media/titles/:id`                   | Titles: search, filters (category, collection, type, format, platform, and the shared ones), the shared sorts and year, pages; detail with images, collections, Edit, Export, Delete                       |
-| `/media/add`                                           | Add a title: name (required), category, type, format, platform, year, its collections; saving opens its page                                                                                               |
-| `/media/configurations`                                | Preferences (new entries go into, layouts); categories and platforms, each with Export (a value in use cannot be deleted)                                                                                  |
+| `/media`                                               | The Media section's home (titles: films, series, music): the same parts, Add title                                                                                                                         |
+| `/media/titles`, `/media/titles/:id`                   | Titles: search, filters (category, collection, type, format, and the shared ones), the shared sorts and year, pages; detail with images, collections, Edit, Export, Delete                                 |
+| `/media/add`                                           | Add a title: name (required), category, type, format, year, its collections; saving opens its page                                                                                                         |
+| `/media/configurations`                                | Preferences (new entries go into, layouts); categories, with Export (a value in use cannot be deleted)                                                                                                     |
+| `/games`                                               | The Games section's home: the same parts, by genre, Add game                                                                                                                                               |
+| `/games/games`, `/games/games/:id`                     | Games: search, filters (genre, collection, platform, format, and the shared ones), the shared sorts (genre for category) and year, pages; detail with images, collections, Edit, Export, Delete            |
+| `/games/add`                                           | Add a game: name (required), genre, platform, format (disc, cartridge, digital code), year, its collections; saving opens its page                                                                         |
+| `/games/configurations`                                | Preferences (new entries go into, layouts); genres and platforms, each with Export (a value in use cannot be deleted)                                                                                      |
 | `/lego`                                                | The Lego section's home: the same parts, by theme, Add set                                                                                                                                                 |
 | `/lego/sets`, `/lego/sets/:id`                         | Lego sets: search, filters (theme, collection, and the shared ones), the shared sorts (theme for category), set number, year, pages; detail with images, collections, Edit, Export, Delete                 |
 | `/lego/add`                                            | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                                                               |

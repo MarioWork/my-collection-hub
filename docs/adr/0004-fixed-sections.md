@@ -1,8 +1,8 @@
-# Five fixed sections, defined in code
+# Six fixed sections, defined in code
 
 Decided 2026-11-23 (issues #58 and #59). The app grows from a Funko tracker into MyCollectionHub: one person's
 collections of Funko Pops, statues, books, media (films, games, music) and Lego. Each of these is a **section**, and
-there are exactly five, defined in code (a Postgres enum and one constant on each side). The user cannot add, rename or
+there were exactly five (six since issue #128, below), defined in code (a Postgres enum and one constant on each side). The user cannot add, rename or
 remove one; a new section is a code change with its own migration.
 
 How the data is shaped:
@@ -22,12 +22,18 @@ How the data is shaped:
   #65. Entry is by hand.
 - The global Home becomes an overview (a card per section, recent adds, search across everything) with no Add of its
   own; adding happens inside a section. Follow-up (issue #97): every section has its own home too (its totals, search,
-  recent adds, collections and category bars, and its Add), the same parts in all five.
+  recent adds, collections and category bars, and its Add), the same parts in every section.
 
 The API names a section with `section` (`FUNKO`, `STATUES`, `BOOKS`, `MEDIA`, `LEGO`) on list and create requests and
 answered Funko when it was absent, so the existing Funko screens kept working while the rest was built. Follow-up
 (issue #102): with every section live, that default is gone. `section` is required on every request that takes one
 (lists, create bodies, `/stats`, `/suggest`, the per-section exports); without it the API answers 400 in words.
+
+Follow-up (issue #128, decided 2026-11-24): **Games** became a sixth section, split out of Media. Games have a genre
+(the section's categories), a platform (the managed list, moved from Media), a format (disc, cartridge or digital
+code) and a year; Media keeps films, TV series and music, with no game type, game formats or platform. `GAMES` sits
+after `MEDIA` in the enum, and the default section order is Funko, Statues, Media, Games, Lego, Books. The data was
+example data, so the split moved no rows: the seeds put the games in their own section.
 
 ## Considered Options
 

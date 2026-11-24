@@ -1,22 +1,22 @@
 # MyCollectionHub
 
-A tracker for one person's collections, split into five sections of equal standing: Funko, Statues, Books, Media and
-Lego. What exists in each, which lists it is in, and where each copy is stored.
+A tracker for one person's collections, split into six sections of equal standing: Funko, Statues, Books, Media,
+Games and Lego. What exists in each, which lists it is in, and where each copy is stored.
 
 ## Language
 
 ### Sections
 
 **Section**:
-One kind of thing collected: Funko, Statues, Books, Media or Lego. There are exactly these five; the user cannot add,
+One kind of thing collected: Funko, Statues, Books, Media, Games or Lego. There are exactly these six; the user cannot add,
 rename or remove one. Every entry, category, series, collection and tag belongs to exactly one section.
 _Avoid_: Category, type, area, hub
 
 **Entry**:
-One thing the user collects in a section: a funko, a statue, a book, a title (a film, series, game or album), a Lego
-set. It exists only while it has at least one item in a collection; owning two copies is still one entry. Every entry
+One thing the user collects in a section: a funko, a statue, a book, a title (a film, series or album), a game, a
+Lego set. It exists only while it has at least one item in a collection; owning two copies is still one entry. Every entry
 has a name; the rest of its facts depend on its section. A section's list of its entries is named after them (Funkos,
-Statues, Books, Titles, Sets).
+Statues, Books, Titles, Games, Sets).
 _Avoid_: Product, record, catalogue, catalog item, item
 
 **Code**:
@@ -116,26 +116,40 @@ _Avoid_: Issue, number, tome
 ### The media
 
 **Title**:
-An entry of the Media section: one film, TV series, game or album as it was released. Only its name is required. Owning
+An entry of the Media section: one film, TV series or album as it was released. Only its name is required. Owning
 two copies of it is still one title.
 _Avoid_: Media item, item, movie (for any title), release
 
 **Media type**:
-What a title is: a movie, a TV series, a game or music. A fixed choice, not a managed list.
+What a title is: a movie, a TV series or music (a game is its own section's entry). A fixed choice, not a managed list.
 _Avoid_: Type alone (that is a funko's kind), genre, kind
 
 **Format**:
-What a title comes on: DVD, Blu-ray, 4K, CD, vinyl, game disc or cartridge. A fixed choice, not a managed list.
+What a title comes on: DVD, Blu-ray, 4K, CD or vinyl. A fixed choice, not a managed list.
 _Avoid_: Medium, edition, version
 
+**Year**:
+The year a title, a game or a Lego set was released.
+_Avoid_: Date, release date
+
+### The game
+
+**Game**:
+An entry of the Games section: one video game as it was released for one platform. Only its name is required. Owning
+two copies of it is still one game.
+_Avoid_: Title (that is a Media entry), item, release
+
+**Genre**:
+What the Games section calls its categories: the kind of game, such as "RPG" or "Platformer".
+_Avoid_: Category (on screen in Games), type, kind
+
 **Platform**:
-What a game runs on, such as "PlayStation 5" or "Switch". A managed list of the Media section; meant for games, though
-any title may name one.
+What a game runs on, such as "PlayStation 5" or "Switch". A managed list of the Games section.
 _Avoid_: Console, system, device
 
-**Year**:
-The year a title, or a Lego set, was released.
-_Avoid_: Date, release date
+**Game format**:
+What a game comes on: disc, cartridge or digital code. A fixed choice, not a managed list.
+_Avoid_: Format alone (that is a title's), medium, edition
 
 ### The Lego set
 
@@ -180,7 +194,8 @@ _Avoid_: Count, copies
 
 **Condition**:
 The state of what the user has, in its section's own words: Funko and Statues mint in box, box damaged or out of box;
-Books new, like new, good or worn; Media sealed, like new, good or scratched; Lego sealed, complete or incomplete.
+Books new, like new, good or worn; Media sealed, like new, good or scratched; Games sealed, complete in box or disc or cartridge only;
+Lego sealed, complete or incomplete.
 An item only takes a condition of its entry's section. Empty on an item not bought yet.
 _Avoid_: Grade, state
 
