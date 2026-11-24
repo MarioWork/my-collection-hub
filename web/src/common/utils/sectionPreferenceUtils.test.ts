@@ -13,6 +13,7 @@ const ALL_SHOWN_IN_ORDER = [
   SectionUtil.FUNKO,
   SectionUtil.STATUES,
   SectionUtil.MEDIA,
+  SectionUtil.GAMES,
   SectionUtil.LEGO,
   SectionUtil.BOOKS,
 ];
@@ -31,6 +32,7 @@ describe('parseSectionPreferences', () => {
       { section: SectionUtil.FUNKO, isShown: true },
       { section: SectionUtil.STATUES, isShown: true },
       { section: SectionUtil.MEDIA, isShown: false },
+      { section: SectionUtil.GAMES, isShown: true },
       { section: SectionUtil.LEGO, isShown: true },
     ];
 
@@ -56,6 +58,7 @@ describe('parseSectionPreferences', () => {
       { section: SectionUtil.FUNKO, isShown: true },
       { section: SectionUtil.STATUES, isShown: true },
       { section: SectionUtil.MEDIA, isShown: true },
+      { section: SectionUtil.GAMES, isShown: true },
     ]);
   });
 
@@ -75,14 +78,16 @@ describe('moveSection', () => {
       SectionUtil.FUNKO,
       SectionUtil.MEDIA,
       SectionUtil.STATUES,
+      SectionUtil.GAMES,
       SectionUtil.LEGO,
       SectionUtil.BOOKS,
     ]);
     expect(visibleSectionsOf(movedDown)).toEqual([
       SectionUtil.FUNKO,
       SectionUtil.STATUES,
-      SectionUtil.LEGO,
+      SectionUtil.GAMES,
       SectionUtil.MEDIA,
+      SectionUtil.LEGO,
       SectionUtil.BOOKS,
     ]);
   });

@@ -4,6 +4,7 @@ import type {
   AuthStateUtil as AuthState,
   BookFormatUtil as BookFormat,
   FunkoTypeUtil as FunkoType,
+  GameFormatUtil as GameFormat,
   ItemConditionUtil as ItemCondition,
   MediaFormatUtil as MediaFormat,
   MediaTypeUtil as MediaType,
@@ -67,7 +68,18 @@ export type MockMediaTitleRow = {
   categoryId: number | null;
   type: MediaType | null;
   format: MediaFormat | null;
+  year: number | null;
+  createdAt: string;
+  updatedAt: string;
+};
+// A game is an entry of the Games section; only the name is required. Its category is its genre.
+export type MockGameRow = {
+  id: number;
+  section: Section;
+  name: string;
+  categoryId: number | null;
   platformId: number | null;
+  format: GameFormat | null;
   year: number | null;
   createdAt: string;
   updatedAt: string;
@@ -192,6 +204,7 @@ export type MockStore = {
   makers: MockManagedValueRow[];
   scales: MockManagedValueRow[];
   mediaTitles: MockMediaTitleRow[];
+  games: MockGameRow[];
   platforms: MockManagedValueRow[];
   books: MockBookRow[];
   authors: MockManagedValueRow[];

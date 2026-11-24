@@ -1,6 +1,7 @@
 import type { SectionUtil } from '@app-types/utility';
 import type { BookApiModel } from './bookApiModel.type';
 import type { FunkoSummaryApiModel } from './funkoSummaryApiModel.type';
+import type { GameApiModel } from './gameApiModel.type';
 import type { LegoSetApiModel } from './legoSetApiModel.type';
 import type { MediaTitleApiModel } from './mediaTitleApiModel.type';
 import type { StatueApiModel } from './statueApiModel.type';
@@ -10,7 +11,8 @@ export type EntryDetailsBySection = {
   [SectionUtil.FUNKO]: Pick<FunkoSummaryApiModel, 'number' | 'type' | 'series' | 'isChase' | 'exclusive'>;
   [SectionUtil.STATUES]: Pick<StatueApiModel, 'maker' | 'scale'>;
   [SectionUtil.BOOKS]: Pick<BookApiModel, 'author' | 'series' | 'format' | 'volumeNumber'>;
-  [SectionUtil.MEDIA]: Pick<MediaTitleApiModel, 'type' | 'format' | 'platform' | 'year'>;
+  [SectionUtil.MEDIA]: Pick<MediaTitleApiModel, 'type' | 'format' | 'year'>;
+  [SectionUtil.GAMES]: Pick<GameApiModel, 'platform' | 'format' | 'year'>;
   [SectionUtil.LEGO]: Pick<LegoSetApiModel, 'setNumber' | 'pieceCount' | 'year'>;
 };
 

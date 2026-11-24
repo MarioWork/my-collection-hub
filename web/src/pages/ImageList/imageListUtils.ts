@@ -59,13 +59,14 @@ export const ALL_SECTION_OPTIONS: FilterOption[] = sectionOptionsOf(LIVE_SECTION
 const NO_ENTRY = 'No entry';
 
 // How each section writes its code after the name: "#421" (a funko's number), "Set 10294", "ISBN 9780441013593".
-// Statues and titles have no code, so their entries go by name alone.
+// Statues, titles and games have no code, so their entries go by name alone.
 const SECTION_CODE_SUFFIXES: Record<SectionUtil, (code: string) => string> = {
   [SectionUtil.FUNKO]: (code) => ` #${code}`,
   [SectionUtil.LEGO]: (code) => ` · Set ${code}`,
   [SectionUtil.BOOKS]: (code) => ` · ISBN ${code}`,
   [SectionUtil.STATUES]: () => '',
   [SectionUtil.MEDIA]: () => '',
+  [SectionUtil.GAMES]: () => '',
 };
 
 // "Eleven #421", "Titanic · Set 10294", "Dune · ISBN 9780441013593", or "Hulkbuster" (an entry with no code). Every

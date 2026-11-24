@@ -12,7 +12,7 @@ import { nowIso } from '@mocks/mockStoreUtils';
 import type { CreateMediaTitle } from '@services/mediaService/mediaService.type';
 import { mediaTitleRefusal } from './mediaMockUtils';
 
-// Only the name is required; a category or platform must be a Media one (400 otherwise), like the API.
+// Only the name is required; a category must be a Media one (400 otherwise), like the API.
 export default (baseUrl: string) => [
   http.post(`${baseUrl}/media`, async ({ request }) => {
     await delay(MOCK_DELAY);
@@ -33,7 +33,6 @@ export default (baseUrl: string) => [
       categoryId: body.categoryId ?? null,
       type: body.type ?? null,
       format: body.format ?? null,
-      platformId: body.platformId ?? null,
       year: body.year ?? null,
       createdAt: nowIso(),
       updatedAt: nowIso(),

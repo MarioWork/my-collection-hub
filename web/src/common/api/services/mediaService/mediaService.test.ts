@@ -6,7 +6,7 @@ import mediaService, { MediaApiSearchFields, MediaApiSortingFields } from './med
 
 const UNKNOWN_ID = 999;
 
-const EMPTY_TITLE = { categoryId: null, type: null, format: null, platformId: null, year: null };
+const EMPTY_TITLE = { categoryId: null, type: null, format: null, year: null };
 
 describe('getMediaTitles', () => {
   it('sends the page, the sort and the filters under their wire names', async () => {
@@ -24,9 +24,8 @@ describe('getMediaTitles', () => {
       sortingField: MediaApiSortingFields.YEAR,
       direction: SortingDirectionUtil.DESC,
       [MediaApiSearchFields.QUERY]: 'alien',
-      [MediaApiSearchFields.TYPE]: 'MOVIE,GAME',
+      [MediaApiSearchFields.TYPE]: 'MOVIE,MUSIC',
       [MediaApiSearchFields.FORMAT]: 'UHD_4K',
-      [MediaApiSearchFields.PLATFORM_ID]: '1',
     });
 
     expect(Object.fromEntries(receivedQuery)).toEqual({
@@ -35,9 +34,8 @@ describe('getMediaTitles', () => {
       sorting_fields: 'YEAR',
       direction: 'DESC',
       q: 'alien',
-      type: 'MOVIE,GAME',
+      type: 'MOVIE,MUSIC',
       format: 'UHD_4K',
-      platformId: '1',
     });
   });
 });
@@ -51,14 +49,14 @@ describe('addMediaTitle', () => {
     });
 
     expect(result.success).toBe(true);
-    expect(result.data).toMatchObject({ name: 'Blade Runner', type: null, platform: null, year: null });
+    expect(result.data).toMatchObject({ name: 'Blade Runner', type: null, format: null, year: null });
   });
 
-  it('returns the 400 envelope for a platform of no Media list', async () => {
+  it('returns the 400 envelope for a category of no Media list', async () => {
     const result = await mediaService.addMediaTitle({
-      name: 'Zelda',
+      name: 'Alien',
       ...EMPTY_TITLE,
-      platformId: UNKNOWN_ID,
+      categoryId: UNKNOWN_ID,
       collectionIds: [defaultCollectionIdOf(SectionUtil.MEDIA)],
     });
 

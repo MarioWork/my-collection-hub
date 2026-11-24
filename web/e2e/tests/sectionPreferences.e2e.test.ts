@@ -5,8 +5,8 @@ import { HomePage } from '../pages/HomePage.page';
 import { NavigationPage } from '../pages/NavigationPage.page';
 import { SettingsPage } from '../pages/SettingsPage.page';
 
-const SETTINGS_ORDER_AFTER = ['Books', 'Funko', 'Statues', 'Media', 'Lego'];
-const SHOWN_AFTER = ['Books', 'Funko', 'Media', 'Lego'];
+const SETTINGS_ORDER_AFTER = ['Books', 'Funko', 'Statues', 'Media', 'Games', 'Lego'];
+const SHOWN_AFTER = ['Books', 'Funko', 'Media', 'Games', 'Lego'];
 
 test('Settings hides a section and reorders the rest, everywhere sections are listed', async ({ page }) => {
   const settings = new SettingsPage(page);

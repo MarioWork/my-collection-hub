@@ -12,13 +12,14 @@ const STORED_SIZES = 3;
 export const MAIN_POSITION = 0;
 
 // What tells an entry apart in its section, as the API reads it: a funko's number, a set's number, a book's ISBN;
-// null for a statue or a title, or an entry that left it empty.
+// null for a statue, a title or a game, or an entry that left it empty.
 const SECTION_CODES: Record<SectionUtil, (entryId: number) => string | null> = {
   [SectionUtil.FUNKO]: (entryId) => mockStore.funkos.find((row) => row.id === entryId)?.number ?? null,
   [SectionUtil.LEGO]: (entryId) => mockStore.legoSets.find((row) => row.id === entryId)?.setNumber ?? null,
   [SectionUtil.BOOKS]: (entryId) => mockStore.books.find((row) => row.id === entryId)?.isbn ?? null,
   [SectionUtil.STATUES]: () => null,
   [SectionUtil.MEDIA]: () => null,
+  [SectionUtil.GAMES]: () => null,
 };
 
 export function entryCodeOf(entryId: number, section: SectionUtil): string | null {

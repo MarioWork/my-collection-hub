@@ -6,6 +6,7 @@ export const SECTIONS_ON_SCREEN = [
   [SectionUtil.FUNKO, 'Funko', 'Funkos'],
   [SectionUtil.STATUES, 'Statues', 'Statues'],
   [SectionUtil.MEDIA, 'Media', 'Titles'],
+  [SectionUtil.GAMES, 'Games', 'Games'],
   [SectionUtil.LEGO, 'Lego', 'Sets'],
   [SectionUtil.BOOKS, 'Books', 'Books'],
 ] as const;

@@ -15,7 +15,7 @@ import type { CreateMediaTitle, DeleteMediaTitleOptions, UpdateMediaTitle } from
 const BASE_MEDIA_URL = '/media';
 
 export default {
-  // `q` searches name, category, platform, collection and tag; the others narrow one field each (comma lists).
+  // `q` searches name, category, collection and tag; the others narrow one field each (comma lists).
   getMediaTitles: async ({
     pagination,
     sortingField,
@@ -76,7 +76,6 @@ export const MediaApiSearchFields = {
   HAS_IMAGES: 'hasImages',
   TYPE: 'type',
   FORMAT: 'format',
-  PLATFORM_ID: 'platformId',
 } as const;
 export type MediaApiSearchFields = (typeof MediaApiSearchFields)[keyof typeof MediaApiSearchFields];
 

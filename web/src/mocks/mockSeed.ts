@@ -21,6 +21,7 @@ import type {
 } from './mockStore.type';
 import { createStatuesSeed } from './mockStatuesSeed';
 import { createMediaSeed } from './mockMediaSeed';
+import { createGamesSeed } from './mockGamesSeed';
 import { createLegoSeed } from './mockLegoSeed';
 import { createBooksSeed } from './mockBooksSeed';
 import { mockDate, seedEntryDate } from './mockStoreUtils';
@@ -32,7 +33,13 @@ const WISHLIST_COLLECTION_ID = 2;
 const OWNED_NOTES = 'Everything on the shelves and in the boxes';
 const WISHLIST_NOTES = 'Next buys';
 // The sections that start with only their Owned and Wishlist (inserted by the API's migrations), after Funko's.
-const OTHER_SECTIONS: SectionUtil[] = [SectionUtil.STATUES, SectionUtil.BOOKS, SectionUtil.MEDIA, SectionUtil.LEGO];
+const OTHER_SECTIONS: SectionUtil[] = [
+  SectionUtil.STATUES,
+  SectionUtil.BOOKS,
+  SectionUtil.MEDIA,
+  SectionUtil.LEGO,
+  SectionUtil.GAMES,
+];
 const COLLECTIONS_PER_SECTION = 2;
 
 const CATEGORY_NAMES = ['Pop! Marvel', 'Pop! Television', 'Pop! Star Wars', 'Pop! Animation', 'Pop! Games'];
@@ -459,17 +466,20 @@ export function createSeedData(): MockSeedData {
   const statuesSeed = createStatuesSeed(statuesStart);
   const mediaStart = startAfter(statuesStart, statuesSeed, sectionCollectionIds(SectionUtil.MEDIA));
   const mediaSeed = createMediaSeed(mediaStart);
-  const legoStart = startAfter(mediaStart, mediaSeed, sectionCollectionIds(SectionUtil.LEGO));
+  const gamesStart = startAfter(mediaStart, mediaSeed, sectionCollectionIds(SectionUtil.GAMES));
+  const gamesSeed = createGamesSeed(gamesStart);
+  const legoStart = startAfter(gamesStart, gamesSeed, sectionCollectionIds(SectionUtil.LEGO));
   const legoSeed = createLegoSeed(legoStart);
   const booksStart = startAfter(legoStart, legoSeed, sectionCollectionIds(SectionUtil.BOOKS));
   const booksSeed = createBooksSeed({ ...booksStart, seriesId: series.length + 1 });
-  const sectionSeeds = [funkoRows, statuesSeed, mediaSeed, legoSeed, booksSeed];
+  const sectionSeeds = [funkoRows, statuesSeed, mediaSeed, gamesSeed, legoSeed, booksSeed];
 
   return {
     categories: [
       ...categories,
       ...statuesSeed.categories,
       ...mediaSeed.categories,
+      ...gamesSeed.categories,
       ...legoSeed.categories,
       ...booksSeed.categories,
     ],
@@ -481,7 +491,8 @@ export function createSeedData(): MockSeedData {
     makers: statuesSeed.makers,
     scales: statuesSeed.scales,
     mediaTitles: mediaSeed.mediaTitles,
-    platforms: mediaSeed.platforms,
+    games: gamesSeed.games,
+    platforms: gamesSeed.platforms,
     legoSets: legoSeed.legoSets,
     books: booksSeed.books,
     authors: booksSeed.authors,

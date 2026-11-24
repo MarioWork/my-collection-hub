@@ -53,7 +53,7 @@ describe('getExportCsvUrl', () => {
     const sections = new Set(lines.slice(1).map((line) => line.split(',')[0]));
 
     expect(lines[0]?.startsWith('section,collection,entry_id,name,category,number,')).toBe(true);
-    expect(sections).toEqual(new Set(['Funko', 'Statues', 'Books', 'Media', 'Lego']));
+    expect(sections).toEqual(new Set(['Funko', 'Statues', 'Books', 'Media', 'Games', 'Lego']));
   });
 });
 

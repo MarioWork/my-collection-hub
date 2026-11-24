@@ -8,6 +8,7 @@ import { configurationRoutes } from './configurationRoutes';
 import { funkoRoutes } from './funkoRoutes';
 import { statueRoutes } from './statueRoutes';
 import { mediaRoutes } from './mediaRoutes';
+import { gameRoutes } from './gameRoutes';
 import { bookRoutes } from './bookRoutes';
 import { legoSetRoutes } from './legoSetRoutes';
 import { tagRoutes } from './tagRoutes';
@@ -17,6 +18,7 @@ const SECTION_OWN_ROUTES: Record<SectionUtil, RouteObject[]> = {
   [SectionUtil.FUNKO]: funkoRoutes,
   [SectionUtil.STATUES]: statueRoutes,
   [SectionUtil.MEDIA]: mediaRoutes,
+  [SectionUtil.GAMES]: gameRoutes,
   [SectionUtil.BOOKS]: bookRoutes,
   [SectionUtil.LEGO]: legoSetRoutes,
 };

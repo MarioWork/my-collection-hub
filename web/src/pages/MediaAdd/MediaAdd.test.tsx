@@ -8,25 +8,24 @@ const MEDIA_PATHS = sectionRoutesPaths(SectionUtil.MEDIA);
 
 const renderAdd = () => renderSectionPage(MEDIA_PATHS.ADD);
 
-it('adds a game with its type, format, platform and year, files it in Owned and opens its page', async () => {
+it('adds a title with its type, format and year, files it in Owned and opens its page', async () => {
   renderAdd();
 
-  await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Astro Bot');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Media type' }), 'Game');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Format' }), 'Game disc');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Platform' }), 'PlayStation 5');
-  await userEvent.type(screen.getByRole('textbox', { name: 'Year' }), '2024');
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Arrival');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Media type' }), 'Movie');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Format' }), 'Blu-ray');
+  await userEvent.type(screen.getByRole('textbox', { name: 'Year' }), '2016');
 
   expect(screen.getByRole('checkbox', { name: 'Owned' })).toBeChecked();
 
   await userEvent.click(screen.getByRole('button', { name: 'Save title' }));
 
-  expect(await screen.findByRole('heading', { level: 1, name: 'Astro Bot' })).toBeVisible();
-  const created = mockStore.mediaTitles.find((title) => title.name === 'Astro Bot');
+  expect(await screen.findByRole('heading', { level: 1, name: 'Arrival' })).toBeVisible();
+  const created = mockStore.mediaTitles.find((title) => title.name === 'Arrival');
 
-  expect(created).toMatchObject({ categoryId: null, type: 'GAME', format: 'GAME_DISC', year: 2024 });
+  expect(created).toMatchObject({ categoryId: null, type: 'MOVIE', format: 'BLU_RAY', year: 2016 });
   expect(mockStore.items.some((item) => item.entryId === created?.id)).toBe(true);
-  expect(screen.getByText('PlayStation 5')).toBeVisible();
+  expect(screen.getByText('Blu-ray')).toBeVisible();
   expect(within(screen.getByRole('region', { name: 'Collections' })).getByText('Owned')).toBeVisible();
 });
 

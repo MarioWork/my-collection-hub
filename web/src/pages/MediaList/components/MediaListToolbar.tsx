@@ -21,11 +21,10 @@ const FILTER_COPY: Record<MediaFilterField, FilterCopy> = {
   [MediaApiSearchFields.COLLECTION_ID]: { label: 'Collection', anyLabel: 'Any collection' },
   [MediaApiSearchFields.TYPE]: { label: 'Media type', anyLabel: 'Any media type' },
   [MediaApiSearchFields.FORMAT]: { label: 'Format', anyLabel: 'Any format' },
-  [MediaApiSearchFields.PLATFORM_ID]: { label: 'Platform', anyLabel: 'Any platform' },
 };
 
-// The search box, the sort, the layout menu, and the filters drawer with a dropdown per filter (category, collection, type, format,
-// platform), then the tag and images filters every section shares.
+// The search box, the sort, the layout menu, and the filters drawer with a dropdown per filter (category, collection, type, format),
+// then the tag and images filters every section shares.
 function MediaListToolbar() {
   const { options, sort, titlesResponse } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { query, filterValues, presenceValues, activeFilterCount, setQuery, setFilter, setPresence, setSort } =
@@ -35,14 +34,13 @@ function MediaListToolbar() {
     [MediaApiSearchFields.COLLECTION_ID]: toFilterOptions(options.collections),
     [MediaApiSearchFields.TYPE]: toFilterOptions(MEDIA_TYPE_OPTIONS),
     [MediaApiSearchFields.FORMAT]: toFilterOptions(MEDIA_FORMAT_OPTIONS),
-    [MediaApiSearchFields.PLATFORM_ID]: toFilterOptions(options.platforms),
   };
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <SearchInput
         label="Search titles"
-        placeholder="Name, platform, tag…"
+        placeholder="Name, category, tag…"
         value={query}
         onChange={setQuery}
         className="min-w-56 flex-1"

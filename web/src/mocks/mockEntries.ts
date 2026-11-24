@@ -12,6 +12,7 @@ export function entryRows(): MockEntryRow[] {
     ...mockStore.funkos,
     ...mockStore.statues,
     ...mockStore.mediaTitles,
+    ...mockStore.games,
     ...mockStore.legoSets,
     ...mockStore.books,
   ];
@@ -41,6 +42,9 @@ const SECTION_ROW_REMOVERS: Record<SectionUtil, (entryId: number) => void> = {
   },
   [SectionUtil.MEDIA]: (entryId) => {
     mockStore.mediaTitles = mockStore.mediaTitles.filter((row) => row.id !== entryId);
+  },
+  [SectionUtil.GAMES]: (entryId) => {
+    mockStore.games = mockStore.games.filter((row) => row.id !== entryId);
   },
   [SectionUtil.LEGO]: (entryId) => {
     mockStore.legoSets = mockStore.legoSets.filter((row) => row.id !== entryId);

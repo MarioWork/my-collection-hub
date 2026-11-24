@@ -10,6 +10,8 @@ import type {
   StatueDetailApiModel,
   MediaTitleApiModel,
   MediaTitleDetailApiModel,
+  GameApiModel,
+  GameDetailApiModel,
   BookApiModel,
   BookDetailApiModel,
   LegoSetApiModel,
@@ -43,6 +45,7 @@ import type {
   MockFunkoRow,
   MockManagedValueRow,
   MockStatueRow,
+  MockGameRow,
   MockMediaTitleRow,
   MockBookRow,
   MockLegoSetRow,
@@ -165,7 +168,6 @@ export function toMediaTitleModel(row: MockMediaTitleRow): MediaTitleApiModel {
     category: namedOrNull(mockStore.categories.find((category) => category.id === row.categoryId)),
     type: row.type,
     format: row.format,
-    platform: namedOrNull(mockStore.platforms.find((platform) => platform.id === row.platformId)),
     year: row.year,
     primaryImage: primaryImageOf(row.id),
     collections: collectionsOf(row.id),
@@ -176,6 +178,25 @@ export function toMediaTitleModel(row: MockMediaTitleRow): MediaTitleApiModel {
 
 export function toMediaTitleDetail(row: MockMediaTitleRow): MediaTitleDetailApiModel {
   return { ...toMediaTitleModel(row), images: imagesOf(row.id) };
+}
+
+export function toGameModel(row: MockGameRow): GameApiModel {
+  return {
+    id: row.id,
+    name: row.name,
+    category: namedOrNull(mockStore.categories.find((category) => category.id === row.categoryId)),
+    platform: namedOrNull(mockStore.platforms.find((platform) => platform.id === row.platformId)),
+    format: row.format,
+    year: row.year,
+    primaryImage: primaryImageOf(row.id),
+    collections: collectionsOf(row.id),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+export function toGameDetail(row: MockGameRow): GameDetailApiModel {
+  return { ...toGameModel(row), images: imagesOf(row.id) };
 }
 
 export function toLegoSetModel(row: MockLegoSetRow): LegoSetApiModel {
@@ -294,9 +315,18 @@ const ENTRY_DETAILS_READERS: Record<SectionUtil, (entryId: number) => EntryDetai
 
     if (!row) return undefined;
 
-    const { type, format, platform, year } = toMediaTitleModel(row);
+    const { type, format, year } = toMediaTitleModel(row);
 
-    return { section: SectionUtil.MEDIA, type, format, platform, year };
+    return { section: SectionUtil.MEDIA, type, format, year };
+  },
+  [SectionUtil.GAMES]: (entryId) => {
+    const row = mockStore.games.find((candidate) => candidate.id === entryId);
+
+    if (!row) return undefined;
+
+    const { platform, format, year } = toGameModel(row);
+
+    return { section: SectionUtil.GAMES, platform, format, year };
   },
   [SectionUtil.LEGO]: (entryId) => {
     const row = mockStore.legoSets.find((candidate) => candidate.id === entryId);
