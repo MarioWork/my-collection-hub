@@ -1,9 +1,10 @@
-import { renderRoutes, screen, userEvent } from '@test-utils';
+import { renderRoutes, screen, userEvent, within } from '@test-utils';
 import { imageRoutes } from '@application/routes/featureRoutes/imageRoutes';
 import { IMAGE_ROUTES_PATHS } from '@application/routes/routesUtils';
-import { ImageViewUtil } from '@app-types/utility';
+import { ImageViewUtil, SectionUtil } from '@app-types/utility';
 import { ImageApiSearchFields } from '@services/imageService/imageService';
 import { IMAGE_VIEW_STORAGE_KEY } from '@utils/layoutUtils';
+import { saveShownSections } from '@test-utils/sectionPreferences';
 
 const renderPage = () => renderRoutes(imageRoutes, { initialEntries: [IMAGE_ROUTES_PATHS.BASE] });
 
@@ -52,6 +53,21 @@ it("keeps one section's images with the Section filter", async () => {
   expect(await screen.findByRole('button', { name: 'Remove filter Section: Lego' })).toBeVisible();
   expect(await screen.findByRole('button', { name: 'Titanic · Set 10294-1', expanded: false })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Spider-Man #03', expanded: false })).not.toBeInTheDocument();
+});
+
+it('offers the sections shown in Settings in the Section filter, in their order', async () => {
+  saveShownSections([SectionUtil.LEGO, SectionUtil.FUNKO], [SectionUtil.STATUES, SectionUtil.MEDIA, SectionUtil.BOOKS]);
+  renderPage();
+
+  await screen.findByRole('button', { name: 'Spider-Man #03', expanded: false });
+  await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
+
+  const sectionFilter = screen.getByRole('combobox', { name: 'Section' });
+  const expectedOptions = ['Any section', 'Lego', 'Funko'].map((name) =>
+    within(sectionFilter).getByRole('option', { name }),
+  );
+
+  expect(within(sectionFilter).getAllByRole('option')).toEqual(expectedOptions);
 });
 
 it('counts one matching group in the singular, in the header and under the list', async () => {

@@ -7,12 +7,13 @@ import { useListParams } from '@hooks/useListParams';
 import { ImageApiSearchFields } from '@services/imageService/imageService';
 import type { loader } from '../imageListLoader';
 import { useLocalStorage } from '@hooks/useLocalStorage';
+import { useVisibleSections } from '@hooks/useVisibleSections';
 import { DEFAULT_IMAGE_VIEW, IMAGE_VIEW_STORAGE_KEY } from '@utils/layoutUtils';
-import { HAS_ENTRY_OPTIONS, IMAGE_VIEW_PARAM, SECTION_OPTIONS } from '../imageListUtils';
+import { ALL_SECTION_OPTIONS, HAS_ENTRY_OPTIONS, IMAGE_VIEW_PARAM, sectionOptionsOf } from '../imageListUtils';
 
 // The filters the panel offers, each one value from its own options; its chip reads "Section: Lego" or "Being used".
 const IMAGE_FILTERS = [
-  { field: ImageApiSearchFields.SECTION, options: SECTION_OPTIONS, chipPrefix: 'Section: ' },
+  { field: ImageApiSearchFields.SECTION, options: ALL_SECTION_OPTIONS, chipPrefix: 'Section: ' },
   { field: ImageApiSearchFields.HAS_ENTRY, options: HAS_ENTRY_OPTIONS, chipPrefix: '' },
 ] as const;
 
@@ -21,9 +22,10 @@ function optionLabel(options: readonly FilterOption[], value: string | undefined
 }
 
 // The Images page's URL state, typed: the view, the search, the section and "being used" filters, the sort and the
-// filters' chips.
+// filters' chips. The Section filter offers the sections shown in Settings, in their order.
 export function useImageListParams() {
   const data = useLoaderData<LoaderDataUtil<typeof loader>>();
+  const sectionOptions = sectionOptionsOf(useVisibleSections());
   const { getParam, setParams, clearParams } = useListParams();
   const [, setStoredView] = useLocalStorage<ImageViewUtil>(IMAGE_VIEW_STORAGE_KEY, DEFAULT_IMAGE_VIEW);
   const query = getParam(ImageApiSearchFields.QUERY) ?? '';
@@ -46,6 +48,7 @@ export function useImageListParams() {
     query,
     hasEntry,
     section,
+    sectionOptions,
     chips,
     setQuery: (value: string) => setParams({ [ImageApiSearchFields.QUERY]: value }, { isTyping: true }),
     setHasEntry,
