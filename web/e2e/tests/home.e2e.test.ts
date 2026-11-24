@@ -15,7 +15,7 @@ test('home shows a card per live section with its count from the stats endpoint,
   await home.goto();
 
   await expect(home.heading('Home')).toBeVisible();
-  await expect(home.sections.getByRole('article')).toHaveCount(5);
+  await expect(home.sectionCards).toHaveCount(5);
   for (const [section, count] of Object.entries(SECTION_COUNT_IN_COLLECTIONS)) {
     await expect(home.sectionCard(section)).toContainText(`In your collections${count}`);
   }

@@ -1,9 +1,11 @@
 import { screen, userEvent, waitFor, within } from '@test-utils';
 import { SectionUtil } from '@app-types/utility';
+import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { renderEntryDetail, rowNamed } from '@test-utils/sectionPage';
 
 const SECTION = SectionUtil.LEGO;
+const LEGO_PATHS = sectionRoutesPaths(SECTION);
 
 const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
@@ -64,7 +66,11 @@ it('keeps the edit open and says so when the set number belongs to another set',
   await userEvent.type(setNumber, '75192');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
 
-  expect(await within(dialog).findByText('Another set already has the set number 75192')).toBeVisible();
+  expect(await within(dialog).findByText(/Another set already has the set number 75192/)).toBeVisible();
+  expect(within(dialog).getByRole('link', { name: 'Open it' })).toHaveAttribute(
+    'href',
+    LEGO_PATHS.entries.detail(String(rowNamed(mockStore.legoSets, 'Millennium Falcon').id)),
+  );
   expect(rowNamed(mockStore.legoSets, 'Bonsai Tree')).toMatchObject({ setNumber: '10281' });
 });
 

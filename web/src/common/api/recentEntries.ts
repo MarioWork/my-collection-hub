@@ -22,56 +22,44 @@ const NEWEST_FIRST_PAGE = {
   direction: SortingDirectionUtil.DESC,
 };
 
-// One section's newest page as recent entries, each tagged with the section its card is drawn for.
-function asRecentEntries<Section extends SectionUtil>(
-  section: Section,
-  entries: RecentEntryItemsUtil[Section][],
-): RecentEntryOfUtil<Section>[] {
-  return entries.map((entry) => ({ section, id: entry.id, createdAt: entry.createdAt, item: entry }));
+// One section's newest page of entries, as its own list service answers it.
+type NewestPageReader<Section extends SectionUtil> = () => Promise<{ data: RecentEntryItemsUtil[Section][] }>;
+
+// Each section's list service, asked for its newest page. A new section adds its reader here (the mapped type fails
+// to compile until it does).
+const NEWEST_PAGE_READERS: { [Section in SectionUtil]: NewestPageReader<Section> } = {
+  [SectionUtil.FUNKO]: () =>
+    funkoService.getFunkos({ ...NEWEST_FIRST_PAGE, sortingField: FunkoApiSortingFields.CREATION_DATE }),
+  [SectionUtil.STATUES]: () =>
+    statueService.getStatues({ ...NEWEST_FIRST_PAGE, sortingField: StatueApiSortingFields.CREATION_DATE }),
+  [SectionUtil.MEDIA]: () =>
+    mediaService.getMediaTitles({ ...NEWEST_FIRST_PAGE, sortingField: MediaApiSortingFields.CREATION_DATE }),
+  [SectionUtil.BOOKS]: () =>
+    bookService.getBooks({ ...NEWEST_FIRST_PAGE, sortingField: BookApiSortingFields.CREATION_DATE }),
+  [SectionUtil.LEGO]: () =>
+    legoSetService.getLegoSets({ ...NEWEST_FIRST_PAGE, sortingField: LegoSetApiSortingFields.CREATION_DATE }),
+};
+
+// One section's recent entries, read and tagged with the section their cards are drawn for.
+type RecentEntriesReader<Section extends SectionUtil> = () => Promise<RecentEntryOfUtil<Section>[]>;
+
+function recentEntriesReader<Section extends SectionUtil>(section: Section): RecentEntriesReader<Section> {
+  return async () => {
+    const page = await NEWEST_PAGE_READERS[section]();
+
+    return page.data.map((entry) => ({ section, id: entry.id, createdAt: entry.createdAt, item: entry }));
+  };
 }
 
-// Each section's newest page, asked of its own list service. A new section adds its reader here.
-const NEWEST_PAGE_READERS: Record<SectionUtil, () => Promise<RecentEntryUtil[]>> = {
-  [SectionUtil.FUNKO]: async () => {
-    const page = await funkoService.getFunkos({
-      ...NEWEST_FIRST_PAGE,
-      sortingField: FunkoApiSortingFields.CREATION_DATE,
-    });
-
-    return asRecentEntries(SectionUtil.FUNKO, page.data);
-  },
-  [SectionUtil.STATUES]: async () => {
-    const page = await statueService.getStatues({
-      ...NEWEST_FIRST_PAGE,
-      sortingField: StatueApiSortingFields.CREATION_DATE,
-    });
-
-    return asRecentEntries(SectionUtil.STATUES, page.data);
-  },
-  [SectionUtil.MEDIA]: async () => {
-    const page = await mediaService.getMediaTitles({
-      ...NEWEST_FIRST_PAGE,
-      sortingField: MediaApiSortingFields.CREATION_DATE,
-    });
-
-    return asRecentEntries(SectionUtil.MEDIA, page.data);
-  },
-  [SectionUtil.BOOKS]: async () => {
-    const page = await bookService.getBooks({ ...NEWEST_FIRST_PAGE, sortingField: BookApiSortingFields.CREATION_DATE });
-
-    return asRecentEntries(SectionUtil.BOOKS, page.data);
-  },
-  [SectionUtil.LEGO]: async () => {
-    const page = await legoSetService.getLegoSets({
-      ...NEWEST_FIRST_PAGE,
-      sortingField: LegoSetApiSortingFields.CREATION_DATE,
-    });
-
-    return asRecentEntries(SectionUtil.LEGO, page.data);
-  },
+const RECENT_ENTRIES_READERS: { [Section in SectionUtil]: RecentEntriesReader<Section> } = {
+  [SectionUtil.FUNKO]: recentEntriesReader(SectionUtil.FUNKO),
+  [SectionUtil.STATUES]: recentEntriesReader(SectionUtil.STATUES),
+  [SectionUtil.MEDIA]: recentEntriesReader(SectionUtil.MEDIA),
+  [SectionUtil.BOOKS]: recentEntriesReader(SectionUtil.BOOKS),
+  [SectionUtil.LEGO]: recentEntriesReader(SectionUtil.LEGO),
 };
 
 // One section's newest entries, newest first: a section's home shows its own, the Home page mixes every section's.
 export function recentEntriesOf(section: SectionUtil): Promise<RecentEntryUtil[]> {
-  return NEWEST_PAGE_READERS[section]();
+  return RECENT_ENTRIES_READERS[section]();
 }

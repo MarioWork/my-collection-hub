@@ -6,15 +6,17 @@ type Props = {
   formId: string;
   fields: ReactNode;
   failure: ApiError | undefined;
+  // The page of the entry a duplicate (409) names, linked from the error as "Open it".
+  existingEntryPath: (entryId: string) => string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
 
 // The section's fields and, under them, why the last save failed. Save in the panel's footer submits it by its id.
-function EntryEditForm({ formId, fields, failure, onSubmit }: Props) {
+function EntryEditForm({ formId, fields, failure, existingEntryPath, onSubmit }: Props) {
   return (
     <form id={formId} onSubmit={onSubmit} noValidate>
       {fields}
-      <EntryFormError failure={failure} className="mt-4" />
+      <EntryFormError failure={failure} existingEntryPath={existingEntryPath} className="mt-4" />
     </form>
   );
 }

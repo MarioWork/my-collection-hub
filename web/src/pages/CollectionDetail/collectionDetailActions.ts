@@ -26,8 +26,8 @@ export const deleteItemAction = async ({ params }: ActionFunctionArgs): Promise<
 
 type RestoreItemFormData = { item: CreateCollectionItem };
 
-// A removed item's Undo: re-posts the item's own data to put it back. Items are never created here otherwise; a
-// an entry goes into a collection from its section's Add page or its own page.
+// A removed item's Undo: re-posts the item's own data to put it back. Items are never created here otherwise; an
+// entry goes into a collection from its section's Add page or its own page.
 export const restoreItemAction = async ({
   request,
   params,
