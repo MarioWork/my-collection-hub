@@ -35,7 +35,7 @@ export const MEDIA_TITLES: SeedMediaTitle[] = [
   { name: 'Jurassic Park', category: 'Adventure', type: 'MOVIE', format: 'DVD', year: 1993 },
   { name: 'Raiders of the Lost Ark', category: 'Adventure', type: 'MOVIE', format: 'BLU_RAY', year: 1981 },
   { name: 'Back to the Future', category: 'Sci-fi', type: 'MOVIE', format: 'DVD', year: 1985, imageCount: 0 },
-  // Only a name: no category, type, format, platform, year or photo.
+  // Only a name: no category, type, format, platform, year or image.
   { name: 'Bargain Bin DVD', imageCount: 0 },
   { name: 'My Neighbor Totoro', category: 'Animation', type: 'MOVIE', format: 'BLU_RAY', year: 1988, imageCount: 2 },
   { name: 'Toy Story', category: 'Animation', type: 'MOVIE', format: 'DVD', year: 1995 },

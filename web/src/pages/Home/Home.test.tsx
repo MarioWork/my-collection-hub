@@ -93,7 +93,7 @@ it('mixes the sections in the recent adds, each newest entry linking into its ow
   expect(screen.queryByRole('button', { name: /^Add/ })).not.toBeInTheDocument();
 });
 
-it('opens the recent adds with entries that have a photo, one from each section', async () => {
+it('opens the recent adds with entries that have an image, one from each section', async () => {
   renderHome();
 
   const recentAdds = await screen.findByRole('list', { name: 'Recently added' });
