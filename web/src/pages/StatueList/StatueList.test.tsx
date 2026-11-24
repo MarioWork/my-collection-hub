@@ -54,7 +54,7 @@ it('narrows to one maker with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Maker', 'Iron Studios');
 
-  await waitFor(async () => expectCardsOf(await shownCardTexts(SECTION), namesOf(statuesMadeBy('Iron Studios'))));
+  await waitFor(() => expectCardsOf(SECTION, namesOf(statuesMadeBy('Iron Studios'))));
 });
 
 it('narrows to one scale with its filter in the filters panel', async () => {
@@ -62,7 +62,7 @@ it('narrows to one scale with its filter in the filters panel', async () => {
 
   await filterCatalogueBy(SECTION, 'Scale', '1:4');
 
-  await waitFor(async () => expectCardsOf(await shownCardTexts(SECTION), namesOf(statuesInScale('1:4'))));
+  await waitFor(() => expectCardsOf(SECTION, namesOf(statuesInScale('1:4'))));
 });
 
 it('searches by scale and sorts by date added', async () => {
@@ -72,11 +72,8 @@ it('searches by scale and sorts by date added', async () => {
       ...sortParams(StatueApiSortingFields.CREATION_DATE, SortingDirectionUtil.DESC),
     }),
   );
-  const newestFirst = statuesInScale('1:3').toSorted((statue, other) =>
-    other.createdAt.localeCompare(statue.createdAt),
-  );
 
-  expectCardsInOrder(await shownCardTexts(SECTION), namesOf(newestFirst));
+  await expectCardsInOrder(SECTION, ['Xenomorph', 'Batman Arkham Knight', 'Superman Man of Steel']);
 });
 
 it('says so and offers to clear the filters when nothing matches', async () => {

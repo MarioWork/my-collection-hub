@@ -1,16 +1,15 @@
 // The Lego section's seed rows. Mirrors api/prisma/seedData/lego.ts, in the same order. Prices are illustrative,
 // not a price guide.
 import { ItemConditionUtil, SectionUtil } from '@app-types/utility';
-import type { MockLegoSetRow } from './mockStore.type';
-import {
-  sectionEntryRows,
-  sectionTagRows,
-  type MockSeedImageCount,
-  type MockSeedItem,
-  type SectionSeedRows,
-  type SectionSeedStart,
-} from './mockSectionSeedUtils';
-import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
+import type {
+  MockLegoSetRow,
+  MockSeedImageCount,
+  MockSeedItem,
+  SectionSeedRows,
+  SectionSeedStart,
+} from './mockStore.type';
+import { sectionEntryRows, sectionTagRows } from './mockSectionSeedUtils';
+import { idOfName, sectionValueRows, seedEntryDate } from './mockStoreUtils';
 
 type SeedLegoSet = MockSeedImageCount & {
   name: string;
@@ -221,8 +220,8 @@ export function createLegoSeed(start: SectionSeedStart): LegoSeed {
     setNumber: seed.setNumber ?? null,
     pieceCount: seed.pieceCount ?? null,
     year: seed.year ?? null,
-    createdAt: mockDate(start.dateIndex + index),
-    updatedAt: mockDate(start.dateIndex + index),
+    createdAt: seedEntryDate(SectionUtil.LEGO, index),
+    updatedAt: seedEntryDate(SectionUtil.LEGO, index),
   }));
   const { entries, items, images } = sectionEntryRows(seededSets, SEED_LEGO_SETS, SEED_ITEMS, tags, start);
 

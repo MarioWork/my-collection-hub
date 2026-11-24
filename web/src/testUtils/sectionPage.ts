@@ -6,6 +6,9 @@ import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRout
 import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { entryRows } from '@mocks/mockEntries';
 import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
+import { rowNamed } from './mockRows';
+
+export { rowNamed };
 
 type NamedRow = { name: string };
 
@@ -43,30 +46,55 @@ export function lastPageParams(rowCount: number, pageSize: string): CataloguePar
   return { [ApiUrlParamsUtil.page]: String(Math.ceil(rowCount / Number(pageSize))) };
 }
 
-// The cards show exactly these entries, one card each, in any order.
-export function expectCardsOf(cards: string[], names: string[]): void {
+// The cards of the section's catalogue grid, in order.
+async function shownCards(section: SectionUtil): Promise<HTMLElement[]> {
+  const grid = await screen.findByRole('list', { name: SECTION_ENTRY_LABELS[section] });
+
+  return within(grid).getAllByRole('link');
+}
+
+// Whether the card is the entry with exactly that name (not one whose name only starts with it).
+function isCardOf(card: HTMLElement, name: string): boolean {
+  return within(card).queryByText(name) !== null;
+}
+
+// The grid shows exactly these entries, one card each, in any order.
+export async function expectCardsOf(section: SectionUtil, names: string[]): Promise<void> {
+  const cards = await shownCards(section);
+
   expect(cards).toHaveLength(names.length);
 
   for (const name of names) {
     expect(
-      cards.some((card) => card.includes(name)),
-      `a card for "${name}"`,
-    ).toBe(true);
+      cards.filter((card) => isCardOf(card, name)),
+      `one card for "${name}"`,
+    ).toHaveLength(1);
   }
 }
 
-// The cards show exactly these entries, in this order.
-export function expectCardsInOrder(cards: string[], names: string[]): void {
+// The grid shows exactly these entries, in this order.
+export async function expectCardsInOrder(section: SectionUtil, names: string[]): Promise<void> {
+  const cards = await shownCards(section);
+
   expect(cards).toHaveLength(names.length);
 
   for (const [index, name] of names.entries()) {
-    expect(cards[index]).toContain(name);
+    const card = cards[index];
+
+    expect(card && isCardOf(card, name), `card ${index + 1} is "${name}"`).toBe(true);
   }
 }
 
-// The last cards show these entries, in any order: where a sort puts the entries with no value.
-export function expectLastCardsOf(cards: string[], names: string[]): void {
-  expectCardsOf(cards.slice(-names.length), names);
+// The grid's last cards show these entries, in any order: where a sort puts the entries with no value.
+export async function expectLastCardsOf(section: SectionUtil, names: string[]): Promise<void> {
+  const lastCards = (await shownCards(section)).slice(-names.length);
+
+  for (const name of names) {
+    expect(
+      lastCards.filter((card) => isCardOf(card, name)),
+      `one of the last cards is "${name}"`,
+    ).toHaveLength(1);
+  }
 }
 
 // The names of the rows a filter or search should find.
@@ -79,15 +107,6 @@ export async function filterCatalogueBy(section: SectionUtil, label: string, opt
   await shownCardTexts(section);
   await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
   await userEvent.selectOptions(screen.getByRole('combobox', { name: label }), option);
-}
-
-// The row with that name; throws when there is none, so a test never passes on a row that is not there.
-export function rowNamed<Row extends NamedRow>(rows: Row[], name: string): Row {
-  const row = rows.find((candidate) => candidate.name === name);
-
-  if (!row) throw new Error(`No row named "${name}" in the mock store`);
-
-  return row;
 }
 
 // The id of the section's entry with that name, as its page's URL takes it.

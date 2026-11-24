@@ -69,15 +69,15 @@ Node version: see `.node-version` (fnm reads it).
 
 Set in `.env` (all modes) and `.env.development` (dev only). Values are read at build time.
 
-| Variable                 | Meaning                                                              |
-| ------------------------ | -------------------------------------------------------------------- |
-| `VITE_PROJECT_PATH`      | Base path the app is served from (`/` by default)                    |
-| `VITE_BASE_API_URL`      | Base URL for every API call: `/api`, same origin, proxied by Caddy   |
-| `VITE_USE_MOCKS`         | `true` starts MSW in the browser (off by default; on for mock mode)  |
-| `VITE_PLAYWRIGHT`        | `true` under Playwright, which brings its own mocks                  |
-| `VITE_DEMO`              | `true` in the demo build: shows the "changes are not saved" banner   |
-| `VITE_MOCK_EXTRA_FUNKOS` | Mock mode only: generated entries added to every section (`dev:big`) |
-| `VITE_MOCK_AUTH_STATE`   | Mock mode only: start `signedOut` or `setup` instead of signed in    |
+| Variable                  | Meaning                                                              |
+| ------------------------- | -------------------------------------------------------------------- |
+| `VITE_PROJECT_PATH`       | Base path the app is served from (`/` by default)                    |
+| `VITE_BASE_API_URL`       | Base URL for every API call: `/api`, same origin, proxied by Caddy   |
+| `VITE_USE_MOCKS`          | `true` starts MSW in the browser (off by default; on for mock mode)  |
+| `VITE_PLAYWRIGHT`         | `true` under Playwright, which brings its own mocks                  |
+| `VITE_DEMO`               | `true` in the demo build: shows the "changes are not saved" banner   |
+| `VITE_MOCK_EXTRA_ENTRIES` | Mock mode only: generated entries added to every section (`dev:big`) |
+| `VITE_MOCK_AUTH_STATE`    | Mock mode only: start `signedOut` or `setup` instead of signed in    |
 
 **Demo on GitHub Pages.** `.github/workflows/pages.yml` builds `yarn build:demo` with
 `VITE_PROJECT_PATH=/<repo>/` and publishes `dist/`. It runs by hand only (Actions tab), once the repo's Pages

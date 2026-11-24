@@ -1,59 +1,27 @@
 // What the Statues, Media, Lego and Books seeds share: their tags, copies and placeholder images, built from rows
 // that name each other (an entry, a tag) the way api/prisma/seedData/ does.
-import type { ItemConditionUtil as ItemCondition, SectionUtil } from '@app-types/utility';
+import type { SectionUtil } from '@app-types/utility';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { createExtraEntries, createExtraImages, createExtraItems } from './mockExtraEntries';
 import { createMockImageUrls, MOCK_IMAGE_SIZE_BYTES } from './mockImageUtils';
 import type {
-  MockCategoryRow,
   MockEntryRow,
   MockImageRow,
   MockItemRow,
   MockNamedRow,
+  MockSeedCollectionName,
+  MockSeedEntry,
+  MockSeedItem,
   MockTagRow,
+  SectionSeedRows,
+  SectionSeedStart,
 } from './mockStore.type';
 import { mockDate } from './mockStoreUtils';
 
-export const OWNED_NAME = 'Owned';
-export const WISHLIST_NAME = 'Wishlist';
+export const OWNED_NAME: MockSeedCollectionName = 'Owned';
+export const WISHLIST_NAME: MockSeedCollectionName = 'Wishlist';
 // An entry gets one placeholder image unless its seed row says how many (0 for none), as in the API's seed.
 const DEFAULT_IMAGE_COUNT = 1;
-
-// A copy of an entry in its section's Owned or Wishlist, the entry and tags named by their names.
-export type MockSeedItem = {
-  entry: string;
-  collection: typeof OWNED_NAME | typeof WISHLIST_NAME;
-  quantity?: number;
-  condition?: ItemCondition;
-  priceCents?: number;
-  purchasedAt?: string;
-  tags?: string[];
-  notes?: string;
-};
-
-export type MockSeedImageCount = { imageCount?: number };
-
-// Where a section's rows start, after the tables' rows of the sections seeded before it.
-export type SectionSeedStart = {
-  entryId: number;
-  categoryId: number;
-  tagId: number;
-  itemId: number;
-  imageId: number;
-  ownedCollectionId: number;
-  wishlistCollectionId: number;
-  // The entries were added after the earlier sections', as in the API's seed: their dates come after.
-  dateIndex: number;
-};
-
-// What a section's seed made, for the store and for the next section's start.
-export type SectionSeedRows = {
-  entries: MockEntryRow[];
-  categories: MockCategoryRow[];
-  tags: MockTagRow[];
-  items: MockItemRow[];
-  images: MockImageRow[];
-};
 
 export function sectionTagRows(section: SectionUtil, names: string[], firstId: number): MockTagRow[] {
   return names.map((name, index) => ({
@@ -105,16 +73,12 @@ export function sectionItemRows(
   });
 }
 
-// Each entry's images, in seed order: as many as its seed row asks for.
-export function sectionImageRows(
-  entries: MockEntryRow[],
-  seeds: MockSeedImageCount[],
-  firstId: number,
-): MockImageRow[] {
+// Each entry's images: as many as its seed row (found by name) asks for.
+export function sectionImageRows(entries: MockEntryRow[], seeds: MockSeedEntry[], firstId: number): MockImageRow[] {
   let nextId = firstId;
 
-  return entries.flatMap((entry, index) => {
-    const imageCount = seeds[index]?.imageCount ?? DEFAULT_IMAGE_COUNT;
+  return entries.flatMap((entry) => {
+    const imageCount = seeds.find((seed) => seed.name === entry.name)?.imageCount ?? DEFAULT_IMAGE_COUNT;
 
     return Array.from({ length: imageCount }, (_, position) => {
       const id = nextId;
@@ -138,18 +102,14 @@ type SectionEntryRows<Row> = { entries: Row[]; items: MockItemRow[]; images: Moc
 // A section's entries, copies and images: the seed rows, then the generated ones for `yarn dev:big`.
 export function sectionEntryRows<Row extends MockEntryRow & { updatedAt: string }>(
   seededEntries: Row[],
-  imageCounts: MockSeedImageCount[],
+  seeds: MockSeedEntry[],
   seedItems: MockSeedItem[],
   tags: MockTagRow[],
   start: SectionSeedStart,
 ): SectionEntryRows<Row> {
   const seededItems = sectionItemRows(seededEntries, seedItems, tags, start);
-  const seededImages = sectionImageRows(seededEntries, imageCounts, start.imageId);
-  const extraEntries = createExtraEntries(
-    seededEntries,
-    start.entryId + seededEntries.length,
-    start.dateIndex + seededEntries.length,
-  );
+  const seededImages = sectionImageRows(seededEntries, seeds, start.imageId);
+  const extraEntries = createExtraEntries(seededEntries, start.entryId + seededEntries.length);
 
   return {
     entries: [...seededEntries, ...extraEntries],
@@ -170,7 +130,6 @@ export function startAfter(
     tagId: start.tagId + rows.tags.length,
     itemId: start.itemId + rows.items.length,
     imageId: start.imageId + rows.images.length,
-    dateIndex: start.dateIndex + rows.entries.length,
     ...collectionIds,
   };
 }

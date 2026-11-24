@@ -1,16 +1,17 @@
 // The Statues section's seed rows. Mirrors api/prisma/seedData/statues.ts, in the same order. Prices are
 // illustrative, not a price guide.
 import { ItemConditionUtil, SectionUtil } from '@app-types/utility';
-import type { MockCategoryRow, MockManagedValueRow, MockStatueRow } from './mockStore.type';
-import {
-  sectionEntryRows,
-  sectionTagRows,
-  type MockSeedImageCount,
-  type MockSeedItem,
-  type SectionSeedRows,
-  type SectionSeedStart,
-} from './mockSectionSeedUtils';
-import { idOfName, mockDate, sectionValueRows } from './mockStoreUtils';
+import type {
+  MockCategoryRow,
+  MockManagedValueRow,
+  MockSeedImageCount,
+  MockSeedItem,
+  MockStatueRow,
+  SectionSeedRows,
+  SectionSeedStart,
+} from './mockStore.type';
+import { sectionEntryRows, sectionTagRows } from './mockSectionSeedUtils';
+import { idOfName, sectionValueRows, seedEntryDate } from './mockStoreUtils';
 
 type SeedStatue = MockSeedImageCount & { name: string; category?: string; maker?: string; scale?: string };
 
@@ -205,8 +206,8 @@ export function createStatuesSeed(start: SectionSeedStart): StatuesSeed {
     categoryId: idOfName(categories, seed.category),
     makerId: idOfName(makers, seed.maker),
     scaleId: idOfName(scales, seed.scale),
-    createdAt: mockDate(start.dateIndex + index),
-    updatedAt: mockDate(start.dateIndex + index),
+    createdAt: seedEntryDate(SectionUtil.STATUES, index),
+    updatedAt: seedEntryDate(SectionUtil.STATUES, index),
   }));
   const { entries, items, images } = sectionEntryRows(seededStatues, SEED_STATUES, SEED_ITEMS, tags, start);
 
