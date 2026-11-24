@@ -107,6 +107,9 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       Tag, Images.
 - [ ] Series, Collection and Tag each offer Any, None ("No series", "No collections", "No tags") and every value.
 - [ ] Picking "None" then a value (and back) never leaves both applied.
+- [ ] Every other section's list (Statues, Titles, Sets, Books) has the same Tag ("No tags" first) and Images
+      filters at the end of its panel, and the same sorts: Best match while searching (the default then), Name, Date
+      added, Category ("Theme" in Lego, entries with none last either way), plus its own (year, set number).
 - [ ] Every applied filter shows as a chip; ✕ on a chip removes it; _Clear all_ removes them all.
 - [ ] The filters button shows how many are on.
 - [ ] **Quick filters** (Owned, Wishlist, other collections, Chase, No images) toggle on and off, and do not
@@ -240,8 +243,11 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] The list shows facts only (no pictures): funko, file name, dimensions, size, date, and labels Main,
       Not being used, "1 of 3 sizes".
 - [ ] The default sort is Size, biggest first; Date added and Name work both ways.
-- [ ] Search finds by funko name and by file name.
-- [ ] **Funko filter:** Any, Being used, Not being used.
+- [ ] Each entry is titled with its section's code: "Spider-Man #03", "Titanic · Set 10294-1", "Dune · ISBN …"; a
+      statue or a title by its name alone.
+- [ ] Search finds by entry name, by that code and by file name.
+- [ ] **Section filter:** Any section, or one (its images only, never the files nothing uses), with a chip.
+- [ ] **Entry filter:** Any, Being used, Not being used.
 - [ ] Clicking anywhere on a row opens the preview with the picture, _Open funko_ and Download.
 - [ ] **Group by funko:** one row per funko with image count, total size and newest date; files nothing uses form
       one group at the end; the arrow opens a funko's images underneath.

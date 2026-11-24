@@ -5,7 +5,7 @@ import { ApiUrlParamsUtil, SortingDirectionUtil, type ResponseWithPaginationUtil
 import { MOCK_DELAY } from '@mocks/handlers';
 import { pageMockList } from '@mocks/mockListUtils';
 import { ImageApiSearchFields, ImageApiSortingFields } from '@services/imageService/imageService';
-import { allImageEntries } from './imageMockUtils';
+import { allImageEntries, imageSearchText } from './imageMockUtils';
 
 const LOOSE_GROUP_KEY = 'loose';
 
@@ -20,10 +20,12 @@ const GROUP_COMPARATORS: Record<string, GroupComparator> = {
 function matchesParams(entry: ImageListEntryApiModel, params: URLSearchParams): boolean {
   const query = params.get(ImageApiSearchFields.QUERY)?.toLowerCase();
   const hasEntry = params.get(ImageApiSearchFields.HAS_ENTRY);
-  const isTextMatch = !query || `${entry.entry?.name ?? ''} ${entry.fileName}`.toLowerCase().includes(query);
+  const section = params.get(ImageApiSearchFields.SECTION);
+  const isTextMatch = !query || imageSearchText(entry).toLowerCase().includes(query);
   const isEntryMatch = !hasEntry || String(entry.entry !== null) === hasEntry;
+  const isSectionMatch = !section || entry.entry?.section === section;
 
-  return isTextMatch && isEntryMatch;
+  return isTextMatch && isEntryMatch && isSectionMatch;
 }
 
 function toGroup(key: string, images: ImageListEntryApiModel[]): ImageGroupApiModel {

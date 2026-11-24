@@ -2,6 +2,7 @@ import type { CollectionApiModel } from '@app-types/models';
 import { SortingDirectionUtil } from '@app-types/utility';
 import type { SortField } from '@components/SortSelect';
 import { FunkoApiSearchFields, FunkoApiSortingFields } from '@services/funkoService/funkoService';
+import { BEST_MATCH_SORT_FIELD, categorySortField } from '@utils/entryListUtils';
 import { FALSE_VALUE, TRUE_VALUE } from '@utils/listParamsUtils';
 import { ALPHABETICAL_LABELS, DATE_LABELS, NUMERIC_LABELS } from '@utils/sortUtils';
 
@@ -25,7 +26,7 @@ export type FunkoFilterUpdates = Partial<Record<FunkoFilterField, string | undef
 export const FUNKO_PAGE_SIZE = '60';
 
 export const FUNKO_SORT_FIELDS: SortField[] = [
-  { field: FunkoApiSortingFields.RELEVANCE, label: 'Best match', defaultDirection: SortingDirectionUtil.ASC },
+  BEST_MATCH_SORT_FIELD,
   {
     field: FunkoApiSortingFields.NAME,
     label: 'Name',
@@ -44,12 +45,7 @@ export const FUNKO_SORT_FIELDS: SortField[] = [
     defaultDirection: SortingDirectionUtil.DESC,
     directionLabels: DATE_LABELS,
   },
-  {
-    field: FunkoApiSortingFields.CATEGORY,
-    label: 'Category',
-    defaultDirection: SortingDirectionUtil.ASC,
-    directionLabels: ALPHABETICAL_LABELS,
-  },
+  categorySortField('Category'),
   {
     field: FunkoApiSortingFields.SERIES,
     label: 'Series',

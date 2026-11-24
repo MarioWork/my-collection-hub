@@ -6,7 +6,8 @@ import { findEntryRow } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { MockImageRow } from '@mocks/mockStore.type';
-import { MAIN_POSITION } from '@mocks/handlers/image/imageMockUtils';
+import { entryCodeOf, MAIN_POSITION } from '@mocks/handlers/image/imageMockUtils';
+import { SECTION_LABELS } from '@utils/sectionUtils';
 import {
   attachment,
   CSV_CONTENT_TYPE,
@@ -19,8 +20,9 @@ import {
 const FILE_BASE = 'my-collection-hub-images';
 const CSV_HEADER = [
   'entry_id',
+  'entry_section',
   'entry_name',
-  'entry_number',
+  'entry_code',
   'file_name',
   'is_main',
   'width',
@@ -34,17 +36,15 @@ const CSV_HEADER = [
 // The demo's image urls are already full addresses; the file name is the url's last segment.
 const LAST_SEGMENT = /[^/]+$/;
 
-// The number is a funko's; any other section's entry has none, like the API.
-const NO_NUMBER = '';
-
+// The JSON keeps the section's enum value; the CSV and spreadsheet write its name, like the API.
 function toImageExport(image: MockImageRow) {
   const entry = findEntryRow(image.entryId);
-  const funko = mockStore.funkos.find((candidate) => candidate.id === image.entryId);
 
   return {
     entryId: image.entryId,
+    entrySection: entry?.section ?? null,
     entryName: entry?.name ?? null,
-    entryNumber: funko?.number ?? NO_NUMBER,
+    entryCode: entry ? entryCodeOf(entry.id, entry.section) : null,
     fileName: LAST_SEGMENT.exec(image.url)?.[0] ?? image.url,
     isMain: image.position === MAIN_POSITION,
     width: image.width,
@@ -58,7 +58,12 @@ function toImageExport(image: MockImageRow) {
 }
 
 function toRows(): Cell[][] {
-  return mockStore.images.map((image) => Object.values(toImageExport(image)));
+  return mockStore.images.map((image) => {
+    const exported = toImageExport(image);
+    const sectionName = exported.entrySection ? SECTION_LABELS[exported.entrySection] : null;
+
+    return Object.values({ ...exported, entrySection: sectionName });
+  });
 }
 
 // GET /export/images.{csv,json,xlsx}: every image's details and links, like the API.

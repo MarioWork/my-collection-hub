@@ -1,6 +1,6 @@
 import { SectionUtil } from '@app-types/utility';
 import { StatueApiSearchFields } from '@services/statueService/statueService';
-import { filterEntries, isOneOf, nameOf, type MockEntryFilterFields } from './mockEntryFilters';
+import { filterEntries, isOneOf, nameOf, orderBySharedSort, type MockEntryFilterFields } from './mockEntryFilters';
 import { mockStore } from './mockStore';
 import type { MockStatueRow } from './mockStore.type';
 import { nextId, nowIso } from './mockStoreUtils';
@@ -10,6 +10,8 @@ const FIELDS: MockEntryFilterFields = {
   categoryId: StatueApiSearchFields.CATEGORY_ID,
   collectionId: StatueApiSearchFields.COLLECTION_ID,
   tagId: StatueApiSearchFields.TAG_ID,
+  hasTags: StatueApiSearchFields.HAS_TAGS,
+  hasImages: StatueApiSearchFields.HAS_IMAGES,
 };
 
 // What a word may hit in a statue besides the shared fields, as the Statues list handler reads it.
@@ -97,6 +99,62 @@ describe('filterEntries', () => {
 
     expect(namesFor({ [FIELDS.tagId]: String(tagId) })).toEqual(['Iron Man Mark III']);
     expect(namesFor({ [FIELDS.query]: 'signed' })).toEqual(['Iron Man Mark III']);
+  });
+
+  it('splits the entries whose copies carry a tag from the rest when hasTags is sent', () => {
+    const tagId = nextId(mockStore.tags);
+    const ironMan = mockStore.statues.find((statue) => statue.name === 'Iron Man Mark III');
+    const ironManItem = mockStore.items.find((item) => item.entryId === ironMan?.id);
+
+    if (!ironManItem) throw new Error('The seed’s Iron Man item is missing');
+
+    mockStore.tags.push({ id: tagId, section: SectionUtil.STATUES, name: 'Signed', notes: null, ...stamps() });
+    ironManItem.tagIds = [tagId];
+
+    expect(namesFor({ [FIELDS.hasTags]: 'true' })).toContain('Iron Man Mark III');
+    expect(namesFor({ [FIELDS.hasTags]: 'false' })).not.toContain('Iron Man Mark III');
+  });
+
+  it('splits the entries with an image from the rest when hasImages is sent', () => {
+    const groot = mockStore.statues.find((statue) => statue.name === 'Groot');
+    mockStore.images = mockStore.images.filter((image) => image.entryId !== groot?.id);
+
+    expect(namesFor({ [FIELDS.hasImages]: 'false' })).toContain('Groot');
+    expect(namesFor({ [FIELDS.hasImages]: 'true' })).not.toContain('Groot');
+  });
+});
+
+describe('orderBySharedSort', () => {
+  const ROWS = [
+    { name: 'Alpha Hulk', category: { name: 'Zebra' } },
+    { name: 'Hulk Buster', category: null },
+    { name: 'Hulk', category: { name: 'Apple' } },
+  ];
+
+  const namesIn = (params: Record<string, string>, query = '') =>
+    orderBySharedSort(ROWS, new URLSearchParams(params), query)?.map((row) => row.name);
+
+  it('puts the exact name first, then names starting with the search, by best match', () => {
+    expect(namesIn({ sorting_fields: 'RELEVANCE' }, 'hulk')).toEqual(['Hulk', 'Hulk Buster', 'Alpha Hulk']);
+    expect(namesIn({ sorting_fields: 'RELEVANCE', direction: 'DESC' }, 'hulk')).toEqual([
+      'Alpha Hulk',
+      'Hulk Buster',
+      'Hulk',
+    ]);
+  });
+
+  it('sorts by best match when a search is sent with no sort', () => {
+    expect(namesIn({}, 'hulk')).toEqual(['Hulk', 'Hulk Buster', 'Alpha Hulk']);
+  });
+
+  it('puts the entries with no category last either way by category', () => {
+    expect(namesIn({ sorting_fields: 'CATEGORY' })).toEqual(['Hulk', 'Alpha Hulk', 'Hulk Buster']);
+    expect(namesIn({ sorting_fields: 'CATEGORY', direction: 'DESC' })).toEqual(['Alpha Hulk', 'Hulk', 'Hulk Buster']);
+  });
+
+  it('leaves the order to the section when the sort is not a shared one', () => {
+    expect(namesIn({ sorting_fields: 'YEAR' })).toBeUndefined();
+    expect(namesIn({})).toBeUndefined();
   });
 });
 

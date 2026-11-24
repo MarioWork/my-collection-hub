@@ -19,6 +19,11 @@ its facts depend on its section. A section's list of its entries is named after 
 Books).
 _Avoid_: Product, record, catalogue, catalog item, item
 
+**Code**:
+What tells an entry apart within its section, beside its name: a funko's number, a Lego set's set number, a book's
+ISBN. Statues and titles have none. The Images page titles each entry with it ("Titanic · Set 10294-1").
+_Avoid_: Identifier, entry number, SKU
+
 ### The figure
 
 **Funko**:

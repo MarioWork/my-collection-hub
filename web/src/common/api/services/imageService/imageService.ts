@@ -63,10 +63,12 @@ export const ImageApiSortingFields = {
 export type ImageApiSortingFields = (typeof ImageApiSortingFields)[keyof typeof ImageApiSortingFields];
 
 export const ImageApiSearchFields = {
-  // Contains, in the entry's name or the file name.
+  // Contains, in the entry's name or code, or the file name.
   QUERY: 'q',
   // "false": only loose files no entry uses; "true": only the rows.
   HAS_ENTRY: 'hasEntry',
+  // One section's images only (a SectionUtil), so never a loose file.
+  SECTION: 'section',
 } as const;
 export type ImageApiSearchFields = (typeof ImageApiSearchFields)[keyof typeof ImageApiSearchFields];
 

@@ -7,18 +7,19 @@ import {
   BookApiSortingFields,
   type GetBooksFields,
 } from '@services/bookService/bookService';
-import { readSearchFields, readSortDirection, readSortField } from '@utils/listParamsUtils';
+import { BEST_MATCH_SORT_FIELD, categorySortField, readEntryListSort } from '@utils/entryListUtils';
+import { readSearchFields } from '@utils/listParamsUtils';
 import { ALPHABETICAL_LABELS, DATE_LABELS } from '@utils/sortUtils';
 import { BOOK_PAGE_SIZE } from '@utils/bookUtils';
 
 const SORT_FIELDS = Object.values(BookApiSortingFields);
 const SEARCH_FIELDS = Object.values(BookApiSearchFields);
 
-// The filters a book list narrows by, each one value from a dropdown (an id, or a format).
+// The filters a book list narrows by, each one value from a dropdown (an id, or a format). The tag and images
+// filters every section shares come after them (EntryPresenceFilters).
 export const BOOK_FILTER_FIELDS = [
   BookApiSearchFields.CATEGORY_ID,
   BookApiSearchFields.COLLECTION_ID,
-  BookApiSearchFields.TAG_ID,
   BookApiSearchFields.AUTHOR_ID,
   BookApiSearchFields.SERIES_ID,
   BookApiSearchFields.FORMAT,
@@ -27,6 +28,7 @@ export const BOOK_FILTER_FIELDS = [
 export type BookFilterField = (typeof BOOK_FILTER_FIELDS)[number];
 
 export const BOOK_SORT_FIELDS: SortField[] = [
+  BEST_MATCH_SORT_FIELD,
   {
     field: BookApiSortingFields.NAME,
     label: 'Name',
@@ -39,6 +41,7 @@ export const BOOK_SORT_FIELDS: SortField[] = [
     defaultDirection: SortingDirectionUtil.DESC,
     directionLabels: DATE_LABELS,
   },
+  categorySortField('Category'),
 ];
 
 type BookListState = {
@@ -48,22 +51,24 @@ type BookListState = {
   pageSize: number;
 };
 
+const SORT_DEFAULTS = {
+  search: { field: BookApiSortingFields.RELEVANCE, direction: SortingDirectionUtil.ASC },
+  browse: { field: DEFAULT_BOOK_SORT_FIELD, direction: DEFAULT_BOOK_SORT_DIRECTION },
+};
+
 // The book list's state from the URL: search, filters, sort and page.
 export function readBookListState(searchParams: URLSearchParams): BookListState {
-  const sortParam = searchParams.get(ApiUrlParamsUtil.sorting_fields) ?? '';
-  const directionParam = searchParams.get(ApiUrlParamsUtil.sortingDirection) ?? '';
-  const sortingField = readSortField(sortParam, SORT_FIELDS) ?? DEFAULT_BOOK_SORT_FIELD;
-  const direction = readSortDirection(directionParam) ?? DEFAULT_BOOK_SORT_DIRECTION;
+  const sort = readEntryListSort(searchParams, SORT_FIELDS, SORT_DEFAULTS);
   const page = searchParams.get(ApiUrlParamsUtil.page) ?? DEFAULT_FIRST_PAGE;
 
   return {
     fields: {
       pagination: { page, size: BOOK_PAGE_SIZE },
-      sortingField,
-      direction,
+      sortingField: sort.field,
+      direction: sort.direction,
       ...readSearchFields(searchParams, SEARCH_FIELDS),
     },
-    sort: { field: sortingField, direction },
+    sort,
     page: Number(page),
     pageSize: Number(BOOK_PAGE_SIZE),
   };

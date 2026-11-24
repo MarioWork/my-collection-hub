@@ -7,18 +7,19 @@ import {
   StatueApiSortingFields,
   type GetStatuesFields,
 } from '@services/statueService/statueService';
-import { readSearchFields, readSortDirection, readSortField } from '@utils/listParamsUtils';
+import { BEST_MATCH_SORT_FIELD, categorySortField, readEntryListSort } from '@utils/entryListUtils';
+import { readSearchFields } from '@utils/listParamsUtils';
 import { ALPHABETICAL_LABELS, DATE_LABELS } from '@utils/sortUtils';
 import { STATUE_PAGE_SIZE } from '@utils/statueUtils';
 
 const SORT_FIELDS = Object.values(StatueApiSortingFields);
 const SEARCH_FIELDS = Object.values(StatueApiSearchFields);
 
-// The filters a statue list narrows by, each one id from a dropdown.
+// The filters a statue list narrows by, each one id from a dropdown. The tag and images filters every section shares
+// come after them (EntryPresenceFilters).
 export const STATUE_FILTER_FIELDS = [
   StatueApiSearchFields.CATEGORY_ID,
   StatueApiSearchFields.COLLECTION_ID,
-  StatueApiSearchFields.TAG_ID,
   StatueApiSearchFields.MAKER_ID,
   StatueApiSearchFields.SCALE_ID,
 ] as const;
@@ -26,6 +27,7 @@ export const STATUE_FILTER_FIELDS = [
 export type StatueFilterField = (typeof STATUE_FILTER_FIELDS)[number];
 
 export const STATUE_SORT_FIELDS: SortField[] = [
+  BEST_MATCH_SORT_FIELD,
   {
     field: StatueApiSortingFields.NAME,
     label: 'Name',
@@ -38,6 +40,7 @@ export const STATUE_SORT_FIELDS: SortField[] = [
     defaultDirection: SortingDirectionUtil.DESC,
     directionLabels: DATE_LABELS,
   },
+  categorySortField('Category'),
 ];
 
 type StatueListState = {
@@ -47,22 +50,24 @@ type StatueListState = {
   pageSize: number;
 };
 
+const SORT_DEFAULTS = {
+  search: { field: StatueApiSortingFields.RELEVANCE, direction: SortingDirectionUtil.ASC },
+  browse: { field: DEFAULT_STATUE_SORT_FIELD, direction: DEFAULT_STATUE_SORT_DIRECTION },
+};
+
 // The statue list's state from the URL: search, filters, sort and page.
 export function readStatueListState(searchParams: URLSearchParams): StatueListState {
-  const sortParam = searchParams.get(ApiUrlParamsUtil.sorting_fields) ?? '';
-  const directionParam = searchParams.get(ApiUrlParamsUtil.sortingDirection) ?? '';
-  const sortingField = readSortField(sortParam, SORT_FIELDS) ?? DEFAULT_STATUE_SORT_FIELD;
-  const direction = readSortDirection(directionParam) ?? DEFAULT_STATUE_SORT_DIRECTION;
+  const sort = readEntryListSort(searchParams, SORT_FIELDS, SORT_DEFAULTS);
   const page = searchParams.get(ApiUrlParamsUtil.page) ?? DEFAULT_FIRST_PAGE;
 
   return {
     fields: {
       pagination: { page, size: STATUE_PAGE_SIZE },
-      sortingField,
-      direction,
+      sortingField: sort.field,
+      direction: sort.direction,
       ...readSearchFields(searchParams, SEARCH_FIELDS),
     },
-    sort: { field: sortingField, direction },
+    sort,
     page: Number(page),
     pageSize: Number(STATUE_PAGE_SIZE),
   };

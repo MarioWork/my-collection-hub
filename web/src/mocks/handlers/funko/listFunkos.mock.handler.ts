@@ -6,7 +6,8 @@ import { MOCK_DELAY } from '@mocks/handlers';
 import { paginateMockList } from '@mocks/mockListUtils';
 import { toFunkoModel } from '@mocks/mockResponses';
 import { FunkoApiSearchFields, FunkoApiSortingFields } from '@services/funkoService/funkoService';
-import { filterFunkos, matchedFields, relevance, splitWords } from './funkoSearchUtils';
+import { relevance } from '@mocks/mockEntryFilters';
+import { filterFunkos, matchedFields, splitWords } from './funkoSearchUtils';
 
 // Zero-padded, so number 78 sorts before 1203 when compared as text.
 const NUMBER_SORT_WIDTH = 6;
