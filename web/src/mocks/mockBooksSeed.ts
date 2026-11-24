@@ -351,7 +351,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Guards! Guards!',
     collection: 'Owned',
-    condition: ItemConditionUtil.MINT_IN_BOX,
+    condition: ItemConditionUtil.NEW,
     priceCents: 2499,
     purchasedAt: '2021-11-30',
     tags: ['Signed', 'Read'],
@@ -377,7 +377,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'The Fellowship of the Ring',
     collection: 'Owned',
-    condition: ItemConditionUtil.BOX_DAMAGED,
+    condition: ItemConditionUtil.WORN,
     priceCents: 2999,
     purchasedAt: '2017-12-24',
     tags: ['Read'],
@@ -396,7 +396,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     entry: 'Watchmen',
     collection: 'Owned',
     quantity: 2,
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.GOOD,
     priceCents: 2499,
     purchasedAt: '2021-07-17',
     tags: ['Read'],

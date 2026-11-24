@@ -14,6 +14,7 @@ import {
 import { findEntryRow } from '@mocks/mockEntries';
 import { mockStore } from '@mocks/mockStore';
 import { nowIso } from '@mocks/mockStoreUtils';
+import { conditionRefusalMessage } from '@utils/itemConditionUtils';
 import type {
   MoveCollectionItem,
   UpdateCollectionItem,
@@ -39,6 +40,10 @@ export default (baseUrl: string) => [
     const entry = findEntryRow(row.entryId);
 
     if (!entry) return notFound('Entry', row.entryId);
+
+    const conditionRefusal = conditionRefusalMessage(fields.condition, entry.section);
+
+    if (conditionRefusal) return badRequest(conditionRefusal);
 
     const refusedTags = refuseTags(tagIds ?? [], entry.section);
 

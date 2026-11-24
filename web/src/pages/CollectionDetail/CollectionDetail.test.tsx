@@ -178,3 +178,48 @@ it('offers the Number sort in a Funko collection', async () => {
 
   expect(await screen.findByRole('option', { name: 'Number' })).toBeVisible();
 });
+
+// The names of a native select's options, in order.
+function optionNames(select: HTMLElement): string[] {
+  return within(select)
+    .getAllByRole('option')
+    .map((option) => option.textContent ?? '');
+}
+
+it("filters a Books collection by the Books section's conditions only", async () => {
+  const { owned } = ownedOf(SectionUtil.BOOKS);
+  renderRoutes(liveSectionRoutes, {
+    initialEntries: [sectionRoutesPaths(SectionUtil.BOOKS).collections.detail(String(owned.id))],
+  });
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Filters' }));
+
+  expect(optionNames(await screen.findByRole('combobox', { name: 'Condition' }))).toEqual([
+    'Any condition',
+    'New',
+    'Like new',
+    'Good',
+    'Worn',
+  ]);
+});
+
+it("offers the Lego section's conditions when a set's copy is edited", async () => {
+  const { owned, items, nameOf } = ownedOf(SectionUtil.LEGO);
+  const item = items[0];
+
+  if (!item) throw new Error('The mock seed has no Owned set');
+
+  renderRoutes(liveSectionRoutes, {
+    initialEntries: [sectionRoutesPaths(SectionUtil.LEGO).collections.detail(String(owned.id))],
+  });
+
+  await userEvent.click(await screen.findByRole('button', { name: `Actions for ${nameOf(item)}` }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+
+  expect(optionNames(await screen.findByRole('combobox', { name: 'Condition' }))).toEqual([
+    'Not set',
+    'Sealed',
+    'Complete',
+    'Incomplete',
+  ]);
+});

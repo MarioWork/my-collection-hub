@@ -210,6 +210,9 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       at the bottom, and the same empty states.
 - [ ] **Item menu:** Edit (quantity, condition, price, currency, date, tags, notes), Move to another collection
       (keeps everything), Remove (with Undo).
+- [ ] **Conditions per section:** the condition filter, the Edit sheet and the Add page offer only the section's own:
+      Funko and Statues mint in box / box damaged / out of box, Books new / like new / good / worn, Media sealed /
+      like new / good / scratched, Lego sealed / complete / incomplete.
 - [ ] **Last copy:** removing (or unticking on the funko's page) a funko's only copy asks "This is the last copy of
       <name>. Delete <name> and its images?"; Yes deletes the funko, No keeps the copy. Moving a copy to another
       collection never asks. The same in every section.

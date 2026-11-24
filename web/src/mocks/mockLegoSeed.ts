@@ -93,7 +93,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'AT-AT',
     collection: 'Owned',
-    condition: ItemConditionUtil.MINT_IN_BOX,
+    condition: ItemConditionUtil.SEALED,
     priceCents: 79999,
     purchasedAt: '2022-11-25',
     tags: ['Sealed'],
@@ -101,7 +101,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Razor Crest',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 59999,
     purchasedAt: '2022-10-03',
     tags: ['On display'],
@@ -109,7 +109,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'X-Wing Starfighter',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 23999,
     purchasedAt: '2023-05-04',
     tags: ['On display'],
@@ -117,7 +117,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Eiffel Tower',
     collection: 'Owned',
-    condition: ItemConditionUtil.MINT_IN_BOX,
+    condition: ItemConditionUtil.SEALED,
     priceCents: 62999,
     purchasedAt: '2023-11-24',
     tags: ['Sealed'],
@@ -126,7 +126,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     entry: 'Orchid',
     collection: 'Owned',
     quantity: 2,
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 4999,
     purchasedAt: '2023-02-10',
     tags: ['On display'],
@@ -135,7 +135,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Lamborghini Sián FKP 37',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 37999,
     purchasedAt: '2020-07-11',
     tags: ['On display'],
@@ -143,7 +143,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Land Rover Defender',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 15999,
     purchasedAt: '2020-01-18',
     tags: ['Parted out'],
@@ -152,7 +152,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Saturn V',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 11999,
     purchasedAt: '2017-08-05',
     tags: ['On display'],
@@ -160,7 +160,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Tree House',
     collection: 'Owned',
-    condition: ItemConditionUtil.BOX_DAMAGED,
+    condition: ItemConditionUtil.INCOMPLETE,
     priceCents: 19999,
     purchasedAt: '2019-09-14',
     tags: ['Sealed'],
@@ -169,7 +169,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Hogwarts Castle',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 39999,
     purchasedAt: '2019-12-24',
     tags: ['On display'],
@@ -178,7 +178,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     entry: 'Fire Station',
     collection: 'Owned',
     quantity: 2,
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 6999,
     purchasedAt: '2022-06-18',
     tags: ['Parted out'],
@@ -186,7 +186,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Taj Mahal',
     collection: 'Owned',
-    condition: ItemConditionUtil.MINT_IN_BOX,
+    condition: ItemConditionUtil.SEALED,
     priceCents: 11999,
     purchasedAt: '2021-06-01',
     tags: ['Sealed'],
@@ -194,7 +194,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Statue of Liberty',
     collection: 'Owned',
-    condition: ItemConditionUtil.OUT_OF_BOX,
+    condition: ItemConditionUtil.COMPLETE,
     priceCents: 10999,
     purchasedAt: '2018-08-12',
     tags: ['On display', 'Parted out'],

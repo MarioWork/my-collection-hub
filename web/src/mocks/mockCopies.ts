@@ -9,6 +9,7 @@ import {
 import type { SectionUtil } from '@app-types/utility';
 import { CONFLICT_STATUS, BAD_REQUEST_STATUS } from '@utils/httpStatusUtils';
 import { NEW_ENTRY_COLLECTIONS_MAX, NO_COLLECTION_MESSAGE } from '@utils/entryUtils';
+import { conditionRefusalMessage } from '@utils/itemConditionUtils';
 import { LAST_COPY_ERROR_CODE } from '@utils/lastCopyUtils';
 import { DEFAULT_CURRENCY } from '@utils/moneyUtils';
 import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS, SECTION_LABELS } from '@utils/sectionUtils';
@@ -67,8 +68,8 @@ function collectionIdsValidationError(message: string): Response {
 }
 
 // A create's `collectionIds` and optional `copies`, checked like the API: 1 to 50 positive ids (duplicates ignored),
-// each a collection of the entry's section; `copies` with an item's fields only, its tags existing and of the
-// section. Either the first copies to make, or the 400 / 404 to answer.
+// each a collection of the entry's section; `copies` with an item's fields only, its condition and tags of the
+// section (the tags existing). Either the first copies to make, or the 400 / 404 to answer.
 export function newEntryCopies(section: SectionUtil, value: unknown, copies: unknown): NewEntryCopies {
   if (value === undefined) return { refusal: collectionIdsValidationError(MISSING_COLLECTION_IDS_MESSAGE) };
 
@@ -94,6 +95,10 @@ export function newEntryCopies(section: SectionUtil, value: unknown, copies: unk
   const isEveryFieldKnown = hasOnlyFields(facts, COPY_FIELDS);
 
   if (!isEveryFieldKnown || !COPY_FACTS_SCHEMA.isValidSync(facts)) return { refusal: badRequest(VALIDATION_MESSAGE) };
+
+  const conditionRefusal = conditionRefusalMessage(facts.condition, section);
+
+  if (conditionRefusal) return { refusal: badRequest(conditionRefusal) };
 
   const refusedTags = refuseTags(facts.tagIds ?? [], section);
 
