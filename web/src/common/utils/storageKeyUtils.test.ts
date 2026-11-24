@@ -4,12 +4,12 @@ import { moveOldStorageKeys } from './storageKeyUtils';
 const OLD_TO_NEW_KEYS = [
   ['funkos.theme', 'collectionhub.theme'],
   ['funkos.sidebarStart', 'collectionhub.sidebarStart'],
-  ['funkos.layout', 'collectionhub.funko.entriesLayout'],
 ];
 
 // The layouts that were one setting for the whole app, each now kept by every section.
 const GLOBAL_TO_SECTION_KEYS = [
   ['collectionhub.funkoLayout', 'entriesLayout'],
+  ['funkos.layout', 'entriesLayout'],
   ['collections.layout', 'collectionsLayout'],
   ['items.layout', 'itemsLayout'],
 ];
@@ -41,6 +41,16 @@ describe('moveOldStorageKeys', () => {
       expect(window.localStorage.getItem(`collectionhub.${section}.${listKey}`)).toBe('list');
     }
     expect(window.localStorage.getItem(oldKey)).toBeNull();
+  });
+
+  it('prefers the newer funko layout key when both were saved', () => {
+    window.localStorage.setItem('funkos.layout', 'list');
+    window.localStorage.setItem('collectionhub.funkoLayout', 'small-grid');
+
+    moveOldStorageKeys();
+
+    expect(window.localStorage.getItem('collectionhub.funko.entriesLayout')).toBe('small-grid');
+    expect(window.localStorage.getItem('funkos.layout')).toBeNull();
   });
 
   it('keeps a value already saved under the new key', () => {

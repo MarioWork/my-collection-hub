@@ -1,6 +1,6 @@
 import { List, ListTree } from 'lucide-react';
 import type { SegmentedOption } from '@components/SegmentedToggle';
-import SegmentedToggle from '@components/SegmentedToggle';
+import LayoutRow from '@components/LayoutRow';
 import { useLocalStorage } from '@hooks/useLocalStorage';
 import { ImageViewUtil } from '@app-types/utility';
 import { DEFAULT_IMAGE_VIEW, IMAGE_VIEW_STORAGE_KEY } from '@utils/layoutUtils';
@@ -23,11 +23,7 @@ function ImageViewSection() {
       title="Layouts"
       description="How the Images page opens on this device. Each section's lists are set on its Configurations page."
     >
-      <div className="flex flex-col gap-2">
-        {/* Visible title; the toggle group carries the same name for assistive tech. */}
-        <p className="text-sm font-medium">{IMAGE_VIEW_LABEL}</p>
-        <SegmentedToggle label={IMAGE_VIEW_LABEL} options={IMAGE_OPTIONS} value={imageView} onChange={setImageView} />
-      </div>
+      <LayoutRow label={IMAGE_VIEW_LABEL} options={IMAGE_OPTIONS} value={imageView} onChange={setImageView} />
     </SettingsSection>
   );
 }

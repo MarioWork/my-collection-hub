@@ -22,7 +22,9 @@ import { usePendingImages } from './hooks/usePendingImages';
 import type { AddFunkoSubmission } from './types';
 
 type Props = {
+  initialValues: Partial<FunkoFormValues>;
   initialCollectionIds: CollectionId[];
+  initialTagIds: number[];
   isSubmitting: boolean;
   errorMessage?: string;
   // Sent with a duplicate (409): the funko that already exists, linked from the error.
@@ -35,15 +37,23 @@ const DETAILS_SECTION_ID = 'add-details';
 
 // A new funko on one page: its images, its details, the collections it goes in, and what each copy holds.
 // One Save does it all. Two columns on a computer (the form, and a sticky summary with Save), one on a phone.
-function AddFunkoForm({ initialCollectionIds, isSubmitting, errorMessage, existingFunkoId, onSubmit }: Props) {
+function AddFunkoForm({
+  initialValues,
+  initialCollectionIds,
+  initialTagIds,
+  isSubmitting,
+  errorMessage,
+  existingFunkoId,
+  onSubmit,
+}: Props) {
   // The pickers' options come straight from the Add page's loader.
   const { categories, collections, tags } = useLoaderData<LoaderDataUtil<typeof loader>>();
   const { control, handleSubmit } = useFormCompat<FunkoFormValues>({
-    defaultValues: getInitialFunkoValues(),
+    defaultValues: getInitialFunkoValues(initialValues),
     resolver: yupResolver(funkoFormSchema),
   });
   const pendingImages = usePendingImages();
-  const copyForm = useCopyDetailsForm();
+  const copyForm = useCopyDetailsForm(initialTagIds);
   const [collectionIds, setCollectionIds] = useState<CollectionId[]>(initialCollectionIds);
   // Shown once Save was pressed, and gone as soon as an image is picked.
   const [hasTriedSubmit, setHasTriedSubmit] = useState(false);

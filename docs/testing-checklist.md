@@ -183,7 +183,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       not go in X" message any more.
 - [ ] After Save: the saved card shows the funko, where it went, and _Add another_. Each
       collection's item has the details typed in its card (check its page).
-- [ ] _Add another_ opens a fresh form at the top, the default collection ticked again.
+- [ ] _Add another_ opens a fresh form at the top, keeping the collections, tags and category just used (this
+      visit only; reopening Add starts from the default collection again).
 - [ ] The form starts with the section's default collection ticked (_Configurations → New entries go into_).
 
 ## 7. Editing a funko
