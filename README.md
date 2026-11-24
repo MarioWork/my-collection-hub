@@ -184,7 +184,7 @@ Want a look first? The web app can run on built-in sample data, right in your br
 ```bash
 cd web
 corepack enable && yarn install
-yarn dev:big        # http://localhost:5173 with 330 sample funkos
+yarn dev:big        # http://localhost:5173 with 300 extra sample entries per section
 ```
 
 Changes live in that browser tab only, so play as much as you like.
@@ -223,7 +223,7 @@ cd api
 corepack enable && yarn install
 cp .env.example .env     # already points at postgresql://funko:funko@localhost:5432/funko_dev
 yarn db:migrate          # creates the tables, with Owned and Wishlist
-yarn db:seed             # optional: 32 example funkos with photos
+yarn db:seed             # optional: example entries with photos in every section
 
 cd ../web && yarn install
 ```
