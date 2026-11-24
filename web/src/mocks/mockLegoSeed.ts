@@ -20,7 +20,7 @@ type SeedLegoSet = MockSeedImageCount & {
 };
 
 const THEME_NAMES = ['Star Wars', 'Icons', 'Botanicals', 'Technic', 'Ideas', 'Harry Potter', 'City', 'Architecture'];
-const TAG_NAMES = ['On display', 'Sealed', 'Parted out'];
+const TAG_NAMES = ['On display', 'In storage', 'Parted out'];
 
 const SEED_LEGO_SETS: SeedLegoSet[] = [
   {
@@ -96,7 +96,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     condition: ItemConditionUtil.SEALED,
     priceCents: 79999,
     purchasedAt: '2022-11-25',
-    tags: ['Sealed'],
+    tags: ['In storage'],
   },
   {
     entry: 'Razor Crest',
@@ -120,7 +120,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     condition: ItemConditionUtil.SEALED,
     priceCents: 62999,
     purchasedAt: '2023-11-24',
-    tags: ['Sealed'],
+    tags: ['In storage'],
   },
   {
     entry: 'Orchid',
@@ -160,10 +160,10 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Tree House',
     collection: 'Owned',
-    condition: ItemConditionUtil.INCOMPLETE,
+    condition: ItemConditionUtil.SEALED,
     priceCents: 19999,
     purchasedAt: '2019-09-14',
-    tags: ['Sealed'],
+    tags: ['In storage'],
     notes: 'Dented box, bags sealed',
   },
   {
@@ -178,7 +178,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     entry: 'Fire Station',
     collection: 'Owned',
     quantity: 2,
-    condition: ItemConditionUtil.COMPLETE,
+    condition: ItemConditionUtil.INCOMPLETE,
     priceCents: 6999,
     purchasedAt: '2022-06-18',
     tags: ['Parted out'],
@@ -189,7 +189,7 @@ const SEED_ITEMS: MockSeedItem[] = [
     condition: ItemConditionUtil.SEALED,
     priceCents: 11999,
     purchasedAt: '2021-06-01',
-    tags: ['Sealed'],
+    tags: ['In storage'],
   },
   {
     entry: 'Statue of Liberty',
