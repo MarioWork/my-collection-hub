@@ -1,11 +1,11 @@
 import { Link } from 'react-router';
 import type { FunkoDetailApiModel } from '@app-types/models';
-import { FUNKO_TYPE_LABELS } from '@app-types/utility';
+import { FUNKO_TYPE_LABELS, SectionUtil } from '@app-types/utility';
 import { Badge } from '@components/ui/badge';
 import SpecRow from '@components/SpecRow';
 import { Separator } from '@components/ui/separator';
 import { formatDateTime } from '@utils/dateUtils';
-import { funkosInCategoryPath, funkosInSeriesPath } from '@utils/funkoLinkUtils';
+import { entriesInCategoryPath, entriesInSeriesPath } from '@utils/entryLinkUtils';
 
 type Props = {
   funko: FunkoDetailApiModel;
@@ -50,7 +50,7 @@ function SummaryHeading({ funko, actions }: HeadingProps) {
           <span className="tabular-nums">#{funko.number}</span> ·{' '}
           <Link
             viewTransition
-            to={funkosInCategoryPath(funko.category.id)}
+            to={entriesInCategoryPath(SectionUtil.FUNKO, funko.category.id)}
             className="underline-offset-4 hover:text-foreground hover:underline"
           >
             {funko.category.name}
@@ -58,7 +58,7 @@ function SummaryHeading({ funko, actions }: HeadingProps) {
           {' · '}
           <Link
             viewTransition
-            to={funkosInSeriesPath(funko.series.id)}
+            to={entriesInSeriesPath(SectionUtil.FUNKO, funko.series.id)}
             className="underline-offset-4 hover:text-foreground hover:underline"
           >
             {funko.series.name}

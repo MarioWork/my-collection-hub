@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import type { ApiError, CollectionApiModel, CollectionId } from '@app-types/models';
-import SaveFailureAlert from '@components/SaveFailureAlert';
+import EntryFormError from '@components/EntryFormError';
 import CollectionChecklist from '@components/CollectionChecklist';
 import SubmitButton from '@components/SubmitButton';
 import { NO_COLLECTION_MESSAGE } from '@utils/entryUtils';
@@ -61,7 +61,7 @@ function EntryAddForm({
         idPrefix={`${formId}-collection`}
         errorMessage={isMissingCollection ? NO_COLLECTION_MESSAGE : undefined}
       />
-      <SaveFailureAlert failure={failure} existingEntryPath={existingEntryPath} />
+      <EntryFormError failure={failure} existingEntryPath={existingEntryPath} />
       <SubmitButton isSubmitting={isSubmitting} className="self-end">
         {submitLabel}
       </SubmitButton>

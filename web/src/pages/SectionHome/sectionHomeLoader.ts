@@ -1,5 +1,5 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import { SECTION_RECENT_ENTRIES } from '@api/recentEntries';
+import { recentEntriesOf } from '@api/recentEntries';
 import { sectionContext } from '@application/routes/sectionMiddleware';
 import statsService from '@services/statsService/statsService';
 
@@ -7,7 +7,7 @@ import statsService from '@services/statsService/statsService';
 export async function loader({ context }: LoaderFunctionArgs) {
   const section = context.get(sectionContext);
 
-  const [stats, recentEntries] = await Promise.all([statsService.getStats(section), SECTION_RECENT_ENTRIES[section]()]);
+  const [stats, recentEntries] = await Promise.all([statsService.getStats(section), recentEntriesOf(section)]);
 
   return { section, stats, recentEntries };
 }

@@ -6,7 +6,6 @@ import FormPanel from '@components/FormPanel';
 import { funkoToFormValues, toFunkoPayload } from '@components/FunkoFormFields';
 import { useCloseOnSuccess } from '@hooks/useCloseOnSuccess';
 import { useLastCopyRefusal } from '@hooks/useLastCopyRefusal';
-import { GENERIC_WRITE_ERROR } from '@utils/errorMessageUtils';
 import { createFormData, isSamePayload } from '@utils/formDataUtils';
 import FunkoEditForm from './components/FunkoEditForm';
 import type { FunkoEditSubmission } from './components/FunkoEditForm/types';
@@ -59,8 +58,7 @@ function FunkoEdit() {
         categories={categories}
         initialCollectionIds={savedCollectionIds}
         isSubmitting={isSubmitting}
-        errorMessage={failure ? (failure.message ?? GENERIC_WRITE_ERROR) : undefined}
-        existingFunkoId={failure?.existingId}
+        failure={failure}
         onSubmit={submit}
       />
       <EntryDeleteDialog entry={funko} isOpen={isLastCopyRefused} isLastCopy onClose={dismissLastCopyRefusal} />
