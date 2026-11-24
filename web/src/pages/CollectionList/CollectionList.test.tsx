@@ -1,6 +1,7 @@
 import { renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
 import { http, HttpResponse } from 'msw/http';
 import { mockStore } from '@mocks/mockStore';
 import { server, TEST_BASE_API_URL } from '@mocks/server';
@@ -22,6 +23,24 @@ it('shows every collection with its counts and marks the default one', async () 
   expect(ownedCard).toHaveTextContent(/24 items/);
   expect(screen.getByRole('link', { name: 'Wishlist' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Actions for Wishlist' })).toBeVisible();
+});
+
+it("shows a section's own collections with their counts outside Funko", async () => {
+  const owned = mockStore.collections.find(
+    (collection) => collection.section === SectionUtil.LEGO && collection.isDefault,
+  );
+  const ownedCount = mockStore.items.filter((item) => item.collectionId === owned?.id).length;
+  renderRoutes(liveSectionRoutes, { initialEntries: [sectionRoutesPaths(SectionUtil.LEGO).collections.BASE] });
+
+  await screen.findByRole('link', { name: 'Owned' });
+
+  const ownedCard = screen
+    .getAllByRole('listitem')
+    .find((card) => within(card).queryByRole('link', { name: 'Owned' }) !== null);
+
+  expect(ownedCard).toHaveTextContent('Default');
+  expect(ownedCard).toHaveTextContent(new RegExp(`${ownedCount} items?`));
+  expect(screen.getByRole('link', { name: 'Wishlist' })).toBeVisible();
 });
 
 it('exports the collection’s funkos from the Export submenu of its actions', async () => {

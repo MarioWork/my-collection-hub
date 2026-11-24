@@ -1,8 +1,10 @@
 import { render, renderRoutes, screen, userEvent, waitFor, within } from '@test-utils';
 import { liveSectionRoutes } from '@application/routes/featureRoutes/sectionRoutes';
-import { FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
+import { FUNKO_SECTION_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import { SectionUtil } from '@app-types/utility';
 import { Toaster } from '@components/ui/toast';
 import { mockStore } from '@mocks/mockStore';
+import { entryRows } from '@mocks/mockEntries';
 import type { MockItemRow } from '@mocks/mockStore.type';
 import { WISHLIST_COLLECTION_NAME } from '@utils/collectionUtils';
 
@@ -94,4 +96,86 @@ it('keeps the copy when the last-copy question is cancelled', async () => {
 
   expect(mockStore.items.some((row) => row.id === item.id)).toBe(true);
   expect(screen.getByRole('button', { name: `Actions for ${funkoName}` })).toBeVisible();
+});
+
+// A section's default collection ("Owned") and its items whose entry name appears once there.
+function ownedOf(section: SectionUtil) {
+  const owned = mockStore.collections.find((collection) => collection.section === section && collection.isDefault);
+  const ownedItems = mockStore.items.filter((item) => item.collectionId === owned?.id);
+  const nameOf = (item: MockItemRow) => entryRows().find((entry) => entry.id === item.entryId)?.name ?? '';
+  const isUniqueName = (item: MockItemRow) => ownedItems.filter((other) => nameOf(other) === nameOf(item)).length === 1;
+
+  if (!owned) throw new Error(`The mock seed has no ${section} Owned collection`);
+
+  return { owned, items: ownedItems.filter(isUniqueName), nameOf };
+}
+
+it("shows a statue's maker and scale on its card in a Statues collection", async () => {
+  const { owned, items, nameOf } = ownedOf(SectionUtil.STATUES);
+  const statueOf = (item: MockItemRow) => mockStore.statues.find((statue) => statue.id === item.entryId);
+  const item = items.find((candidate) => statueOf(candidate)?.makerId && statueOf(candidate)?.scaleId);
+  const statue = item && statueOf(item);
+  const maker = mockStore.makers.find((row) => row.id === statue?.makerId);
+  const scale = mockStore.scales.find((row) => row.id === statue?.scaleId);
+
+  if (!item || !maker || !scale) throw new Error('The mock seed has no Owned statue with a maker and a scale');
+
+  renderRoutes(liveSectionRoutes, {
+    initialEntries: [sectionRoutesPaths(SectionUtil.STATUES).collections.detail(String(owned.id))],
+  });
+
+  const menuButton = await screen.findByRole('button', { name: `Actions for ${nameOf(item)}` });
+  const card = menuButton.closest('li');
+
+  expect(card).toHaveTextContent(`${maker.name} · ${scale.name}`);
+});
+
+it('puts a removed book back with all its details when Undo is pressed', async () => {
+  const { owned, items, nameOf } = ownedOf(SectionUtil.BOOKS);
+  const item = items[0];
+
+  if (!item) throw new Error('The mock seed has no Owned book');
+
+  const wishlist = mockStore.collections.find(
+    (collection) => collection.section === SectionUtil.BOOKS && collection.name === WISHLIST_COLLECTION_NAME,
+  );
+  const id = Math.max(...mockStore.items.map((row) => row.id)) + 1;
+  mockStore.items.push({ ...item, id, collectionId: wishlist?.id ?? 0, tagIds: [] });
+  render(<Toaster />);
+  renderRoutes(liveSectionRoutes, {
+    initialEntries: [sectionRoutesPaths(SectionUtil.BOOKS).collections.detail(String(owned.id))],
+  });
+
+  await userEvent.click(await screen.findByRole('button', { name: `Actions for ${nameOf(item)}` }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+
+  await waitFor(() =>
+    expect(mockStore.items.filter((row) => row.collectionId === owned.id && row.entryId === item.entryId)).toHaveLength(
+      1,
+    ),
+  );
+  const restored = mockStore.items.find((row) => row.collectionId === owned.id && row.entryId === item.entryId);
+  expect(restored && savedFields(restored)).toEqual(savedFields(item));
+});
+
+it('offers no Number sort outside the Funko section', async () => {
+  const { owned } = ownedOf(SectionUtil.LEGO);
+  renderRoutes(liveSectionRoutes, {
+    initialEntries: [sectionRoutesPaths(SectionUtil.LEGO).collections.detail(String(owned.id))],
+  });
+
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Sort by' }));
+
+  expect(await screen.findByRole('option', { name: 'Name' })).toBeVisible();
+  expect(screen.queryByRole('option', { name: 'Number' })).not.toBeInTheDocument();
+});
+
+it('offers the Number sort in a Funko collection', async () => {
+  const { owned } = ownedOf(SectionUtil.FUNKO);
+  renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.detail(String(owned.id))] });
+
+  await userEvent.click(await screen.findByRole('combobox', { name: 'Sort by' }));
+
+  expect(await screen.findByRole('option', { name: 'Number' })).toBeVisible();
 });
