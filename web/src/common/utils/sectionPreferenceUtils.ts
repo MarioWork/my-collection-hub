@@ -1,4 +1,4 @@
-import type { SectionPreferenceUtil, SectionUtil } from '@app-types/utility';
+import type { SectionMoveUtil, SectionPreferenceUtil, SectionUtil } from '@app-types/utility';
 import { LIVE_SECTIONS } from './sectionUtils';
 
 // Every section shown, in the app's own order: what a new browser starts with.
@@ -67,14 +67,14 @@ export function isLastShownSection(preferences: SectionPreferenceUtil[], section
   return visibleSections.length === 1 && visibleSections[0] === section;
 }
 
-// The section moved by `offset` places (-1 up, 1 down), stopping at either end.
+// The section moved one place up or down, staying put at either end.
 export function moveSection(
   preferences: SectionPreferenceUtil[],
   section: SectionUtil,
-  offset: number,
+  move: SectionMoveUtil,
 ): SectionPreferenceUtil[] {
   const from = preferences.findIndex((preference) => preference.section === section);
-  const to = Math.min(Math.max(from + offset, 0), preferences.length - 1);
+  const to = Math.min(Math.max(from + move, 0), preferences.length - 1);
 
   if (from === -1 || from === to) return preferences;
 
@@ -85,7 +85,7 @@ export function moveSection(
 }
 
 // The section shown or hidden in its place. Hiding the last shown one changes nothing.
-export function showSection(
+export function setSectionShown(
   preferences: SectionPreferenceUtil[],
   section: SectionUtil,
   isShown: boolean,

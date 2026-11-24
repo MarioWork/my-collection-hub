@@ -64,7 +64,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] Collapsed, each icon still shows its name in a tooltip.
 - [ ] _Settings → Sidebar starts_ (expanded or collapsed) is how it opens next time.
 - [ ] **Phone bottom bar:** Home, the current section's list and Collections (Sets and Collections in Lego), Search;
-      on Home, Search or Settings it keeps the last section visited (the first shown one before any). The current tab is highlighted.
+      on Home, Search or Settings it keeps the last section visited (the first shown one before any). The current tab
+      is highlighted.
 - [ ] **Phone menu (☰):** reaches every page the sidebar does, every section included, and Settings.
 - [ ] The bottom bar never covers the last row of a list or a form's Save button.
 - [ ] Moving between pages cross-fades; the sidebar and page headers stay perfectly still.

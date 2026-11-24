@@ -3,8 +3,8 @@ import { useIsDesktop } from '@hooks/useIsDesktop';
 import { useSectionNavigation } from '@hooks/useSectionNavigation';
 import SettingsSection from './SettingsSection';
 
-// Each shown section's manage pages (its tags and Configurations). On desktop they sit in the sidebar, so this card only
-// shows on phones.
+// Each shown section's manage pages (its tags and Configurations). On desktop they sit in the sidebar, so this card
+// only shows on phones.
 function ConfigurationSection() {
   const isDesktop = useIsDesktop();
   const sectionNavigation = useSectionNavigation();

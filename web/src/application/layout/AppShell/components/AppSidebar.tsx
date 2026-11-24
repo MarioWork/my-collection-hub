@@ -25,9 +25,9 @@ function SidebarBrand() {
   );
 }
 
-// Desktop navigation: the logo at the top, Home and Search, then each shown section (Settings) as an item that opens its pages,
-// the pages outside every section (Images), and Settings and the theme toggle in the footer. Adding lives in the page
-// headers (a section's home, its list, a collection), not here. Collapses to icons from its edge
+// Desktop navigation: the logo at the top, Home and Search, then each shown section (Settings) as an item that opens
+// its pages, the pages outside every section (Images), and Settings and the theme toggle in the footer. Adding lives in
+// the page headers (a section's home, its list, a collection), not here. Collapses to icons from its edge
 // (SidebarEdgeToggle), never hides; the edge is not draggable.
 function AppSidebar() {
   const { pathname } = useLocation();

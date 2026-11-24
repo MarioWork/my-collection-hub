@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useRef, type RefObject } from 'react';
-import type { SectionUtil } from '@app-types/utility';
+import { SectionMoveUtil, type SectionUtil } from '@app-types/utility';
 import DisabledReason from '@components/DisabledReason';
 import IconButton from '@components/IconButton';
 import { Switch } from '@components/ui/switch';
@@ -17,11 +17,8 @@ type Props = {
   isLastShown: boolean;
   onShowChange: (section: SectionUtil, isShown: boolean) => void;
   // Moves the row and renders the new order before returning, so focus can follow the row.
-  onMove: (section: SectionUtil, offset: number) => void;
+  onMove: (section: SectionUtil, direction: SectionMoveUtil) => void;
 };
-
-const MOVE_UP = -1;
-const MOVE_DOWN = 1;
 
 const LAST_SHOWN_REASON = 'At least one section stays shown.';
 const FIRST_REASON = 'Already first.';
@@ -36,8 +33,8 @@ function SectionPreferenceRow({ section, isShown, isFirst, isLast, isLastShown, 
   const Icon = SECTION_ICONS[section];
   const switchId = `section-shown-${section}`;
 
-  const move = (offset: number, button: RefObject<HTMLButtonElement | null>) => {
-    onMove(section, offset);
+  const move = (direction: SectionMoveUtil, button: RefObject<HTMLButtonElement | null>) => {
+    onMove(section, direction);
     button.current?.focus();
   };
 
@@ -64,7 +61,7 @@ function SectionPreferenceRow({ section, isShown, isFirst, isLast, isLastShown, 
           aria-label={`Move ${label} up`}
           disabled={isFirst}
           disabledReason={reasonWhen(isFirst, FIRST_REASON)}
-          onClick={() => move(MOVE_UP, upButton)}
+          onClick={() => move(SectionMoveUtil.UP, upButton)}
         >
           <ArrowUp aria-hidden="true" />
         </IconButton>
@@ -75,7 +72,7 @@ function SectionPreferenceRow({ section, isShown, isFirst, isLast, isLastShown, 
           aria-label={`Move ${label} down`}
           disabled={isLast}
           disabledReason={reasonWhen(isLast, LAST_REASON)}
-          onClick={() => move(MOVE_DOWN, downButton)}
+          onClick={() => move(SectionMoveUtil.DOWN, downButton)}
         >
           <ArrowDown aria-hidden="true" />
         </IconButton>
