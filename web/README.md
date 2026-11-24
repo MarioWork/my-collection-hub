@@ -194,10 +194,6 @@ Each section has one list, named after its entries (Funkos, Statues, Titles, Set
 holds some entries' last copy asks again before deleting them with it (`force`). Owned and Wishlist are built into every section and
 never deleted (the collection's `isBuiltIn`; the API answers 409 `BUILT_IN_COLLECTION`): their Delete is disabled, with the reason.
 
-The old addresses (`/funkos/...`, `/collections/...`, `/items`, `/add`, `/tags/...`, `/categories`, `/series`)
-redirect to their Funko pages, and each section's old catalogue (`/<section>/catalogue/...`) and All items
-(`/<section>/items`) to its list, query kept (`featureRoutes/redirectRoutes.tsx`).
-
 | Path                                                   | What                                                                                                                                                                                                       |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/home`                                                | The overview: a card per live section (count in its collections, value of its default collection), recent adds, a search across every section (opens `/search`). No Add                                    |

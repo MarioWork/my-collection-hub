@@ -260,7 +260,6 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] **Last copy:** removing (or unticking on the entry's page) an entry's only copy asks "This is the last copy of
       <name>. Delete <name> and its images?"; Yes deletes the entry, No keeps the copy. Moving a copy to another
       collection never asks. The same in every section.
-- [ ] The old All items address (`/items`) and the old catalogue addresses open the section's list instead.
 
 ## 9. Categories, series and tags
 

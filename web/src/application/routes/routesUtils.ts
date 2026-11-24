@@ -112,12 +112,6 @@ export function sectionRoutesPaths(section: SectionUtil) {
     HOME: sectionPath,
     ADD: `${sectionPath}/add`,
     entries: entryPaths(`${sectionPath}/${SECTION_LIST_SEGMENTS[section]}`),
-    // Addresses from before the one list per section: the catalogue (an entry's page below it too) and All items.
-    // Both redirect to the list, query kept.
-    retired: {
-      CATALOGUE: `${sectionPath}/catalogue`,
-      ITEMS: `${sectionPath}/items`,
-    },
     collections: collectionPaths(sectionPath),
     tags: tagPaths(sectionPath),
     configurations: configurationPaths(sectionPath),
@@ -126,8 +120,7 @@ export function sectionRoutesPaths(section: SectionUtil) {
 
 export type SectionRoutesPaths = ReturnType<typeof sectionRoutesPaths>;
 
-// The Funko section's paths, for the code that only ever means Funko (its list, its forms, the old
-// addresses' redirects). Pages any section can show read their own section's paths with useSectionPaths instead.
+// The Funko section's paths, for the code that only ever means Funko (its list, its forms). Pages any section can show read their own section's paths with useSectionPaths instead.
 export const FUNKO_SECTION_PATHS = sectionRoutesPaths(SectionUtil.FUNKO);
 
 // The Funko list and each funko's page.
@@ -136,18 +129,6 @@ export const FUNKO_ROUTES_PATHS = FUNKO_SECTION_PATHS.entries;
 // Every stored image.
 export const IMAGE_ROUTES_PATHS = {
   BASE: '/images',
-};
-
-// The addresses from before sections. Bookmarks and old links still work: each redirects to its Funko page,
-// keeping the rest of the path and the query.
-export const LEGACY_ROUTES_PATHS = {
-  FUNKOS: '/funkos',
-  ADD: '/add',
-  COLLECTIONS: '/collections',
-  ITEMS: '/items',
-  CATEGORIES: '/categories',
-  SERIES: '/series',
-  TAGS: '/tags',
 };
 
 // Sign-in and first run render outside the app shell; the rest are action-only routes behind Settings → Security.

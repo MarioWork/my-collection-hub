@@ -4,7 +4,6 @@ import {
   BASE_ROUTES_PATHS,
   defaultRedirectRoute,
   IMAGE_ROUTES_PATHS,
-  LEGACY_ROUTES_PATHS,
   sectionRoutesPaths,
 } from '@application/routes/routesUtils';
 import { HttpVerbsUtil } from '@app-types/utility';
@@ -14,14 +13,13 @@ import { LIVE_SECTIONS } from '@utils/sectionUtils';
 const BASE_PATH = (import.meta.env.VITE_PROJECT_PATH || BASE_ROUTES_PATHS.ROOT).replace(/\/$/, '');
 
 // The app's own pages, from the route constants: a redirect may only land on one of these (or a page below it).
-// Each live section's pages sit below its home; the old addresses still work, as redirects.
+// Each live section's pages sit below its home.
 const APP_PAGE_PATHS = [
   BASE_ROUTES_PATHS.HOME,
   BASE_ROUTES_PATHS.SEARCH,
   BASE_ROUTES_PATHS.SETTINGS,
   IMAGE_ROUTES_PATHS.BASE,
   ...LIVE_SECTIONS.map((section) => sectionRoutesPaths(section).HOME),
-  ...Object.values(LEGACY_ROUTES_PATHS),
 ];
 
 // HttpVerbsUtil has no HEAD: it is a read, like GET.

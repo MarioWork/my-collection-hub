@@ -15,9 +15,10 @@ The global React/Node conventions apply; this file holds only what is specific t
   api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
   `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
   Internal names are MyCollectionHub's (issue #98): compose project and containers `my-collection-hub-*`, db role and
-  name `collectionhub` (`collectionhub_dev` locally, tests `collectionhub_test_*`), the old `funkos.*` browser keys are
-  `collectionhub.*` (`storageKeyUtils.ts` moves them once).
-  Only the live app address keeps `funkos.home.arpa`; "funko" names are for the Funko section's own code.
+  name `collectionhub` (`collectionhub_dev` locally, tests `collectionhub_test_*`), browser keys `collectionhub.*`,
+  the app address `https://mycollectionhub.home.arpa`; "funko" names are for the Funko section's own code.
+- No installs or users yet (issue #120): no backwards-compat code. No storage-key moves, no redirects from old
+  addresses, no fallbacks for old names or data; rename freely.
 - UI decisions to keep: image-first grid, a plain form to add (no barcode scanner), filters as a drawer, toast +
   Undo for undoable writes. Each section has one list of its entries, named after them (Funkos, Statues, Titles,
   Sets, Books; never "catalogue", never "items"), one card per entry with a collection filter; a collection's grid
@@ -220,9 +221,6 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
 - One read calls a service outside a loader, on purpose (kept 2026-10-23): the type-ahead in
   `common/hookUtils/useSuggestions.ts` (an effect, debounced). Do not add another without asking.
   Forms use `useFormCompat` (`'use no memo'`) with `<Field>` + `<Controller>` + `yupResolver`.
-- Redirect-only loaders (old addresses from before sections, and a section's index sending to its first page) live
-  together in one redirects module under `src/application/routes/`, loaded through the route's `lazy`, instead of a
-  `<Page>.route.ts` each (a deliberate exception to the routing skill: they have no page).
 - List state (q, filters, sort, page) lives in the URL through `useListParams` / `useItemListParams`; the loader
   reads it and the mocks filter, sort and page the same way.
 - A section's preferences live on its Configurations page (issue #93), never in Settings: "New entries go into" is
