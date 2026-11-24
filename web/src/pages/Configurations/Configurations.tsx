@@ -22,7 +22,7 @@ function Configurations() {
       <PageHeader
         icon={PAGE_ICONS.CONFIGURATIONS}
         title="Configurations"
-        description={`${SECTION_LABELS[section]}: its preferences and the lists its forms pick from. A value still in use cannot be deleted.`}
+        description={`Preferences and lists for ${SECTION_LABELS[section]}. A value still in use cannot be deleted.`}
       />
       <div className="grid items-start gap-4 @4xl:grid-cols-2">
         <SectionPreferences collections={collections} />

@@ -5,6 +5,7 @@ import { Badge } from '@components/ui/badge';
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@components/ui/card';
 import { CARD_HOVER_CLASS } from '@utils/cardUtils';
 import { cn } from '@utils/classNameUtils';
+import { countWord } from '@utils/countUtils';
 import { formatCents } from '@utils/moneyUtils';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 
@@ -42,10 +43,10 @@ function CollectionSummaryCard({ collection, description, menu, isCompact = fals
       </CardHeader>
       <CardContent className={cn('flex text-sm tabular-nums', isCompact ? 'flex-wrap gap-x-4 gap-y-1' : 'gap-4')}>
         <span>
-          <strong>{collection.itemCount}</strong> items
+          <strong>{collection.itemCount}</strong> {countWord(collection.itemCount, 'item', 'items')}
         </span>
         <span>
-          <strong>{collection.totalQuantity}</strong> pieces
+          <strong>{collection.totalQuantity}</strong> {countWord(collection.totalQuantity, 'piece', 'pieces')}
         </span>
         <span>
           <strong>{formatCents(collection.totalSpentCents)}</strong> total

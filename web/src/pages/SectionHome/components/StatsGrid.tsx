@@ -6,7 +6,8 @@ import StatTile from './StatTile';
 import { formatCents } from '@utils/moneyUtils';
 import { formatBytes } from '@utils/byteUtils';
 import { SECTION_ICONS } from '@utils/navigationUtils';
-import { SECTION_ENTRY_LABELS } from '@utils/sectionUtils';
+import { countLabel, countWord } from '@utils/countUtils';
+import { SECTION_CATEGORY_NOUNS, SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 import { entriesWordOf, SECTION_HOME_WORDS } from '../sectionHomeUtils';
 
 type Props = {
@@ -20,6 +21,7 @@ function StatsGrid({ section, stats }: Props) {
   const sectionPaths = sectionRoutesPaths(section);
 
   const defaultCollection = stats.collections.find((collection) => collection.isDefault);
+  const ownedEntryCount = defaultCollection?.itemCount ?? 0;
   const ownedLabel = defaultCollection ? `In ${defaultCollection.name}` : 'Owned';
   const ownedPath = defaultCollection ? sectionPaths.collections.detail(String(defaultCollection.id)) : undefined;
 
@@ -29,14 +31,18 @@ function StatsGrid({ section, stats }: Props) {
         icon={SECTION_ICONS[section]}
         label={SECTION_ENTRY_LABELS[section]}
         value={String(stats.entryCount)}
-        hint={`${stats.categoryCount} ${SECTION_HOME_WORDS[section].categoriesLabel}`}
+        hint={countLabel(
+          stats.categoryCount,
+          SECTION_CATEGORY_NOUNS[section],
+          SECTION_HOME_WORDS[section].categoriesLabel,
+        )}
         to={sectionPaths.entries.BASE}
       />
       <StatTile
         icon={Boxes}
         label={ownedLabel}
         value={String(defaultCollection?.totalQuantity ?? 0)}
-        hint={`${defaultCollection?.itemCount ?? 0} different ${entriesWordOf(section)}`}
+        hint={`${ownedEntryCount} different ${countWord(ownedEntryCount, SECTION_ENTRY_NOUNS[section], entriesWordOf(section))}`}
         to={ownedPath}
       />
       <StatTile

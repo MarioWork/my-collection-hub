@@ -2,7 +2,7 @@ import type { ManagedValueApiModel } from '@app-types/models';
 import { ExportListKindUtil, ExportScopeUtil, ManagedListUtil, SectionUtil } from '@app-types/utility';
 import type { ManageRow } from '@components/ManageList';
 import { PAGE_ICONS } from '@utils/navigationUtils';
-import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
+import { entryCountLabel, SECTION_ENTRY_NOUNS } from '@utils/sectionUtils';
 import type { ManagedListCopy } from './types';
 
 // The row's meta line for a value nothing uses yet.
@@ -151,14 +151,13 @@ export function managedListCopy(section: SectionUtil, kind: ManagedListUtil): Ma
 // One value as a row: a value still in use cannot be deleted, and has nothing to export until it is used.
 export function toManagedRow(value: ManagedValueApiModel, copy: ManagedListCopy, section: SectionUtil): ManageRow {
   const isInUse = value.entryCount > 0;
-  const entryWord = SECTION_ENTRY_LABELS[section].toLowerCase();
   const entryNoun = SECTION_ENTRY_NOUNS[section];
 
   return {
     id: value.id,
     name: value.name,
     notes: null,
-    meta: isInUse ? `${value.entryCount} ${entryWord}` : NOT_USED_META,
+    meta: isInUse ? entryCountLabel(section, value.entryCount) : NOT_USED_META,
     isDeletable: !isInUse,
     entryExportScope: copy.entryExportScope,
     exportDisabledReason: isInUse ? undefined : `No ${entryNoun} is in ${value.name} yet.`,

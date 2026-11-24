@@ -3,12 +3,16 @@ import type { TagApiModel } from '@app-types/models';
 import { ExportListKindUtil, ExportScopeUtil, type LoaderDataUtil } from '@app-types/utility';
 import type { ManageRow } from '@components/ManageList';
 import ManageListPage from '@components/ManageListPage';
+import { countLabel } from '@utils/countUtils';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import type { loader } from './tagListLoader';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 
 // The row's meta line for one that nothing uses yet.
 const NOT_USED_META = 'Not used yet';
+
+const ITEM_NOUN = 'item';
+const ITEMS_NOUN = 'items';
 
 function toRow(tag: TagApiModel): ManageRow {
   const isInUse = tag.itemCount > 0;
@@ -17,12 +21,12 @@ function toRow(tag: TagApiModel): ManageRow {
     id: tag.id,
     name: tag.name,
     notes: tag.notes,
-    meta: isInUse ? `${tag.itemCount} items` : NOT_USED_META,
+    meta: isInUse ? countLabel(tag.itemCount, ITEM_NOUN, ITEMS_NOUN) : NOT_USED_META,
     isDeletable: true,
     entryExportScope: ExportScopeUtil.TAG,
     exportDisabledReason: isInUse ? undefined : `No item carries ${tag.name} yet.`,
     deleteDescription: isInUse
-      ? `The label comes off ${tag.itemCount} items. The items stay in their collections.`
+      ? `The label comes off ${countLabel(tag.itemCount, ITEM_NOUN, ITEMS_NOUN)}. They stay in their collections.`
       : 'Nothing uses this label yet.',
   };
 }
