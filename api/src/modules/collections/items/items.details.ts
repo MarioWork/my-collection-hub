@@ -3,50 +3,22 @@ import type { Section } from '../../../lib/sections.ts';
 import type { EntryDetailsRow } from './items.repository.ts';
 import type { EntryDetails } from './items.schema.ts';
 
-// Each section reads its own details row; undefined when the row is missing (never, for an entry of that section).
-type DetailsReader = (row: EntryDetailsRow) => EntryDetails | undefined;
+// Which details row holds each section's facts. A new section adds its row here.
+const DETAILS_KEYS = {
+  FUNKO: 'funkoDetails',
+  STATUES: 'statueDetails',
+  BOOKS: 'bookDetails',
+  MEDIA: 'mediaDetails',
+  LEGO: 'legoDetails',
+} as const satisfies Record<Section, keyof EntryDetailsRow>;
 
-function funkoDetails({ funkoDetails: details }: EntryDetailsRow): EntryDetails | undefined {
-  if (!details) return undefined;
-
-  return { section: 'FUNKO', ...details };
-}
-
-function statueDetails({ statueDetails: details }: EntryDetailsRow): EntryDetails | undefined {
-  if (!details) return undefined;
-
-  return { section: 'STATUES', ...details };
-}
-
-function bookDetails({ bookDetails: details }: EntryDetailsRow): EntryDetails | undefined {
-  if (!details) return undefined;
-
-  return { section: 'BOOKS', ...details };
-}
-
-function mediaDetails({ mediaDetails: details }: EntryDetailsRow): EntryDetails | undefined {
-  if (!details) return undefined;
-
-  return { section: 'MEDIA', ...details };
-}
-
-function legoDetails({ legoDetails: details }: EntryDetailsRow): EntryDetails | undefined {
-  if (!details) return undefined;
-
-  return { section: 'LEGO', ...details };
-}
-
-const DETAILS_READERS: Record<Section, DetailsReader> = {
-  FUNKO: funkoDetails,
-  STATUES: statueDetails,
-  BOOKS: bookDetails,
-  MEDIA: mediaDetails,
-  LEGO: legoDetails,
-};
-
-// The details of an entry of that section, or undefined when it has none.
+// The details of an entry of that section, or undefined when its details row is missing.
 export function toEntryDetails(section: Section, row: EntryDetailsRow | undefined): EntryDetails | undefined {
-  if (!row) return undefined;
+  const details = row?.[DETAILS_KEYS[section]];
 
-  return DETAILS_READERS[section](row);
+  if (!details) return undefined;
+
+  // TypeScript cannot tie the row read to the section it was read for; DETAILS_KEYS pairs them, and the response
+  // schema checks the result again.
+  return { section, ...details } as EntryDetails;
 }
