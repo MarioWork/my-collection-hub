@@ -330,11 +330,10 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       section's rows, with its own columns (a statue's maker and scale, a book's author and ISBN...).
 - [ ] Each row's Export (a list value, a collection or a tag) exports just its entries.
 - [ ] On phones the Export icon sits at the end of the title's row.
-- [ ] A funko's ⋯ → Export, and the Export button on a statue, title, set or book page: the spreadsheet has its
-      images embedded on a second sheet; CSV and JSON carry the image links.
+- [ ] Every entry page's Export button: the spreadsheet has its images on a second sheet; CSV and JSON link them.
 - [ ] **Images page** Export lists the images' data with a link to each, not the files.
 - [ ] Spreadsheets open in Excel, Numbers, LibreOffice and Google Sheets without a repair prompt: a teal header,
       filters, stripes, Chase rows marked, text wrapped (no overflowing Tags or Images), one "Open" link per image.
-- [ ] With **Include their funkos**, each entry is a row that folds open (the + in the margin, also in
-      LibreOffice) to show its funkos underneath.
+- [ ] With **Include their entries**, each row folds open (the + in the margin, also in LibreOffice) to show its
+      entries underneath.
 - [ ] Downloads work in the demo too.

@@ -102,6 +102,14 @@ describe('getEntriesExportUrl', () => {
     );
   });
 
+  it('answers 400 when two filters are sent at once', async () => {
+    const url = exportService.getEntriesExportUrl(ExportFormatUtil.CSV, SectionUtil.FUNKO, ExportScopeUtil.TAG, 1);
+
+    const response = await download(`${url}&categoryId=1`);
+
+    expect(response.status).toBe(400);
+  });
+
   it('answers 404 when the section has no such category', async () => {
     const response = await download(
       exportService.getEntriesExportUrl(ExportFormatUtil.JSON, SectionUtil.FUNKO, ExportScopeUtil.CATEGORY, 999),
@@ -126,6 +134,18 @@ describe('getListExportUrl', () => {
       );
     },
   );
+
+  it('writes each collection’s total spent with its cents when collections are downloaded as CSV', async () => {
+    const response = await fetch(
+      exportService.getListExportUrl(ExportFormatUtil.CSV, SectionUtil.FUNKO, ExportListKindUtil.COLLECTIONS, false),
+    );
+    const [header, ...rows] = (await response.text()).trim().split('\r\n');
+    const totalSpentIndex = header?.split(',').indexOf('total_spent') ?? -1;
+
+    expect(rows.map((row) => row.split(',')[totalSpentIndex])).toEqual(
+      rows.map(() => expect.stringMatching(/^\d+\.\d{2}$/)),
+    );
+  });
 
   it('downloads the makers of the Statues section with their statue counts', async () => {
     const response = await fetch(

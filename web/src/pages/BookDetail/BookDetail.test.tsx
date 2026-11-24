@@ -7,6 +7,19 @@ const SECTION = SectionUtil.BOOKS;
 
 const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
+it('exports the book as a spreadsheet, CSV or JSON from its Export menu', async () => {
+  renderDetail('Dune');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Export Dune' }));
+
+  const entry = rowNamed(mockStore.books, 'Dune');
+
+  expect(await screen.findByRole('menuitem', { name: /CSV/ })).toHaveAttribute(
+    'href',
+    expect.stringMatching(new RegExp(`/export/entries\\.csv\\?section=BOOKS&entryId=${entry?.id}$`)),
+  );
+});
+
 it('shows the book’s facts and the collections it is in', async () => {
   renderDetail('The Colour of Magic');
 

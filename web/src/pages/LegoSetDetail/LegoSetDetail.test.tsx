@@ -7,6 +7,19 @@ const SECTION = SectionUtil.LEGO;
 
 const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
+it('exports the set as a spreadsheet, CSV or JSON from its Export menu', async () => {
+  renderDetail('Bonsai Tree');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Export Bonsai Tree' }));
+
+  const entry = rowNamed(mockStore.legoSets, 'Bonsai Tree');
+
+  expect(await screen.findByRole('menuitem', { name: /CSV/ })).toHaveAttribute(
+    'href',
+    expect.stringMatching(new RegExp(`/export/entries\\.csv\\?section=LEGO&entryId=${entry?.id}$`)),
+  );
+});
+
 it('shows the set’s facts and the collections it is in', async () => {
   renderDetail('Millennium Falcon');
 

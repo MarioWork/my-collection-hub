@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
-import { notFound } from '@mocks/mockResponses';
 import {
   attachment,
   CSV_CONTENT_TYPE,
@@ -17,7 +16,7 @@ export default (baseUrl: string) => [
 
     const scoped = readScopedExport(request.url);
 
-    if (!scoped) return notFound('Export filter', request.url);
+    if (scoped instanceof Response) return scoped;
 
     const header = entryCsvHeader(scoped.section);
     const csv = toCsv(

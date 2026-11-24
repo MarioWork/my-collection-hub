@@ -12,14 +12,27 @@ import {
   toCsv,
   toEntryTree,
   XLSX_CONTENT_TYPE,
+  type Cell,
 } from './entriesExportMockUtils';
-import { readListExport, uniqueLines, type ListExport } from './listExportMockUtils';
+import { readListExport, uniqueLines, type ListExport, type ListRow } from './listExportMockUtils';
+
+const PRICE_DECIMALS = 2;
+// Money in a list's summary, written with its cents like the API's CSV (12.50, 0.00).
+const PRICE_SUMMARY_KEYS = new Set(['totalSpent']);
+
+function toSummaryCells(summary: ListRow['summary']): Cell[] {
+  return Object.entries(summary).map(([key, value]) => {
+    const isPrice = PRICE_SUMMARY_KEYS.has(key) && typeof value === 'number';
+
+    return isPrice ? value.toFixed(PRICE_DECIMALS) : value;
+  });
+}
 
 function toListCsv(listExport: ListExport): string {
   if (!listExport.includeEntries) {
     return toCsv(
       listExport.columns,
-      listExport.rows.map((row) => Object.values(row.summary)),
+      listExport.rows.map((row) => toSummaryCells(row.summary)),
     );
   }
 

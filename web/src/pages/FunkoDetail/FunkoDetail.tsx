@@ -1,10 +1,11 @@
 import { Outlet, useLoaderData } from 'react-router';
-import type { LoaderDataUtil } from '@app-types/utility';
+import { SectionUtil, type LoaderDataUtil } from '@app-types/utility';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import BackLink from '@components/BackLink';
 import EntryCollectionToggles from '@components/EntryCollectionToggles';
 import EntryDeleteDialog from '@components/EntryDeleteDialog';
 import EntryDetailColumns from '@components/EntryDetailColumns';
+import EntryExportMenu from '@components/EntryExportMenu';
 import { useEntryDeleteDialog } from '@hooks/useEntryDeleteDialog';
 import { useEntryMemberships } from '@hooks/useEntryMemberships';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
@@ -43,6 +44,7 @@ function FunkoDetail() {
               items={items}
               onLastCopy={deleteDialog.openLastCopy}
             />
+            <EntryExportMenu section={SectionUtil.FUNKO} entryId={funko.id} entryName={funko.name} />
             <FunkoActionsMenu funko={funko} collections={collections} onDelete={deleteDialog.openDelete} />
           </>
         }
