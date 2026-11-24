@@ -43,10 +43,15 @@ export class AddPage {
     return this.page.getByRole('list', { name: 'Images to upload' }).getByRole('listitem');
   }
 
-  // The collections picked, as chips in the picker. Base UI's combobox chips have no role; data-slot is the shadcn
-  // wrapper's hook for them.
-  pickedCollections() {
-    return this.main.getByRole('region', { name: 'Collections' }).locator('[data-slot=combobox-chip]');
+  // The names of the collections picked, read from each chip's remove button ("Remove Owned" → "Owned").
+  pickedCollectionNames(): Promise<string[]> {
+    const removeButtons = this.main
+      .getByRole('toolbar', { name: 'Add to collections' })
+      .getByRole('button', { name: /^Remove / });
+
+    return removeButtons.evaluateAll((buttons) =>
+      buttons.map((button) => (button.getAttribute('aria-label') ?? '').replace(/^Remove /, '')),
+    );
   }
 
   // The one set of copy details, for every picked collection.

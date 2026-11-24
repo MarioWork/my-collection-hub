@@ -46,6 +46,9 @@ function DisabledReason({ reason, mode = 'button', wrapperClassName = 'inline-fl
     setIsOpen(isNextOpen);
   };
 
+  // The control's own description (a field's help text) stays, with the reason after it.
+  const describedBy = [children.props['aria-describedby'], descriptionId].filter(Boolean).join(' ');
+
   const description = (
     <span id={descriptionId} hidden>
       {reason}
@@ -56,7 +59,7 @@ function DisabledReason({ reason, mode = 'button', wrapperClassName = 'inline-fl
     return (
       <Tooltip open={isOpen} onOpenChange={changeOpen}>
         <TooltipTrigger render={<span className={wrapperClassName} onClickCapture={openOnTap} />}>
-          {cloneElement(children, { 'aria-describedby': descriptionId })}
+          {cloneElement(children, { 'aria-describedby': describedBy })}
           {description}
         </TooltipTrigger>
         <TooltipContent>{reason}</TooltipContent>
@@ -69,7 +72,7 @@ function DisabledReason({ reason, mode = 'button', wrapperClassName = 'inline-fl
     <span className="contents" onClickCapture={openOnTap}>
       <Tooltip open={isOpen} onOpenChange={changeOpen}>
         <TooltipTrigger
-          render={cloneElement(children, { focusableWhenDisabled: true, 'aria-describedby': descriptionId })}
+          render={cloneElement(children, { focusableWhenDisabled: true, 'aria-describedby': describedBy })}
         />
         <TooltipContent>{reason}</TooltipContent>
       </Tooltip>

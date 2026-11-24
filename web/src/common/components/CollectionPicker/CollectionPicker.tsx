@@ -54,7 +54,11 @@ function CollectionPicker({ id, label, collections, value, onChange, errorMessag
             {(chosen: CollectionApiModel[]) => (
               <>
                 {chosen.map((collection) => (
-                  <ComboboxChip key={collection.id} aria-description="Press Backspace to remove">
+                  <ComboboxChip
+                    key={collection.id}
+                    aria-description="Press Backspace to remove"
+                    removeLabel={`Remove ${collection.name}`}
+                  >
                     {collection.name}
                   </ComboboxChip>
                 ))}
