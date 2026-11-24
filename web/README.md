@@ -94,7 +94,7 @@ src/
   common/
     api/services/         one folder per API service (+ yup schemas + wire-name tests)
     components/           shared components; components/ui/ is vendored shadcn (do not hand-edit)
-    hookUtils/            shared hooks (useListParams, useFormCompat, useActionToast, useAddDestination, ...)
+    hookUtils/            shared hooks (useListParams, useFormCompat, useActionToast, useEntryLayout, ...)
     utils/                shared helpers and yup rules
   mocks/                  MSW handlers and an in-memory store that mirrors the API seed
   pages/                  one folder per page, with its loader, actions and routed dialogs/sheets
@@ -201,26 +201,26 @@ redirect to their Funko pages, and each section's old catalogue (`/<section>/cat
 | `/statues`                                     | The Statues section's home: the same parts for its statues (stats, search, recent, collections, by category, Add statue)                                                 |
 | `/statues/statues`, `/statues/statues/:id`     | Statues: search, filters (category, collection, tag, maker, scale), sort (name, date added), pages; detail with images, collections, Edit, Export, Delete                |
 | `/statues/add`                                 | Add a statue: name (required), category, maker, scale, its collections; saving opens its page                                                                            |
-| `/statues/configurations`                      | Its managed lists: categories, makers and scales, each with Export (a value in use cannot be deleted)                                                                    |
+| `/statues/configurations`                      | Preferences (new entries go into, layouts); categories, makers and scales, each with Export (a value in use cannot be deleted)                                           |
 | `/media`                                       | The Media section's home (titles: films, series, games, music): the same parts, Add title                                                                                |
 | `/media/titles`, `/media/titles/:id`           | Titles: search, filters (category, collection, tag, type, format, platform), sort (name, date added, year), pages; detail with images, collections, Edit, Export, Delete |
 | `/media/add`                                   | Add a title: name (required), category, type, format, platform, year, its collections; saving opens its page                                                             |
-| `/media/configurations`                        | Its managed lists: categories and platforms, each with Export (a value in use cannot be deleted)                                                                         |
+| `/media/configurations`                        | Preferences (new entries go into, layouts); categories and platforms, each with Export (a value in use cannot be deleted)                                                |
 | `/lego`                                        | The Lego section's home: the same parts, by theme, Add set                                                                                                               |
 | `/lego/sets`, `/lego/sets/:id`                 | Lego sets: search, filters (theme, collection, tag), sort (name, date added, set number, year), pages; detail with images, collections, Edit, Export, Delete             |
 | `/lego/add`                                    | Add a set: name (required), theme, set number (refused, with a link, when another set has it), pieces, year, its collections                                             |
-| `/lego/configurations`                         | Its one managed list: themes (its categories, with Export; a theme in use cannot be deleted)                                                                             |
+| `/lego/configurations`                         | Preferences (new entries go into, layouts); its one managed list: themes (with Export; a theme in use cannot be deleted)                                                 |
 | `/books`                                       | The Books section's home: the same parts, Add book                                                                                                                       |
 | `/books/books`, `/books/books/:id`             | Books: search (ISBN too), filters (category, collection, tag, author, series, format), sort (name, date added), pages; detail with Edit, Export, Delete                  |
 | `/books/add`                                   | Add a book: name (required), category, author, series, volume, format, ISBN (unique), its collections                                                                    |
-| `/books/configurations`                        | Its managed lists: categories, authors and series, each with Export (a value in use cannot be deleted)                                                                   |
+| `/books/configurations`                        | Preferences (new entries go into, layouts); categories, authors and series, each with Export (a value in use cannot be deleted)                                          |
 | `/funko/funkos`, `/funko/funkos/:id`           | The funkos: grid or table, search + filters (collection, tag...) + sort, detail with gallery, Export and the ⋯ menu                                                      |
 | `/funko/add`                                   | Add page: images, details, its collections (at least one) and one set of copy details for all of them, saved in one create                                               |
 | `/funko/collections`, `/funko/collections/:id` | Your lists and their items (table on desktop, cards on phones)                                                                                                           |
 | `/funko/tags`                                  | The section's tags (storage boxes)                                                                                                                                       |
-| `/funko/configurations`                        | The section's managed lists (`/funko/configurations/:listKind`): categories and series, each with New, rename, delete (refused while in use) and Export                  |
+| `/funko/configurations`                        | Preferences (new entries go into, layouts); managed lists (`/funko/configurations/:listKind`): categories and series, with Export                                        |
 | `/search`                                      | Every section at once, each found by its own fields and grouped per section; the phone's search tab; on desktop ⌘K / Ctrl+K                                              |
-| `/settings`                                    | Theme, default collection, "Adding to" defaults, exports                                                                                                                 |
+| `/settings`                                    | Theme, sidebar, the Images page's layout, Security, exports                                                                                                              |
 | `/images`                                      | Every stored image, loose files included, and when it was uploaded                                                                                                       |
 | `/settings` → Security                         | Passkeys (add, remove), sign out, sign out everywhere                                                                                                                    |
 | `/login`                                       | Sign in with a passkey (outside the app shell); `?redirectTo=` returns                                                                                                   |

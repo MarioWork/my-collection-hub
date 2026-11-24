@@ -112,7 +112,7 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] **Quick filters** (Owned, Wishlist, other collections, Chase, No images) toggle on and off, and do not
       repeat as chips.
 - [ ] **Layouts:** large grid, small grid, list. The choice is remembered after a reload, and the starting layout
-      follows _Settings → Layouts_.
+      follows the section's _Configurations → Preferences_.
 - [ ] Grid cards: the whole card opens the funko; Chase and exclusive badges show; hover and keyboard focus
       outline the photo.
 - [ ] List view: columns appear as the window widens; a funko in many collections shows "+N" with the full list in
@@ -183,8 +183,8 @@ covers what only a person notices: how it looks, feels, reads and recovers.
       not go in X" message any more.
 - [ ] After Save: the saved card shows the funko, where it went, and _Add another_. Each
       collection's item has the details typed in its card (check its page).
-- [ ] _Add another_ opens a fresh form at the top, remembering the collections, tags and last category.
-- [ ] The default collections and tags for new funkos follow _Settings → Adding to_.
+- [ ] _Add another_ opens a fresh form at the top, the default collection ticked again.
+- [ ] The form starts with the section's default collection ticked (_Configurations → New entries go into_).
 
 ## 7. Editing a funko
 
@@ -226,6 +226,10 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] The pencil switches the row to an edit form with a soft fade, and back on Save or Cancel.
 - [ ] **Configurations** (each section's) holds its categories, series and other managed lists (makers and scales
       for Statues, platforms for Media, authors for Books); a section only shows its own values.
+- [ ] **Preferences** (each section's Configurations): _New entries go into_ changes the section's default collection
+      on the server (one default per section; the Add page ticks it, the section's overview counts it); the layouts
+      of its entries list (grids only outside Funko), its Collections page and inside a collection change those
+      pages, and only in that section. Layouts saved before carry over to every section once.
 - [ ] **Category, series or managed value:** deleting one that entries still use is refused, with the reason in the
       section's words ("Sets still use this theme...").
 - [ ] **Tag:** deleting it only removes the label from items.
@@ -260,11 +264,9 @@ covers what only a person notices: how it looks, feels, reads and recovers.
 - [ ] **Appearance:** Light, Dark, System; System follows the device live; the switch fades colours smoothly. The
       sidebar's Theme menu closes as soon as one is picked.
 - [ ] **Sidebar starts:** expanded or collapsed (computers).
-- [ ] **Layouts:** the starting layout of Funkos, Collections and Images.
+- [ ] **Layouts:** only the Images page's starting view (each section's lists are set on its Configurations).
 - [ ] **Shortcuts:** lists the keyboard shortcuts (⌘K / Ctrl+K and the rest) and each one works.
 - [ ] **Security:** see _Signing in_ above.
-- [ ] **Default collection** can be changed here too.
-- [ ] **Adding to:** the collections and tags new funkos go to, kept on this device.
 - [ ] **Configuration** links to each section's Tags and Configurations (phones).
 - [ ] **Data:** _Export JSON_ downloads everything, a block per section; _Export CSV_ holds every section's items
       (a `section` column, each section's own columns) and opens in Excel, Numbers and Google Sheets with
