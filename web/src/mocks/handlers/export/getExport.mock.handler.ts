@@ -15,7 +15,7 @@ import {
 } from './entriesExportMockUtils';
 
 const FULL_EXPORT_FILE_NAME = 'my-collection-hub.json';
-const ITEMS_CSV_FILE_NAME = 'items.csv';
+const ITEMS_CSV_FILE_NAME = 'my-collection-hub-items.csv';
 
 const named = ({ id, name }: { id: number; name: string }) => ({ id, name });
 

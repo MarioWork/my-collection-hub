@@ -147,7 +147,7 @@ changes.
    its item in `RecentEntryItemsUtil` (`types/utility/recentEntryUtil.type.ts`), its card in `RECENT_ENTRY_CARDS`
    (`common/components/RecentEntries`) and its words in `SECTION_HOME_WORDS` (`pages/SectionHome/sectionHomeUtils.ts`), `MANAGED_LIST_APIS` (`common/api/managedLists.ts`) and
    `MANAGED_LIST_COPY` / `SECTION_COPY_OVERRIDES` (`pages/Configurations/configurationsUtils.ts`; categories reworded
-   for the section; a new list also gets its `exportKind` / `exportScope`, an `ExportListKindUtil` and an
+   for the section; a new list also gets its `exportKind` / `entryExportScope`, an `ExportListKindUtil` and an
    `ExportScopeUtil` value).
 3. **Pages** (`pages/<Entry>List`, `<Entry>Add`, `<Entry>Detail` with `components/<Entry>Edit`; when the entry word
    is too plain for a name, the pages take the section's and the code the entry's: `MediaList`, `MediaTitleApiModel`): the list reads its

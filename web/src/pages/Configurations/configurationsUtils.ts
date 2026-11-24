@@ -22,7 +22,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first line; new funkos pick from this list.',
     deleteDescription: 'No funko uses this line. This cannot be undone.',
     exportKind: ExportListKindUtil.CATEGORIES,
-    exportScope: ExportScopeUtil.CATEGORY,
+    entryExportScope: ExportScopeUtil.CATEGORY,
   },
   [ManagedListUtil.SERIES]: {
     icon: PAGE_ICONS.SERIES,
@@ -36,7 +36,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: "Add one like Stranger Things, or create it right from a funko's form.",
     deleteDescription: 'No funko uses this series. This cannot be undone.',
     exportKind: ExportListKindUtil.SERIES,
-    exportScope: ExportScopeUtil.SERIES,
+    entryExportScope: ExportScopeUtil.SERIES,
   },
   [ManagedListUtil.MAKERS]: {
     icon: PAGE_ICONS.MAKERS,
@@ -49,7 +49,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first maker; new statues pick from this list.',
     deleteDescription: 'No statue uses this maker. This cannot be undone.',
     exportKind: ExportListKindUtil.MAKERS,
-    exportScope: ExportScopeUtil.MAKER,
+    entryExportScope: ExportScopeUtil.MAKER,
   },
   [ManagedListUtil.SCALES]: {
     icon: PAGE_ICONS.SCALES,
@@ -62,7 +62,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first scale; new statues pick from this list.',
     deleteDescription: 'No statue uses this scale. This cannot be undone.',
     exportKind: ExportListKindUtil.SCALES,
-    exportScope: ExportScopeUtil.SCALE,
+    entryExportScope: ExportScopeUtil.SCALE,
   },
   [ManagedListUtil.PLATFORMS]: {
     icon: PAGE_ICONS.PLATFORMS,
@@ -75,7 +75,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first platform; new games pick from this list.',
     deleteDescription: 'No title uses this platform. This cannot be undone.',
     exportKind: ExportListKindUtil.PLATFORMS,
-    exportScope: ExportScopeUtil.PLATFORM,
+    entryExportScope: ExportScopeUtil.PLATFORM,
   },
   [ManagedListUtil.AUTHORS]: {
     icon: PAGE_ICONS.AUTHORS,
@@ -88,7 +88,7 @@ const MANAGED_LIST_COPY: Record<ManagedListUtil, ManagedListCopy> = {
     emptyDescription: 'Add the first author; new books pick from this list.',
     deleteDescription: 'No book uses this author. This cannot be undone.',
     exportKind: ExportListKindUtil.AUTHORS,
-    exportScope: ExportScopeUtil.AUTHOR,
+    entryExportScope: ExportScopeUtil.AUTHOR,
   },
 };
 
@@ -160,7 +160,7 @@ export function toManagedRow(value: ManagedValueApiModel, copy: ManagedListCopy,
     notes: null,
     meta: isInUse ? `${value.entryCount} ${entryWord}` : NOT_USED_META,
     isDeletable: !isInUse,
-    entryExportScope: copy.exportScope,
+    entryExportScope: copy.entryExportScope,
     exportDisabledReason: isInUse ? undefined : `No ${entryNoun} is in ${value.name} yet.`,
     deleteDescription: copy.deleteDescription,
   };

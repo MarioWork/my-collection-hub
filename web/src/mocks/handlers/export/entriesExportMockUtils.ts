@@ -270,7 +270,7 @@ type ScopeReader = {
   isItemIncluded?: (item: MockItemRow, id: number) => boolean;
 };
 
-type MockSectionNamedRow = MockNamedRow & { section: SectionUtil };
+export type MockSectionNamedRow = MockNamedRow & { section: SectionUtil };
 
 // The name of a row with that id in that section; undefined for another section's row.
 function sectionRowName(rows: MockSectionNamedRow[], id: number, section: SectionUtil): string | undefined {
@@ -342,10 +342,13 @@ export function readSection(requestUrl: string): SectionUtil {
   return Object.values(SectionUtil).find((section) => section === value) ?? SectionUtil.FUNKO;
 }
 
+// What a file was narrowed to: the filter's kind and the name of its value.
+type ScopeLabel = { kind: string; name: string };
+
 type ScopedExport = {
   section: SectionUtil;
   fileBase: string;
-  scope: { kind: string; name: string } | null;
+  scope: ScopeLabel | null;
   lines: ExportLine[];
 };
 
