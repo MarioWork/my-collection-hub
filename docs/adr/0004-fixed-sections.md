@@ -8,7 +8,7 @@ remove one; a new section is a code change with its own migration.
 How the data is shaped:
 
 - **Entries: shared fields plus one details table per section.** Every thing collected is an entry, in one shared
-  `entries` table with what all sections have (section, name, category, photos). What only one section has (a funko's
+  `entries` table with what all sections have (section, name, category, images). What only one section has (a funko's
   number, series, chase and exclusive; a book's author; a statue's maker and scale) lives in that section's details
   table. Funko keeps its required fields (series, number); in the new sections only the name is required.
 - **Collections, categories, series and tags are per section.** Names are unique within a section, not app-wide (Funko
@@ -21,7 +21,8 @@ How the data is shaped:
 - **No barcode scanner and no barcodes** in any section: the Funko scanner and the funko barcode went with issue
   #65. Entry is by hand.
 - The global Home becomes an overview (a card per section, recent adds, search across everything) with no Add of its
-  own; adding happens inside a section.
+  own; adding happens inside a section. Follow-up (issue #97): every section has its own home too (its totals, search,
+  recent adds, collections and category bars, and its Add), the same parts in all five.
 
 The API names a section with `section` (`FUNKO`, `STATUES`, `BOOKS`, `MEDIA`, `LEGO`) on list and create requests and
 answered Funko when it was absent, so the existing Funko screens kept working while the rest was built. Follow-up
@@ -32,7 +33,7 @@ answered Funko when it was absent, so the existing Funko screens kept working wh
 
 - **Sections the user creates (a `sections` table)**: rejected. Each section has its own fields, forms and lists, so a
   new one needs code anyway; a table would only add rows the code must already know about.
-- **One table per section with every field repeated**: rejected. Search, recent adds and photos work on every entry the
+- **One table per section with every field repeated**: rejected. Search, recent adds and images work on every entry the
   same way, and would have to be written five times.
 - **One wide table, or a JSON column, for the per-section fields**: rejected. It loses the database's own checks
   (required fields, foreign keys to makers, series and authors) that the details tables keep.
