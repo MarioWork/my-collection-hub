@@ -1,18 +1,21 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, type LucideIcon } from 'lucide-react';
 
 type Props = {
+  icon: LucideIcon;
   label: string;
 };
 
-// Inside a section's disclosure button (sidebar and phone menu): the name, cut short if it is too long, and a
-// chevron that turns while the group is open (the trigger carries data-panel-open).
-function SectionToggleLabel({ label }: Props) {
+// Inside a section's disclosure button (sidebar and phone menu): the section's icon, its name, cut short if it is
+// too long, and a chevron that turns while the section is open (the trigger carries data-panel-open). The button
+// sizes the icons. In the icon-only sidebar the name stays for screen readers and the chevron hides.
+function SectionToggleLabel({ icon: Icon, label }: Props) {
   return (
     <>
-      <span className="truncate">{label}</span>
+      <Icon aria-hidden="true" />
+      <span className="truncate group-data-[collapsible=icon]:sr-only">{label}</span>
       <ChevronRight
         aria-hidden="true"
-        className="ml-auto size-4 shrink-0 in-data-panel-open:rotate-90 motion-safe:transition-transform"
+        className="ml-auto group-data-[collapsible=icon]:hidden in-data-panel-open:rotate-90 motion-safe:transition-transform"
       />
     </>
   );

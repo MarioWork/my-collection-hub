@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 const WINDOW_HEIGHT = 900;
 
-// The navigation's section groups: the desktop sidebar, or the phone's Menu sheet.
+// The navigation's sections: the desktop sidebar, or the phone's Menu sheet.
 export class NavigationPage {
   private readonly page: Page;
   private readonly menuButton: Locator;
@@ -52,7 +52,7 @@ export class NavigationPage {
     return this.page.locator('[data-slot=sidebar-content]');
   }
 
-  // Phone: the Menu sheet. Desktop: the sidebar's groups.
+  // Phone: the Menu sheet. Desktop: the sidebar's content.
   private get container(): Locator {
     return this.page.getByRole('dialog').or(this.sidebarContent);
   }
@@ -61,15 +61,13 @@ export class NavigationPage {
     return this.container.getByRole('button', { name: section, exact: true });
   }
 
-  // A section's group: a group in the sidebar, a region in the phone menu.
-  private sectionGroup(section: string): Locator {
-    return this.container
-      .getByRole('group', { name: section, exact: true })
-      .or(this.container.getByRole('region', { name: section, exact: true }));
+  // A section's pages: a list named by the section's item, in the sidebar and the phone menu.
+  private sectionPages(section: string): Locator {
+    return this.container.getByRole('list', { name: section, exact: true });
   }
 
   sectionLink(section: string, name: string) {
-    return this.sectionGroup(section).getByRole('link', { name, exact: true });
+    return this.sectionPages(section).getByRole('link', { name, exact: true });
   }
 
   // Whether the panel is wider inside than on screen. No accessible signal describes overflow, so it is measured.
