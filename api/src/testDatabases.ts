@@ -2,7 +2,7 @@
 import pg from 'pg';
 import { AppError } from './lib/errors.ts';
 
-export const TEST_DATABASE_PREFIX = 'funko_test_';
+export const TEST_DATABASE_PREFIX = 'collectionhub_test_';
 export const TEMPLATE_DATABASE = `${TEST_DATABASE_PREFIX}template`;
 // Every server has this one; CREATE and DROP DATABASE are run from it.
 const MAINTENANCE_DATABASE = 'postgres';
