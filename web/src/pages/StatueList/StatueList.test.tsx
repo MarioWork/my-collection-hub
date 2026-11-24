@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@test-utils';
 import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { StatueApiSearchFields, StatueApiSortingFields } from '@services/statueService/statueService';
 import { STATUE_PAGE_SIZE } from '@utils/statueUtils';
@@ -41,12 +40,6 @@ it('lists the first page of seeded statues by name, each with its maker and scal
   expect(cards).toHaveLength(Number(STATUE_PAGE_SIZE));
   expect(cards[0]).toContain('Ahsoka Tano ARTFX');
   expect(cards.find((card) => card.includes('Iron Man Mark III'))).toContain('Sideshow · 1:4');
-});
-
-it('opens the list from the section home', async () => {
-  renderList(sectionRoutesPaths(SECTION).HOME);
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'Statues' })).toBeVisible();
 });
 
 it('narrows to one maker with its filter in the filters panel', async () => {

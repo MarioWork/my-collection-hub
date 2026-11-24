@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
 import type { CategoryStatsApiModel } from '@app-types/models';
-import { funkosInCategoryPath } from '@utils/funkoLinkUtils';
+import type { SectionUtil } from '@app-types/utility';
+import { entriesInCategoryPath } from '../sectionHomeUtils';
 
 type Props = {
+  section: SectionUtil;
   category: CategoryStatsApiModel;
   // The biggest category's count: its bar is the full width.
   maxCount: number;
@@ -10,13 +12,13 @@ type Props = {
 
 const PERCENT = 100;
 
-// One category: its name (a link to its funkos), the bar, then the count beside it.
-function CategoryBar({ category, maxCount }: Props) {
+// One category: its name (a link to its entries), the bar, then the count beside it.
+function CategoryBar({ section, category, maxCount }: Props) {
   return (
     <li className="grid grid-cols-[minmax(7rem,1fr)_3fr_auto] items-center gap-3 text-sm">
       <Link
         viewTransition
-        to={funkosInCategoryPath(category.id)}
+        to={entriesInCategoryPath(section, category.id)}
         className="truncate underline-offset-4 hover:underline"
       >
         {category.name}

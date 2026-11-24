@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@test-utils';
 import { BookFormatUtil, SectionUtil, SortingDirectionUtil } from '@app-types/utility';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { BookApiSearchFields, BookApiSortingFields } from '@services/bookService/bookService';
 import { BOOK_PAGE_SIZE } from '@utils/bookUtils';
@@ -41,12 +40,6 @@ it('lists the first page of seeded books by name, each with its author and serie
   expect(cards).toHaveLength(Number(BOOK_PAGE_SIZE));
   expect(cards[0]).toContain('A Brief History of Time');
   expect(cards.find((card) => card.includes('Mort'))).toContain('Terry Pratchett · Discworld, vol. 4');
-});
-
-it('opens the list from the section home', async () => {
-  renderList(sectionRoutesPaths(SECTION).HOME);
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'Books' })).toBeVisible();
 });
 
 it('narrows to one author with its filter in the filters panel', async () => {

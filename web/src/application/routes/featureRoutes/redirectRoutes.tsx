@@ -47,13 +47,6 @@ export const legacyRoutes: RouteObject[] = [
   },
 ];
 
-// The index route of a section with no home page of its own (every section but Funko): opens its list.
-export const listIndexRoute: RouteObject = {
-  index: true,
-  lazy: { loader: async () => (await redirects()).listRedirectLoader },
-  element: NOTHING,
-};
-
 // A section's addresses from before its one list: the catalogue (with whatever followed it) and All items.
 export function retiredSectionRoutes({ retired }: SectionRoutesPaths): RouteObject[] {
   return [

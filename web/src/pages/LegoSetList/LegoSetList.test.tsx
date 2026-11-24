@@ -1,6 +1,5 @@
 import { screen, userEvent, waitFor } from '@test-utils';
 import { SectionUtil, SortingDirectionUtil } from '@app-types/utility';
-import { sectionRoutesPaths } from '@application/routes/routesUtils';
 import { mockStore } from '@mocks/mockStore';
 import { LegoSetApiSearchFields, LegoSetApiSortingFields } from '@services/legoSetService/legoSetService';
 import { LEGO_SET_PAGE_SIZE } from '@utils/legoSetUtils';
@@ -49,12 +48,6 @@ it('lists the first page of seeded sets by name, each with its set number and ye
   expect(cards).toHaveLength(Number(LEGO_SET_PAGE_SIZE));
   expect(cards[0]).toContain('AT-AT');
   expect(cards.find((card) => card.includes('Millennium Falcon'))).toContain('75192 · 2017');
-});
-
-it('opens the list from the section home', async () => {
-  renderList(sectionRoutesPaths(SECTION).HOME);
-
-  expect(await screen.findByRole('heading', { level: 1, name: 'Sets' })).toBeVisible();
 });
 
 it('narrows to one theme with its filter in the filters panel', async () => {
