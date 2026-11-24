@@ -48,11 +48,13 @@ export const HAS_ENTRY_OPTIONS: FilterOption[] = [
   { value: FALSE_VALUE, label: 'Not being used' },
 ];
 
-// One option per section, for the Section filter.
-export const SECTION_OPTIONS: FilterOption[] = LIVE_SECTIONS.map((section) => ({
-  value: section,
-  label: SECTION_LABELS[section],
-}));
+// One option per section given, in that order: the Section filter offers the shown ones (useVisibleSections).
+export function sectionOptionsOf(sections: readonly SectionUtil[]): FilterOption[] {
+  return sections.map((section) => ({ value: section, label: SECTION_LABELS[section] }));
+}
+
+// Every section's option: a filter already in the URL keeps its chip even if its section is hidden.
+export const ALL_SECTION_OPTIONS: FilterOption[] = sectionOptionsOf(LIVE_SECTIONS);
 
 const NO_ENTRY = 'No entry';
 

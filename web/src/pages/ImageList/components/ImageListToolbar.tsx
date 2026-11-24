@@ -7,7 +7,7 @@ import SelectFilter from '@components/SelectFilter';
 import SortSelect from '@components/SortSelect';
 import { useImageListParams } from '../hooks/useImageListParams';
 import { ImageViewUtil } from '@app-types/utility';
-import { HAS_ENTRY_OPTIONS, IMAGE_SORT_FIELDS, SECTION_OPTIONS } from '../imageListUtils';
+import { HAS_ENTRY_OPTIONS, IMAGE_SORT_FIELDS } from '../imageListUtils';
 
 const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
   {
@@ -22,8 +22,20 @@ const VIEW_OPTIONS: ViewOption<ImageViewUtil>[] = [
 // Search, sort, the filters (section, being used or not) and the view (every image, or grouped by entry); then the
 // applied filters as chips.
 function ImageListToolbar() {
-  const { data, query, hasEntry, section, chips, setQuery, setHasEntry, setSection, setView, setSort, clearFilters } =
-    useImageListParams();
+  const {
+    data,
+    query,
+    hasEntry,
+    section,
+    sectionOptions,
+    chips,
+    setQuery,
+    setHasEntry,
+    setSection,
+    setView,
+    setSort,
+    clearFilters,
+  } = useImageListParams();
 
   return (
     <div className="flex flex-col gap-3">
@@ -47,7 +59,7 @@ function ImageListToolbar() {
             label="Section"
             anyLabel="Any section"
             value={section}
-            options={SECTION_OPTIONS}
+            options={sectionOptions}
             onChange={setSection}
           />
           <SelectFilter
