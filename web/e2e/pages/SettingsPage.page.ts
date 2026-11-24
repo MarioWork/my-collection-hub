@@ -15,6 +15,10 @@ export class SettingsPage {
     await this.page.goto(BASE_ROUTES_PATHS.SETTINGS);
   }
 
+  async setSidebarSections(choice: 'Start collapsed' | 'Start expanded') {
+    await this.page.getByRole('group', { name: 'Sidebar sections' }).getByRole('button', { name: choice }).click();
+  }
+
   // Fresh from sign-in, so no "confirm it's you" step comes first.
   async setPassword(username: string, password: string) {
     await this.page.getByRole('button', { name: 'Set a password' }).click();
