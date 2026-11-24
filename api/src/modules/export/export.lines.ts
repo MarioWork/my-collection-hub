@@ -21,7 +21,8 @@ import { EXPORT_SCOPE_FILTERS } from './export.schema.ts';
 import { ENTRY_LIST_IDS, sectionDetailsOf, type CellValue } from './export.sectionFields.ts';
 
 const CENTS_PER_UNIT = 100;
-const FILE_PREFIX = 'my-collection-hub';
+// Every download's name starts with the app's.
+export const FILE_PREFIX = 'my-collection-hub';
 const FALLBACK_FILE_NAME_SLUG = 'export';
 const NON_FILE_NAME_CHARACTERS = /[^a-z0-9]+/g;
 const EDGE_DASHES = /^-+|-+$/g;

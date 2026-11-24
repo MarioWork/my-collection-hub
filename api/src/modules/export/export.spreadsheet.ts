@@ -94,8 +94,8 @@ const ROW_SUMMARIES: Record<ExportListKind, RowSummary> = {
 
 const ENTRY_IMAGES_SHEET_NAME = 'Images';
 const JPEG_CONTENT_TYPE = 'image/jpeg';
-// Each photo is shown this wide, its height kept in proportion, in a row exactly that tall (Excel, Numbers and
-// LibreOffice disagree on the default row height, so counting default rows would make photos overlap).
+// Each image is shown this wide, its height kept in proportion, in a row exactly that tall (Excel, Numbers and
+// LibreOffice disagree on the default row height, so counting default rows would make images overlap).
 const PHOTO_DISPLAY_WIDTH = 320;
 const POINTS_PER_PIXEL = 0.75;
 const PHOTO_ROW_PADDING_PX = 12;
@@ -331,8 +331,8 @@ async function writeWorkbook(builtSheets: BuiltSheet[], extraSheets: Sheet[] = [
 export type SheetImage = { content: Buffer; width: number; height: number };
 
 // One image per row, its number beside it at the top.
-function toEntryImagesSheet(photos: SheetImage[]): Sheet {
-  const heights = photos.map((photo) => Math.round((photo.height / photo.width) * PHOTO_DISPLAY_WIDTH));
+function toEntryImagesSheet(sheetImages: SheetImage[]): Sheet {
+  const heights = sheetImages.map((image) => Math.round((image.height / image.width) * PHOTO_DISPLAY_WIDTH));
   const data: Row[] = heights.map((height, index) => [
     {
       value: `Image ${index + 1}`,
@@ -340,8 +340,8 @@ function toEntryImagesSheet(photos: SheetImage[]): Sheet {
       height: Math.ceil((height + PHOTO_ROW_PADDING_PX) * POINTS_PER_PIXEL),
     },
   ]);
-  const images = photos.map((photo, index) => ({
-    content: photo.content,
+  const images = sheetImages.map((image, index) => ({
+    content: image.content,
     contentType: JPEG_CONTENT_TYPE,
     width: PHOTO_DISPLAY_WIDTH,
     height: heights[index] ?? PHOTO_DISPLAY_WIDTH,
@@ -364,14 +364,19 @@ type EntriesSpreadsheet = {
   columns: ExportColumn[];
   lines: EntryExportLine[];
   // A single entry's images: a second sheet shows them.
-  photos?: SheetImage[];
+  sheetImages?: SheetImage[];
 };
 
 // The entries of a scope on one sheet; a single entry's images on a second.
-export async function toSpreadsheet({ sheetName, columns, lines, photos = [] }: EntriesSpreadsheet): Promise<Buffer> {
-  const photoSheets = photos.length > 0 ? [toEntryImagesSheet(photos)] : [];
+export async function toSpreadsheet({
+  sheetName,
+  columns,
+  lines,
+  sheetImages = [],
+}: EntriesSpreadsheet): Promise<Buffer> {
+  const imageSheets = sheetImages.length > 0 ? [toEntryImagesSheet(sheetImages)] : [];
 
-  return writeWorkbook([toEntriesSheet(sheetName, columns, lines)], photoSheets);
+  return writeWorkbook([toEntriesSheet(sheetName, columns, lines)], imageSheets);
 }
 
 type ListSpreadsheet = {

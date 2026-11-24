@@ -28,6 +28,7 @@ import {
   collectItemLines,
   collectRowLines,
   collectScopedLines,
+  FILE_PREFIX,
   groupBy,
   loadSection,
   toEntriesScope,
@@ -53,7 +54,6 @@ import type {
 } from './export.schema.ts';
 import { toImagesSpreadsheet, toListSpreadsheet, toSpreadsheet, type SheetImage } from './export.spreadsheet.ts';
 
-const FILE_PREFIX = 'my-collection-hub';
 const WITH_ENTRIES_SUFFIX = '-with-entries';
 const IMAGES_FILE_BASE = 'my-collection-hub-images';
 
@@ -271,12 +271,12 @@ export async function getEntriesCsv(query: ExportEntriesQuery): Promise<ExportFi
 // A single entry's spreadsheet also carries its images, on a sheet of their own; a bigger scope only links them.
 export async function getEntriesSpreadsheet(query: ExportEntriesQuery): Promise<ExportFile<Buffer>> {
   const { scope, lines, lookups } = await getScopedLines(query);
-  const photos = query.entryId === undefined ? [] : await loadSheetImages(query.entryId, lookups);
+  const sheetImages = query.entryId === undefined ? [] : await loadSheetImages(query.entryId, lookups);
   const content = await toSpreadsheet({
     sheetName: SECTION_ENTRY_PLURALS[query.section],
     columns: entryColumns(query.section),
     lines,
-    photos,
+    sheetImages,
   });
 
   return { fileName: `${scope.fileBase}.xlsx`, content };
