@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ExportListKindUtil } from '@app-types/utility';
 import ExportMenu from '@components/ExportMenu';
+import { useSection } from '@hooks/useSection';
 import MenuSwitchItem from './components/MenuSwitchItem';
 import exportService from '@services/exportService/exportService';
 
@@ -12,18 +13,21 @@ type Props = {
   disabledReason?: string;
 };
 
-// The page header's Export for a whole list, with a switch to bring every entry's funkos along (a second sheet, the
-// CSV's lines, or nested in the JSON).
+// The page header's Export for one of the section's whole lists, with a switch to bring each row's entries along
+// (folded under it in the spreadsheet, the CSV's lines, or nested in the JSON).
 function ListExportMenu({ kind, noun, disabledReason }: Props) {
-  const [isIncludingFunkos, setIsIncludingFunkos] = useState(false);
+  const section = useSection();
+  const [isIncludingEntries, setIsIncludingEntries] = useState(false);
 
   return (
     <ExportMenu
       label={`Export all ${noun}`}
       variant="outline"
       disabledReason={disabledReason}
-      hrefFor={(format) => exportService.getListExportUrl(format, kind, isIncludingFunkos)}
-      options={<MenuSwitchItem label="Include their funkos" isOn={isIncludingFunkos} onChange={setIsIncludingFunkos} />}
+      hrefFor={(format) => exportService.getListExportUrl(format, section, kind, isIncludingEntries)}
+      options={
+        <MenuSwitchItem label="Include their entries" isOn={isIncludingEntries} onChange={setIsIncludingEntries} />
+      }
     />
   );
 }

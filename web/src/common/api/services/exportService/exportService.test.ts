@@ -1,9 +1,19 @@
-import { ExportFormatUtil, ExportFunkosScopeUtil, ExportListKindUtil } from '@app-types/utility';
+import { ExportFormatUtil, ExportListKindUtil, ExportScopeUtil, SectionUtil } from '@app-types/utility';
+import { mockStore } from '@mocks/mockStore';
 import { TEST_BASE_API_URL } from '@mocks/server';
 import exportService from './exportService';
 
 // Reads the whole file, like a browser saving it. A body left unread keeps the mocked socket paused, and closing it
 // then makes undici assert (an unhandled error that fails the run even when every test passes).
+// The id of the Statues section's "Owned" collection in the mock store.
+function statuesOwnedId(): number {
+  const owned = mockStore.collections.find(
+    (collection) => collection.section === SectionUtil.STATUES && collection.name === 'Owned',
+  );
+
+  return owned?.id ?? 0;
+}
+
 async function download(url: string): Promise<Response> {
   const response = await fetch(url);
 
@@ -36,35 +46,65 @@ describe('getExportCsvUrl', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('content-disposition')).toBe('attachment; filename="items.csv"');
   });
+
+  it('writes the items of every section, each line naming its section', async () => {
+    const response = await fetch(exportService.getExportCsvUrl());
+    const lines = (await response.text()).trim().split('\r\n');
+    const sections = new Set(lines.slice(1).map((line) => line.split(',')[0]));
+
+    expect(lines[0]?.startsWith('section,collection,entry_id,name,category,number,')).toBe(true);
+    expect(sections).toEqual(new Set(['Funko', 'Statues', 'Books', 'Media', 'Lego']));
+  });
 });
 
-describe('getFunkosExportUrl', () => {
+describe('getEntriesExportUrl', () => {
   it.each([
-    [ExportFunkosScopeUtil.CATEGORY, 'categoryId'],
-    [ExportFunkosScopeUtil.SERIES, 'seriesId'],
-    [ExportFunkosScopeUtil.COLLECTION, 'collectionId'],
-    [ExportFunkosScopeUtil.TAG, 'tagId'],
-  ])('points at the funkos file narrowed by %s when given an id', (scope, param) => {
-    expect(exportService.getFunkosExportUrl(ExportFormatUtil.CSV, scope, 7)).toMatch(
-      new RegExp(`/export/funkos\\.csv\\?${param}=7$`),
+    [ExportScopeUtil.CATEGORY, 'categoryId'],
+    [ExportScopeUtil.SERIES, 'seriesId'],
+    [ExportScopeUtil.MAKER, 'makerId'],
+    [ExportScopeUtil.SCALE, 'scaleId'],
+    [ExportScopeUtil.PLATFORM, 'platformId'],
+    [ExportScopeUtil.AUTHOR, 'authorId'],
+    [ExportScopeUtil.COLLECTION, 'collectionId'],
+    [ExportScopeUtil.TAG, 'tagId'],
+    [ExportScopeUtil.ENTRY, 'entryId'],
+  ])('points at the section’s entries file narrowed by %s when given an id', (scope, param) => {
+    expect(exportService.getEntriesExportUrl(ExportFormatUtil.CSV, SectionUtil.BOOKS, scope, 7)).toMatch(
+      new RegExp(`/export/entries\\.csv\\?section=BOOKS&${param}=7$`),
     );
   });
 
   it.each([ExportFormatUtil.SPREADSHEET, ExportFormatUtil.CSV, ExportFormatUtil.JSON])(
-    'downloads a .%s file named after the category when asked for that format',
+    'downloads a .%s file named after the collection when asked for that format',
     async (format) => {
-      const response = await download(exportService.getFunkosExportUrl(format, ExportFunkosScopeUtil.CATEGORY, 1));
+      const response = await download(
+        exportService.getEntriesExportUrl(format, SectionUtil.STATUES, ExportScopeUtil.COLLECTION, statuesOwnedId()),
+      );
 
       expect(response.status).toBe(200);
-      expect(response.headers.get('content-disposition')).toMatch(
-        new RegExp(`filename="category-[a-z0-9-]+\\.${format}"`),
-      );
+      expect(response.headers.get('content-disposition')).toBe(`attachment; filename="collection-owned.${format}"`);
     },
   );
 
-  it('answers 404 when the category does not exist', async () => {
+  it('carries the section’s own columns when one section’s entries are downloaded as CSV', async () => {
+    const response = await fetch(
+      exportService.getEntriesExportUrl(
+        ExportFormatUtil.CSV,
+        SectionUtil.STATUES,
+        ExportScopeUtil.COLLECTION,
+        statuesOwnedId(),
+      ),
+    );
+    const [header] = (await response.text()).split('\r\n');
+
+    expect(header).toBe(
+      'collection,entry_id,name,category,maker,scale,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
+    );
+  });
+
+  it('answers 404 when the section has no such category', async () => {
     const response = await download(
-      exportService.getFunkosExportUrl(ExportFormatUtil.JSON, ExportFunkosScopeUtil.CATEGORY, 999),
+      exportService.getEntriesExportUrl(ExportFormatUtil.JSON, SectionUtil.FUNKO, ExportScopeUtil.CATEGORY, 999),
     );
 
     expect(response.status).toBe(404);
@@ -72,16 +112,29 @@ describe('getFunkosExportUrl', () => {
 });
 
 describe('getListExportUrl', () => {
-  it.each([true, false])('downloads every tag with includeFunkos=%s as a named file', async (includeFunkos) => {
-    const response = await download(
-      exportService.getListExportUrl(ExportFormatUtil.CSV, ExportListKindUtil.TAGS, includeFunkos),
-    );
-    const suffix = includeFunkos ? '-with-funkos' : '';
+  it.each([true, false])(
+    'downloads one section’s tags with includeEntries=%s as a named file',
+    async (includeEntries) => {
+      const response = await download(
+        exportService.getListExportUrl(ExportFormatUtil.CSV, SectionUtil.LEGO, ExportListKindUtil.TAGS, includeEntries),
+      );
+      const suffix = includeEntries ? '-with-entries' : '';
 
-    expect(response.status).toBe(200);
-    expect(response.headers.get('content-disposition')).toBe(
-      `attachment; filename="my-collection-hub-tags${suffix}.csv"`,
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-disposition')).toBe(
+        `attachment; filename="my-collection-hub-lego-tags${suffix}.csv"`,
+      );
+    },
+  );
+
+  it('downloads the makers of the Statues section with their statue counts', async () => {
+    const response = await fetch(
+      exportService.getListExportUrl(ExportFormatUtil.CSV, SectionUtil.STATUES, ExportListKindUtil.MAKERS, false),
     );
+    const [header, firstRow] = (await response.text()).split('\r\n');
+
+    expect(header).toBe('id,name,entry_count');
+    expect(firstRow).toMatch(/^\d+,[^,]+,\d+$/);
   });
 });
 

@@ -43,7 +43,7 @@ it("shows a section's own collections with their counts outside Funko", async ()
   expect(screen.getByRole('link', { name: 'Wishlist' })).toBeVisible();
 });
 
-it('exports the collection’s funkos from the Export submenu of its actions', async () => {
+it('exports the collection’s entries from the Export submenu of its actions', async () => {
   renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_SECTION_PATHS.collections.BASE] });
 
   await userEvent.click(await screen.findByRole('button', { name: 'Actions for Owned' }));
@@ -51,7 +51,10 @@ it('exports the collection’s funkos from the Export submenu of its actions', a
 
   const spreadsheet = await screen.findByRole('menuitem', { name: /Spreadsheet/ });
 
-  expect(spreadsheet).toHaveAttribute('href', expect.stringMatching(/\/export\/funkos\.xlsx\?collectionId=\d+$/));
+  expect(spreadsheet).toHaveAttribute(
+    'href',
+    expect.stringMatching(/\/export\/entries\.xlsx\?section=FUNKO&collectionId=\d+$/),
+  );
   expect(spreadsheet).toHaveAttribute('download');
 });
 

@@ -93,7 +93,7 @@ function ManageRowItem({ row, rowPath, hasNotes, noun }: Props) {
           {row.notes ? <span className="truncate text-sm text-muted-foreground">{row.notes}</span> : null}
           <span className="text-xs text-muted-foreground">{row.meta}</span>
         </div>
-        {row.exportScope ? <RowExportMenu row={row} exportScope={row.exportScope} /> : null}
+        <RowExportMenu row={row} scope={row.entryExportScope} />
         <ManageRowEditButtons
           row={row}
           isBusy={isBusy}

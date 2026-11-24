@@ -30,12 +30,12 @@ it('exports the funko as a spreadsheet, CSV or JSON from the Export submenu of i
 
   expect(spreadsheet).toHaveAttribute(
     'href',
-    expect.stringMatching(new RegExp(`/export/funkos\\.xlsx\\?funkoId=${funko?.id}$`)),
+    expect.stringMatching(new RegExp(`/export/entries\\.xlsx\\?section=FUNKO&entryId=${funko?.id}$`)),
   );
   expect(spreadsheet).toHaveAttribute('download');
   expect(screen.getByRole('menuitem', { name: /JSON/ })).toHaveAttribute(
     'href',
-    expect.stringContaining('funkos.json'),
+    expect.stringContaining('entries.json'),
   );
 });
 

@@ -1,117 +1,161 @@
-// The rules of the API's GET /export/<list>.{csv,json,xlsx} over the mock store: the list's own columns, and the
-// funkos of every entry when includeFunkos is set.
-import { ExportFunkosScopeUtil, ExportListKindUtil, SectionUtil } from '@app-types/utility';
+// The rules of the API's GET /export/<list>.{csv,json,xlsx} over the mock store: one section's list with its own
+// columns, and the entries of every row when includeEntries is set.
+import { ExportListKindUtil, ExportScopeUtil, type SectionUtil } from '@app-types/utility';
 import { isTrueParam } from '@mocks/mockListUtils';
 import { mockStore } from '@mocks/mockStore';
+import type { MockNamedRow } from '@mocks/mockStore.type';
 import { inSection } from '@mocks/mockStoreUtils';
-import { INCLUDE_FUNKOS_PARAM } from '@services/exportService/exportService';
-import { CENTS_PER_UNIT, linesOfEntry, type Cell, type ExportLine } from './funkosExportMockUtils';
+import { INCLUDE_ENTRIES_PARAM } from '@services/exportService/exportService';
+import { SECTION_LABELS } from '@utils/sectionUtils';
+import {
+  CENTS_PER_UNIT,
+  entriesOf,
+  FILE_PREFIX,
+  linesOfRow,
+  readSection,
+  type Cell,
+  type ExportLine,
+  type MockExportEntry,
+} from './entriesExportMockUtils';
 
-const FILE_PREFIX = 'my-collection-hub';
-const WITH_FUNKOS_SUFFIX = '-with-funkos';
+const WITH_ENTRIES_SUFFIX = '-with-entries';
+const MANAGED_LIST_COLUMNS = ['id', 'name', 'entry_count'];
 
-export type ListEntry = { id: number; name: string; summary: Record<string, Cell> };
+export type ListRow = { id: number; name: string; summary: Record<string, Cell> };
 
 type ListReader = {
-  scope: ExportFunkosScopeUtil;
+  scope: ExportScopeUtil;
   // The CSV header, in the order the summary's values are written.
   columns: string[];
-  entries: () => ListEntry[];
+  rows: (section: SectionUtil) => ListRow[];
 };
 
-function byName(first: ListEntry, second: ListEntry): number {
+function byName(first: ListRow, second: ListRow): number {
   return first.name.localeCompare(second.name);
 }
 
+type MockSectionNamedRow = MockNamedRow & { section: SectionUtil };
+
+// A managed list: each value of the section with the number of its entries that point at it.
+function managedReader(
+  scope: ExportScopeUtil,
+  values: () => MockSectionNamedRow[],
+  idOf: (entry: MockExportEntry) => number | null | undefined,
+): ListReader {
+  return {
+    scope,
+    columns: MANAGED_LIST_COLUMNS,
+    rows: (section) => {
+      const entries = entriesOf(section);
+
+      return inSection(values(), section).map(({ id, name }) => {
+        const entryCount = entries.filter((entry) => idOf(entry) === id).length;
+
+        return { id, name, summary: { id, name, entryCount } };
+      });
+    },
+  };
+}
+
+function listIdOf(scope: keyof MockExportEntry['listIds']) {
+  return (entry: MockExportEntry) => entry.listIds[scope];
+}
+
 const LIST_READERS: Record<ExportListKindUtil, ListReader> = {
-  [ExportListKindUtil.CATEGORIES]: {
-    scope: ExportFunkosScopeUtil.CATEGORY,
-    columns: ['id', 'name', 'funko_count'],
-    entries: () =>
-      inSection(mockStore.categories, SectionUtil.FUNKO)
-        .map(({ id, name }) => {
-          const funkoCount = mockStore.funkos.filter((funko) => funko.categoryId === id).length;
-
-          return { id, name, summary: { id, name, funkoCount } };
-        })
-        .sort(byName),
-  },
-  [ExportListKindUtil.SERIES]: {
-    scope: ExportFunkosScopeUtil.SERIES,
-    columns: ['id', 'name', 'funko_count'],
-    entries: () =>
-      inSection(mockStore.series, SectionUtil.FUNKO)
-        .map(({ id, name }) => {
-          const funkoCount = mockStore.funkos.filter((funko) => funko.seriesId === id).length;
-
-          return { id, name, summary: { id, name, funkoCount } };
-        })
-        .sort(byName),
-  },
+  [ExportListKindUtil.CATEGORIES]: managedReader(
+    ExportScopeUtil.CATEGORY,
+    () => mockStore.categories,
+    (entry) => entry.categoryId,
+  ),
+  [ExportListKindUtil.SERIES]: managedReader(
+    ExportScopeUtil.SERIES,
+    () => mockStore.series,
+    listIdOf(ExportScopeUtil.SERIES),
+  ),
+  [ExportListKindUtil.MAKERS]: managedReader(
+    ExportScopeUtil.MAKER,
+    () => mockStore.makers,
+    listIdOf(ExportScopeUtil.MAKER),
+  ),
+  [ExportListKindUtil.SCALES]: managedReader(
+    ExportScopeUtil.SCALE,
+    () => mockStore.scales,
+    listIdOf(ExportScopeUtil.SCALE),
+  ),
+  [ExportListKindUtil.PLATFORMS]: managedReader(
+    ExportScopeUtil.PLATFORM,
+    () => mockStore.platforms,
+    listIdOf(ExportScopeUtil.PLATFORM),
+  ),
+  [ExportListKindUtil.AUTHORS]: managedReader(
+    ExportScopeUtil.AUTHOR,
+    () => mockStore.authors,
+    listIdOf(ExportScopeUtil.AUTHOR),
+  ),
   [ExportListKindUtil.COLLECTIONS]: {
-    scope: ExportFunkosScopeUtil.COLLECTION,
-    columns: ['id', 'name', 'is_default', 'funko_count', 'pieces', 'total_spent', 'notes'],
-    entries: () =>
-      inSection(mockStore.collections, SectionUtil.FUNKO)
-        .map(({ id, name, notes, isDefault }) => {
-          const items = mockStore.items.filter((item) => item.collectionId === id);
-          const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
-          const spentCents = items.reduce((sum, item) => sum + (item.purchasePriceCents ?? 0) * item.quantity, 0);
-          const summary = {
-            id,
-            name,
-            isDefault,
-            itemCount: items.length,
-            totalQuantity,
-            totalSpent: spentCents / CENTS_PER_UNIT,
-            notes,
-          };
+    scope: ExportScopeUtil.COLLECTION,
+    columns: ['id', 'name', 'is_default', 'item_count', 'pieces', 'total_spent', 'notes'],
+    rows: (section) =>
+      inSection(mockStore.collections, section).map(({ id, name, notes, isDefault }) => {
+        const items = mockStore.items.filter((item) => item.collectionId === id);
+        const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+        const spentCents = items.reduce((sum, item) => sum + (item.purchasePriceCents ?? 0) * item.quantity, 0);
+        const summary = {
+          id,
+          name,
+          isDefault,
+          itemCount: items.length,
+          totalQuantity,
+          totalSpent: spentCents / CENTS_PER_UNIT,
+          notes,
+        };
 
-          return { id, name, summary };
-        })
-        .sort(byName),
+        return { id, name, summary };
+      }),
   },
   [ExportListKindUtil.TAGS]: {
-    scope: ExportFunkosScopeUtil.TAG,
+    scope: ExportScopeUtil.TAG,
     columns: ['id', 'name', 'item_count', 'notes'],
-    entries: () =>
-      inSection(mockStore.tags, SectionUtil.FUNKO)
-        .map(({ id, name, notes }) => {
-          const itemCount = mockStore.items.filter((item) => item.tagIds.includes(id)).length;
+    rows: (section) =>
+      inSection(mockStore.tags, section).map(({ id, name, notes }) => {
+        const itemCount = mockStore.items.filter((item) => item.tagIds.includes(id)).length;
 
-          return { id, name, summary: { id, name, itemCount, notes } };
-        })
-        .sort(byName),
+        return { id, name, summary: { id, name, itemCount, notes } };
+      }),
   },
 };
 
 export type ListExport = {
+  section: SectionUtil;
   fileBase: string;
   columns: string[];
-  entries: ListEntry[];
-  includeFunkos: boolean;
-  linesOf: (entry: ListEntry) => ExportLine[];
+  rows: ListRow[];
+  includeEntries: boolean;
+  linesOf: (row: ListRow) => ExportLine[];
 };
 
 export function readListExport(kind: ExportListKindUtil, requestUrl: string): ListExport {
   const reader = LIST_READERS[kind];
-  const includeFunkos = isTrueParam(new URL(requestUrl).searchParams.get(INCLUDE_FUNKOS_PARAM));
+  const section = readSection(requestUrl);
+  const includeEntries = isTrueParam(new URL(requestUrl).searchParams.get(INCLUDE_ENTRIES_PARAM));
+  const sectionSlug = SECTION_LABELS[section].toLowerCase();
 
   return {
-    fileBase: `${FILE_PREFIX}-${kind}${includeFunkos ? WITH_FUNKOS_SUFFIX : ''}`,
+    section,
+    fileBase: `${FILE_PREFIX}-${sectionSlug}-${kind}${includeEntries ? WITH_ENTRIES_SUFFIX : ''}`,
     columns: reader.columns,
-    entries: reader.entries(),
-    includeFunkos,
-    linesOf: (entry) => linesOfEntry(reader.scope, entry.id),
+    rows: reader.rows(section).sort(byName),
+    includeEntries,
+    linesOf: (row) => linesOfRow(section, reader.scope, row.id),
   };
 }
 
-// Every line of every entry, each once: an item carrying two tags would otherwise show up under both.
+// Every line of every row, each once: an item carrying two tags would otherwise show up under both.
 export function uniqueLines(listExport: ListExport): ExportLine[] {
   const seen = new Set<string>();
 
-  return listExport.entries.flatMap(listExport.linesOf).filter(({ funko, item }) => {
-    const key = item ? `item-${item.id}` : `funko-${funko.id}`;
+  return listExport.rows.flatMap(listExport.linesOf).filter(({ entry, item }) => {
+    const key = item ? `item-${item.id}` : `entry-${entry.id}`;
     const isNew = !seen.has(key);
 
     seen.add(key);

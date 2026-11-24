@@ -62,11 +62,5 @@ export function managedListOf(section: SectionUtil, value: string | undefined): 
   return SECTION_MANAGED_LISTS[section].find((list) => list === value);
 }
 
-// Whether the section's lists offer the export menus. The export files (`/export/funkos.*` and the whole-list ones)
-// hold funkos only, so only the Funko section has them; the full backup in Settings covers every section.
-export function hasListExports(section: SectionUtil): boolean {
-  return section === SectionUtil.FUNKO;
-}
-
 // The section a create request names: the API refuses one it does not know.
 export const sectionSchema = mixed<SectionUtil>().oneOf(Object.values(SectionUtil)).required();

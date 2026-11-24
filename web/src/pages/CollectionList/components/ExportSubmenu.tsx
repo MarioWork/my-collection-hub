@@ -1,9 +1,10 @@
 import { Download } from 'lucide-react';
 import type { CollectionApiModel } from '@app-types/models';
-import { ExportFunkosScopeUtil } from '@app-types/utility';
+import { ExportScopeUtil } from '@app-types/utility';
 import DisabledReason from '@components/DisabledReason';
 import ExportFormatItems from '@components/ExportFormatItems';
 import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@components/ui/dropdown-menu';
+import { useSection } from '@hooks/useSection';
 import exportService from '@services/exportService/exportService';
 import { reasonWhen } from '@utils/disabledReasonUtils';
 
@@ -13,8 +14,10 @@ type Props = {
 
 const EMPTY_EXPORT_REASON = 'Nothing to export: this collection has no items yet.';
 
-// Export → spreadsheet, CSV or JSON of the collection's funkos (the Funko section only). Disabled, with the reason, while it is empty.
+// Export → spreadsheet, CSV or JSON of the collection's entries and their items there. Disabled, with the reason,
+// while it is empty.
 function ExportSubmenu({ collection }: Props) {
+  const section = useSection();
   const isEmpty = collection.itemCount === 0;
 
   return (
@@ -27,7 +30,7 @@ function ExportSubmenu({ collection }: Props) {
         <DropdownMenuSubContent className="w-64">
           <ExportFormatItems
             hrefFor={(format) =>
-              exportService.getFunkosExportUrl(format, ExportFunkosScopeUtil.COLLECTION, collection.id)
+              exportService.getEntriesExportUrl(format, section, ExportScopeUtil.COLLECTION, collection.id)
             }
           />
         </DropdownMenuSubContent>
