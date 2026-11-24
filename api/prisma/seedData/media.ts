@@ -239,6 +239,7 @@ export const MEDIA_ITEMS: SeedItem[] = [
   {
     entry: 'Nevermind',
     collection: 'Owned',
+    quantity: 2,
     condition: 'OUT_OF_BOX',
     priceCents: 899,
     purchasedAt: '2016-09-24',

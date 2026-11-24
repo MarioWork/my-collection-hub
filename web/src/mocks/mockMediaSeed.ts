@@ -341,6 +341,7 @@ const SEED_ITEMS: MockSeedItem[] = [
   {
     entry: 'Nevermind',
     collection: 'Owned',
+    quantity: 2,
     condition: ItemConditionUtil.OUT_OF_BOX,
     priceCents: 899,
     purchasedAt: '2016-09-24',
