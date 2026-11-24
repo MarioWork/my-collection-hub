@@ -292,8 +292,8 @@ function createExtraFunkos(startId: number, startIndex: number): MockFunkoRow[] 
       seriesId: seed?.series ?? 1,
       isChase: offset % EXTRA_CHASE_EVERY === 0,
       exclusive: '',
-      createdAt: seedEntryDate(SectionUtil.FUNKO, index),
-      updatedAt: seedEntryDate(SectionUtil.FUNKO, index),
+      createdAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
+      updatedAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
     };
   });
 }
@@ -420,8 +420,8 @@ export function createSeedData(): MockSeedData {
     seriesId: seed.series,
     isChase: seed.isChase ?? false,
     exclusive: seed.exclusive ?? '',
-    createdAt: seedEntryDate(SectionUtil.FUNKO, index),
-    updatedAt: seedEntryDate(SectionUtil.FUNKO, index),
+    createdAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
+    updatedAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
   }));
   const items: MockItemRow[] = SEED_ITEMS.map((seed, index) => ({
     id: index + 1,

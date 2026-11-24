@@ -25,7 +25,7 @@ export const extraEntryCount = Number(mockEnv.VITE_MOCK_EXTRA_ENTRIES ?? 0) || 0
 export function createExtraEntries<Row extends ExtraEntryRow>(seedRows: Row[], firstId: number): Row[] {
   return Array.from({ length: extraEntryCount }, (_, offset) => offset).flatMap((offset) => {
     const seed = seedRows[offset % seedRows.length];
-    const date = seed ? seedEntryDate(seed.section, seedRows.length + offset) : '';
+    const date = seed ? seedEntryDate(seed.section, seedRows.length + offset, seedRows.length) : '';
 
     if (!seed) return [];
 

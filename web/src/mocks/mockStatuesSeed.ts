@@ -225,8 +225,8 @@ export function createStatuesSeed(start: SectionSeedStart): StatuesSeed {
     categoryId: idOfName(categories, seed.category),
     makerId: idOfName(makers, seed.maker),
     scaleId: idOfName(scales, seed.scale),
-    createdAt: seedEntryDate(SectionUtil.STATUES, index),
-    updatedAt: seedEntryDate(SectionUtil.STATUES, index),
+    createdAt: seedEntryDate(SectionUtil.STATUES, index, SEED_STATUES.length),
+    updatedAt: seedEntryDate(SectionUtil.STATUES, index, SEED_STATUES.length),
   }));
   const { entries, items, images } = sectionEntryRows(seededStatues, SEED_STATUES, SEED_ITEMS, tags, start);
 

@@ -188,8 +188,8 @@ export function createGamesSeed(start: SectionSeedStart): GamesSeed {
     platformId: idOfName(platforms, seed.platform),
     format: seed.format ?? null,
     year: seed.year ?? null,
-    createdAt: seedEntryDate(SectionUtil.GAMES, index),
-    updatedAt: seedEntryDate(SectionUtil.GAMES, index),
+    createdAt: seedEntryDate(SectionUtil.GAMES, index, SEED_GAMES.length),
+    updatedAt: seedEntryDate(SectionUtil.GAMES, index, SEED_GAMES.length),
   }));
   const { entries, items, images } = sectionEntryRows(seededGames, SEED_GAMES, SEED_ITEMS, tags, start);
 

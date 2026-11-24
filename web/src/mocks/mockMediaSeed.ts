@@ -243,8 +243,8 @@ export function createMediaSeed(start: SectionSeedStart): MediaSeed {
     type: seed.type ?? null,
     format: seed.format ?? null,
     year: seed.year ?? null,
-    createdAt: seedEntryDate(SectionUtil.MEDIA, index),
-    updatedAt: seedEntryDate(SectionUtil.MEDIA, index),
+    createdAt: seedEntryDate(SectionUtil.MEDIA, index, SEED_TITLES.length),
+    updatedAt: seedEntryDate(SectionUtil.MEDIA, index, SEED_TITLES.length),
   }));
   const { entries, items, images } = sectionEntryRows(seededTitles, SEED_TITLES, SEED_ITEMS, tags, start);
 
