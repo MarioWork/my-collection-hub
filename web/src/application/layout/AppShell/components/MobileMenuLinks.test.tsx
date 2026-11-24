@@ -1,9 +1,18 @@
 import { renderRoutes, screen, userEvent, within } from '@test-utils';
-import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS, FUNKO_SECTION_PATHS } from '@application/routes/routesUtils';
-import { SidebarSectionsStartUtil } from '@app-types/utility';
+import { BASE_ROUTES_PATHS, IMAGE_ROUTES_PATHS, sectionRoutesPaths } from '@application/routes/routesUtils';
+import { SectionUtil, SidebarSectionsStartUtil } from '@app-types/utility';
 import { SIDEBAR_SECTIONS_START_STORAGE_KEY } from '@hooks/useSidebarSectionsStart';
 import MobileMenuLinks from './MobileMenuLinks';
 import SidebarSectionsProvider from './SidebarSectionsProvider';
+
+// Each section, its name in the navigation and the name of its list.
+const SECTIONS_ON_SCREEN = [
+  [SectionUtil.FUNKO, 'Funko', 'Funkos'],
+  [SectionUtil.STATUES, 'Statues', 'Statues'],
+  [SectionUtil.MEDIA, 'Media', 'Titles'],
+  [SectionUtil.LEGO, 'Lego', 'Sets'],
+  [SectionUtil.BOOKS, 'Books', 'Books'],
+] as const;
 
 const renderPhoneMenu = (path: string) =>
   renderRoutes(
@@ -24,19 +33,26 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-it('lists the Funko section’s pages under its item, then Images and Settings, in the phone menu', async () => {
-  renderPhoneMenu(FUNKO_SECTION_PATHS.HOME);
+it.each(SECTIONS_ON_SCREEN)(
+  'lists the %s section’s pages under its item, then Images and Settings, in the phone menu',
+  async (section, sectionName, listName) => {
+    const paths = sectionRoutesPaths(section);
 
-  const funko = await screen.findByRole('list', { name: 'Funko pages' });
+    renderPhoneMenu(paths.HOME);
 
-  expect(within(funko).getByRole('link', { name: 'Configurations' })).toHaveAttribute(
-    'href',
-    FUNKO_SECTION_PATHS.configurations.BASE,
-  );
-  expect(within(funko).getByRole('link', { name: 'Tags' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
-  expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', BASE_ROUTES_PATHS.SETTINGS);
-});
+    const pages = await screen.findByRole('list', { name: `${sectionName} pages` });
+
+    expect(within(pages).getByRole('link', { name: listName })).toHaveAttribute('href', paths.entries.BASE);
+    expect(within(pages).getByRole('link', { name: 'Collections' })).toHaveAttribute('href', paths.collections.BASE);
+    expect(within(pages).getByRole('link', { name: 'Tags' })).toHaveAttribute('href', paths.tags.BASE);
+    expect(within(pages).getByRole('link', { name: 'Configurations' })).toHaveAttribute(
+      'href',
+      paths.configurations.BASE,
+    );
+    expect(screen.getByRole('link', { name: 'Images' })).toHaveAttribute('href', IMAGE_ROUTES_PATHS.BASE);
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', BASE_ROUTES_PATHS.SETTINGS);
+  },
+);
 
 it('starts the sections collapsed outside every section, and opens one from its item', async () => {
   renderPhoneMenu(BASE_ROUTES_PATHS.HOME);
