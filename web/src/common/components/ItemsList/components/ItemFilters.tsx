@@ -1,10 +1,11 @@
 import type { NamedApiModel } from '@app-types/models';
-import { ITEM_CONDITION_LABELS, ItemConditionUtil } from '@app-types/utility';
 import SelectFilter, { type FilterOption } from '@components/SelectFilter';
 import { Field, FieldLabel } from '@components/ui/field';
 import { Input } from '@components/ui/input';
 import type { ItemFilterField } from '@hooks/useItemListParams';
+import { useSection } from '@hooks/useSection';
 import { ItemApiSearchFields } from '@services/collectionItemService/collectionItemService';
+import { sectionConditionOptions } from '@utils/itemConditionUtils';
 import { useItemsListContext } from '../hooks/useItemsListContext';
 
 type Props = {
@@ -18,6 +19,7 @@ function toFilterOptions(rows: NamedApiModel[]): FilterOption[] {
 
 function ItemFilters({ filters, onChange }: Props) {
   const { categories, tags } = useItemsListContext();
+  const section = useSection();
 
   return (
     <>
@@ -42,10 +44,7 @@ function ItemFilters({ filters, onChange }: Props) {
         label="Condition"
         anyLabel="Any condition"
         value={filters[ItemApiSearchFields.CONDITION]}
-        options={Object.values(ItemConditionUtil).map((condition) => ({
-          value: condition,
-          label: ITEM_CONDITION_LABELS[condition],
-        }))}
+        options={sectionConditionOptions(section)}
         onChange={(value) => onChange(ItemApiSearchFields.CONDITION, value)}
       />
       <div className="grid grid-cols-2 gap-3">
