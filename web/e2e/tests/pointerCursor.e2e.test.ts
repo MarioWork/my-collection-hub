@@ -15,7 +15,7 @@ test('menu items and buttons show the pointing hand', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Wishlist' })).toHaveCSS('cursor', 'pointer');
 
   await detail.openActionsMenu('Pikachu');
-  await detail.hoverMenuItem('Export');
+  await detail.hoverMenuItem('Lists');
 
-  await expect(detail.menuItem('Export')).toHaveCSS('cursor', 'pointer');
+  await expect(detail.menuItem('Lists')).toHaveCSS('cursor', 'pointer');
 });

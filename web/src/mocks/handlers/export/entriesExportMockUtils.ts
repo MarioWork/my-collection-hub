@@ -3,9 +3,10 @@
 import { ExportScopeUtil, SectionUtil } from '@app-types/utility';
 import { mockStore } from '@mocks/mockStore';
 import type { MockItemRow, MockNamedRow } from '@mocks/mockStore.type';
+import { badRequest, notFound } from '@mocks/mockResponses';
 import { inSection } from '@mocks/mockStoreUtils';
 import { SECTION_PARAM } from '@services/exportService/exportService';
-import { SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS, SECTION_LABELS } from '@utils/sectionUtils';
+import { SECTION_CATEGORY_NOUNS, SECTION_ENTRY_LABELS, SECTION_ENTRY_NOUNS, SECTION_LABELS } from '@utils/sectionUtils';
 
 export const CSV_CONTENT_TYPE = 'text/csv; charset=utf-8';
 export const CSV_LINE_BREAK = '\r\n';
@@ -264,6 +265,8 @@ function toFileBase(kind: string, name: string): string {
 // How each filter narrows a section, and what the file is called: the same rules as the API's.
 type ScopeReader = {
   kind: string;
+  // What a missing id names in the 404 ("Maker 9 not found").
+  entity: (section: SectionUtil) => string;
   fileKind: (section: SectionUtil) => string;
   nameOf: (id: number, section: SectionUtil) => string | undefined;
   isEntryIncluded?: (entry: MockExportEntry, id: number) => boolean;
@@ -277,9 +280,15 @@ function sectionRowName(rows: MockSectionNamedRow[], id: number, section: Sectio
   return inSection(rows, section).find((row) => row.id === id)?.name;
 }
 
-function managedScope(kind: string, scope: ManagedScope, rows: () => MockSectionNamedRow[]): ScopeReader {
+function managedScope(
+  entity: string,
+  kind: string,
+  scope: ManagedScope,
+  rows: () => MockSectionNamedRow[],
+): ScopeReader {
   return {
     kind,
+    entity: () => entity,
     fileKind: () => kind,
     nameOf: (id, section) => sectionRowName(rows(), id, section),
     isEntryIncluded: (entry, id) => entry.listIds[scope] === id,
@@ -289,29 +298,33 @@ function managedScope(kind: string, scope: ManagedScope, rows: () => MockSection
 const SCOPE_READERS: Record<ExportScopeUtil, ScopeReader> = {
   [ExportScopeUtil.CATEGORY]: {
     kind: 'category',
-    fileKind: (section) => (section === SectionUtil.LEGO ? 'theme' : 'category'),
+    entity: () => 'Category',
+    fileKind: (section) => SECTION_CATEGORY_NOUNS[section],
     nameOf: (id, section) => sectionRowName(mockStore.categories, id, section),
     isEntryIncluded: (entry, id) => entry.categoryId === id,
   },
-  [ExportScopeUtil.SERIES]: managedScope('series', ExportScopeUtil.SERIES, () => mockStore.series),
-  [ExportScopeUtil.MAKER]: managedScope('maker', ExportScopeUtil.MAKER, () => mockStore.makers),
-  [ExportScopeUtil.SCALE]: managedScope('scale', ExportScopeUtil.SCALE, () => mockStore.scales),
-  [ExportScopeUtil.PLATFORM]: managedScope('platform', ExportScopeUtil.PLATFORM, () => mockStore.platforms),
-  [ExportScopeUtil.AUTHOR]: managedScope('author', ExportScopeUtil.AUTHOR, () => mockStore.authors),
+  [ExportScopeUtil.SERIES]: managedScope('Series', 'series', ExportScopeUtil.SERIES, () => mockStore.series),
+  [ExportScopeUtil.MAKER]: managedScope('Maker', 'maker', ExportScopeUtil.MAKER, () => mockStore.makers),
+  [ExportScopeUtil.SCALE]: managedScope('Scale', 'scale', ExportScopeUtil.SCALE, () => mockStore.scales),
+  [ExportScopeUtil.PLATFORM]: managedScope('Platform', 'platform', ExportScopeUtil.PLATFORM, () => mockStore.platforms),
+  [ExportScopeUtil.AUTHOR]: managedScope('Author', 'author', ExportScopeUtil.AUTHOR, () => mockStore.authors),
   [ExportScopeUtil.COLLECTION]: {
     kind: 'collection',
+    entity: () => 'Collection',
     fileKind: () => 'collection',
     nameOf: (id, section) => sectionRowName(mockStore.collections, id, section),
     isItemIncluded: (item, id) => item.collectionId === id,
   },
   [ExportScopeUtil.TAG]: {
     kind: 'tag',
+    entity: () => 'Tag',
     fileKind: () => 'tag',
     nameOf: (id, section) => sectionRowName(mockStore.tags, id, section),
     isItemIncluded: (item, id) => item.tagIds.includes(id),
   },
   [ExportScopeUtil.ENTRY]: {
     kind: 'entry',
+    entity: (section) => SECTION_ENTRY_NOUNS[section].replace(/^./, (letter) => letter.toUpperCase()),
     fileKind: (section) => SECTION_ENTRY_NOUNS[section],
     nameOf: (id, section) => entriesOf(section).find((entry) => entry.id === id)?.name,
     isEntryIncluded: (entry, id) => entry.id === id,
@@ -352,12 +365,17 @@ type ScopedExport = {
   lines: ExportLine[];
 };
 
-// The section and the filter in a request's query (one at most), resolved; undefined when the section has no such
-// id (a 404).
-export function readScopedExport(requestUrl: string): ScopedExport | undefined {
+// The section and the filter in a request's query, resolved; or the API's refusal: a 400 for two filters at once,
+// a 404 for an id the section does not have.
+export function readScopedExport(requestUrl: string): ScopedExport | Response {
   const params = new URL(requestUrl).searchParams;
   const section = readSection(requestUrl);
-  const scope = Object.values(ExportScopeUtil).find((param) => params.has(param));
+  const scopes = Object.values(ExportScopeUtil).filter((param) => params.has(param));
+  const hasSeveralFilters = scopes.length > 1;
+
+  if (hasSeveralFilters) return badRequest(`Pick one of ${Object.values(ExportScopeUtil).join(', ')}`);
+
+  const [scope] = scopes;
 
   if (!scope) {
     const fileBase = `${FILE_PREFIX}-${SECTION_ENTRY_LABELS[section].toLowerCase()}`;
@@ -369,7 +387,7 @@ export function readScopedExport(requestUrl: string): ScopedExport | undefined {
   const reader = SCOPE_READERS[scope];
   const name = reader.nameOf(id, section);
 
-  if (name === undefined) return undefined;
+  if (name === undefined) return notFound(reader.entity(section), id);
 
   return {
     section,

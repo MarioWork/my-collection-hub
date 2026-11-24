@@ -38,8 +38,8 @@ type ScopeReader = {
   fileKind: (section: Section) => string;
   names: (lookups: Lookups) => Map<number, string>;
   // Category, series, maker... and the entry itself narrow the entries; collection and tag narrow their items.
-  entryFilter?: (id: number) => (entry: EntryRow) => boolean;
-  itemFilter?: (id: number, lookups: Lookups) => (item: ItemRow) => boolean;
+  isEntryIncluded?: (entry: EntryRow, id: number) => boolean;
+  isItemIncluded?: (item: ItemRow, id: number, lookups: Lookups) => boolean;
 };
 
 // A managed list's filter: the entries that point at the value.
@@ -54,7 +54,7 @@ function managedScope(
     kind,
     fileKind: () => kind,
     names,
-    entryFilter: (id) => (entry) => idOf(entry) === id,
+    isEntryIncluded: (entry, id) => idOf(entry) === id,
   };
 }
 
@@ -64,7 +64,7 @@ const SCOPE_READERS: Record<ExportScopeFilter, ScopeReader> = {
     kind: 'category',
     fileKind: (section) => SECTION_CATEGORY_NOUNS[section],
     names: (lookups) => lookups.categoryNames,
-    entryFilter: (id) => (entry) => entry.categoryId === id,
+    isEntryIncluded: (entry, id) => entry.categoryId === id,
   },
   seriesId: managedScope('Series', 'series', (lookups) => lookups.listNames.series, ENTRY_LIST_IDS.seriesId),
   makerId: managedScope('Maker', 'maker', (lookups) => lookups.listNames.makers, ENTRY_LIST_IDS.makerId),
@@ -76,21 +76,21 @@ const SCOPE_READERS: Record<ExportScopeFilter, ScopeReader> = {
     kind: 'collection',
     fileKind: () => 'collection',
     names: (lookups) => lookups.collectionNames,
-    itemFilter: (id) => (item) => item.collectionId === id,
+    isItemIncluded: (item, id) => item.collectionId === id,
   },
   tagId: {
     entity: () => 'Tag',
     kind: 'tag',
     fileKind: () => 'tag',
     names: (lookups) => lookups.tagNames,
-    itemFilter: (id, lookups) => (item) => itemTagIds(item, lookups).includes(id),
+    isItemIncluded: (item, id, lookups) => itemTagIds(item, lookups).includes(id),
   },
   entryId: {
     entity: (section) => SECTION_ENTRY_NOUNS[section],
     kind: 'entry',
     fileKind: (section) => SECTION_ENTRY_NOUNS[section].toLowerCase(),
     names: (lookups) => lookups.entryNames,
-    entryFilter: (id) => (entry) => entry.id === id,
+    isEntryIncluded: (entry, id) => entry.id === id,
   },
 };
 
@@ -322,9 +322,11 @@ export function toEntriesScope(query: ScopeFilters, data: SectionData, lookups: 
   const fileBase = toFileBase(reader.fileKind(data.section), name);
   const label = { kind: reader.kind, name };
 
-  if (reader.entryFilter) return { fileBase, label, isEntryIncluded: reader.entryFilter(id) };
+  const { isEntryIncluded: isEntryInScope, isItemIncluded: isItemInScope } = reader;
 
-  const isItemIncluded = reader.itemFilter?.(id, lookups) ?? (() => true);
+  if (isEntryInScope) return { fileBase, label, isEntryIncluded: (entry) => isEntryInScope(entry, id) };
+
+  const isItemIncluded = (item: ItemRow) => isItemInScope?.(item, id, lookups) ?? true;
   const entryIds = new Set(data.items.filter(isItemIncluded).map((item) => item.entryId));
 
   return { fileBase, label, isEntryIncluded: (entry) => entryIds.has(entry.id), isItemIncluded };

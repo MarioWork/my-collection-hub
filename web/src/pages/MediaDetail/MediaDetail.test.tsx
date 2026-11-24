@@ -7,6 +7,19 @@ const SECTION = SectionUtil.MEDIA;
 
 const renderDetail = (name: string) => renderEntryDetail(SECTION, name);
 
+it('exports the title as a spreadsheet, CSV or JSON from its Export menu', async () => {
+  renderDetail('Abbey Road');
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Export Abbey Road' }));
+
+  const entry = rowNamed(mockStore.mediaTitles, 'Abbey Road');
+
+  expect(await screen.findByRole('menuitem', { name: /CSV/ })).toHaveAttribute(
+    'href',
+    expect.stringMatching(new RegExp(`/export/entries\\.csv\\?section=MEDIA&entryId=${entry?.id}$`)),
+  );
+});
+
 it('shows the title’s facts and the collections it is in', async () => {
   renderDetail('Alien');
 

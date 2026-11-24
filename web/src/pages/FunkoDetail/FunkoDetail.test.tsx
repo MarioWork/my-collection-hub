@@ -19,12 +19,11 @@ function funkoOffTheWishlist() {
   return mockStore.funkos.find((funko) => !wishedIds.has(funko.id));
 }
 
-it('exports the funko as a spreadsheet, CSV or JSON from the Export submenu of its actions', async () => {
+it('exports the funko as a spreadsheet, CSV or JSON from its Export button', async () => {
   const [funko] = mockStore.funkos;
   renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(funko?.id))] });
 
-  await userEvent.click(await screen.findByRole('button', { name: `Actions for ${funko?.name}` }));
-  await userEvent.click(await screen.findByRole('menuitem', { name: 'Export' }));
+  await userEvent.click(await screen.findByRole('button', { name: `Export ${funko?.name}` }));
 
   const spreadsheet = await screen.findByRole('menuitem', { name: /Spreadsheet/ });
 
