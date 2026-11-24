@@ -1,22 +1,16 @@
 import { useState } from 'react';
 import { useFetcher } from 'react-router';
 import { HttpVerbsUtil } from '@app-types/utility';
-import { type AddDestination } from '@utils/addDestinationUtils';
 import { createFormData } from '@utils/formDataUtils';
 import { prepareUpload } from '@utils/pendingImageUtils';
 import type { AddActionData } from '../addActions';
 import type { AddFunkoSubmission } from '../components/AddFunkoForm/types';
 import { AddStepUtil } from '../addUtils';
 
-type Options = {
-  rememberDestination: (destination: AddDestination) => void;
-  rememberCategory: (categoryId: string) => void;
-};
-
 const MULTIPART = 'multipart/form-data';
 
 // The add flow's steps and writes. The page only renders what this hands back.
-export function useAddFlow({ rememberDestination, rememberCategory }: Options) {
+export function useAddFlow() {
   const fetcher = useFetcher<AddActionData>();
   const [step, setStep] = useState<AddStepUtil>(AddStepUtil.FORM);
   // A new key gives a fresh, empty form ("Add another").
@@ -36,10 +30,8 @@ export function useAddFlow({ rememberDestination, rememberCategory }: Options) {
   };
 
   // One submission: the funko, the collections it goes in with what each copy holds, and the images (resized on the
-  // device first). The collections and the copy's tags are remembered as the starting point for the next funko.
+  // device first).
   const submitCreate = async ({ funko, collectionIds, copy, images }: AddFunkoSubmission) => {
-    rememberCategory(String(funko.categoryId));
-    rememberDestination({ collectionIds, tagIds: copy.tagIds ?? [] });
     setIsPreparing(true);
 
     const body = await prepareUpload(images);

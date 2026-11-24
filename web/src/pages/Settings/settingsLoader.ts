@@ -1,16 +1,9 @@
-import { getAllCollections, getAllTags } from '@api/optionLists';
-import { SectionUtil } from '@app-types/utility';
 import authService from '@services/authService/authService';
 
-// Settings sits outside every section; its Add defaults are the Funko Add's, so it reads Funko's lists by name.
-const ADD_DEFAULTS_SECTION = SectionUtil.FUNKO;
-
+// Settings sits outside every section: what Add starts with and how each list opens are set on each section's
+// Configurations page instead.
 export async function loader() {
-  const [collections, tags, passkeys] = await Promise.all([
-    getAllCollections(ADD_DEFAULTS_SECTION),
-    getAllTags(ADD_DEFAULTS_SECTION),
-    authService.getPasskeys(),
-  ]);
+  const passkeys = await authService.getPasskeys();
 
-  return { collections, tags, passkeys: passkeys.data };
+  return { passkeys: passkeys.data };
 }
