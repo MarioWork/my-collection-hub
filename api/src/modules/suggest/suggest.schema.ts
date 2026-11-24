@@ -1,17 +1,7 @@
 import { z } from 'zod';
-import {
-  BOOKS_SECTION,
-  FUNKO_SECTION,
-  LEGO_SECTION,
-  MEDIA_SECTION,
-  SectionListQuerySchema,
-  SectionSchema,
-  STATUES_SECTION,
-} from '../../lib/sections.ts';
-import { BOOK_FORMATS } from '../books/books.type.ts';
-import { NamedRefSchema, PrimaryImageSchema } from '../entries/entries.type.ts';
-import { FUNKO_TYPES } from '../funkos/funkos.type.ts';
-import { MEDIA_FORMATS, MEDIA_TYPES } from '../media/media.type.ts';
+import { SectionListQuerySchema, SectionSchema } from '../../lib/sections.ts';
+import { EntryDetailsSchema } from '../entries/entries.details.type.ts';
+import { EntrySummarySchema } from '../entries/entries.type.ts';
 
 export const SUGGEST_QUERY_MAX_LENGTH = 100;
 // How many entries of each section come back.
@@ -27,62 +17,10 @@ export const SuggestQuerySchema = z.object({
 // A category, series, collection or tag, with the section it belongs to (so the web links to that section's page).
 const NamedSchema = z.object({ id: z.number().int(), section: SectionSchema, name: z.string() });
 
-// What every section's hit has: the entry summary's fields.
-const SuggestEntryBaseSchema = z.object({
-  id: z.number().int(),
-  name: z.string(),
-  category: NamedRefSchema.nullable(),
-  primaryImage: PrimaryImageSchema.nullable(),
+// An entry hit: its summary and its section's details, as a collection item carries its entry.
+export const SuggestEntrySchema = EntrySummarySchema.extend({ details: EntryDetailsSchema }).meta({
+  id: 'SuggestEntry',
 });
-
-// Each section's hit with its own details, told apart by `section`.
-const FunkoSuggestionSchema = SuggestEntryBaseSchema.extend({
-  section: z.literal(FUNKO_SECTION),
-  number: z.string(),
-  type: z.enum(FUNKO_TYPES),
-  isChase: z.boolean(),
-  exclusive: z.string(),
-  series: NamedRefSchema,
-}).meta({ id: 'FunkoSuggestion' });
-
-const StatueSuggestionSchema = SuggestEntryBaseSchema.extend({
-  section: z.literal(STATUES_SECTION),
-  maker: NamedRefSchema.nullable(),
-  scale: NamedRefSchema.nullable(),
-}).meta({ id: 'StatueSuggestion' });
-
-const BookSuggestionSchema = SuggestEntryBaseSchema.extend({
-  section: z.literal(BOOKS_SECTION),
-  author: NamedRefSchema.nullable(),
-  series: NamedRefSchema.nullable(),
-  volumeNumber: z.number().int().nullable(),
-  isbn: z.string().nullable(),
-  format: z.enum(BOOK_FORMATS).nullable(),
-}).meta({ id: 'BookSuggestion' });
-
-const MediaTitleSuggestionSchema = SuggestEntryBaseSchema.extend({
-  section: z.literal(MEDIA_SECTION),
-  type: z.enum(MEDIA_TYPES).nullable(),
-  format: z.enum(MEDIA_FORMATS).nullable(),
-  platform: NamedRefSchema.nullable(),
-  year: z.number().int().nullable(),
-}).meta({ id: 'MediaTitleSuggestion' });
-
-const LegoSetSuggestionSchema = SuggestEntryBaseSchema.extend({
-  section: z.literal(LEGO_SECTION),
-  setNumber: z.string().nullable(),
-  year: z.number().int().nullable(),
-}).meta({ id: 'LegoSetSuggestion' });
-
-export const SuggestEntrySchema = z
-  .discriminatedUnion('section', [
-    FunkoSuggestionSchema,
-    StatueSuggestionSchema,
-    BookSuggestionSchema,
-    MediaTitleSuggestionSchema,
-    LegoSetSuggestionSchema,
-  ])
-  .meta({ id: 'SuggestEntry' });
 
 export const SuggestResponseSchema = z
   .object({
