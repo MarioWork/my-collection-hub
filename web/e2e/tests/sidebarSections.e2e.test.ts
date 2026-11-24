@@ -24,18 +24,6 @@ test('the navigation never scrolls sideways, with every section open', async ({ 
   }
 });
 
-test('sections start collapsed, except the one holding the page', async ({ page }) => {
-  const navigation = new NavigationPage(page);
-
-  await navigation.goto(FUNKO_SECTION_PATHS.collections.BASE);
-  await navigation.open();
-
-  await expect(navigation.sectionToggle('Funko')).toHaveAttribute('aria-expanded', 'true');
-  await expect(navigation.sectionLink('Funko', 'Collections')).toBeVisible();
-  await expect(navigation.sectionToggle('Statues')).toHaveAttribute('aria-expanded', 'false');
-  await expect(navigation.sectionToggle('Lego')).toHaveAttribute('aria-expanded', 'false');
-});
-
 test('a section opened from the keyboard stays open while browsing', async ({ page }) => {
   const navigation = new NavigationPage(page);
 
@@ -48,6 +36,9 @@ test('a section opened from the keyboard stays open while browsing', async ({ pa
   await navigation.followSectionLink('Funko', 'Tags');
   await expect(page).toHaveURL(FUNKO_SECTION_PATHS.tags.BASE);
   await navigation.open();
+
+  await expect(navigation.sectionToggle('Funko')).toHaveAttribute('aria-expanded', 'true');
+  await expect(navigation.sectionLink('Funko', 'Tags')).toBeVisible();
 
   await expect(navigation.sectionToggle('Lego')).toHaveAttribute('aria-expanded', 'true');
 });

@@ -11,6 +11,8 @@ import { SIDEBAR_SECTIONS_START_STORAGE_KEY } from '@hooks/useSidebarSectionsSta
 import AppSidebar from './AppSidebar';
 import SidebarSectionsProvider from './SidebarSectionsProvider';
 
+const SECTION_NAMES = ['Funko', 'Statues', 'Media', 'Lego', 'Books'];
+
 const renderSidebar = (path: string) =>
   renderRoutes(
     [
@@ -60,7 +62,7 @@ it('shows a collapsed group for each of the five sections outside every section'
 
   await screen.findByRole('group', { name: 'Funko' });
 
-  for (const section of ['Funko', 'Statues', 'Media', 'Lego', 'Books']) {
+  for (const section of SECTION_NAMES) {
     expect(screen.getByRole('group', { name: section })).toBeVisible();
     expect(screen.getByRole('button', { name: section })).toHaveAttribute('aria-expanded', 'false');
   }
