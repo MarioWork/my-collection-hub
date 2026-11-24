@@ -5,6 +5,7 @@ import ItemsList from '@components/ItemsList';
 import LinkButton from '@components/LinkButton';
 import { useGoBack } from '@hooks/useGoBack';
 import { useMobileChildPage } from '@hooks/useMobileChildPage';
+import { countLabel } from '@utils/countUtils';
 import { formatCents } from '@utils/moneyUtils';
 import type { loader } from './collectionDetailLoader';
 import { useSection } from '@hooks/useSection';
@@ -22,7 +23,7 @@ function CollectionDetail() {
   const goBack = useGoBack(sectionPaths.collections.BASE);
   const { collection } = data;
   const id = String(collection.id);
-  const summary = `${collection.itemCount} items · ${collection.totalQuantity} pieces · ${formatCents(collection.totalSpentCents)} total`;
+  const summary = `${countLabel(collection.itemCount, 'item', 'items')} · ${countLabel(collection.totalQuantity, 'piece', 'pieces')} · ${formatCents(collection.totalSpentCents)} total`;
 
   // On phones a form (edit the collection or an item) is its own page.
   if (childPage) return childPage;

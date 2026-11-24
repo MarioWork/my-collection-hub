@@ -1,5 +1,6 @@
 import { mixed } from 'yup';
 import { ManagedListUtil, SectionUtil } from '@app-types/utility';
+import { countLabel } from './countUtils';
 
 // The sections with pages of their own, in their order on screen: the one list the routes, the navigation, the Home
 // cards, the global search and the recent adds are built from.
@@ -37,6 +38,11 @@ export const SECTION_ENTRY_NOUNS: Record<SectionUtil, string> = {
   [SectionUtil.MEDIA]: 'title',
   [SectionUtil.LEGO]: 'set',
 };
+
+// How many of a section's entries, in words: "1 statue", "12 statues", "3 sets".
+export function entryCountLabel(section: SectionUtil, count: number): string {
+  return countLabel(count, SECTION_ENTRY_NOUNS[section], SECTION_ENTRY_LABELS[section].toLowerCase());
+}
 
 // What a section calls its categories in a sentence ("Sets still use this theme"). Mirrors the API's
 // SECTION_CATEGORY_NOUNS.
