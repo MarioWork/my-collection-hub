@@ -22,7 +22,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const sortField = readSortField(sortParam, SORT_FIELDS) ?? DEFAULT_IMAGE_SORT_FIELD;
   const direction = readSortDirection(directionParam) ?? DEFAULT_IMAGE_SORT_DIRECTION;
   const page = searchParams.get(ApiUrlParamsUtil.page) ?? DEFAULT_FIRST_PAGE;
-  // A view in the URL wins; otherwise the one saved on this device (Settings → Layouts, or the last one picked).
+  // A view in the URL wins; otherwise the one saved on this device (the last one picked on the page).
   const viewParam = searchParams.get(IMAGE_VIEW_PARAM) ?? readStoredImageView();
   const isGrouped = viewParam !== ImageViewUtil.IMAGES;
   const pageSize = isGrouped ? IMAGE_GROUP_PAGE_SIZE : IMAGE_PAGE_SIZE;
