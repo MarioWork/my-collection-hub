@@ -16,4 +16,4 @@ RUN node .yarn/releases/yarn-4.18.1.cjs build
 FROM caddy:2-alpine
 COPY --from=build /app/dist /srv
 COPY Caddyfile /etc/caddy/Caddyfile
-EXPOSE 80 443
+EXPOSE 80

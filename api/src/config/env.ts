@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const DEFAULT_UPLOADS_DIR = './data/uploads';
@@ -17,6 +18,9 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(0).max(65535).default(3000),
   // A PostgreSQL URL: postgresql://user:password@host:5432/database.
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  // Optional: a file holding the database password, put into DATABASE_URL at start-up. Docker Compose uses it (the
+  // init service makes the password), so the password is never written into compose.yaml or a .env.
+  DATABASE_PASSWORD_FILE: z.string().min(1).optional(),
   // How many reverse proxies sit in front of the API: 1 behind Caddy, 0 when it is reached directly. Fastify then
   // reads the client address from X-Forwarded-For, so rate limits count each device instead of the proxy.
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
@@ -61,4 +65,27 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env: Readonly<Env> = Object.freeze(parsed.data);
+// The URL with the file's password in it, or the URL as it is when no file is named.
+function databaseUrlWithPassword(databaseUrl: string, passwordFile: string | undefined): string {
+  if (!passwordFile) return databaseUrl;
+
+  const url = new URL(databaseUrl);
+
+  url.password = encodeURIComponent(readFileSync(passwordFile, 'utf8').trim());
+
+  return url.toString();
+}
+
+function readDatabaseUrl(config: Env): string {
+  try {
+    return databaseUrlWithPassword(config.DATABASE_URL, config.DATABASE_PASSWORD_FILE);
+  } catch (error: unknown) {
+    const reason = error instanceof Error ? error.message : 'unreadable';
+
+    // As above: no logger yet.
+    console.error(`Invalid environment: DATABASE_PASSWORD_FILE could not be read (${reason})`);
+    process.exit(1);
+  }
+}
+
+export const env: Readonly<Env> = Object.freeze({ ...parsed.data, DATABASE_URL: readDatabaseUrl(parsed.data) });

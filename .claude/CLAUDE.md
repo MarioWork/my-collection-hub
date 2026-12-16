@@ -11,12 +11,16 @@ The global React/Node conventions apply; this file holds only what is specific t
 - `web/` — React 19 + Vite 8 + Tailwind 4 + shadcn/ui (Base UI) app from `react-project-template`. Follow the
   always-on React core and the `react-ts-*`, `ts-api-services` and `shadcn` skills. Pages, flows and scripts are in
   `web/README.md`.
-- `compose.yaml` — the deployment: Caddy (`web/`) on 80/443 with a local CA, proxying `/api` and `/uploads` to the
-  api container; neither the api nor the `db` (postgres:18) container is published. All runtime data lives in
-  `./data` (`postgres/` + `uploads/`); the db password is `POSTGRES_PASSWORD` in a git-ignored root `.env`.
+- `compose.yaml` — the deployment, behind the home server's own Caddy (repo `home-server`: DuckDNS wildcard
+  certificate, LAN and Tailscale only), which joins `my-collection-hub_default` and proxies the app address to the
+  web container's port 80. No ports are published. The `web/` Caddy serves plain HTTP and proxies `/api` and
+  `/uploads` to the api; api, migrate and `db` (postgres:18) sit on an `internal` network. All runtime data lives
+  in `./data` (`postgres/`, `uploads/`, `secrets/`): the one-shot `init` service makes the db password
+  (`secrets/postgres-password`) and the uploads folder on the first start; the api reads it through
+  `DATABASE_PASSWORD_FILE`. No `.env` to prepare.
   Internal names are MyCollectionHub's (issue #98): compose project and containers `my-collection-hub-*`, db role and
   name `collectionhub` (`collectionhub_dev` locally, tests `collectionhub_test_*`), browser keys `collectionhub.*`,
-  the app address `https://mycollectionhub.home.arpa`; "funko" names are for the Funko section's own code.
+  the app address `https://collection.v-home-server.duckdns.org`; "funko" names are for the Funko section's own code.
 - No installs or users yet (issue #120): no backwards-compat code. No storage-key moves, no redirects from old
   addresses, no fallbacks for old names or data; rename freely.
 - UI decisions to keep: image-first grid, a plain form to add (a funko's barcode is typed or read by the camera

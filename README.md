@@ -28,10 +28,9 @@
 - [What it does](#what-it-does)
 - [A quick tour](#a-quick-tour)
 - [Get it running at home](#get-it-running-at-home)
-  - [Trust the certificate](#trust-the-certificate-once-per-device)
+  - [Open it through your home server's Caddy](#open-it-through-your-home-servers-caddy)
   - [Sign in with a passkey](#sign-in-with-a-passkey)
   - [Where your data lives](#where-your-data-lives)
-  - [Using it away from home](#using-it-away-from-home)
 - [Try it without a server](#try-it-without-a-server)
 - [Run it locally (development)](#run-it-locally-development)
 - [How it's built](#how-its-built)
@@ -117,42 +116,50 @@ right next to the shelf.
 
 ## Get it running at home
 
-You need a machine that stays on (a mini PC, a NAS, a Raspberry Pi 5) with **Docker** installed.
+You need a machine that stays on (a mini PC, a NAS, a Raspberry Pi 5) with **Docker**, and a **Caddy** in front
+of your apps that already does HTTPS for a domain of yours (for example a DuckDNS name with a wildcard certificate).
+Passkeys, the camera and "Add to Home Screen" all need HTTPS, and that Caddy gives it.
 
 ```bash
 git clone https://github.com/MarioWork/my-collection-hub.git
 cd my-collection-hub
 
-# Set the address you'll open it at: x-app-address at the top of compose.yaml (https://mycollectionhub.home.arpa
-# by default; every device must resolve that name to this machine).
+# Set the address you'll open it at: x-app-address at the top of compose.yaml.
 # It must be a name, not an IP address (passkeys refuse IPs), and you pick it once: passkeys are tied to it.
-
-# A password for the database, kept in .env (never committed):
-echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
-
-# The images folder must belong to the api's user (node, uid 1000), or Docker makes it as root and uploads fail.
-# Postgres sets up its own folder.
-mkdir -p data/uploads && sudo chown 1000:1000 data/uploads
 
 docker compose up --build -d
 ```
 
-The database is created on first start, with an **Owned** and a **Wishlist** collection ready to go. Then make your
-passkey (below).
+Nothing else to prepare. The first start makes a random database password (kept in `data/secrets/`), the images
+folder, and the database, with an **Owned** and a **Wishlist** collection in every section.
 
-### Trust the certificate (once per device)
+No port is opened on the machine: your Caddy reaches the app over Docker's network (next step).
 
-The app is served over HTTPS by Caddy with its own local certificate. HTTPS is what passkeys and "Add to
-Home Screen" need. To stop the browser warning, install Caddy's root certificate on each device:
+### Open it through your home server's Caddy
 
-```bash
-docker compose cp web:/data/caddy/pki/authorities/local/root.crt ./my-collection-hub-ca.crt
+In your Caddy's `compose.yml`, join this app's network:
+
+```yaml
+services:
+  caddy:
+    networks: [collectionhub] # plus the ones it already has
+
+networks:
+  collectionhub:
+    name: my-collection-hub_default
+    external: true
 ```
 
-- **iPhone / iPad:** AirDrop or email the file to yourself, open it, then install it in _Settings → Profile
-  Downloaded_, and switch it on in _Settings → General → About → Certificate Trust Settings_.
-- **Android:** _Settings → Security → Encryption & credentials → Install a certificate → CA certificate_.
-- **Mac:** double-click it, then set it to _Always Trust_ in Keychain Access.
+In its `Caddyfile`, send the app's address to the web container:
+
+```caddyfile
+@collection host collection.v-home-server.duckdns.org
+handle @collection {
+	reverse_proxy my-collection-hub-web:80
+}
+```
+
+Start this app first (Docker makes its network), then restart Caddy: `docker compose up -d` in Caddy's folder.
 
 Tip: on your phone, use _Add to Home Screen_, and it opens like a regular app.
 
@@ -186,6 +193,7 @@ Everything is in `./data`. That one folder is your whole collection:
 ```
 data/postgres/         the PostgreSQL database files
 data/uploads/entries/  your images, three WebP sizes each
+data/secrets/          the database password, made on the first start
 ```
 
 **Back it up** while it runs:
