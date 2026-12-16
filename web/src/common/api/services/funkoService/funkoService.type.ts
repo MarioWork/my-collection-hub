@@ -3,6 +3,7 @@ import {
   funkoCategoryIdSchema,
   funkoSeriesIdSchema,
   funkoExclusiveSchema,
+  funkoBarcodeSchema,
   funkoIsChaseSchema,
   funkoNumberSchema,
   funkoTypeSchema,
@@ -19,6 +20,7 @@ export const FunkoFieldsSchema = object({
   seriesId: funkoSeriesIdSchema,
   isChase: funkoIsChaseSchema,
   exclusive: funkoExclusiveSchema,
+  barcode: funkoBarcodeSchema,
 });
 
 // What every first copy of a new funko holds (an item's facts, minus its entry); left out, plain copies.

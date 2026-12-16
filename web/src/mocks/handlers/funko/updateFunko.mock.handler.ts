@@ -3,6 +3,7 @@ import { delay } from 'msw/utils/delay';
 import { MOCK_DELAY } from '@mocks/handlers';
 import { createOnlyFieldsRefusal } from '@mocks/mockCopies';
 import { conflict, toFunkoModel } from '@mocks/mockResponses';
+import type { MockFunkoRow } from '@mocks/mockStore.type';
 import { nowIso } from '@mocks/mockStoreUtils';
 import type { UpdateFunko } from '@services/funkoService/funkoService.type';
 import {
@@ -12,6 +13,13 @@ import {
   missingSeriesRefusal,
   funkoReferenceRefusal,
 } from './funkoMockUtils';
+
+// Sent empty, the barcode is cleared, as the API does; left out, it stays.
+function barcodeChange(barcode: string | undefined): Partial<MockFunkoRow> {
+  if (barcode === undefined) return {};
+
+  return { barcode: barcode || null };
+}
 
 export default (baseUrl: string) => [
   http.patch(`${baseUrl}/funkos/:funkoId`, async ({ params, request }) => {
@@ -31,7 +39,8 @@ export default (baseUrl: string) => [
 
     if (missingSeries) return missingSeries;
 
-    const next = { ...row, ...body };
+    const { barcode, ...fields } = body;
+    const next = { ...row, ...fields, ...barcodeChange(barcode) };
     const refusal = funkoReferenceRefusal(next);
 
     if (refusal) return refusal;

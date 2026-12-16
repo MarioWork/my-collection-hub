@@ -30,6 +30,7 @@ export default (baseUrl: string) => [
       seriesId: body.seriesId,
       isChase: body.isChase,
       exclusive: body.exclusive,
+      barcode: body.barcode || null,
       createdAt: nowIso(),
       updatedAt: nowIso(),
     };

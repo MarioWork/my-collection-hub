@@ -46,6 +46,7 @@ export type MockFunkoRow = {
   seriesId: number;
   isChase: boolean;
   exclusive: string;
+  barcode: string | null;
   createdAt: string;
   updatedAt: string;
 };

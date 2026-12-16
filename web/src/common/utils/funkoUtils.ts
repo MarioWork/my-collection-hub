@@ -1,6 +1,7 @@
 import { boolean, number, string } from 'yup';
 import { FUNKO_TYPE_LABELS, FunkoTypeUtil } from '@app-types/utility';
 import { fixedSetOptions } from './fixedSetUtils';
+import { FUNKO_BARCODE_PATTERN, normalizeFunkoBarcode } from './funkoBarcodeUtils';
 
 // As the API caps them.
 const FUNKO_NUMBER_MAX_LENGTH = 20;
@@ -43,6 +44,20 @@ export const funkoIsChaseSchema = boolean().required();
 export const funkoExclusiveSchema = string()
   .trim()
   .max(FUNKO_EXCLUSIVE_MAX_LENGTH, `Exclusive must be at most ${FUNKO_EXCLUSIVE_MAX_LENGTH} characters`)
+  .defined()
+  .default('');
+
+const FUNKO_BARCODE_MESSAGE = 'A barcode is 8 to 14 digits';
+
+function isEmptyOrBarcode(value: string | undefined): boolean {
+  return !value || FUNKO_BARCODE_PATTERN.test(value);
+}
+
+// Optional; typed with spaces or hyphens or read by the camera, sent as digits only. Empty means none.
+export const funkoBarcodeSchema = string()
+  .trim()
+  .transform(normalizeFunkoBarcode)
+  .test('barcode', FUNKO_BARCODE_MESSAGE, isEmptyOrBarcode)
   .defined()
   .default('');
 

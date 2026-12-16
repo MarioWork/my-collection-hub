@@ -49,21 +49,22 @@ Node version: see `.node-version` (fnm reads it).
 
 ## Scripts
 
-| Script               | Does                                                                 |
-| -------------------- | -------------------------------------------------------------------- |
-| `yarn dev`           | Starts the dev server                                                |
-| `yarn build`         | Type-checks, builds, checks `dist/` (see below)                      |
-| `yarn build:demo`    | The public demo: mock data in the browser, a demo banner, `404.html` |
-| `yarn dev:big`       | Mock mode with 300 extra generated entries in every section          |
-| `yarn dev:mocks`     | Mock mode, signed in (`dev:signed-out`, `dev:setup`: see above)      |
-| `yarn preview`       | Serves the built app                                                 |
-| `yarn lint`          | Runs ESLint and the Prettier check                                   |
-| `yarn format`        | Formats every file with Prettier                                     |
-| `yarn test`          | Runs the unit and component tests once                               |
-| `yarn test:watch`    | Runs them in watch mode                                              |
-| `yarn test:coverage` | Runs them with a coverage report                                     |
-| `yarn test-e2e`      | Type-checks `e2e/`, then runs Playwright against the mocked app      |
-| `yarn icons`         | Regenerates the PWA icons in `public/icons/` from the SVG            |
+| Script               | Does                                                                  |
+| -------------------- | --------------------------------------------------------------------- |
+| `yarn dev`           | Starts the dev server                                                 |
+| `yarn build`         | Type-checks, builds, checks `dist/` (see below)                       |
+| `yarn build:demo`    | The public demo: mock data in the browser, a demo banner, `404.html`  |
+| `yarn dev:big`       | Mock mode with 300 extra generated entries in every section           |
+| `yarn dev:mocks`     | Mock mode, signed in (`dev:signed-out`, `dev:setup`: see above)       |
+| `yarn preview`       | Serves the built app                                                  |
+| `yarn lint`          | Runs ESLint and the Prettier check                                    |
+| `yarn format`        | Formats every file with Prettier                                      |
+| `yarn test`          | Runs the unit and component tests once                                |
+| `yarn test:watch`    | Runs them in watch mode                                               |
+| `yarn test:coverage` | Runs them with a coverage report                                      |
+| `yarn test-e2e`      | Type-checks `e2e/`, then runs Playwright against the mocked app       |
+| `yarn icons`         | Regenerates the PWA icons in `public/icons/` from the SVG             |
+| `yarn wasm:copy`     | Copies the barcode reader's `.wasm` into `public/wasm/` (git-ignored) |
 
 ## Environment
 
@@ -264,6 +265,11 @@ require it (`funkoSeriesIdSchema`, the message under the Series field through `a
 or series with funkos cannot be deleted: the button is disabled with the reason, and if one slips
 through anyway, the API and mocks answer 409 in words ("Funkos still use this category. Move them to another
 category first"), which the row shows inline. The funko list has no "No series" filter.
+
+A funko may have a barcode (issue #132): the form's Barcode field takes it typed, or from the camera button beside it
+(`BarcodeScanner`, the `barcode-detector` ponyfill with zxing's WebAssembly reader, served from the app's own
+`public/wasm/`; `yarn dev` and `yarn build` copy it there first, the build fails without it, and the Caddyfile's CSP
+allows `'wasm-unsafe-eval'` for it). The camera needs https. The code only fills the field; nothing is looked up.
 
 ## Signing in
 

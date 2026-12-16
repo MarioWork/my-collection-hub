@@ -138,6 +138,8 @@
   --color-media: var(--media);
   --color-media-foreground: var(--media-foreground);
   --color-image-ring: var(--image-ring);
+  /* The camera viewfinder's dimmed surround: a huge spread shadow around the read window. */
+  --shadow-viewfinder: 0 0 0 9999px color-mix(in oklab, var(--media) 45%, transparent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -185,7 +187,7 @@
   --accent-soft-foreground: var(--color-teal-800);
   --selected: var(--color-teal-50);
   --selected-foreground: var(--color-teal-800);
-  /* Image surfaces (the full-screen viewer): black in both themes, so an image looks the
+  /* Image and camera surfaces (the full-screen viewer, the barcode scanner): black in both themes, so an image looks the
      same whatever the theme, with white controls on it. */
   --media: #000000;
   --media-foreground: #ffffff;
