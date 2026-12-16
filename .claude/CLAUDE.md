@@ -228,7 +228,8 @@ yarn dlx shadcn@latest add <component>                   # vendors into src/comm
   the server's default collection (one per section; every Add page starts with it ticked; Funko's "Add another"
   keeps the last picks in memory only), and each list's layout (entries, collections, items in a collection) is a
   browser key per section, `sectionLayoutStorageKey()` → `collectionhub.<section>.<list>Layout`. Settings keeps only
-  app-wide preferences (theme, sidebar, the Images page's view).
+  app-wide preferences (theme, sidebar). The Images page remembers the last view picked on it (issue #134), with no
+  setting of its own.
 - Things that come and go glide (View Transitions; `index.css` sets the timing, reduced motion turns them off):
   rows the server adds or removes are wrapped in React's `<ViewTransition default={LIST_ITEM_TRANSITION_CLASS}>`;
   a local state change runs through `withViewTransition` (`@utils/viewTransitionUtils`). Never React Router's

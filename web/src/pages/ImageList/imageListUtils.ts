@@ -12,7 +12,7 @@ import { ALPHABETICAL_LABELS, DATE_LABELS, SIZE_LABELS } from '@utils/sortUtils'
 export const IMAGE_PAGE_SIZE = '50';
 export const IMAGE_GROUP_PAGE_SIZE = '25';
 
-// The URL param a chosen view lives in; with none, the view saved in Settings → Layouts (layoutUtils).
+// The URL param a chosen view lives in; with none, the last view picked, saved on this device (layoutUtils).
 export const IMAGE_VIEW_PARAM = 'view';
 
 // Placeholder rows while the next page loads, column by column like the real ones.
