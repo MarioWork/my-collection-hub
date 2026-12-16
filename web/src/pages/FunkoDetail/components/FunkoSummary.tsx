@@ -81,6 +81,11 @@ function FunkoSummary({ funko, actions }: Props) {
         <SpecRow label="Variant">
           <VariantBadges funko={funko} />
         </SpecRow>
+        {funko.barcode ? (
+          <SpecRow label="Barcode">
+            <span className="tabular-nums">{funko.barcode}</span>
+          </SpecRow>
+        ) : null}
         <SpecRow label="Added">{formatDateTime(funko.createdAt)}</SpecRow>
       </dl>
     </section>

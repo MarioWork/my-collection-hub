@@ -58,11 +58,17 @@ describe('addFunko', () => {
       seriesId: 1,
       isChase: false,
       exclusive: '',
+      barcode: '889698090014',
       collectionIds: [defaultCollectionIdOf(SectionUtil.FUNKO)],
     });
 
     expect(result.success).toBe(true);
-    expect(result.data).toMatchObject({ name: 'Groot', number: '9001', collections: [{ name: 'Owned' }] });
+    expect(result.data).toMatchObject({
+      name: 'Groot',
+      number: '9001',
+      barcode: '889698090014',
+      collections: [{ name: 'Owned' }],
+    });
   });
 
   it('returns the 409 envelope with the existing id instead of throwing', async () => {
@@ -74,6 +80,7 @@ describe('addFunko', () => {
       seriesId: 1,
       isChase: false,
       exclusive: '',
+      barcode: '',
       collectionIds: [defaultCollectionIdOf(SectionUtil.FUNKO)],
     });
 

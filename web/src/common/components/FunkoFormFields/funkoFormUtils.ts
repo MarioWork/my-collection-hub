@@ -6,6 +6,7 @@ import {
   FUNKO_CATEGORY_REQUIRED_MESSAGE,
   FUNKO_SERIES_REQUIRED_MESSAGE,
   funkoExclusiveSchema,
+  funkoBarcodeSchema,
   funkoNumberSchema,
   funkoTypeSchema,
 } from '@utils/funkoUtils';
@@ -20,6 +21,7 @@ export const funkoFormSchema = object({
   seriesId: string().required(FUNKO_SERIES_REQUIRED_MESSAGE),
   isChase: boolean().required(),
   exclusive: funkoExclusiveSchema,
+  barcode: funkoBarcodeSchema,
 });
 
 export type FunkoFormValues = InferType<typeof funkoFormSchema>;
@@ -32,6 +34,7 @@ export const getInitialFunkoValues = (overrides: Partial<FunkoFormValues> = {}):
   seriesId: '',
   isChase: false,
   exclusive: '',
+  barcode: '',
   ...overrides,
 });
 
@@ -43,6 +46,7 @@ export const funkoToFormValues = (funko: FunkoApiModel): FunkoFormValues => ({
   seriesId: String(funko.series.id),
   isChase: funko.isChase,
   exclusive: funko.exclusive,
+  barcode: funko.barcode ?? '',
 });
 
 export const toFunkoPayload = (values: FunkoFormValues): FunkoFields => ({
@@ -53,4 +57,5 @@ export const toFunkoPayload = (values: FunkoFormValues): FunkoFields => ({
   seriesId: Number(values.seriesId),
   isChase: values.isChase,
   exclusive: values.exclusive,
+  barcode: values.barcode,
 });

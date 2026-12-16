@@ -98,6 +98,29 @@ it('asks for a series and ties the message to the series field when saving witho
   expect(screen.queryByRole('region', { name: 'Saved' })).not.toBeInTheDocument();
 });
 
+it('ties a bad barcode message to the barcode field when Save is pressed', async () => {
+  renderAddForm();
+
+  const barcode = await screen.findByRole('textbox', { name: 'Barcode (optional)' });
+
+  await userEvent.type(barcode, '12345');
+  await userEvent.click(screen.getByRole('button', { name: 'Save funko' }));
+
+  await waitFor(() => expect(barcode).toHaveAccessibleDescription('A barcode is 8 to 14 digits'));
+  expect(barcode).toHaveAttribute('aria-invalid', 'true');
+});
+
+it('opens the camera dialog from the scan button, and says why when there is no camera', async () => {
+  renderAddForm();
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Scan barcode' }));
+
+  const dialog = await screen.findByRole('dialog', { name: 'Scan barcode' });
+
+  // jsdom has no camera and is no secure page.
+  expect(within(dialog).getByText(/The camera only works over HTTPS|No camera found/)).toBeVisible();
+});
+
 describe('saving without an image', () => {
   // jsdom has no object URLs; the picker makes one for each image's preview.
   beforeEach(() => {

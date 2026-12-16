@@ -263,6 +263,7 @@ export function toFunkoSummary(row: MockFunkoRow): FunkoSummaryApiModel {
 export function toFunkoModel(row: MockFunkoRow): FunkoApiModel {
   return {
     ...toFunkoSummary(row),
+    barcode: row.barcode,
     collections: collectionsOf(row.id),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
