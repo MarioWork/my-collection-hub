@@ -57,13 +57,13 @@ right next to the shelf.
 
 |                          |                                                                                                    |
 | ------------------------ | -------------------------------------------------------------------------------------------------- |
-| 📚 **Five sections**     | Funko, Statues, Books, Media and Lego, each with its own fields, home page, list and settings.     |
+| 📚 **Six sections**      | Funko, Statues, Books, Media, Games and Lego, each with its own fields, home page and list.        |
 | ➕ **Quick to add**      | One form: details and its collections, one tap. Outside Funko only the name is needed.             |
-| 🖼️ **Your own images**   | Upload an image and it's stored sharp in three sizes, with a blurred preview while it loads.       |
+| 🖼️ **Your own images**   | Upload images or take them with the camera; each is stored sharp in three sizes, blurred on load.  |
 | 🗂️ **Collections**       | Owned, Wishlist, For sale… per section; an entry can be in several, each copy with its own price.  |
 | 🏷️ **Tags**              | Mark where each one is stored ("Box 3", "Display shelf"), plus anything else you like.             |
 | 🎬 **Your own lists**    | Categories (themes for Lego), series for funkos and books, makers, scales, platforms and authors.  |
-| 🔎 **Search everything** | One box for every section: names, numbers, makers, authors, ISBNs, tags. <kbd>⌘K</kbd> anywhere.   |
+| 🔎 **Search everything** | One box for every section: names, numbers, barcodes, authors, ISBNs, tags. <kbd>⌘K</kbd> anywhere. |
 | 🎛️ **Filter & sort**     | By each section's own fields (maker, platform, chase…), collection and tag, or no tags, no images. |
 | 💾 **Images page**       | See what your images take up, grouped by entry, and spot files nothing uses.                       |
 | 📤 **Export**            | Any list, collection, tag or entry of any section (with its images) as a spreadsheet, CSV or JSON. |

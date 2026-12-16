@@ -104,7 +104,8 @@ Funkos first; then what every other section's list (Statues, Titles, Games, Sets
       "catalogue" appears nowhere, in any section.
 - [ ] One card per entry, with no collection on it; the **Collection** filter narrows the list to one or more.
 - [ ] **Search** narrows as you type (after a short pause); Enter searches at once; ✕ clears it.
-- [ ] Search finds by name, box number (with or without #), category, series, tag and collection name.
+- [ ] Search finds by name, box number (with or without #), barcode (any part of its digits), category, series,
+      tag and collection name. A long number such as a barcode never errors.
 - [ ] **Sort field:** Name, Number, Date added, Category, Series. Each starts in its natural order (newest first for
       dates). While searching, Best match appears and is the default.
 - [ ] **Sort direction:** the arrow button flips the order, the arrow turns over smoothly, and its tooltip says the
@@ -182,7 +183,7 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 
 ### The Funko form
 
-- [ ] The Add page opens straight on the form, a page of its own on every screen (no dialog, no camera step), with
+- [ ] The Add page opens straight on the form, a page of its own on every screen (no dialog, no scan step), with
       the Funkos icon by the title.
 - [ ] Three parts, each with its icon: **Images** first, then **Details** (open book), then **Collections**.
 - [ ] Name, number, type, category, series and at least one image are required; each missing one says so under its
@@ -191,8 +192,15 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] **New category / New series** buttons open a small box: type a name, Enter or Create saves it and selects it,
       without leaving the form. An empty name keeps Create disabled with a reason.
 - [ ] **Tags:** typing a new name offers _Create "X"_, which creates and adds it.
-- [ ] **Images:** choose several files, take a picture (phones); thumbnails appear; ✕ removes one; the most at once
-      is enforced with a reason. A big phone picture (10 MB and more) is still accepted: it is shrunk before upload.
+- [ ] **Images:** choose several files; thumbnails appear; ✕ removes one; the most at once is enforced with a
+      reason. A big phone picture (10 MB and more) is still accepted: it is shrunk before upload.
+- [ ] **Use camera** (phone and computer, over https): the camera opens in a dialog; Take image shows the shot,
+      Retake drops it, Use image adds it to the thumbnails and keeps the camera open for the next ("2 images
+      added"); Done closes it and the camera light goes off. With the batch full, Take image is disabled with the
+      reason. Refused camera access, no camera and an http address each say what to do.
+- [ ] **Barcode (Funko):** typed with spaces or hyphens it is saved as digits only; fewer than 8 or more than 14
+      digits says "A barcode is 8 to 14 digits" under the field. The scan button opens the camera; pointing it at a
+      box fills the field and closes it. The funko's page shows the barcode; Edit can change or clear it.
 - [ ] The first image is labelled **Main**; the star on another makes it main, and it glides to the front with
       focus following it. Clicking a thumbnail opens it big, with arrows through the rest.
 - [ ] Adding or removing images (down to none) makes the part grow or shrink smoothly; the star and ✕ never
@@ -296,7 +304,8 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] **Group by entry:** one row per entry with image count, total size and newest date; files nothing uses form
       one group at the end; the arrow opens an entry's images underneath.
 - [ ] Sorting by size while grouped puts the entries using the most space first.
-- [ ] The view choice survives a reload; infinite scroll works in both views.
+- [ ] The view picked on the page is remembered on this device (a reload, or opening Images again, keeps it);
+      infinite scroll works in both views.
 
 ## 11. Search
 
@@ -319,7 +328,6 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
       keyboard; the focus stays on the pressed button). The last shown section can't be hidden and says why. The
       sidebar, phone menu, bottom bar, Home cards and recent adds, Search and ⌘K follow it; a hidden section's pages
       still open from their address.
-- [ ] **Layouts:** only the Images page's starting view (each section's lists are set on its Configurations).
 - [ ] **Shortcuts:** lists the keyboard shortcuts (⌘K / Ctrl+K and the rest) and each one works.
 - [ ] **Security:** see _Signing in_ above.
 - [ ] **Configuration** links to each section's Tags and Configurations (phones).
