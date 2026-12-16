@@ -19,7 +19,8 @@ The global React/Node conventions apply; this file holds only what is specific t
   the app address `https://mycollectionhub.home.arpa`; "funko" names are for the Funko section's own code.
 - No installs or users yet (issue #120): no backwards-compat code. No storage-key moves, no redirects from old
   addresses, no fallbacks for old names or data; rename freely.
-- UI decisions to keep: image-first grid, a plain form to add (no barcode scanner), filters as a drawer, toast +
+- UI decisions to keep: image-first grid, a plain form to add (a funko's barcode is typed or read by the camera
+  button beside its field, issue #132; it only fills the field, nothing is looked up), filters as a drawer, toast +
   Undo for undoable writes. Each section has one list of its entries, named after them (Funkos, Statues, Titles,
   Sets, Books; never "catalogue", never "items"), one card per entry with a collection filter; a collection's grid
   keeps the item card with the copy's facts. There is no list of copies across collections.
