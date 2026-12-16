@@ -7,7 +7,7 @@
 # no internet, nothing else can reach them.
 # The one address the app is opened at. Passkeys are tied to its host name for good (a passkey made for one name
 # never works on another, and never on a bare IP address): pick it once.
-x-app-address: &app-address https://collection.v-home-server.duckdns.org
+x-app-address: &app-address https://collection-hub.v-home-server.duckdns.org
 
 # Names the project, so its containers, network and volumes read my-collection-hub whatever the folder is called.
 name: my-collection-hub

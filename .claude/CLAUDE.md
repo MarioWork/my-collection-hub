@@ -20,7 +20,7 @@ The global React/Node conventions apply; this file holds only what is specific t
   `DATABASE_PASSWORD_FILE`. No `.env` to prepare.
   Internal names are MyCollectionHub's (issue #98): compose project and containers `my-collection-hub-*`, db role and
   name `collectionhub` (`collectionhub_dev` locally, tests `collectionhub_test_*`), browser keys `collectionhub.*`,
-  the app address `https://collection.v-home-server.duckdns.org`; "funko" names are for the Funko section's own code.
+  the app address `https://collection-hub.v-home-server.duckdns.org`; "funko" names are for the Funko section's own code.
 - No installs or users yet (issue #120): no backwards-compat code. No storage-key moves, no redirects from old
   addresses, no fallbacks for old names or data; rename freely.
 - UI decisions to keep: image-first grid, a plain form to add (a funko's barcode is typed or read by the camera

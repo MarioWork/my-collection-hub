@@ -153,7 +153,7 @@ networks:
 In its `Caddyfile`, send the app's address to the web container:
 
 ```caddyfile
-@collection host collection.v-home-server.duckdns.org
+@collection host collection-hub.v-home-server.duckdns.org
 handle @collection {
 	reverse_proxy my-collection-hub-web:80
 }
