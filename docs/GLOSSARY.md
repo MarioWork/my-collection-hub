@@ -76,6 +76,11 @@ _Avoid_: Rare, limited
 The store or event a funko was sold through only, such as "SDCC 2024" or "Hot Topic". None means a regular release.
 _Avoid_: Sticker, retailer
 
+**Barcode**:
+The UPC or EAN code printed on a funko's box, kept as digits only. Typed, or read with the camera; never looked up.
+Not unique: a chase often shares its regular funko's box.
+_Avoid_: UPC, EAN, code
+
 ### The statue
 
 **Statue**:

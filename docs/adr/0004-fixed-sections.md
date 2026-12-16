@@ -19,7 +19,8 @@ How the data is shaped:
   categories are edited there, per section. Deleting a value that entries still use is refused (409, in words), as
   deleting a used series or category already is.
 - **No barcode scanner and no barcodes** in any section: the Funko scanner and the funko barcode went with issue
-  #65. Entry is by hand.
+  #65. Entry is by hand. Follow-up (issue #132): a funko has an optional barcode again, typed or read by a camera
+  button beside its field. It only fills the field: no lookup, no scan-first add, and no other section has one.
 - The global Home becomes an overview (a card per section, recent adds, search across everything) with no Add of its
   own; adding happens inside a section. Follow-up (issue #97): every section has its own home too (its totals, search,
   recent adds, collections and category bars, and its Add), the same parts in every section.
