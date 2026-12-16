@@ -15,7 +15,8 @@ type Props = {
 function EntrySummary({ titleId, name, actions, children }: Props) {
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-4 rounded-xl border bg-card p-4">
-      <div className="flex items-start justify-between gap-3">
+      {/* On the narrowest phones the actions move under the name instead of pushing the tile off the screen. */}
+      <div className="flex items-start justify-between gap-3 max-[22rem]:flex-wrap">
         <h1 id={titleId} className="text-2xl font-semibold tracking-tight text-balance lg:text-3xl">
           {name}
         </h1>

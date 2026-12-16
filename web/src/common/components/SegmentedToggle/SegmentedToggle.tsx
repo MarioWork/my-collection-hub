@@ -46,7 +46,14 @@ function SegmentedToggle<Value extends string>({
   };
 
   return (
-    <ToggleGroup value={[value]} onValueChange={handleChange} variant="outline" aria-label={label}>
+    // Wraps on a narrow phone rather than running off the edge (three layouts with their labels need ~330 px).
+    <ToggleGroup
+      value={[value]}
+      onValueChange={handleChange}
+      variant="outline"
+      aria-label={label}
+      className="flex-wrap"
+    >
       {options.map(({ value: optionValue, label: optionLabel, icon: Icon }) => {
         const item = (
           <ToggleGroupItem key={optionValue} value={optionValue} className={SELECTED_CLASS}>
