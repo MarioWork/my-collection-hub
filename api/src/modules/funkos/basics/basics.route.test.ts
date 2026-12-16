@@ -111,6 +111,17 @@ describe('GET /funkos', () => {
     expect(names(byExclusive.json<ListBody>())).toEqual(['Darth Vader']);
   });
 
+  it('finds the funko and reports BARCODE when q is part of its barcode', async () => {
+    await createFunko({ name: 'Groot', number: '1', barcode: '889698123456' });
+    await createFunko({ name: 'Rocket', number: '2' });
+
+    const response = await api.inject({ method: 'GET', url: URL, query: { q: '8896981234' } });
+    const body = response.json<ListBody>();
+
+    expect(names(body)).toEqual(['Groot']);
+    expect(body.data[0]?.matchedOn).toEqual(['BARCODE']);
+  });
+
   it('ANDs q with the named params when both are sent', async () => {
     const { marvel } = await seedFunkos();
 
@@ -413,7 +424,7 @@ describe('POST /funkos', () => {
     expect(response.json()).toMatchObject({ code: 'CONFLICT', existingId: thanos.id });
   });
 
-  it('returns 400 with VALIDATION_ERROR when the body carries a barcode', async () => {
+  it('saves the barcode as digits only when it is typed with spaces and hyphens', async () => {
     const { spiderMan, marvel } = await seedFunkos();
 
     const response = await api.inject({
@@ -425,7 +436,27 @@ describe('POST /funkos', () => {
         number: '99',
         categoryId: marvel.id,
         seriesId: spiderMan.seriesId,
-        barcode: '0889698624008',
+        barcode: '0 889698-62400 8',
+      },
+    });
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json()).toMatchObject({ barcode: '0889698624008' });
+  });
+
+  it('returns 400 with VALIDATION_ERROR when the barcode is not 8 to 14 digits', async () => {
+    const { spiderMan, marvel } = await seedFunkos();
+
+    const response = await api.inject({
+      method: 'POST',
+      url: URL,
+      payload: {
+        collectionIds: [ownedId],
+        name: 'Other',
+        number: '99',
+        categoryId: marvel.id,
+        seriesId: spiderMan.seriesId,
+        barcode: '12345A',
       },
     });
 
@@ -510,6 +541,15 @@ describe('PATCH /funkos/:funkoId', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toMatchObject({ name: 'Darth Vader', isChase: true, exclusive: 'SDCC 2024' });
+  });
+
+  it('clears the barcode when the patch sends it empty', async () => {
+    const groot = await createFunko({ name: 'Groot', barcode: '889698123456' });
+
+    const response = await api.inject({ method: 'PATCH', url: `${URL}/${groot.id}`, payload: { barcode: '' } });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ barcode: null });
   });
 
   it('moves the funko to another series and keeps it across other changes', async () => {

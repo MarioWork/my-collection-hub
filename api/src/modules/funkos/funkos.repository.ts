@@ -15,6 +15,7 @@ export const FUNKO_SELECT = {
       type: true,
       isChase: true,
       exclusive: true,
+      barcode: true,
       seriesId: true,
       series: { select: { name: true } },
     },

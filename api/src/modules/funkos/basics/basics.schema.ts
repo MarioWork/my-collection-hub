@@ -3,6 +3,7 @@ import { IdSchema } from '../../../lib/ids.ts';
 import { PaginationQuerySchema, paginatedResponseSchema } from '../../../lib/pagination.ts';
 import { BooleanQuerySchema, ContainsQuerySchema, IdListQuerySchema } from '../../../lib/queryParams.ts';
 import { FUNKO_TYPES, FunkoSummarySchema } from '../funkos.type.ts';
+import { BARCODE_PATTERN, normalizeBarcode } from './basics.barcode.ts';
 import {
   EntryImageResponseSchema,
   NewEntryCollectionIdsSchema,
@@ -13,6 +14,7 @@ export const FUNKO_NAME_MAX_LENGTH = 150;
 export const FUNKO_NUMBER_MAX_LENGTH = 20;
 export const FUNKO_EXCLUSIVE_MAX_LENGTH = 100;
 export const SEARCH_QUERY_MAX_LENGTH = 200;
+export const FUNKO_BARCODE_INPUT_MAX_LENGTH = 30;
 
 export const FUNKO_SORT_FIELDS = ['RELEVANCE', 'NAME', 'NUMBER', 'CREATION_DATE', 'CATEGORY', 'SERIES'] as const;
 export type FunkoSortField = (typeof FUNKO_SORT_FIELDS)[number];
@@ -22,12 +24,29 @@ export const FUNKO_MATCH_FIELDS = [
   'NAME',
   'NUMBER',
   'EXCLUSIVE',
+  'BARCODE',
   'CATEGORY',
   'SERIES',
   'TAG',
   'COLLECTION',
 ] as const;
 export type FunkoMatchField = (typeof FUNKO_MATCH_FIELDS)[number];
+
+function isEmptyOrBarcode(value: string): boolean {
+  return value === '' || BARCODE_PATTERN.test(value);
+}
+
+function toBarcodeOrNull(value: string): string | null {
+  return value === '' ? null : value;
+}
+
+// Typed with or without spaces and hyphens, stored without them (basics.barcode.ts). An empty one is no barcode.
+const BarcodeSchema = z
+  .string()
+  .max(FUNKO_BARCODE_INPUT_MAX_LENGTH)
+  .transform(normalizeBarcode)
+  .refine(isEmptyOrBarcode, 'A barcode is 8 to 14 digits')
+  .transform(toBarcodeOrNull);
 
 export const CreateFunkoSchema = z.strictObject({
   name: z.string().trim().min(1).max(FUNKO_NAME_MAX_LENGTH),
@@ -38,6 +57,7 @@ export const CreateFunkoSchema = z.strictObject({
   seriesId: IdSchema,
   isChase: z.boolean().optional(),
   exclusive: z.string().trim().max(FUNKO_EXCLUSIVE_MAX_LENGTH).optional(),
+  barcode: BarcodeSchema.nullable().optional(),
   collectionIds: NewEntryCollectionIdsSchema,
   copies: NewEntryCopiesSchema,
 });
@@ -71,6 +91,7 @@ export const ListFunkosQuerySchema = PaginationQuerySchema.extend({
 export const CollectionSummarySchema = z.object({ id: z.number().int(), name: z.string() });
 
 export const FunkoResponseSchema = FunkoSummarySchema.extend({
+  barcode: z.string().nullable(),
   collections: z.array(CollectionSummarySchema),
   // Present only on a `q` search: which fields the query words hit.
   matchedOn: z.array(z.enum(FUNKO_MATCH_FIELDS)).optional(),

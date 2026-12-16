@@ -7,7 +7,9 @@ import { ID_SELECT, prisma, reloadIfUpdated } from '../../../lib/prisma.ts';
 import { z } from 'zod';
 import { FUNKO_SELECT, findRow, groupByFunkoId, toRow } from '../funkos.repository.ts';
 import { FUNKO_ENTRY_WHERE, FUNKO_TYPES, type FunkoIdentity, type FunkoRow } from '../funkos.type.ts';
+import { MAX_ID } from '../../../lib/ids.ts';
 import { FUNKO_SECTION } from '../../../lib/sections.ts';
+import { normalizeBarcode } from './basics.barcode.ts';
 import {
   FUNKO_MATCH_FIELDS,
   type CreateFunko,
@@ -49,6 +51,7 @@ const ListedFunkoRowSchema = z.object({
   type: z.enum(FUNKO_TYPES),
   isChase: z.boolean(),
   exclusive: z.string(),
+  barcode: z.string().nullable(),
   categoryId: z.number(),
   categoryName: z.string(),
   seriesId: z.number(),
@@ -117,14 +120,17 @@ type FieldConditions = Record<FunkoMatchField, Prisma.Sql | undefined>;
 
 // What one free-text word means for each field: the single place a search field is defined.
 function wordConditions(word: string): FieldConditions {
-  const isNumeric = ONLY_DIGITS.test(word);
+  // A long number (a barcode) is no id: past MAX_ID the comparison would fail in Postgres.
+  const isPossibleId = ONLY_DIGITS.test(word) && Number(word) <= MAX_ID;
   const numberWord = word.replace(LEADING_HASH, '');
+  const barcodeWord = normalizeBarcode(word);
 
   return {
-    ID: isNumeric ? Prisma.sql`f.id = ${Number(word)}` : undefined,
+    ID: isPossibleId ? Prisma.sql`f.id = ${Number(word)}` : undefined,
     NAME: ilikeContains(Prisma.sql`f.name`, word),
     NUMBER: numberWord.length > 0 ? ilikeContains(Prisma.sql`f.number`, numberWord) : undefined,
     EXCLUSIVE: ilikeContains(Prisma.sql`f.exclusive`, word),
+    BARCODE: barcodeWord.length > 0 ? ilikeContains(Prisma.sql`f.barcode`, barcodeWord) : undefined,
     CATEGORY: categoryNameMatches(word),
     SERIES: seriesNameMatches(word),
     TAG: tagMatches(ilikeContains(Prisma.sql`mt.name`, word)),
@@ -251,6 +257,7 @@ export const basicsRepository = {
           f.type::text as type,
           f.is_chase as "isChase",
           f.exclusive,
+          f.barcode,
           f.category_id as "categoryId",
           c.name as "categoryName",
           f.series_id as "seriesId",

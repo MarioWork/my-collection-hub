@@ -76,6 +76,13 @@ export const SECTION_FIELDS: Record<Section, SectionField[]> = {
       isWrapped: true,
       valueOf: (entry) => entry.funkoDetails?.exclusive ?? null,
     },
+    {
+      key: 'barcode',
+      csvHeader: 'barcode',
+      title: 'Barcode',
+      width: 15,
+      valueOf: (entry) => entry.funkoDetails?.barcode ?? null,
+    },
   ],
   STATUES: [
     {
