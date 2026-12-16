@@ -272,6 +272,7 @@ const funkoEntries = await createSectionEntries(
         type: funko.type ?? 'POP',
         isChase: funko.isChase ?? false,
         exclusive: funko.exclusive ?? '',
+        barcode: funko.barcode ?? null,
       },
     },
   }),

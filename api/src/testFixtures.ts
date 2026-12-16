@@ -53,6 +53,7 @@ type FunkoOverrides = {
   type?: FunkoType;
   isChase?: boolean;
   exclusive?: string;
+  barcode?: string | null;
 };
 
 export async function createFunko(
@@ -74,6 +75,7 @@ export async function createFunko(
           type: overrides.type ?? 'POP',
           isChase: overrides.isChase ?? false,
           exclusive: overrides.exclusive ?? '',
+          barcode: overrides.barcode ?? null,
         },
       },
     },

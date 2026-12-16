@@ -69,7 +69,7 @@ Read once in `src/config/env.ts` (zod); the process exits on an invalid value. O
 | `categories`           | A line in one section; for Funko as printed on the box: "Pop! Marvel" (name unique per section)                           |
 | `series`               | The show, film or game an entry comes from: "Daredevil: Born Again" (name unique per section)                             |
 | `entries`              | One thing of a section, kept only while it has an item (ADR 0005): section, name, category (optional, except for a funko) |
-| `funko_details`        | What only a funko has, keyed by its entry: number, type, series, chase / exclusive                                        |
+| `funko_details`        | What only a funko has, keyed by its entry: number, type, series, chase / exclusive, barcode                               |
 | `statue_details`       | What only a statue has, keyed by its entry: maker and scale (both optional)                                               |
 | `makers`, `scales`     | Managed lists of a section (name unique per section); a value a statue uses cannot be deleted                             |
 | `media_details`        | What only a Media title has, keyed by its entry: type, format, year (all optional)                                        |
@@ -227,6 +227,10 @@ The shared list params, the same on every section's list (`/funkos`, `/statues`,
 `lib/entryFilters.ts`): `q`, `categoryId`, `collectionId`, `tagId`, `hasTags` (false: no copy carries a tag),
 `hasImages`; sort `RELEVANCE` (exact name, then names starting with `q`, then the rest; the default with `q`), `NAME`
 (the default without), `CREATION_DATE`, `CATEGORY` (entries with no category last either way).
+
+A funko's `barcode` (optional, its box's UPC or EAN) is 8 to 14 digits, sent with or without spaces and hyphens and
+stored without them; an empty string or null clears it. Not unique. `q` finds it by any part of its digits
+(`matchedOn` `BARCODE`).
 
 `GET /funkos` filters: `q`, `name`, `number`, `exclusive`, `type`, `isChase`, `categoryId`, `category`,
 `seriesId`, `series`, `tagId`, `tag`, `collectionId`, `collection`, `notInCollectionId`, `hasTags`, `hasImages`; sort

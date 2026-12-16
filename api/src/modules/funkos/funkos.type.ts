@@ -52,6 +52,7 @@ export type FunkoRow = {
   type: FunkoType;
   isChase: boolean;
   exclusive: string;
+  barcode: string | null;
   categoryId: number;
   categoryName: string;
   seriesId: number;

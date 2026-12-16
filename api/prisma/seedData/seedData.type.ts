@@ -30,6 +30,7 @@ export type SeedFunko = {
   type?: FunkoType;
   isChase?: boolean;
   exclusive?: string;
+  barcode?: string;
 };
 
 export type SeedStatue = SeedImageCount & { name: string; category?: string; maker?: string; scale?: string };
