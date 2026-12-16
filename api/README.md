@@ -46,21 +46,22 @@ then a copy of it per test file, so files run in parallel without seeing each ot
 
 Read once in `src/config/env.ts` (zod); the process exits on an invalid value. Only that file touches `process.env`.
 
-| Variable               | Default                 | Meaning                                                                                     |
-| ---------------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
-| `NODE_ENV`             | `development`           | `development`, `test` or `production`                                                       |
-| `LOG_LEVEL`            | `info`                  | pino level                                                                                  |
-| `PORT`                 | `3000`                  |                                                                                             |
-| `DATABASE_URL`         | (required)              | PostgreSQL URL: `postgresql://collectionhub:collectionhub@localhost:5432/collectionhub_dev` |
-| `APP_ORIGIN`           | `http://localhost:5173` | The address the app is opened at; https in production. Passkeys are tied to its host name   |
-| `TRUST_PROXY_HOPS`     | `0`                     | Proxies in front (1 behind Caddy), for the real client IP                                   |
-| `CORS_ORIGINS`         | (none)                  | Browser origins, comma-separated, never `*`; empty = off                                    |
-| `UPLOADS_DIR`          | `./data/uploads`        | Where image files live (the Docker volume mounts over it)                                   |
-| `MAX_IMAGE_BYTES`      | `5242880`               | Per uploaded file                                                                           |
-| `MAX_IMAGES_PER_ENTRY` | `10`                    |                                                                                             |
-| `IMAGE_LARGE_PX`       | `2000`                  | Longest side of the `lg` size                                                               |
-| `IMAGE_MEDIUM_PX`      | `1200`                  | `md` size                                                                                   |
-| `IMAGE_SMALL_PX`       | `480`                   | `sm` size (grid thumbnails; kept this large on purpose)                                     |
+| Variable                 | Default                 | Meaning                                                                                     |
+| ------------------------ | ----------------------- | ------------------------------------------------------------------------------------------- |
+| `NODE_ENV`               | `development`           | `development`, `test` or `production`                                                       |
+| `LOG_LEVEL`              | `info`                  | pino level                                                                                  |
+| `PORT`                   | `3000`                  |                                                                                             |
+| `DATABASE_URL`           | (required)              | PostgreSQL URL: `postgresql://collectionhub:collectionhub@localhost:5432/collectionhub_dev` |
+| `APP_ORIGIN`             | `http://localhost:5173` | The address the app is opened at; https in production. Passkeys are tied to its host name   |
+| `DATABASE_PASSWORD_FILE` | (none)                  | A file holding the database password, put into `DATABASE_URL` at start-up (Docker uses it)  |
+| `TRUST_PROXY_HOPS`       | `0`                     | Proxies in front (2 in Docker: the home server's Caddy, then the app's), for the client IP  |
+| `CORS_ORIGINS`           | (none)                  | Browser origins, comma-separated, never `*`; empty = off                                    |
+| `UPLOADS_DIR`            | `./data/uploads`        | Where image files live (the Docker volume mounts over it)                                   |
+| `MAX_IMAGE_BYTES`        | `5242880`               | Per uploaded file                                                                           |
+| `MAX_IMAGES_PER_ENTRY`   | `10`                    |                                                                                             |
+| `IMAGE_LARGE_PX`         | `2000`                  | Longest side of the `lg` size                                                               |
+| `IMAGE_MEDIUM_PX`        | `1200`                  | `md` size                                                                                   |
+| `IMAGE_SMALL_PX`         | `480`                   | `sm` size (grid thumbnails; kept this large on purpose)                                     |
 
 ## Data model
 
@@ -400,10 +401,8 @@ section writes, and what it gets for free:
 
 `Dockerfile` builds two images from one build stage (`node:26-slim`, both run as `node`): `migrate` holds the Prisma
 CLI and the migrations and runs `prisma migrate deploy` once; `runtime` (the default) holds `dist/` and production
-dependencies and listens on 3000. The root `compose.yaml` starts `db` (postgres:18), then `migrate`, then the api
-once `migrate` has exited cleanly, behind Caddy, and keeps `./data` on the host.
-
-**Upgrading past issue #54 (one user).** The migrations were squashed into one `init`, so a database made before
-it cannot be migrated: `migrate` would fail on tables that already exist. Start that server again from nothing:
-`docker compose down`, delete `./data/postgres` and `./data/uploads`, `docker compose up -d`, then open the setup
-link the api prints.
+dependencies and listens on 3000. The root `compose.yaml` starts `init` (makes `data/secrets/postgres-password`
+and `data/uploads/` the first time), `db` (postgres:18), then `migrate`, then the api once `migrate` has exited
+cleanly, behind the app's Caddy, and keeps `./data` on the host. The api reads the password through
+`DATABASE_PASSWORD_FILE`; `migrate` puts it into `DATABASE_URL` in its start command, since the Prisma CLI reads
+that variable itself.

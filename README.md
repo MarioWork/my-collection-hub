@@ -273,7 +273,7 @@ The API tests make their own throwaway databases, so they never touch `collectio
 ```
 api/          Fastify 5 + zod + Prisma on PostgreSQL, sharp for images (Node 26, TypeScript)
 web/          React 19 + Vite 8 + Tailwind 4 + shadcn/ui (Base UI), React Router data mode
-compose.yaml  the home-server deploy: Caddy (HTTPS, serves the app) in front of the API and Postgres
+compose.yaml  the home-server deploy: the app's Caddy (serves the app) in front of the API and Postgres
 docs/         the glossary, the decisions (adr/), the testing checklist and the screenshots above
 assets/       logo and illustrations
 ```
@@ -286,7 +286,10 @@ Developing? Each half has its own guide: [`api/README.md`](api/README.md) and [`
 your phone or laptop
         │  HTTPS
         ▼
-      Caddy ─────────── serves the web app (the screens)
+ home server's Caddy ── the name and the certificate, for every app on the server
+        │
+        ▼
+   the app's Caddy ──── serves the web app (the screens)
         │
         │  /api and /uploads
         ▼
@@ -294,12 +297,15 @@ your phone or laptop
         └────────────── data/uploads/  your images, three sizes each
 ```
 
-- **Caddy** is the front door: the only part your devices talk to. It adds HTTPS, which passkeys need.
+- **The home server's Caddy** is the front door, shared by every app on the server: it gives the app its name
+  and HTTPS, which passkeys need.
+- **The app's Caddy** is this app's own door behind it: it hands out the screens, sends `/api` and `/uploads` on
+  to the API, and adds the app's safety rules (which scripts may run, who may use the camera).
 - **The web app** is what you see. It stores nothing itself: every screen asks the API.
 - **The API** checks that you're signed in and that a request makes sense, then reads or saves.
 - **Postgres** keeps the lists. **`data/uploads/`** keeps the images.
 
-Searching for "Groot": your phone asks Caddy, Caddy passes it to the API, the API checks your sign-in and asks
+Searching for "Groot": your phone asks the home server's Caddy, which passes it through the app's Caddy to the API; the API checks your sign-in and asks
 Postgres which entries match, in every section, and the web app shows the cards. The images load straight from
 `/uploads`.
 
@@ -311,8 +317,9 @@ checks the   applies the     the only part that
 request      rules           talks to the database (Prisma)
 ```
 
-On the home server, `docker compose up` starts it in order: Postgres, then `migrate` (sets up or updates the
-tables, then stops), then the API, then Caddy. On your computer the Vite dev server plays Caddy's part: it sends
+On the home server, `docker compose up` starts it in order: `init` (makes the database password and the images
+folder the first time, then stops), Postgres, then `migrate` (sets up or updates the tables, then stops), then the
+API, then the app's Caddy. On your computer the Vite dev server plays Caddy's part: it sends
 `/api` and `/uploads` to the API on port 3000.
 
 ### Why no automatic lookup?
