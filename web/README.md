@@ -240,7 +240,7 @@ reason.
 | `/<section>/collections`, `/<section>/collections/:id` | Every section's collections and their items (table on desktop, cards on phones): `/funko/collections`, `/lego/collections`...                                                                              |
 | `/<section>/tags`                                      | Every section's tags (storage boxes)                                                                                                                                                                       |
 | `/search`                                              | Every section at once, each found by its own fields and grouped per section; the phone's search tab; on desktop ⌘K / Ctrl+K                                                                                |
-| `/settings`                                            | Theme, sidebar, the Images page's layout, Security, exports                                                                                                                                                |
+| `/settings`                                            | Theme, sidebar, sections, Security, exports (the Images page remembers its own view, issue #134)                                                                                                           |
 | `/images`                                              | Every stored image, loose files included, and when it was uploaded; each titled with its entry's code ("Spider-Man #03", "Titanic · Set 10294-1", "Dune · ISBN ..."); filters by section and by being used |
 | `/settings` → Security                                 | Passkeys (add, remove), sign out, sign out everywhere                                                                                                                                                      |
 | `/login`                                               | Sign in with a passkey (outside the app shell); `?redirectTo=` returns                                                                                                                                     |
@@ -310,6 +310,11 @@ HttpOnly cookie the app never sees.
 ## Images
 
 - Images are resized on the device to a 2000 px long edge before upload; the API makes the three WebP sizes.
+- The image picker (`ImagePicker`) takes files from the library, or from its in-app camera (issue #136): _Use camera_
+  opens `CameraDialog` on every device. Take image shows the shot over the live camera, then Retake or Use image; a
+  used image joins the pending images and the camera stays open for the next, until Done or the batch is full.
+  `useCamera` asks for the largest frame the camera gives and reads it as a JPEG. It needs https, like the barcode
+  scanner; the Caddyfile's `Permissions-Policy` allows the camera for the site only.
 
 ## Deployment
 
