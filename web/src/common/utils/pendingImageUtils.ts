@@ -1,11 +1,9 @@
 import { IMAGE_FILE_FIELD } from '@services/entryImageService/entryImageService';
 import { resizeImageFiles } from '@utils/imageResizeUtils';
 
-// image/jpeg first: Safari transcodes HEIC to the first listed type. No `capture` on this input, so iOS offers
-// Take Photo / Photo Library; the camera-only input is separate and single-file.
+// image/jpeg first: Safari transcodes HEIC to the first listed type. No `capture` on this input, so iOS still offers
+// its own Take Photo next to the library; the app's own camera is the Use camera button (CameraDialog).
 export const LIBRARY_ACCEPT = 'image/jpeg,image/png,image/webp';
-// The camera always hands back a JPEG.
-export const CAMERA_ACCEPT = 'image/jpeg';
 // The multipart field the API reads every image from; one name, owned by the service.
 export const IMAGE_FIELD = IMAGE_FILE_FIELD;
 export const MAX_IMAGES_PER_BATCH = 10;
