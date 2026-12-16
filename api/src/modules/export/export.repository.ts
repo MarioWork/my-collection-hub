@@ -16,7 +16,7 @@ const FUNKO_SELECT = {
   name: true,
   categoryId: true,
   funkoDetails: {
-    select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true },
+    select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true, barcode: true },
   },
   createdAt: true,
   updatedAt: true,
@@ -63,7 +63,7 @@ const ENTRY_SELECT = {
   section: true,
   name: true,
   categoryId: true,
-  funkoDetails: { select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true } },
+  funkoDetails: { select: { number: true, type: true, seriesId: true, isChase: true, exclusive: true, barcode: true } },
   statueDetails: { select: { makerId: true, scaleId: true } },
   mediaDetails: { select: { type: true, format: true, year: true } },
   gameDetails: { select: { platformId: true, format: true, year: true } },

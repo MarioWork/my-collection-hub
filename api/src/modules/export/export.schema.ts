@@ -22,6 +22,7 @@ const ExportFunkoSchema = z.object({
   seriesId: z.number().int(),
   isChase: z.boolean(),
   exclusive: z.string(),
+  barcode: z.string().nullable(),
   images: z.array(ExportImageSchema),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -249,7 +250,7 @@ const EntryExportItemSchema = z.object({
 });
 
 // One entry in its readable form. Its section's own fields sit between `category` and `imageUrls`: a funko's
-// number, series, type, isChase and exclusive; a statue's maker and scale; a book's author, series, volumeNumber,
+// number, series, type, isChase, exclusive and barcode; a statue's maker and scale; a book's author, series, volumeNumber,
 // isbn and format; a title's type, format and year; a game's platform, format and year; a set's setNumber, pieceCount and year.
 const EntryExportSchema = z.looseObject({
   id: z.number().int(),

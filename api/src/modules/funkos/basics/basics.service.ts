@@ -74,6 +74,7 @@ function toResponse(row: FunkoRow | ListedFunkoRow, extras: FunkoExtras): FunkoR
 
   return {
     ...toSummary(row, extras.primaryImage),
+    barcode: row.barcode,
     collections: extras.collections.map(({ id, name }) => ({ id, name })),
     matchedOn,
     createdAt: row.createdAt.toISOString(),

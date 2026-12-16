@@ -209,10 +209,10 @@ describe('GET /export/items.csv', () => {
     expect(response.headers['content-type']).toBe('text/csv; charset=utf-8');
     const [header, line] = response.body.split('\r\n');
     expect(header).toBe(
-      'section,collection,entry_id,name,category,number,series,type,is_chase,exclusive,maker,scale,author,volume_number,isbn,format,year,platform,set_number,piece_count,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
+      'section,collection,entry_id,name,category,number,series,type,is_chase,exclusive,barcode,maker,scale,author,volume_number,isbn,format,year,platform,set_number,piece_count,quantity,condition,purchase_price,purchase_currency,purchased_at,tags,notes,image_urls',
     );
     expect(line).toBe(
-      `Funko,Owned,${funko.id},"Spider-Man, ""Classic""",Pop! Marvel,03,Homecoming,POP,false,,,,,,,,,,,,1,,14.99,EUR,2024-03-02,Box 3,,`,
+      `Funko,Owned,${funko.id},"Spider-Man, ""Classic""",Pop! Marvel,03,Homecoming,POP,false,,,,,,,,,,,,,1,,14.99,EUR,2024-03-02,Box 3,,`,
     );
   });
 
@@ -231,10 +231,10 @@ describe('GET /export/items.csv', () => {
     const lines = response.body.trim().split('\r\n');
     expect(lines).toHaveLength(4);
     expect(lines.find((line) => line.startsWith('Statues,'))).toBe(
-      `Statues,Owned,${groot.id},Groot,,,,,,,Sideshow,,,,,,,,,,1,,,EUR,,,,`,
+      `Statues,Owned,${groot.id},Groot,,,,,,,,Sideshow,,,,,,,,,,1,,,EUR,,,,`,
     );
     expect(lines.find((line) => line.startsWith('Lego,'))).toBe(
-      `Lego,Owned,${falcon.id},Falcon,,,,,,,,,,,,,2017,,75192,,1,,,EUR,,,,`,
+      `Lego,Owned,${falcon.id},Falcon,,,,,,,,,,,,,,2017,,75192,,1,,,EUR,,,,`,
     );
   });
 
