@@ -2,6 +2,7 @@
 import { FunkoMatchFieldUtil } from '@app-types/utility';
 import { FunkoApiSearchFields } from '@services/funkoService/funkoService';
 import { idList, isTrueParam } from '@mocks/mockListUtils';
+import { normalizeFunkoBarcode } from '@utils/funkoBarcodeUtils';
 import { mockStore } from '@mocks/mockStore';
 import type { MockFunkoRow } from '@mocks/mockStore.type';
 
@@ -43,11 +44,13 @@ export function matchedFields(row: MockFunkoRow, words: string[]): FunkoMatchFie
 
   for (const word of words) {
     const numberWord = word.replace(LEADING_HASH, '');
+    const barcodeWord = normalizeFunkoBarcode(word);
 
     if (String(row.id) === word) matched.add(FunkoMatchFieldUtil.ID);
     if (contains(row.name, word)) matched.add(FunkoMatchFieldUtil.NAME);
     if (numberWord && contains(row.number, numberWord)) matched.add(FunkoMatchFieldUtil.NUMBER);
     if (contains(row.exclusive, word)) matched.add(FunkoMatchFieldUtil.EXCLUSIVE);
+    if (barcodeWord && contains(row.barcode, barcodeWord)) matched.add(FunkoMatchFieldUtil.BARCODE);
     if (contains(categoryName(row), word)) matched.add(FunkoMatchFieldUtil.CATEGORY);
     if (contains(seriesName(row), word)) matched.add(FunkoMatchFieldUtil.SERIES);
     if (tagNames(row).some((name) => contains(name, word))) matched.add(FunkoMatchFieldUtil.TAG);

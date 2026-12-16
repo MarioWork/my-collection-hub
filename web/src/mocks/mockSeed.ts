@@ -82,12 +82,13 @@ type SeedFunko = {
   type?: FunkoType;
   isChase?: boolean;
   exclusive?: string;
+  barcode?: string;
 };
 
 // Mirrors api/prisma/seedData/funko.ts so mock mode and a seeded API look alike.
 const SEED_FUNKOS: SeedFunko[] = [
-  { name: 'Spider-Man', number: '03', category: 1, series: 4 },
-  { name: 'Iron Man', number: '04', category: 1, series: 5 },
+  { name: 'Spider-Man', number: '03', category: 1, series: 4, barcode: '889698000031' },
+  { name: 'Iron Man', number: '04', category: 1, series: 5, barcode: '889698000048' },
   { name: 'Captain America', number: '06', category: 1, series: 6 },
   { name: 'Deadpool', number: '20', category: 1, series: 7 },
   { name: 'Thanos', number: '78', category: 1, series: 8 },
@@ -292,6 +293,7 @@ function createExtraFunkos(startId: number, startIndex: number): MockFunkoRow[] 
       seriesId: seed?.series ?? 1,
       isChase: offset % EXTRA_CHASE_EVERY === 0,
       exclusive: '',
+      barcode: null,
       createdAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
       updatedAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
     };
@@ -420,6 +422,7 @@ export function createSeedData(): MockSeedData {
     seriesId: seed.series,
     isChase: seed.isChase ?? false,
     exclusive: seed.exclusive ?? '',
+    barcode: seed.barcode ?? null,
     createdAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
     updatedAt: seedEntryDate(SectionUtil.FUNKO, index, SEED_FUNKOS.length),
   }));

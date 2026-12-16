@@ -1,5 +1,5 @@
-# Build stage: install, type-check, bundle. `yarn build` fails if dist/ holds dev-only code
-# (scripts/checkProductionBundle.ts).
+# Build stage: install, type-check, bundle. `yarn build` copies the barcode reader's .wasm into public/ first and
+# fails if dist/ ends up without it, or holds dev-only code (scripts/checkProductionBundle.ts).
 FROM node:24-slim AS build
 WORKDIR /app
 COPY package.json yarn.lock .yarnrc.yml ./

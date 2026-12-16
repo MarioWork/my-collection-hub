@@ -5,8 +5,8 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/checkProductionBundle.ts",
+    "dev": "yarn wasm:copy && vite",
+    "build": "yarn wasm:copy && tsc -b && vite build && node scripts/checkProductionBundle.ts",
     "build:demo": "cross-env VITE_USE_MOCKS=true VITE_DEMO=true yarn build && cp dist/index.html dist/404.html",
     "lint": "eslint . && prettier --check .",
     "preview": "vite preview",
@@ -20,7 +20,8 @@
     "dev:signed-out": "cross-env VITE_USE_MOCKS=true VITE_MOCK_AUTH_STATE=signedOut yarn dev",
     "dev:setup": "cross-env VITE_USE_MOCKS=true VITE_MOCK_AUTH_STATE=setup yarn dev",
     "format": "prettier --write .",
-    "icons": "node scripts/generateIcons.ts"
+    "icons": "node scripts/generateIcons.ts",
+    "wasm:copy": "node scripts/copyWasm.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -28,6 +29,7 @@
     "@simplewebauthn/browser": "^14",
     "@tanstack/react-table": "^9",
     "axios": "^1.7.2",
+    "barcode-detector": "^3.2.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.0",
     "lucide-react": "^1.61.0",

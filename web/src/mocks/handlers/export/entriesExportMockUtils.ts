@@ -53,6 +53,7 @@ const SECTION_FIELDS: Record<SectionUtil, SectionField[]> = {
     { key: 'type', csvHeader: 'type' },
     { key: 'isChase', csvHeader: 'is_chase' },
     { key: 'exclusive', csvHeader: 'exclusive' },
+    { key: 'barcode', csvHeader: 'barcode' },
   ],
   [SectionUtil.STATUES]: [
     { key: 'maker', csvHeader: 'maker' },
@@ -113,6 +114,7 @@ const ENTRY_READERS: Record<SectionUtil, () => MockExportEntry[]> = {
         type: funko.type,
         isChase: funko.isChase,
         exclusive: funko.exclusive,
+        barcode: funko.barcode,
       },
     })),
   [SectionUtil.STATUES]: () =>

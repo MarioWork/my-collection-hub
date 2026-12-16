@@ -8,6 +8,7 @@ import { NativeSelect, NativeSelectOption } from '@components/ui/native-select';
 import { Switch } from '@components/ui/switch';
 import { useSectionPaths } from '@hooks/useSectionPaths';
 import { FUNKO_TYPE_OPTIONS } from '@utils/funkoUtils';
+import FunkoBarcodeField from './components/FunkoBarcodeField';
 import FunkoReferenceField from './components/FunkoReferenceField';
 import FunkoTextField from './components/FunkoTextField';
 import type { FunkoFormValues } from './funkoFormUtils';
@@ -99,6 +100,7 @@ function FunkoFormFields({ control, categories, idPrefix }: Props) {
         label="Exclusive (optional)"
         placeholder="SDCC 2024, Hot Topic…"
       />
+      <FunkoBarcodeField control={control} id={id('barcode')} />
     </FieldGroup>
   );
 }
