@@ -1,8 +1,15 @@
-# The home-server front door: HTTPS with Caddy's own local CA (passkeys and "Add to Home Screen" need a secure
-# context), the built app as static files, and the API plus its image files proxied on the same origin.
-{$SITE_ADDRESS}
+# The app's own server, plain HTTP inside Docker: the built app as static files, and the API plus its image files
+# proxied on the same origin. HTTPS (which passkeys, the camera and "Add to Home Screen" need) comes from the
+# home server's Caddy in front of it (README, "Get it running at home").
+{
+	servers {
+		# Keep the device address the front Caddy put in X-Forwarded-For (the api rate-limits per device).
+		trusted_proxies static private_ranges
+	}
+}
 
-tls internal
+:80
+
 encode zstd gzip
 
 # Security headers for the app (helmet only covers the API's own answers).

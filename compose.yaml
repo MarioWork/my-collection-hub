@@ -1,32 +1,49 @@
-# Home server deployment. Everything worth backing up lives in ./data (the Postgres files + uploaded images).
-# The database password comes from a .env file next to this one: POSTGRES_PASSWORD=<letters and digits> (README, .env.example).
-# The web container (Caddy) is the only thing on the LAN: it serves the app over HTTPS and proxies /api and
-# /uploads to the api container. Neither the api nor the database is published.
-# The one address the app is opened at, used by both containers: Caddy answers on it, and passkeys are tied to
-# its host name for good (a passkey made for one name never works on another, and never on a bare IP address).
-# Pick it once. A Tailscale name (https://collectionhub.<your-tailnet>.ts.net) is the plan: see README, "Using it
-# away from home".
-x-app-address: &app-address https://mycollectionhub.home.arpa
+# Home server deployment. Everything worth backing up lives in ./data (the Postgres files, the uploaded images and
+# the database password). Nothing to prepare by hand: the init service makes the password and the images folder on
+# the first start.
+# No ports are published. The home server's Caddy (its own stack, with the DuckDNS certificate) joins this
+# project's default network and proxies the app's address to the web container (port 80); the web container
+# serves the app and proxies /api and /uploads to the api. The api and the database sit on an internal network:
+# no internet, nothing else can reach them.
+# The one address the app is opened at. Passkeys are tied to its host name for good (a passkey made for one name
+# never works on another, and never on a bare IP address): pick it once.
+x-app-address: &app-address https://collection.v-home-server.duckdns.org
 
 # Names the project, so its containers, network and volumes read my-collection-hub whatever the folder is called.
 name: my-collection-hub
 
 services:
+  # Runs once per `up`, as root, then exits: makes the database password on the first start (random, kept in
+  # ./data/secrets, never changed after) and makes sure the images folder belongs to the api's user (node, 1000).
+  init:
+    image: postgres:18
+    container_name: my-collection-hub-init
+    restart: 'no'
+    network_mode: none
+    user: root
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        mkdir -p /data/secrets /data/uploads
+        if [ ! -s /data/secrets/postgres-password ]; then
+          od -An -tx1 -N24 /dev/urandom | tr -d ' \n' > /data/secrets/postgres-password
+        fi
+        chmod 755 /data/secrets
+        chmod 644 /data/secrets/postgres-password
+        chown 1000:1000 /data/uploads
+    volumes:
+      - ./data:/data
+
   web:
     build: ./web
     container_name: my-collection-hub-web
     restart: unless-stopped
-    ports:
-      - '80:80'
-      - '443:443'
-    environment:
-      # A name needs a DNS/hosts entry on each device. Not an IP address: passkeys refuse those.
-      # HTTPS is required for passkeys.
-      SITE_ADDRESS: *app-address
-    volumes:
-      # Caddy's local CA lives here. Keep it, or every device has to trust a new certificate after a rebuild.
-      - caddy_data:/data
-      - caddy_config:/config
+    expose:
+      - '80'
+    # default: where the home server's Caddy reaches it; backend: where it reaches the api.
+    networks: [default, backend]
     depends_on:
       api:
         condition: service_healthy
@@ -38,8 +55,11 @@ services:
       target: migrate
     container_name: my-collection-hub-migrate
     restart: 'no'
-    environment:
-      DATABASE_URL: postgresql://collectionhub:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/collectionhub
+    # Prisma's CLI reads DATABASE_URL itself, so the password (48 hex characters, URL-safe) goes in just before.
+    command: ['sh', '-c', 'DATABASE_URL="postgresql://collectionhub:$$(cat /run/collectionhub/postgres-password)@db:5432/collectionhub" exec node node_modules/prisma/build/index.js migrate deploy']
+    volumes:
+      - ./data/secrets:/run/collectionhub:ro
+    networks: [backend]
     depends_on:
       db:
         condition: service_healthy
@@ -56,18 +76,22 @@ services:
       NODE_ENV: production
       LOG_LEVEL: info
       PORT: 3000
-      # The password goes inside a URL, hence letters and digits only.
-      DATABASE_URL: postgresql://collectionhub:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/collectionhub
       UPLOADS_DIR: /app/data/uploads
-      # Caddy is the one proxy in front: read the real device address from X-Forwarded-For (for rate limits).
-      TRUST_PROXY_HOPS: 1
+      # Two proxies in front (the home server's Caddy, then the web container): read the real device address from
+      # X-Forwarded-For past both (for rate limits).
+      TRUST_PROXY_HOPS: 2
       # Passkeys are checked against this origin, and writes from any other origin are refused.
       APP_ORIGIN: *app-address
       MAX_IMAGE_BYTES: 5242880
       MAX_IMAGES_PER_ENTRY: 10
+      # The password is read from the file and put into the URL at start-up (the server and the CLI tools alike).
+      DATABASE_URL: postgresql://collectionhub@db:5432/collectionhub
+      DATABASE_PASSWORD_FILE: /run/collectionhub/postgres-password
     volumes:
-      # Only the images: the database files next to them belong to the db container.
+      # The images, and the password (read-only). The database files next to them belong to the db container.
       - ./data/uploads:/app/data/uploads
+      - ./data/secrets:/run/collectionhub:ro
+    networks: [backend]
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -81,16 +105,21 @@ services:
   db:
     image: postgres:18
     container_name: my-collection-hub-db
+    depends_on:
+      init:
+        condition: service_completed_successfully
     restart: unless-stopped
     expose:
       - '5432'
     environment:
       POSTGRES_USER: collectionhub
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD_FILE: /run/collectionhub/postgres-password
       POSTGRES_DB: collectionhub
     volumes:
       # Postgres 18 images keep their data under /var/lib/postgresql/18/docker: mount the parent.
       - ./data/postgres:/var/lib/postgresql
+      - ./data/secrets:/run/collectionhub:ro
+    networks: [backend]
     healthcheck:
       test: ['CMD', 'pg_isready', '-U', 'collectionhub', '-d', 'collectionhub']
       interval: 10s
@@ -98,6 +127,7 @@ services:
       retries: 5
       start_period: 10s
 
-volumes:
-  caddy_data:
-  caddy_config:
+networks:
+  # The api, migrate and the database: no internet (the app never looks anything up), not reachable from outside.
+  backend:
+    internal: true

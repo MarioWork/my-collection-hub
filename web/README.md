@@ -318,8 +318,8 @@ HttpOnly cookie the app never sees.
 
 ## Deployment
 
-`Dockerfile` builds the app and serves `dist/` with Caddy (`Caddyfile`): HTTPS from a local CA, `/api/*` and
-`/uploads/*` proxied to the `api` container. The root `compose.yaml` wires it up.
+`Dockerfile` builds the app and serves `dist/` with Caddy (`Caddyfile`): plain HTTP on port 80 behind the home
+server's own HTTPS Caddy, `/api/*` and `/uploads/*` proxied to the `api` container. The root `compose.yaml` wires it up.
 
 ## Conventions enforced by the compiler and the linter
 
