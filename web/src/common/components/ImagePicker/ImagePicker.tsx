@@ -1,6 +1,7 @@
 import { Camera, ImagePlus } from 'lucide-react';
-import { useRef, type ChangeEvent, type ReactNode } from 'react';
-import { CAMERA_ACCEPT, LIBRARY_ACCEPT, MAX_IMAGES_PER_BATCH, type PendingImage } from '@utils/pendingImageUtils';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { LIBRARY_ACCEPT, MAX_IMAGES_PER_BATCH, type PendingImage } from '@utils/pendingImageUtils';
+import CameraDialog from './components/CameraDialog';
 import PendingImageList from './components/PendingImageList';
 import PickButton from './components/PickButton';
 import { DISABLED_REASONS, reasonWhen } from '@utils/disabledReasonUtils';
@@ -20,11 +21,11 @@ type Props = {
   children?: ReactNode;
 };
 
-// Pick from the library (several) or take one image, and see previews. Holds no images itself: the caller decides
+// Pick from the library (several) or take some with the in-app camera, and see previews. Holds no images itself: the caller decides
 // when they are sent.
 function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId, children }: Props) {
   const libraryInput = useRef<HTMLInputElement>(null);
-  const cameraInput = useRef<HTMLInputElement>(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
   const canAddMore = images.length < MAX_IMAGES_PER_BATCH;
   const pickDisabledReason = isDisabled ? DISABLED_REASONS.UPLOADING : reasonWhen(!canAddMore, FULL_BATCH_REASON);
 
@@ -49,16 +50,6 @@ function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId,
         aria-label="Image files"
         onChange={addFiles}
       />
-      <input
-        ref={cameraInput}
-        type="file"
-        accept={CAMERA_ACCEPT}
-        capture="environment"
-        className="sr-only"
-        tabIndex={-1}
-        aria-label="Camera image"
-        onChange={addFiles}
-      />
       <div className="flex flex-wrap gap-2">
         <PickButton
           label="Choose images"
@@ -73,11 +64,16 @@ function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId,
           icon={Camera}
           isDisabled={!canAddMore || isDisabled}
           disabledReason={pickDisabledReason}
-          className="pointer-fine:hidden"
-          onClick={() => cameraInput.current?.click()}
+          onClick={() => setIsCameraOpen(true)}
         />
         {children}
       </div>
+      <CameraDialog
+        isOpen={isCameraOpen}
+        onOpenChange={setIsCameraOpen}
+        remaining={MAX_IMAGES_PER_BATCH - images.length}
+        onUse={(file) => onAdd([file])}
+      />
       <PendingImageList images={images} isDisabled={isDisabled} onRemove={onRemove} onMakeMain={onMakeMain} />
     </div>
   );
