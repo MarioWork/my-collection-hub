@@ -11,7 +11,7 @@ The global React/Node conventions apply; this file holds only what is specific t
 - `web/` — React 19 + Vite 8 + Tailwind 4 + shadcn/ui (Base UI) app from `react-project-template`. Follow the
   always-on React core and the `react-ts-*`, `ts-api-services` and `shadcn` skills. Pages, flows and scripts are in
   `web/README.md`.
-- `compose.yaml` — the deployment, behind the home server's own Caddy (repo `home-server`: DuckDNS wildcard
+- `compose.yaml` — the deployment, behind the home server's own Caddy (repo `my-home-server`: DuckDNS wildcard
   certificate, LAN and Tailscale only), which joins `my-collection-hub_default` and proxies the app address to the
   web container's port 80. No ports are published. The `web/` Caddy serves plain HTTP and proxies `/api` and
   `/uploads` to the api; api, migrate and `db` (postgres:18) sit on an `internal` network. All runtime data lives
