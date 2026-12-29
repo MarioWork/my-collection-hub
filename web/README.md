@@ -80,7 +80,7 @@ Set in `.env` (all modes) and `.env.development` (dev only). Values are read at 
 | `VITE_MOCK_EXTRA_ENTRIES` | Mock mode only: generated entries added to every section (`dev:big`) |
 | `VITE_MOCK_AUTH_STATE`    | Mock mode only: start `signedOut` or `setup` instead of signed in    |
 
-**Demo on GitHub Pages.** `.github/workflows/pages.yml` builds `yarn build:demo` with
+**Demo on GitHub Pages** (https://mariowork.github.io/my-collection-hub/). `.github/workflows/pages.yml` builds `yarn build:demo` with
 `VITE_PROJECT_PATH=/<repo>/` and publishes `dist/`. It runs by hand only (Actions tab), once the repo's Pages
 source is set to "GitHub Actions". `404.html` is a copy of `index.html`, so a deep link or a refresh still opens
 the app.
