@@ -342,6 +342,10 @@ So entry is manual (outside Funko, only the name is needed) and the images are y
 
 ---
 
+## License
+
+[MIT](LICENSE)
+
 <p align="center">
   <img src="assets/logos/logo-face.png" alt="" width="48" /><br />
   <sub>A fan-made hobby project. Funko and Pop! are trademarks of Funko, LLC. LEGO is a trademark of the LEGO Group. This project is not affiliated with or endorsed by Funko or the LEGO Group.</sub>

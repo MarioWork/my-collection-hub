@@ -2,7 +2,7 @@
   "name": "my-collection-hub-api",
   "version": "1.0.0",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=26"
