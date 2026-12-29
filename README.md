@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://mariowork.github.io/my-collection-hub/"><strong>Try the live demo</strong></a><br />
+  Sample data in your browser. Nothing you change is saved.
+</p>
+
+<p align="center">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white" />
   <img alt="Fastify" src="https://img.shields.io/badge/Fastify-5-000000?logo=fastify&logoColor=white" />
