@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { useFetcher } from 'react-router';
 import type { EntryImageApiModel, EntryImageId, EntryId } from '@app-types/models';
 import { HttpVerbsUtil, type JSONResponseUtil } from '@app-types/utility';
+import ImagePicker from '@components/ImagePicker';
 import Lightbox from '@components/Lightbox';
+import type { usePendingImages } from '@hooks/usePendingImages';
 import { useSectionPaths } from '@hooks/useSectionPaths';
-import ImageUploader from './components/ImageUploader';
 import { createFormData } from '@utils/formDataUtils';
 import EditableImageThumbnail from './components/EditableImageThumbnail';
 import type { MoveDirection } from './types';
@@ -14,11 +15,14 @@ type ImageManagedEntry = { id: EntryId; name: string; images: EntryImageApiModel
 
 type Props = {
   entry: ImageManagedEntry;
+  // The newly picked images, held by the page: its Save sends them.
+  pendingImages: ReturnType<typeof usePendingImages>;
+  isSaving: boolean;
 };
 
-// The images while editing: each one's ⋯ menu (main image, order, rotate, delete) and the uploader. These changes
-// apply right away, as each one is saved on its own; order changes go through one PATCH.
-function EntryImageManager({ entry }: Props) {
+// The images while editing: each one's ⋯ menu (main image, order, rotate, delete), which applies right
+// away (order changes go through one PATCH), and the picker for new ones, which are added on Save.
+function EntryImageManager({ entry, pendingImages, isSaving }: Props) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const orderFetcher = useFetcher<JSONResponseUtil>();
   const { entries } = useSectionPaths();
@@ -64,7 +68,12 @@ function EntryImageManager({ entry }: Props) {
           ))}
         </ul>
       ) : null}
-      <ImageUploader actionPath={imagesPath} />
+      <ImagePicker
+        images={pendingImages.images}
+        isDisabled={isSaving}
+        onAdd={pendingImages.add}
+        onRemove={pendingImages.remove}
+      />
       <Lightbox images={images} openIndex={openIndex} title={entry.name} onClose={() => setOpenIndex(null)} />
     </div>
   );

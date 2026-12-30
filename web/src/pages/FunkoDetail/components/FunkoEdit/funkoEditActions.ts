@@ -1,5 +1,5 @@
 import type { ActionFunctionArgs } from 'react-router';
-import type { FunkoApiModel } from '@app-types/models';
+import type { FunkoApiModel, FunkoId } from '@app-types/models';
 import type { JSONResponseUtil } from '@app-types/utility';
 import collectionItemService from '@services/collectionItemService/collectionItemService';
 import funkoService from '@services/funkoService/funkoService';
@@ -7,6 +7,7 @@ import { UpdateFunkoSchema, type UpdateFunko } from '@services/funkoService/funk
 import { failWhenInvalid } from '@utils/actionUtils';
 import { getEntryItems } from '@utils/entryMembershipUtils';
 import { isLastCopyFailure } from '@utils/lastCopyUtils';
+import { saveWithNewImages } from '@utils/entryRouteActions';
 import { newEntryCollectionIdsSchema } from '@utils/entryUtils';
 import { parseFormData } from '@utils/formDataUtils';
 import { newItemPayload } from '@utils/newItemUtils';
@@ -39,29 +40,39 @@ async function syncCollections(funko: FunkoApiModel, collectionIds: number[]): P
   return removed.find((result) => !result.success);
 }
 
-// PATCH /funkos/:funkoId, then the collection changes (at least one stays). Images are not part of it: they change
-// right away in the form.
+// The funko's details, then its collections.
+async function saveFunko(
+  funkoId: FunkoId,
+  funko: UpdateFunko,
+  collectionIds: number[],
+): Promise<JSONResponseUtil<FunkoApiModel>> {
+  const updated = await funkoService.updateFunko(funkoId, funko);
+
+  if (!updated.success || !updated.data) return updated;
+
+  const syncFailure = await syncCollections(updated.data, collectionIds);
+
+  // The API still refused the funko's last copy (a stale page): the form asks to delete the funko instead.
+  if (isLastCopyFailure(syncFailure)) return { success: false, error: syncFailure?.error };
+
+  if (syncFailure) return { success: false, error: { message: COLLECTIONS_FAILED_MESSAGE } };
+
+  return updated;
+}
+
+// PATCH /funkos/:funkoId, then the collection changes (at least one stays), then its new images.
 export const editFunkoAction = async ({
   request,
   params,
 }: ActionFunctionArgs): Promise<JSONResponseUtil<FunkoApiModel>> => {
   const funkoId = Number(params.entryId);
-  const { funko, collectionIds } = parseFormData<EditFunkoFormData>(await request.formData());
+  const formData = await request.formData();
+  const { funko, collectionIds } = parseFormData<EditFunkoFormData>(formData);
 
   return failWhenInvalid(async () => {
     const validFunko = await UpdateFunkoSchema.validate(funko);
     const validCollectionIds = await newEntryCollectionIdsSchema.validate(collectionIds);
-    const updated = await funkoService.updateFunko(funkoId, validFunko);
 
-    if (!updated.success || !updated.data) return updated;
-
-    const syncFailure = await syncCollections(updated.data, validCollectionIds);
-
-    // The API still refused the funko's last copy (a stale page): the form asks to delete the funko instead.
-    if (isLastCopyFailure(syncFailure)) return { success: false, error: syncFailure?.error };
-
-    if (syncFailure) return { success: false, error: { message: COLLECTIONS_FAILED_MESSAGE } };
-
-    return updated;
+    return saveWithNewImages(funkoId, formData, () => saveFunko(funkoId, validFunko, validCollectionIds));
   });
 };

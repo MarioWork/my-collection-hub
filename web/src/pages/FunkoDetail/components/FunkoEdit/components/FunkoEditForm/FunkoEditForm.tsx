@@ -1,6 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Save } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState, type ComponentProps, type FormEvent } from 'react';
 import type { ApiError, CategoryApiModel, CollectionId, FunkoDetailApiModel } from '@app-types/models';
 import { FUNKO_ROUTES_PATHS } from '@application/routes/routesUtils';
 import EntryFormError from '@components/EntryFormError';
@@ -22,6 +22,8 @@ type Props = {
   funko: FunkoDetailApiModel;
   categories: CategoryApiModel[];
   initialCollectionIds: CollectionId[];
+  // The newly picked images, sent by Save.
+  pendingImages: ComponentProps<typeof EntryImageManager>['pendingImages'];
   isSubmitting: boolean;
   // The failed save's error; a duplicate (409) names the funko that already exists, linked from it.
   failure: ApiError | undefined;
@@ -30,9 +32,17 @@ type Props = {
 
 const FORM_ID = 'edit-funko';
 
-// A funko's details, the collections it is in, and its images, which change right away (not on Save). Quantity,
+// A funko's details, the collections it is in, and its images (new ones are added on Save). Quantity,
 // price and tags live on each collection's item and are edited there.
-function FunkoEditForm({ funko, categories, initialCollectionIds, isSubmitting, failure, onSubmit }: Props) {
+function FunkoEditForm({
+  funko,
+  categories,
+  initialCollectionIds,
+  pendingImages,
+  isSubmitting,
+  failure,
+  onSubmit,
+}: Props) {
   const { control, handleSubmit } = useFormCompat<FunkoFormValues>({
     defaultValues: funkoToFormValues(funko),
     resolver: yupResolver(funkoFormSchema),
@@ -66,8 +76,10 @@ function FunkoEditForm({ funko, categories, initialCollectionIds, isSubmitting, 
       <FieldSeparator />
       <FieldSet className="gap-3">
         <FieldLegend variant="label">Images</FieldLegend>
-        <FieldDescription>Changes to images apply right away.</FieldDescription>
-        <EntryImageManager entry={funko} />
+        <FieldDescription>
+          New images are added when you save. Changes to the ones already here apply right away.
+        </FieldDescription>
+        <EntryImageManager entry={funko} pendingImages={pendingImages} isSaving={isSubmitting} />
       </FieldSet>
       <EntryFormError failure={failure} existingEntryPath={FUNKO_ROUTES_PATHS.detail} />
       <div className="sticky bottom-[calc(var(--bottom-nav-height,0px)+env(safe-area-inset-bottom))] -mx-4 -mb-4 border-t bg-card p-4 lg:static lg:m-0 lg:border-0 lg:p-0">

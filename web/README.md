@@ -163,7 +163,7 @@ own changes.
    `Create<Entry>Schema` and answers through `openCreatedEntry` (`@utils/entryRouteActions`): the API saves the entry
    and its first copies in one go. The detail page is `BackLink`, `EntryGallery`, its summary,
    `EntryCollectionToggles`, `EntryExportMenu` (its Export button), `EntryMemberships`, `EntryDeleteDialog` (opened by `useEntryDeleteDialog`: from Delete, or
-   when a toggle or a collection row would take away the last copy), and Edit holds `EntryImageManager`. Its loader
+   when a toggle or a collection row would take away the last copy), and Edit holds `EntryImageManager` (`useEntryEdit` + `saveWithNewImages`: one Save sends the fields and the new images). Its loader
    reads the entry's copies with `getEntryItems` (one read per collection it is in). Its `<entry>DetailActions.ts` holds thin `membershipAction`, `imagesAction` and
    `imageAction` (copy the statue ones): each validates (`MembershipSchema`, `UploadImagesSchema`,
    `ReorderImagesSchema`, `RotateImageSchema`), then calls `@utils/entryMembershipUtils` or `entryImageService`.

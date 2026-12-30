@@ -18,7 +18,7 @@ import AddImagesSection from './components/AddImagesSection';
 import AddSaveBar from './components/AddSaveBar';
 import FormSection from './components/FormSection';
 import { useCopyDetailsForm } from './hooks/useCopyDetailsForm';
-import { usePendingImages } from './hooks/usePendingImages';
+import { usePendingImages } from '@hooks/usePendingImages';
 import type { AddFunkoSubmission } from './types';
 
 type Props = {

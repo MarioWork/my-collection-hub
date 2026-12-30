@@ -1,7 +1,7 @@
 import ImagePicker from '@components/ImagePicker';
 import { PAGE_ICONS } from '@utils/navigationUtils';
 import { FieldError } from '@components/ui/field';
-import type { usePendingImages } from '../hooks/usePendingImages';
+import type { usePendingImages } from '@hooks/usePendingImages';
 import FormSection from './FormSection';
 
 type Props = {
