@@ -19,7 +19,7 @@ const STATE_MESSAGES: Partial<Record<ScannerStateUtil, string>> = {
   [ScannerStateUtil.NO_CAMERA]: 'No camera found on this device. Type the code instead.',
   [ScannerStateUtil.INSECURE]:
     'The camera only works over HTTPS. Open the app through its https:// address, or type the code.',
-  [ScannerStateUtil.FAILED]: 'The camera could not start. Try again, or type the code.',
+  [ScannerStateUtil.FAILED]: 'The scanner could not start. Close it and try again, or type the code.',
 };
 
 // The read window and the line across it, over the video while it scans.
@@ -74,7 +74,11 @@ function BarcodeScanner({ onDetected }: Props) {
         ) : null}
         {hasTorch ? <TorchButton isTorchOn={isTorchOn} onToggle={() => void toggleTorch()} /> : null}
       </div>
-      {isScanning ? <p className="text-center text-sm text-muted-foreground">Point at the barcode on the box</p> : null}
+      {isScanning ? (
+        <p className="text-center text-sm text-muted-foreground">
+          Hold the barcode about 20 cm away. If it looks blurry, move back a little.
+        </p>
+      ) : null}
       {message ? <InlineAlert tone="info">{message}</InlineAlert> : null}
     </div>
   );

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { isCameraAvailable, normalizeFunkoBarcode } from '@utils/funkoBarcodeUtils';
+import { isCameraAvailable } from '@utils/funkoBarcodeUtils';
+import { loadBarcodeReader, type BarcodeReader } from '../barcodeReader';
+import { hasTorchLight, openScannerCamera, setTorchLight, stopStream, tuneForBarcodes } from '../scannerCamera';
 
 export const ScannerStateUtil = {
   IDLE: 'idle',
@@ -16,47 +18,9 @@ type Options = {
   onDetected: (barcode: string) => void;
 };
 
-type DetectedBarcode = { rawValue: string };
-
-type Detector = { detect: (source: ImageBitmapSource) => Promise<DetectedBarcode[]> };
-
-// 1D retail formats only: faster, fewer false reads.
-const FORMATS = ['ean_13', 'upc_a', 'upc_e', 'ean_8'] as const;
-const DETECT_INTERVAL_MS = 150;
-// Two agreeing frames before a read counts: cuts misreads on glossy boxes.
+const READ_INTERVAL_MS = 100;
+// Two agreeing reads before one counts: cuts misreads on glossy boxes.
 const CONFIRMATIONS_NEEDED = 2;
-// The centre band of the frame; a barcode is wide and short, and a smaller region decodes faster.
-const CROP_WIDTH_RATIO = 0.8;
-const CROP_HEIGHT_RATIO = 0.3;
-const VIDEO_CONSTRAINTS: MediaTrackConstraints = {
-  facingMode: { ideal: 'environment' },
-  width: { ideal: 1280 },
-  height: { ideal: 720 },
-};
-// Under the app's base path, so the reader is found when the site lives in a sub-folder (GitHub Pages). The file
-// is copied there by scripts/copyWasm.ts.
-const WASM_PATH = `${import.meta.env.BASE_URL}wasm/`;
-
-// Loaded on demand so the ~1 MB reader stays out of every other page's bundle. The ponyfill runs everywhere:
-// Safari's native detector is off by default and broken behind its flag.
-async function loadDetector(): Promise<Detector> {
-  const { BarcodeDetector, prepareZXingModule } = await import('barcode-detector/ponyfill');
-
-  prepareZXingModule({ overrides: { locateFile: (file: string) => `${WASM_PATH}${file}` } });
-
-  return new BarcodeDetector({ formats: [...FORMATS] });
-}
-
-// A new value restarts the count; the same value again counts up; no value resets it.
-function countAgreeingFrames(current: number, previous: string, value: string): number {
-  if (!value) return 0;
-
-  return value === previous ? current + 1 : 1;
-}
-
-function stopStream(stream: MediaStream | null): void {
-  for (const track of stream?.getTracks() ?? []) track.stop();
-}
 
 // The camera errors (DOMException names) that have their own message; any other is a plain failure.
 const ERROR_STATE_MAP: Record<string, ScannerStateUtil> = {
@@ -72,7 +36,41 @@ function toScannerState(error: unknown): ScannerStateUtil {
   return ERROR_STATE_MAP[name] ?? ScannerStateUtil.FAILED;
 }
 
-// Owns the camera stream, the detector and the frame loop while mounted (the scanner shows only while its dialog
+function wait(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+// Reads frame after frame until the scanner closes, one at a time. Frames with no read in between (a shaky hand) do
+// not start the count again; only a different code does.
+async function readUntilStopped(
+  video: HTMLVideoElement,
+  reader: BarcodeReader,
+  isStopped: () => boolean,
+  onRead: (barcode: string) => void,
+): Promise<void> {
+  let lastRead = '';
+  let agreeingReads = 0;
+
+  while (!isStopped()) {
+    const barcode = await reader.read(video);
+
+    if (isStopped()) return;
+
+    if (barcode) {
+      agreeingReads = barcode === lastRead ? agreeingReads + 1 : 1;
+      lastRead = barcode;
+    }
+
+    if (agreeingReads >= CONFIRMATIONS_NEEDED) {
+      agreeingReads = 0;
+      onRead(barcode);
+    }
+
+    await wait(READ_INTERVAL_MS);
+  }
+}
+
+// Owns the camera stream, the reader and the frame loop while mounted (the scanner shows only while its dialog
 // is open). Hands back a ref for the <video> and the state.
 export function useBarcodeScanner({ onDetected }: Options) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -94,46 +92,13 @@ export function useBarcodeScanner({ onDetected }: Options) {
 
     const video = videoRef.current;
     let isCancelled = false;
-    let lastRead = '';
-    let agreeingFrames = 0;
-    let lastDetectAt = 0;
-    let frameHandle = 0;
-    const canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(1, 1) : null;
-
-    const detectFrame = async (video: HTMLVideoElement, detector: Detector) => {
-      const context = canvas?.getContext('2d');
-
-      if (!canvas || !context || video.videoWidth === 0) return;
-
-      const cropWidth = Math.round(video.videoWidth * CROP_WIDTH_RATIO);
-      const cropHeight = Math.round(video.videoHeight * CROP_HEIGHT_RATIO);
-      const cropX = Math.round((video.videoWidth - cropWidth) / 2);
-      const cropY = Math.round((video.videoHeight - cropHeight) / 2);
-
-      canvas.width = cropWidth;
-      canvas.height = cropHeight;
-      context.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, cropWidth, cropHeight);
-
-      const [first] = await detector.detect(canvas);
-      const value = first ? normalizeFunkoBarcode(first.rawValue) : '';
-
-      agreeingFrames = countAgreeingFrames(agreeingFrames, lastRead, value);
-      lastRead = value;
-
-      if (value && agreeingFrames >= CONFIRMATIONS_NEEDED) {
-        agreeingFrames = 0;
-        onDetectedRef.current(value);
-      }
-    };
 
     const start = async () => {
       setState(ScannerStateUtil.STARTING);
 
       try {
-        const [detector, stream] = await Promise.all([
-          loadDetector(),
-          navigator.mediaDevices.getUserMedia({ audio: false, video: VIDEO_CONSTRAINTS }),
-        ]);
+        const stream = await openScannerCamera();
+
         if (isCancelled || !video) {
           stopStream(stream);
 
@@ -142,28 +107,24 @@ export function useBarcodeScanner({ onDetected }: Options) {
 
         streamRef.current = stream;
         video.srcObject = stream;
-        await video.play();
 
+        const [reader] = await Promise.all([loadBarcodeReader(), video.play()]);
         const [track] = stream.getVideoTracks();
-        const capabilities = track?.getCapabilities() as (MediaTrackCapabilities & { torch?: boolean }) | undefined;
 
-        setHasTorch(Boolean(capabilities?.torch));
+        if (isCancelled) return;
+
+        if (track) {
+          setHasTorch(hasTorchLight(track));
+          await tuneForBarcodes(track);
+        }
+
         setState(ScannerStateUtil.SCANNING);
-
-        const loop = (now: number) => {
-          if (isCancelled) return;
-
-          if (now - lastDetectAt >= DETECT_INTERVAL_MS) {
-            lastDetectAt = now;
-            void detectFrame(video, detector);
-          }
-
-          frameHandle = video.requestVideoFrameCallback
-            ? video.requestVideoFrameCallback(() => loop(performance.now()))
-            : window.requestAnimationFrame(loop);
-        };
-
-        loop(performance.now());
+        await readUntilStopped(
+          video,
+          reader,
+          () => isCancelled,
+          (barcode) => onDetectedRef.current(barcode),
+        );
       } catch (error: unknown) {
         if (!isCancelled) setState(toScannerState(error));
       }
@@ -173,11 +134,6 @@ export function useBarcodeScanner({ onDetected }: Options) {
 
     return () => {
       isCancelled = true;
-
-      if (video?.requestVideoFrameCallback && video.cancelVideoFrameCallback)
-        video.cancelVideoFrameCallback(frameHandle);
-      else window.cancelAnimationFrame(frameHandle);
-
       stopStream(streamRef.current);
       streamRef.current = null;
       setIsTorchOn(false);
@@ -193,7 +149,7 @@ export function useBarcodeScanner({ onDetected }: Options) {
     const next = !isTorchOn;
 
     try {
-      await track.applyConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] });
+      await setTorchLight(track, next);
       setIsTorchOn(next);
     } catch {
       setHasTorch(false);
