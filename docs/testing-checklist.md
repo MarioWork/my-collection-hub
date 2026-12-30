@@ -200,7 +200,8 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
       reason. Refused camera access, no camera and an http address each say what to do.
 - [ ] **Barcode (Funko):** typed with spaces or hyphens it is saved as digits only; fewer than 8 or more than 14
       digits says "A barcode is 8 to 14 digits" under the field. The scan button opens the camera; pointing it at a
-      box fills the field and closes it. The funko's page shows the barcode; Edit can change or clear it.
+      box, about 20 cm away, fills the field with the digits printed on it and closes it. It also reads a barcode
+      that is off-centre or upright. Try it on a real phone. The funko's page shows the barcode; Edit can change or clear it.
 - [ ] The first image is labelled **Main**; the star on another makes it main, and it glides to the front with
       focus following it. Clicking a thumbnail opens it big, with arrows through the rest.
 - [ ] Adding or removing images (down to none) makes the part grow or shrink smoothly; the star and ✕ never

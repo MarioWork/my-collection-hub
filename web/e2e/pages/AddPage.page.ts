@@ -11,6 +11,8 @@ type FunkoDetails = {
 export class AddPage {
   readonly main: Locator;
   readonly savedCard: Locator;
+  readonly barcodeField: Locator;
+  readonly scanner: Locator;
 
   private readonly page: Page;
 
@@ -18,6 +20,8 @@ export class AddPage {
     this.page = page;
     this.main = page.getByRole('main');
     this.savedCard = page.getByRole('region', { name: 'Saved' });
+    this.barcodeField = page.getByLabel('Barcode (optional)');
+    this.scanner = page.getByRole('dialog', { name: 'Scan barcode' });
   }
 
   async goto() {
@@ -33,6 +37,10 @@ export class AddPage {
 
   async save() {
     await this.main.getByRole('button', { name: 'Save funko' }).click();
+  }
+
+  async openScanner() {
+    await this.page.getByRole('button', { name: 'Scan barcode' }).click();
   }
 
   async chooseImages(paths: string[]) {

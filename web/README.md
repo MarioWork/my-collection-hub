@@ -269,7 +269,8 @@ category first"), which the row shows inline. The funko list has no "No series" 
 A funko may have a barcode (issue #132): the form's Barcode field takes it typed, or from the camera button beside it
 (`BarcodeScanner`, the `barcode-detector` ponyfill with zxing's WebAssembly reader, served from the app's own
 `public/wasm/`; `yarn dev` and `yarn build` copy it there first, the build fails without it, and the Caddyfile's CSP
-allows `'wasm-unsafe-eval'` for it). The camera needs https. The code only fills the field; nothing is looked up.
+allows `'wasm-unsafe-eval'` for it). It reads the middle of the frame
+first, then all of it, and zooms in 2× where the camera can: phones do not focus up close. The camera needs https. The code only fills the field; nothing is looked up.
 
 ## Signing in
 

@@ -1,4 +1,4 @@
-import { FUNKO_BARCODE_PATTERN, normalizeFunkoBarcode } from './funkoBarcodeUtils';
+import { FUNKO_BARCODE_PATTERN, normalizeFunkoBarcode, toPrintedBarcode } from './funkoBarcodeUtils';
 
 describe('normalizeFunkoBarcode', () => {
   it('drops spaces and hyphens when the code is typed in groups', () => {
@@ -7,6 +7,16 @@ describe('normalizeFunkoBarcode', () => {
 
   it('keeps the code as it is when it is digits only', () => {
     expect(normalizeFunkoBarcode('889698000031')).toBe('889698000031');
+  });
+});
+
+describe('toPrintedBarcode', () => {
+  it('drops the 0 a reader puts in front of a 12-digit UPC', () => {
+    expect(toPrintedBarcode('0889698123457')).toBe('889698123457');
+  });
+
+  it.each(['889698123457', '5901234123457', '96385074'])('keeps %s as it was read', (code) => {
+    expect(toPrintedBarcode(code)).toBe(code);
   });
 });
 
