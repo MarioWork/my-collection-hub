@@ -66,7 +66,7 @@ function Lightbox({ images, openIndex, title, onClose }: Props) {
     <Dialog open={isOpen} onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent
         showCloseButton={false}
-        className="h-dvh max-h-dvh w-screen max-w-none rounded-none border-0 bg-media p-0 text-media-foreground sm:max-w-none"
+        className="h-dvh max-h-dvh w-full max-w-none rounded-none border-0 bg-media p-0 text-media-foreground sm:max-w-none"
       >
         <DialogTitle className="sr-only">
           {title}, image {index + 1} of {count}
