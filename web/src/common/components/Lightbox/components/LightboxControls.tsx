@@ -10,8 +10,9 @@ type Props = {
   onNext: () => void;
 };
 
-// Light buttons on the dark image backdrop.
-const ON_MEDIA_BUTTON_CLASS = 'text-media-foreground hover:bg-media-foreground/10 hover:text-media-foreground';
+// Light buttons, each on its own dark circle: on a phone they sit over the image, which may be as light as they are.
+const ON_MEDIA_BUTTON_CLASS =
+  'rounded-full bg-media/60 text-media-foreground hover:bg-media/80 hover:text-media-foreground';
 
 // The X, and the arrows with the "2 / 5" counter when there is more than one image.
 function LightboxControls({ index, count, onClose, onPrevious, onNext }: Props) {
