@@ -6,10 +6,12 @@ import FormPanel from '@components/FormPanel';
 import SubmitButton from '@components/SubmitButton';
 import EntryEditForm from './components/EntryEditForm';
 
-type EditedEntry = ComponentProps<typeof EntryImageManager>['entry'];
+type ImageManagerProps = ComponentProps<typeof EntryImageManager>;
 
 type Props = {
-  entry: EditedEntry;
+  entry: ImageManagerProps['entry'];
+  // The newly picked images, sent by Save.
+  pendingImages: ImageManagerProps['pendingImages'];
   // The form's id; the section's fields start their ids with it, and Save in the footer submits it.
   formId: string;
   // The section's own fields, filled in.
@@ -22,13 +24,23 @@ type Props = {
   onClose: () => void;
 };
 
-// The Edit panel of a section other than Funko, over the entry's page: its fields and its images. Images change
-// right away; Save writes the fields.
-function EntryEditPanel({ entry, formId, fields, failure, existingEntryPath, isSubmitting, onSubmit, onClose }: Props) {
+// The Edit panel of a section other than Funko, over the entry's page: its fields and its images. Save writes
+// the fields and adds the new images; changes to the images already there apply right away.
+function EntryEditPanel({
+  entry,
+  pendingImages,
+  formId,
+  fields,
+  failure,
+  existingEntryPath,
+  isSubmitting,
+  onSubmit,
+  onClose,
+}: Props) {
   return (
     <FormPanel
       title={`Edit ${entry.name}`}
-      description="Its details and images. Quantity, price and tags are on each collection's item."
+      description="Its details and images. New images are added when you save. Quantity, price and tags are on each collection's item."
       onClose={onClose}
       isWide
       footer={
@@ -48,7 +60,7 @@ function EntryEditPanel({ entry, formId, fields, failure, existingEntryPath, isS
           existingEntryPath={existingEntryPath}
           onSubmit={onSubmit}
         />
-        <EntryImageManager entry={entry} />
+        <EntryImageManager entry={entry} pendingImages={pendingImages} isSaving={isSubmitting} />
       </div>
     </FormPanel>
   );

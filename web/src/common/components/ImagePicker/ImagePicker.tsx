@@ -1,5 +1,5 @@
 import { Camera, ImagePlus } from 'lucide-react';
-import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { LIBRARY_ACCEPT, MAX_IMAGES_PER_BATCH, type PendingImage } from '@utils/pendingImageUtils';
 import CameraDialog from './components/CameraDialog';
 import PendingImageList from './components/PendingImageList';
@@ -17,13 +17,11 @@ type Props = {
   onMakeMain?: (image: PendingImage) => Promise<void>;
   // When the caller needs an image and has none: the id of the message to link to the pick button.
   errorId?: string;
-  // Rendered after the pick buttons, e.g. an Upload button.
-  children?: ReactNode;
 };
 
 // Pick from the library (several) or take some with the in-app camera, and see previews. Holds no images itself: the caller decides
 // when they are sent.
-function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId, children }: Props) {
+function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId }: Props) {
   const libraryInput = useRef<HTMLInputElement>(null);
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const canAddMore = images.length < MAX_IMAGES_PER_BATCH;
@@ -66,7 +64,6 @@ function ImagePicker({ images, isDisabled, onAdd, onRemove, onMakeMain, errorId,
           disabledReason={pickDisabledReason}
           onClick={() => setIsCameraOpen(true)}
         />
-        {children}
       </div>
       <CameraDialog
         isOpen={isCameraOpen}

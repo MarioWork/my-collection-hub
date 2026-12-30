@@ -244,7 +244,9 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
       shows on the page; clearing an optional field (back to None) saves too.
 - [ ] Editing into a twin is refused with an **Open it** link to the other entry: the same funko, a set number
       another set has, an ISBN another book has.
-- [ ] **Images:** upload more, make one the main image, move left and right, rotate, delete; each acts at once.
+- [ ] **New images:** pick some and press Save, with or without other changes: they are added, with no separate
+      upload step. When the upload fails, the panel stays open, says so and keeps them picked.
+- [ ] **Images already there:** make one the main image, move left and right, rotate, delete; each acts at once.
 - [ ] Menu items that cannot apply (move the first one left, make the main one main) are disabled with a reason.
 - [ ] **Delete:** it asks first ("Delete <name>?", "It leaves every collection, and its images are deleted too");
       confirming removes it from all of them and deletes its images. The same in every section.

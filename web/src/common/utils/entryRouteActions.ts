@@ -82,20 +82,42 @@ export async function entryMembershipAction({ request, params }: ActionFunctionA
   });
 }
 
-// POST uploads images (multipart, field "file"); PATCH reorders them.
+const INVALID_IMAGES_MESSAGE = 'Only image files can be added, 10 at most at once. Nothing was saved.';
+const IMAGES_FAILED_MESSAGE = 'The details are saved, but the new images are not.';
+const TRY_AGAIN_MESSAGE = 'Please try again.';
+
+// An Edit panel's Save: the entry's own fields first, then the images picked with them (multipart, field "file").
+// In that order a retry is safe: saving the same fields again changes nothing, and no image is ever added twice.
+export async function saveWithNewImages<Entry>(
+  entryId: EntryId,
+  formData: FormData,
+  saveFields: () => Promise<JSONResponseUtil<Entry>>,
+): Promise<JSONResponseUtil<Entry>> {
+  const files = formData.getAll(IMAGE_FIELD);
+
+  if (files.length === 0) return saveFields();
+
+  const isValidUpload = await UploadImagesSchema.isValid({ files });
+
+  if (!isValidUpload) return { success: false, error: { message: INVALID_IMAGES_MESSAGE } };
+
+  const saved = await saveFields();
+
+  if (!saved.success) return saved;
+
+  const uploaded = await entryImageService.addEntryImages(entryId, files as File[]);
+
+  if (uploaded.success) return saved;
+
+  const reason = uploaded.error?.message ?? TRY_AGAIN_MESSAGE;
+
+  return { success: false, error: { message: `${IMAGES_FAILED_MESSAGE} ${reason}` } };
+}
+
+// PATCH reorders the images. New ones come with the Edit panel's Save (`saveWithNewImages`).
 export async function entryImagesAction({ request, params }: ActionFunctionArgs): Promise<JSONResponseUtil> {
   const entryId = Number(params.entryId);
-  const formData = await request.formData();
-
-  if (request.method === HttpVerbsUtil.POST) {
-    return failWhenInvalid(async () => {
-      const { files } = await UploadImagesSchema.validate({ files: formData.getAll(IMAGE_FIELD) });
-
-      return entryImageService.addEntryImages(entryId, files);
-    });
-  }
-
-  const { imageIds } = parseFormData<ReorderFormData>(formData);
+  const { imageIds } = parseFormData<ReorderFormData>(await request.formData());
 
   return failWhenInvalid(async () => {
     const valid = await ReorderImagesSchema.validate({ imageIds });

@@ -17,7 +17,7 @@ type ShotButtonsProps = Pick<Props, 'onRetake' | 'onUse'>;
 
 type LiveButtonsProps = Pick<Props, 'canTake' | 'onTake' | 'onDone'>;
 
-const FULL_MESSAGE = 'That is the most images at once. Upload these, or remove one to take another.';
+const FULL_MESSAGE = 'That is the most images at once. Save these, or remove one to take another.';
 
 function usedMessage(usedCount: number): string {
   return usedCount === 1 ? '1 image added' : `${usedCount} images added`;
