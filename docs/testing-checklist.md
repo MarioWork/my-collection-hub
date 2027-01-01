@@ -169,8 +169,8 @@ Every section's entry page has the same parts; Funko's ⋯ menu holds what the o
 - [ ] **Funko's ⋯ menu:** Edit, Lists (add to or remove from any collection), Export (spreadsheet, CSV, JSON),
       Delete. The other sections: Edit, Export and Delete buttons in the header.
 - [ ] A delete that fails (the server stopped) shows why inside the dialog.
-- [ ] **Collections tile:** one accordion row per collection. Folded: the name and a quick look on the same row
-      ("×1 · Out of box · 9,99 € · Box 3"). Unfolded, smoothly: quantity, condition, paid, bought on, tags and
+- [ ] **Collections tile:** one accordion row per collection, all folded at first. Folded: the name and a quick look on
+      the same row ("×1 · Out of box · 9,99 € · Box 3"). Unfolded, smoothly: quantity, condition, paid, bought on, tags and
       notes, each with its label, "Not set" when empty.
 - [ ] With many collections the tile scrolls inside itself on desktop, and the page does not.
 - [ ] A row's **⋯** offers Edit and Remove. Remove dims the row, shows a toast with **Undo**, and Undo puts it back
