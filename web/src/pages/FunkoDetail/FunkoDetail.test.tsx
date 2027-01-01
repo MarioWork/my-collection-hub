@@ -99,7 +99,7 @@ it('links to the funko that already exists when an edit makes it a copy of one',
   );
 });
 
-it('starts with an only collection unfolded, notes included, and folds it to a quick look', async () => {
+it('starts with an only collection folded to a quick look, and unfolds it, notes included', async () => {
   const itemWithNotes = mockStore.items.find(
     (item) => item.notes !== null && mockStore.items.filter((other) => other.entryId === item.entryId).length === 1,
   );
@@ -107,18 +107,18 @@ it('starts with an only collection unfolded, notes included, and folds it to a q
   const collection = mockStore.collections.find((candidate) => candidate.id === itemWithNotes.collectionId);
   renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(itemWithNotes.entryId))] });
 
-  const toggle = await screen.findByRole('button', { name: collection?.name, expanded: true });
+  const toggle = await screen.findByRole('button', { name: collection?.name, expanded: false });
 
-  expect(screen.getByText('Notes')).toBeVisible();
-  expect(screen.getByText(itemWithNotes.notes ?? '')).toBeVisible();
+  expect(toggle).toHaveAccessibleDescription(new RegExp(`^×${itemWithNotes.quantity}`));
 
   await userEvent.click(toggle);
 
-  expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  expect(toggle).toHaveAccessibleDescription(new RegExp(`^×${itemWithNotes.quantity}`));
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(screen.getByText('Notes')).toBeVisible();
+  expect(screen.getByText(itemWithNotes.notes ?? '')).toBeVisible();
 });
 
-it('unfolds only the first collection when a funko is in several', async () => {
+it('starts with every collection folded when a funko is in several', async () => {
   const funkoCopy = mockStore.items.find((item) => mockStore.funkos.some((funko) => funko.id === item.entryId));
   const funkoCollectionIds = new Set(
     mockStore.items
@@ -134,11 +134,15 @@ it('unfolds only the first collection when a funko is in several', async () => {
   renderRoutes(liveSectionRoutes, { initialEntries: [FUNKO_ROUTES_PATHS.detail(String(entryId))] });
 
   const memberships = await screen.findByRole('region', { name: 'Collections' });
-  const toggles = await within(memberships).findAllByRole('button', { expanded: true });
-  const folded = within(memberships).getAllByRole('button', { expanded: false });
+  const copies = mockStore.items.filter((item) => item.entryId === entryId);
+  const collectionNames = mockStore.collections
+    .filter((collection) => copies.some((copy) => copy.collectionId === collection.id))
+    .map((collection) => collection.name);
 
-  expect(toggles).toHaveLength(1);
-  expect(folded.length).toBeGreaterThan(0);
+  expect(collectionNames.length).toBeGreaterThan(1);
+  collectionNames.forEach((name) =>
+    expect(within(memberships).getByRole('button', { name, expanded: false })).toBeVisible(),
+  );
 });
 
 it('asks to delete the funko when an edit takes away what the API says is its last copy', async () => {
